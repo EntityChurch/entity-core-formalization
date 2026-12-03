@@ -20,7 +20,17 @@ whole 0.8.3 line. `docs/SPEC-DRIFT-ASSESSMENT.md` measures the distance section 
 
 ## [Unreleased]
 
-### Changed — the core is pinned at `0.8.4`, the release text
+### Added — the proposed amendment to 0.8.4's pre-establishment rule, modelled before it folds
+
+`ConnCodes`, `RefusalOrder` and `PreAuthBytes` carry the proposed text as an overlay on the pinned
+0.8.4 text (`Text = "42A"`): 24 new matrix rows (green, the controls re-run under it, witnesses,
+and a control for a responder that judges a pipelined frame before deciding the `authenticate`).
+Under it the three 0.8.4 findings no longer hold. `PreAuthBytes` now models a refused
+`authenticate` too, and gains a finding at the pin: a responder that reads ahead closes with no
+byte where another emits the coded refusal. No pin moves; the overlay is retired, or becomes
+the pinned text, when the amendment folds.
+
+### Changed — the core is pinned at `0.8.4`, the live text
 
 `spec-data/v0.8.4/` is vendored (the core protocol, CBOR encoding, native type system and three
 channel bindings; `MANIFEST.md` records what moved) and `spec-data/MODELING-PIN` moved to it,

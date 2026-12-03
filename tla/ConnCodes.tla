@@ -54,6 +54,27 @@
 \* module already did, and OutOfScopeIsNoByte's formula is unchanged: its domain grew by (1).
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
+\* Text = "42A": PROPOSAL-POST-0.8.3.42-A DRAFT 3 §2 ON THE v0.8.4 TEXT (protocol `dev` @ `de21f4c`)
+\* ══════════════════════════════════════════════════════════════════════════════════════
+\* A draft overlay, not a snapshot: no pin moves. -42-A §4.11, verbatim: "This section's
+\* coded-frame obligation applies on an established session and to an `authenticate` within the
+\* size and nesting-depth bounds. What is pipelined behind an `authenticate` is judged after it:
+\* on the session if it is accepted, and not at all if it is refused (§4.2)." The next sentence
+\* is unchanged. -42-A §4.2: "the responder decides the first `authenticate` before it acts on, or
+\* counts toward §4.10(g), any byte past it. If the `authenticate` is accepted, what follows is a
+\* frame on the established session".
+\* So a `pipelined` frame (behind an ACCEPTED `authenticate`) is JUDGED at "est": JPhase. It is
+\* then in scope, and a size or depth failure on it is the established session's 413 / 400,
+\* not the pre-establishment no-byte close. Under "42A" PipeAnswered is not a reading any more
+\* (the text has one sentence); it names the RESPONDER: TRUE judges after the decision, as
+\* -42-A requires; FALSE judges a pipelined frame before it (the read-ahead responder -42-A P4
+\* forbids), which is ConnCodes42AReadAheadBug, a NEGATIVE CONTROL.
+\* D11 for "42A": a pipelined frame never has an admitted request in flight (inFlight stays
+\* tied to phase "est" as given). Two pipelined frames, and §4.11's table rows (-42-A §6.2), are
+\* not modelled. P5 (a hash in `params`) and P6 (where §9's arms are driven) are §9 rows and
+\* not in this module.
+\*
+\* ══════════════════════════════════════════════════════════════════════════════════════
 \* WHAT §4.11 SAYS, verbatim (spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md §4.11)
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \*   SCOPE: "This section's coded-frame obligation applies on an established session, and to
@@ -169,6 +190,7 @@ CONSTANTS
                       \*        establishment for its size, nesting depth or framing — the
                       \*        v0.8.3.41 reading, which 0.8.4 §4.2 ends "with no byte, whatever
                       \*        the frame".
+  Text,               \* "landed" (the pin, v0.8.4) or "42A" (with -42-A DRAFT 3 §2); see header
   PipeAnswered,       \* READING, not a control. TRUE = §4.11's scope sentence ("and to
                       \*        `authenticate` and what is pipelined behind it"); FALSE = its next
                       \*        sentence ("every frame before establishment other than an
@@ -222,7 +244,15 @@ InScope411(ph, kd) ==
   /\ kd # "responseRoot"
   /\ \/ ph = "est"
      \/ ph = "preEst" /\ kd = "auth"
-     \/ ph = "preEst" /\ kd = "pipelined" /\ PipeAnswered
+     \/ ph = "preEst" /\ kd = "pipelined" /\ PipeAnswered /\ Text = "landed"
+
+\* The phase a frame is JUDGED at. -42-A: what is pipelined behind an accepted `authenticate`
+\* "is a frame on the established session". At the pin, the phase it arrives in.
+\* Only from "preEst": before the responder's first frame "no frame can be authenticated", so no
+\* `authenticate` there is accepted and nothing is behind an accepted one.
+JPhase(f) ==
+  IF Text = "42A" /\ f.kind = "pipelined" /\ f.phase = "preEst" /\ PipeAnswered THEN "est"
+  ELSE f.phase
 
 \* 0.8.4 §4.2: "A frame refused before establishment for its size (§4.10(a), (g)) or its nesting
 \* depth (§4.10(d)) ends the session with no byte, whatever the frame (0.8.3.42): both are judged
@@ -231,9 +261,9 @@ InScope411(ph, kd) ==
 \* is the framing arm: CBOR that never becomes an Envelope has no `uri` to read. §4.11: "one
 \* refused for its size or nesting depth (§4.10(a), (d), (g)) is not answered".
 Unreadable == {"oversize", "depth", "framing"}
-UnreadablePreEst(f) == f.phase = "preEst" /\ f.fails \cap Unreadable # {}
+UnreadablePreEst(f) == JPhase(f) = "preEst" /\ f.fails \cap Unreadable # {}
 
-InScope(f) == InScope411(f.phase, f.kind) /\ ~UnreadablePreEst(f)
+InScope(f) == InScope411(JPhase(f), f.kind) /\ ~UnreadablePreEst(f)
 
 WellFormed(f) ==
   /\ Cardinality(f.fails) <= MaxFails
@@ -370,6 +400,8 @@ Spec == Init /\ [][Next]_vars
 
 \* ===== Properties =====
 
+TextOK == Text \in {"landed", "42A"}
+
 TypeOK ==
   /\ frm \in Frames
   /\ pick \in Causes \cup {"none"}
@@ -459,6 +491,18 @@ PipelinedPreEstAnswered ==
 \* FINDING (ConnCodesPipeAnswered.cfg, PipeAnswered = TRUE): the second sentence.
 PreEstNonAuthNoByte ==
   (Refused(frm) /\ frm.phase = "preEst" /\ frm.kind # "auth") => (Wire(frm) # "coded")
+
+\* ───────────────────────── -42-A DRAFT 3's two §4.11 sentences ─────────────────────────
+\* The scope sentence: a frame pipelined behind an accepted `authenticate` is judged on the
+\* session, so a refusal of it is coded, WHATEVER it fails, size and depth included.
+PipelinedJudgedOnSession ==
+  (Refused(frm) /\ frm.kind = "pipelined" /\ frm.phase = "preEst") => (Wire(frm) = "coded")
+
+\* The unchanged next sentence, over the frames judged before establishment: "every frame before
+\* establishment other than an `authenticate` within those bounds ends the session with no byte".
+NoByteJudgedBeforeEst ==
+  (Refused(frm) /\ JPhase(frm) = "preEst"
+     /\ ~(frm.kind = "auth" /\ frm.fails \cap Unreadable = {})) => (Wire(frm) # "coded")
 
 \* NON-VACUITY WITNESS (ConnCodesWitness.cfg). MUST FAIL: a violation is a behaviour in which
 \* every cause in the table has been answered as a coded, in-scope refusal under its own cause,

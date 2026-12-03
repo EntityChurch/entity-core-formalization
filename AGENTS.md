@@ -45,7 +45,7 @@ belongs to exactly one; an unregistered file, a declared-but-missing file, or a 
 by two tracks fails the build. **Unless a statement names a track, it is about `core`.**
 **Vendored is not pinned** — a track's `vendored` snapshot and its `pin_file` are separate
 fields. All four are now both, and each track pins independently: core moved to `v0.8.4` (the
-release text) on 2026-12-02, which has no bearing on the three extension pins.
+live text; not yet the release text, see Status) on 2026-12-02, which has no bearing on the three extension pins.
 
 Three rules before you write or move a model file. **A bare `§N.M` means a section of your
 own track's `primary_spec`**; a cross-track reference writes the sigil first
@@ -136,8 +136,10 @@ of them have gone stale here with every gate green, each in a different way; the
 are in `docs/agents/memory/GATES-AND-DERIVED-NUMBERS.md` and the disciplines they earned
 (D15, D20) are in `docs/DISCIPLINE-CHARTER.md`.
 
-**Status:** pinned at `v0.8.4`, the release text and the live spec; `make specdrift` reports
-**no drift**. Every live core model was read against 0.8.4 before the pin moved
+**Status:** pinned at `v0.8.4`, the live spec; `make specdrift` reports **no drift**. **0.8.4 is
+not the release text:** `PROPOSAL-POST-0.8.3.42-A` amends its pre-establishment rule before the
+release is re-cut, and `ConnCodes`, `RefusalOrder` and `PreAuthBytes` carry its draft as a
+`Text = "42A"` overlay (draft rows in the matrix, like `-39-C`'s before it; no pin moves). Every live core model was read against 0.8.4 before the pin moved
 (`docs/status/SIGNOFF-0.8.3.39.md` §`0.8.4` is the per-model verdict list), and every verbatim
 quote is gated by `make quotecheck`. **Retired with their mechanisms, not retracted**, in
 `docs/archive/models/`: `once` (0.8.3.40), `Conn` and the replay half of `binding` (0.8.3.26 /
@@ -156,7 +158,7 @@ snapshot, so it moves for two independent reasons — a new subject landing, or 
 
 Phase 0 spikes, Phase 1 (TLA+ all-Core concurrency +
 Tamarin/ProVerif active-attacker) and Phase 2 (prover surface-closure) are done. The full
-**1067-run** `make matrix` is the gate: **10** concurrency/structural modules checked by all
+**1091-run** `make matrix` is the gate: **10** concurrency/structural modules checked by all
 three of TLC + Apalache + Spin, **plus `AuthoritySelect` on TLC + Apalache only** (§6.8's
 authority-selection MUST, 2026-09-16, at the pin), both provers
 running every attacker theory (**22 ProVerif / 20 Tamarin** green theories), and a control and

@@ -34,9 +34,21 @@
 \*   "text"    every byte read before the decision, pipelined bytes included -- the text.
 \*   "toAuth"  bytes up to the end of `authenticate` only: a candidate remedy, measured.
 \*
-\* D11 -- NOT IN THE MODEL. The `authenticate` is accepted. §4.2: "A refused `authenticate` — one
-\* that fails a §4.11 cause included — is answered with §4.7's coded refusal", then drained and
-\* closed; that path is RefusalOrder's. A (g) overrun is the one refusal here, and it is
+\* -42-A DRAFT 3 (protocol `dev` @ `de21f4c`, a draft overlay on the v0.8.4 text; no pin moves)
+\* rewrites (g)'s clause as "so that the bound means the same to a responder under every binding,
+\* and counting up to the end of the session's first `authenticate` frame, what follows it being
+\* judged after that `authenticate` is decided (§4.2);" and §4.2 adds "the responder decides the
+\* first `authenticate` before it acts on, or counts toward §4.10(g), any byte past it." That is
+\* Count = "toAuth": the remedy this module measured at 0.8.3.39 is now the proposed text.
+\*
+\* Accept: whether the `authenticate` is accepted (TRUE) or refused (FALSE, -42-A row P4-b: "the
+\* `authenticate`'s coded refusal, then the close; ... never a close with no byte before the
+\* refusal"). -42-A §4.2: "A refused `authenticate` within the size and nesting-depth bounds ... is
+\* answered with §4.7's coded refusal, then the responder drains and closes"; what follows it "is
+\* discarded unanswered". Decide emits the refusal; the (g) close is a pre-decision event.
+\*
+\* D11 -- NOT IN THE MODEL. Why the `authenticate` is refused (any §4.7 / §4.11 cause within the
+\* bounds, a failed proof); which code: RefusalOrder's. A (g) overrun is the one refusal here, and it is
 \* §4.2's: "A frame refused before establishment for its size (§4.10(a), (g)) or its nesting
 \* depth (§4.10(d)) ends the session with no byte, whatever the frame" -- `Read`'s close
 \* carries no byte, whatever the frame. (i), "A dialer's establishment is bounded (MUST)
@@ -47,37 +59,41 @@
 \* stops reading until it decides is the schedule in which Decide runs first.
 EXTENDS Naturals
 
-CONSTANTS X, A, P, G, Count
+CONSTANTS X, A, P, G, Count, Accept
 
 Total == X + A + P
 
-VARIABLES got, est, closed
-vars == <<got, est, closed>>
+VARIABLES got, est, closed, refused
+vars == <<got, est, closed, refused>>
 
 Counted ==
   IF Count = "toAuth" THEN (IF got < X + A THEN got ELSE X + A) ELSE got
 
-Init == got = 0 /\ est = FALSE /\ closed = FALSE
+Init == got = 0 /\ est = FALSE /\ closed = FALSE /\ refused = FALSE
 
-\* The responder reads one byte. Before establishment, past the bound, it closes with no byte.
+\* The responder reads one byte. Before the decision, past the bound, it closes with no byte.
+\* After a refusal it drains: the bytes are read and discarded, and nothing closes on (g).
 Read ==
   /\ ~closed /\ got < Total
   /\ got' = got + 1
-  /\ IF ~est /\ (IF Count = "toAuth" THEN (IF got' < X + A THEN got' ELSE X + A) ELSE got') > G
+  /\ IF ~est /\ ~refused /\ (IF Count = "toAuth" THEN (IF got' < X + A THEN got' ELSE X + A) ELSE got') > G
        THEN closed' = TRUE ELSE closed' = closed
-  /\ UNCHANGED est
+  /\ UNCHANGED <<est, refused>>
 
-\* It accepts the `authenticate` once the whole frame is read.
+\* It decides the `authenticate` once the whole frame is read: accepts it, or emits the coded
+\* refusal.
 Decide ==
-  /\ ~closed /\ ~est /\ got >= X + A
-  /\ est' = TRUE
+  /\ ~closed /\ ~est /\ ~refused /\ got >= X + A
+  /\ est' = Accept
+  /\ refused' = ~Accept
   /\ UNCHANGED <<got, closed>>
 
-Next == Read \/ Decide \/ (UNCHANGED vars /\ (closed \/ (est /\ got = Total)))
+Next == Read \/ Decide \/ (UNCHANGED vars /\ (closed \/ ((est \/ refused) /\ got = Total)))
 
 Spec == Init /\ [][Next]_vars
 
-TypeOK == got \in 0..Total /\ est \in BOOLEAN /\ closed \in BOOLEAN /\ Count \in {"text", "toAuth"}
+TypeOK == got \in 0..Total /\ est \in BOOLEAN /\ closed \in BOOLEAN /\ refused \in BOOLEAN
+          /\ Count \in {"text", "toAuth"} /\ Accept \in BOOLEAN
 
 \* An honest initiator whose binding exchange and `authenticate` fit the bound is never closed
 \* with no byte. Under "text" this is the question; the input with X + A <= G < Total answers it.
@@ -87,4 +103,5 @@ HonestFitNeverClosed == (X + A <= G) => ~closed
 \* Each MUST be violated: the session can be established; it can be closed.
 WitnessNeverEstablished == ~est
 WitnessNeverClosed == ~closed
+WitnessNeverRefused == ~refused
 ====

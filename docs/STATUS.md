@@ -2,7 +2,15 @@
 
 _Updated: 2026-12-02 · release line: 0.8.4 · modeling pin: `v0.8.4`_
 
-> **2026-12-02 — the core is pinned at `v0.8.4`, the release text, and `make specdrift` reports
+> **2026-12-02 (later) — 0.8.4 is not the release text: an amendment to its pre-establishment rule
+> is being verified before the release is re-cut, and the models carry its draft.** `ConnCodes`,
+> `RefusalOrder` and `PreAuthBytes` read the proposed text as an overlay on the pinned 0.8.4 text
+> (`Text = "42A"`, 24 matrix rows; no pin moves). On TLC, every disagreement the three models
+> found in 0.8.4 is absent under it, and every control is still caught; the Apalache and Spin twins
+> do not carry the overlay yet. The full matrix is now 1091 rows; the 1067 below are its 0.8.4
+> subset.
+>
+> **2026-12-02 — the core is pinned at `v0.8.4`, the live text, and `make specdrift` reports
 > **no drift**.** `0.8.4` is the `0.8.3.42` fold (three drafts) under the release number. Every
 > section the core models cite was read against it; two subjects changed behaviour (`conncodes`,
 > `refusal-order`: before establishment a frame refused for its size or nesting depth now ends
@@ -62,7 +70,7 @@ separately.
 
 | Track | Subject | Status |
 |---|---|---|
-| `core` | Entity Core Protocol | **modeled** — 144 model files, 760 runs, pinned at `spec-data/v0.8.4` (1 of them at `v0.8.2`) |
+| `core` | Entity Core Protocol | **modeled** — 144 model files, 784 runs, pinned at `spec-data/v0.8.4` (1 of them at `v0.8.2`) |
 | `attestation` | signed-edge substrate; four mandatory indexes; supersedes chain | **modeled** — 3 modules, 68 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-attestation-v1.3` |
 | `quorum` | K-of-N rosters; `quorum-update`/`quorum-publish`; `current_signer_set(as_of)` | **modeled** — 3 modules, 100 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-quorum-v1.2` |
 | `identity` | cert chains; rotation by handoff and by recovery; retirement | **modeled** — 3 modules, 139 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-identity-v3.10` |
@@ -718,7 +726,7 @@ normative surface 0.8.1/0.8.2 added was modeled, and `spec-data/MODELING-PIN` mo
   `entity-core-protocol`; the census has since been *measured* by `entity-core-keystone` rather
   than read, which upheld ours and corrected two things we published. Full statement, both
   corrections, and why our four-word remedy was incomplete: `docs/PROPERTIES.md` §D.1.
-- **The full matrix is 1067 runs** and `make matrix` is the gate: **green** (does every
+- **The full matrix is 1091 runs** and `make matrix` is the gate: **green** (does every
   property hold?) + **negative controls** (could it have failed?) + **witnesses** (does the
   model do anything?). Green alone answers only the first question, which is why `make
   check` now says so out loud. `make coverage` runs first and checks the coverage *claim*
@@ -761,10 +769,10 @@ normative surface 0.8.1/0.8.2 added was modeled, and `spec-data/MODELING-PIN` mo
 
 | slice | runs |
 |---|---|
-| TLC green (19 modules + Store liveness slice + `Reentry3` + `Core3` + `RevokeDeltaZero` + 15 T4 classifier rows (11 on §4.11, 4 on Store) + `TokenReplace` + `TokenReplaceRecorded` + `TokenReplaceB1Three` + `TokenReplaceB1Split` + `RevokeChain` + `RevokeChainDrop` + `TwoClocks` + `TwoClocksSenderClockSafe` + `HashGrant` + `RefusalOrder` + `RequestReach` + `RequestReachSkewed` + `CaveatDeny` + `FrameCanon` + `FrameCanonLocalSamePeer` + `BootstrapAllGrantless` + `RegisterAuthz` + `AuthoritySelectMaxScope` + `AuthoritySelectEmptyBound` + `RevokeEmptyInterval` + `PreAuthBytes` + `PreAuthBytesToAuth` + `RefusalOrder39C` + `RefusalOrder39CClassify` + `RevokeChainC2ConfigChain` + `ConnCodesNoByteReading`) | 65 |
-| TLC negative controls | 107 |
-| TLC non-vacuity witnesses | 72 |
-| TLC findings (must be violated; `tla/Makefile:TLC_FINDING`, whose header states which rows weaken nothing, which read toward the spec, and which read toward an implementation because the spec is silent, and — new 2026-09-16 — which are COMPOSITIONS of a finding constant and a control constant) | 39 |
+| TLC green (19 modules + Store liveness slice + `Reentry3` + `Core3` + `RevokeDeltaZero` + 15 T4 classifier rows (11 on §4.11, 4 on Store) + `TokenReplace` + `TokenReplaceRecorded` + `TokenReplaceB1Three` + `TokenReplaceB1Split` + `RevokeChain` + `RevokeChainDrop` + `TwoClocks` + `TwoClocksSenderClockSafe` + `HashGrant` + `RefusalOrder` + `RequestReach` + `RequestReachSkewed` + `CaveatDeny` + `FrameCanon` + `FrameCanonLocalSamePeer` + `BootstrapAllGrantless` + `RegisterAuthz` + `AuthoritySelectMaxScope` + `AuthoritySelectEmptyBound` + `RevokeEmptyInterval` + `PreAuthBytes` + `PreAuthBytesToAuth` + `RefusalOrder39C` + `RefusalOrder39CClassify` + `RevokeChainC2ConfigChain` + `ConnCodesNoByteReading` + 5 rows reading a proposed amendment to 0.8.4 (`RefusalOrder42A`, `RefusalOrder42AClassify`, `ConnCodes42A`, `PreAuthBytes42A`, `PreAuthBytes42ARefused`)) | 70 |
+| TLC negative controls | 118 |
+| TLC non-vacuity witnesses | 78 |
+| TLC findings (must be violated; `tla/Makefile:TLC_FINDING`, whose header states which rows weaken nothing, which read toward the spec, and which read toward an implementation because the spec is silent, and — new 2026-09-16 — which are COMPOSITIONS of a finding constant and a control constant) | 41 |
 | Apalache inductive (121 invariant rows × base+step) | 242 |
 | Apalache strengthening closure (`apalache-closure`) | 52 |
 | Apalache enumeration green (extension and core tracks) | 110 |
@@ -776,9 +784,9 @@ normative surface 0.8.1/0.8.2 added was modeled, and `spec-data/MODELING-PIN` mo
 | Spin negative controls | 45 |
 | ProVerif (22 green + 27 controls) | 49 |
 | Tamarin (20 green + 21 controls) | 41 |
-| **total** | **1067** |
+| **total** | **1091** |
 
-Split by proof track, derived by `make runcount` rather than stated by hand: **760 runs** on
+Split by proof track, derived by `make runcount` rather than stated by hand: **784 runs** on
 `core`, **68** on `attestation`, **100** on `quorum` and **139** on `identity`. Attestation:
 `AttestIndex` — 1 green, 3 controls, 3 witnesses; `AttestLive` — 1 green, 2 controls,
 3 witnesses, 2 findings; `AttestRevoke` — 1 green, 2 controls, 3 witnesses, 2 findings; plus

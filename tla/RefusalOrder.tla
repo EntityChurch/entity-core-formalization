@@ -85,6 +85,37 @@
 \*      ends the session whatever its other members hold."
 \* V-1 (§4.7 gains the rate step) has a direction and no text yet, so it is not in "39C".
 \*
+\* "42A" is the v0.8.4 text with PROPOSAL-POST-0.8.3.42-A DRAFT 3 §2 in place (protocol `dev` @
+\* `de21f4c`; it takes over -39-C C4-C6). Not a snapshot: no pin moves. Its sentences, verbatim:
+\*   §4.2  "A refused `authenticate` within the size and nesting-depth bounds — one that fails
+\*         another §4.11 cause included — is answered with §4.7's coded refusal, then the
+\*         responder drains and closes. What is pipelined behind an `authenticate` is judged
+\*         after it: the responder decides the first `authenticate` before it acts on, or counts
+\*         toward §4.10(g), any byte past it. If the `authenticate` is accepted, what follows is
+\*         a frame on the established session; if it is refused, what follows is discarded
+\*         unanswered, never admitted."
+\*   §4.7  order: "Before establishment the order is applied only to an `authenticate` within
+\*         the size and nesting-depth bounds; every other frame ends the session with no byte,
+\*         whichever step it would fail, step 1 included (§4.2)"
+\*   §4.7  1a: "A frame that is not an `authenticate` is not judged by this order: it ends the
+\*         session with no byte, whichever step it would fail (above)."
+\*   §4.7  emission: "Once its first frame has been sent, the responder MUST emit the coded error
+\*         EXECUTE_RESPONSE before any close it chooses on any of the above (§4.6 status
+\*         boundary): on an established session, and before establishment to an `authenticate`
+\*         within the size and nesting-depth bounds, the only frame answered there. Every other
+\*         frame before establishment, a frame pipelined behind a refused `authenticate`
+\*         included, ends the session with no byte (§4.2). Before its first frame, a refusal is
+\*         a close with no byte (§4.11)."
+\*   §4.11 "This section's coded-frame obligation applies on an established session and to an
+\*         `authenticate` within the size and nesting-depth bounds. What is pipelined behind an
+\*         `authenticate` is judged after it: on the session if it is accepted, and not at all
+\*         if it is refused (§4.2)." The next sentence is unchanged ("every frame before
+\*         establishment other than an `authenticate` within those bounds ends the session with
+\*         no byte"), and under "42A" it is transcribed: a frame that is not an `authenticate`
+\*         is answered "no" there, not "none".
+\* Under "42A" Classify is moot: the scope sentence decides before step 1a is reached. Both
+\* values are run. -39-C V-1 stays in -39-C (-42-A §3), so RenewRate is still expected violated.
+\*
 \* D11 -- NOT IN THE MODEL. Which §4.11 cause, and its code: one boolean, PreAdm, for a frame that
 \* decoded and was consumed whole (a desynchronized stream forces the close, §4.11, and is not
 \* modeled). §4.6 steps 1-3 (the session proof) after step 7: their 401 rows are not in the
@@ -95,7 +126,8 @@ EXTENDS Naturals
 
 CONSTANTS Classify,
           StructFirst,  \* NEG CONTROL when TRUE: step 4 judged before steps 2 and 3
-          Text          \* "landed" (0.8.3.39) or "39C" (with -39-C C4-C6)
+          Text          \* "landed" (the pin), "39C" (0.8.3.39 with -39-C C4-C6), or
+                        \* "42A" (the pin with -42-A DRAFT 3 §2)
 
 Phases == {"preHello", "preEst", "est"}
 \* What the frame's `uri` and `operation` say. "notText": either is not a text string.
@@ -132,7 +164,8 @@ SERVED == "served"
 \* ---------------- §4.7: the order, to a code ----------------
 \* The first failing step's code, or SILENT where the step itself ends the session with no frame.
 Order(i) ==
-  IF i.preAdm THEN "preadmission"
+  IF Text = "42A" /\ i.phase # "est" /\ (i.op # "authenticate" \/ i.bound) THEN SILENT  \* P2, P3
+  ELSE IF i.preAdm THEN "preadmission"
   ELSE IF i.op = "notText" /\ i.phase # "est" THEN SILENT
   ELSE IF i.op = "notText" THEN "400 invalid_request"    \* established: member types (§4.7 table)
   ELSE IF i.phase # "est" /\ i.op # "authenticate" /\ (Classify \/ Text = "39C") THEN SILENT  \* C6
@@ -152,11 +185,14 @@ Order(i) ==
 Answered47(i) ==
   /\ Order(i) \notin {SILENT, SERVED}
   /\ ~(Text = "39C" /\ i.phase = "preHello")                      \* C5: "Before it, ... no byte"
+  /\ Text = "42A" => /\ i.phase # "preHello"                       \* "Before its first frame"
+                     /\ \/ i.phase = "est"                           \* "on an established session"
+                        \/ i.op = "authenticate" /\ ~i.bound /\ ~i.behind
 
 \* ---------------- §4.2: answered or not, before establishment ----------------
 \* Defined only before establishment, where §4.2 speaks.
 Answered42(i) ==
-  IF i.bound /\ Text = "landed" THEN FALSE     \* "with no byte, whatever the frame" (0.8.3.42)
+  IF i.bound /\ Text \in {"landed", "42A"} THEN FALSE     \* "with no byte, whatever the frame" (0.8.3.42)
   ELSE IF i.behind THEN FALSE                  \* "discarded, never admitted"
   ELSE IF i.op # "authenticate" THEN FALSE     \* "Anything else ends the session with no byte"
   ELSE Order(i) # SERVED                       \* "A refused `authenticate` ... is answered"
@@ -166,16 +202,17 @@ Answered42(i) ==
 Answered411(i) ==
   IF i.phase = "preHello" THEN "no"                                  \* "a close with no byte"
   ELSE IF i.phase = "est" THEN "yes"
-  ELSE IF i.bound /\ Text = "landed" THEN "no"                      \* "is not answered" (0.8.3.42)
-  ELSE IF i.behind THEN (IF Text = "39C" THEN "no" ELSE "yes")     \* C4: "discarded unanswered"
+  ELSE IF i.bound /\ Text \in {"landed", "42A"} THEN "no"           \* "is not answered" (0.8.3.42)
+  ELSE IF i.behind THEN (IF Text \in {"39C", "42A"} THEN "no" ELSE "yes") \* C4; -42-A "not at all"
   ELSE IF i.op = "authenticate" THEN "yes"
+  ELSE IF Text = "42A" THEN "no"                                     \* "every frame ... other than"
   ELSE "none"
 
 \* ---------------- §4.10 (h): the renew past the rate bound ----------------
 Answer410h(i) == "429 rate_limited"
 
 \* ---------------- the properties ----------------
-TypeOK == inp \in Inputs /\ WellFormed(inp) /\ Text \in {"landed", "39C"}
+TypeOK == inp \in Inputs /\ WellFormed(inp) /\ Text \in {"landed", "39C", "42A"}
 
 \* A. §4.7 and §4.2 agree, before establishment, on a frame NOT pipelined behind a refusal.
 OrderAgreesWithPreAuth ==
@@ -210,6 +247,16 @@ PreAdmAgreesWithOrderUnlessDiscarded ==
 \* F. §4.11's "a refusal there is a close with no byte", before the responder's first frame, read
 \* against §4.7's emission sentence for every refusal, not only a pre-admission one.
 NoByteBeforeHello == inp.phase = "preHello" => ~Answered47(inp)
+
+\* H. -42-A's claim, stated whole: before establishment §4.7's emission sentence, §4.2 and §4.11
+\* give every REFUSED input ONE answer -- answered, or no byte -- whatever it fails, pre-admission
+\* or not. (An input the order serves is not a refusal; §4.11's "yes" there is scope, not answer.)
+\* Under "42A" §4.11 speaks on every such input, so no "none" escapes the comparison.
+OneAnswerBeforeEstablishment ==
+  (inp.phase # "est" /\ Order(inp) # SERVED) =>
+    /\ Answered411(inp) # "none"
+    /\ Answered47(inp) = (Answered411(inp) = "yes")
+    /\ inp.phase = "preEst" => Answered47(inp) = Answered42(inp)
 
 \* D. §4.7's own derived sentence: steps 2 and 3 win over step 4, whatever the members hold.
 StillThe501And409 ==

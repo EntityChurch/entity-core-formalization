@@ -90,6 +90,7 @@ CONNCODES == INSTANCE ConnCodes WITH
   RequestOnBoundary  <- FALSE,
   CloseInFlight      <- FALSE,
   BoundsAnswered     <- FALSE,   \* 0.8.4: the conformant pre-establishment carve-out
+  Text               <- "landed",  \* the pin's text, not the -42-A overlay
   PipeAnswered       <- TRUE,    \* §4.11's scope-sentence reading, as in tla/ConnCodes.cfg
   MaxFails           <- 2,
   frm                <- MapCCFrame(conn[RefPeer]),

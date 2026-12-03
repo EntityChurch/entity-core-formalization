@@ -119,6 +119,12 @@ TLC_WITNESS := \
   "PreAuthBytes|PreAuthBytesPipelinedWitness|Invariant WitnessNeverEstablished is violated" \
   "PreAuthBytes|PreAuthBytesOverWitness|Invariant WitnessNeverClosed is violated" \
   "PreAuthBytes|PreAuthBytesToAuthOverWitness|Invariant WitnessNeverClosed is violated" \
+  "RefusalOrder|RefusalOrder42APipeWitness|Invariant WitnessNoPipelinedPreAdm is violated" \
+  "RefusalOrder|RefusalOrder42ABoundWitness|Invariant WitnessNoBoundPreEst is violated" \
+  "ConnCodes|ConnCodes42AWitness|Invariant WitnessAllCausesEmitted is violated" \
+  "PreAuthBytes|PreAuthBytes42AWitness|Invariant WitnessNeverEstablished is violated" \
+  "PreAuthBytes|PreAuthBytes42ARefusedWitness|Invariant WitnessNeverRefused is violated" \
+  "PreAuthBytes|PreAuthBytes42AOverWitness|Invariant WitnessNeverClosed is violated" \
   "CaveatDeny|CaveatDenyTtlWitness|Invariant WitnessTtlAccepted is violated" \
   "CaveatDeny|CaveatDenyDepthWitness|Invariant WitnessDepthAccepted is violated" \
   "FrameCanon|FrameCanonChainWitness|Invariant WitnessForeignBareStarChain is violated" \
@@ -221,6 +227,7 @@ TLC_NEG := \
   "TwoClocks|TwoClocksSenderClockBug|Invariant SenderRefusesOnlyOnBytes is violated" \
   "RefusalOrder|RefusalOrderStructFirstBug|Invariant StillThe501And409 is violated" \
   "RefusalOrder|RefusalOrder39CStructFirstBug|Invariant StillThe501And409 is violated" \
+  "RefusalOrder|RefusalOrder42AStructFirstBug|Invariant StillThe501And409 is violated" \
   "RequestReach|RequestReachNoAudienceBug|Invariant OnlyAtAudience is violated" \
   "RequestReach|RequestReachNoStructureBug|Invariant UnprotectedNeedsDeadline is violated" \
   "CaveatDeny|CaveatDenyNoTtlBug|Invariant TtlWindow is violated" \
@@ -310,6 +317,16 @@ TLC_NEG := \
   "ConnCodes|ConnCodesRequestOnBoundaryBug|Invariant RequestCarriage is violated" \
   "ConnCodes|ConnCodesCloseInFlightBug|Invariant NoCloseWithAdmittedInFlight is violated" \
   "ConnCodes|ConnCodesBoundsAnsweredBug|Invariant OutOfScopeIsNoByte is violated" \
+  "ConnCodes|ConnCodes42ADropBug|Invariant NoSilentDrop is violated" \
+  "ConnCodes|ConnCodes42ABareCloseBug|Invariant NoBareCloseOnly is violated" \
+  "ConnCodes|ConnCodes42AEcfBug|Invariant FramingIsNotEcf is violated" \
+  "ConnCodes|ConnCodes42ACodedBeforeFirstBug|Invariant OutOfScopeIsNoByte is violated" \
+  "ConnCodes|ConnCodes42AMapOrderBug|Invariant CauseMajorOrder is violated" \
+  "ConnCodes|ConnCodes42AResponseRootAnsweredBug|Invariant ResponseRootIsDiscarded is violated" \
+  "ConnCodes|ConnCodes42ARequestOnBoundaryBug|Invariant RequestCarriage is violated" \
+  "ConnCodes|ConnCodes42ACloseInFlightBug|Invariant NoCloseWithAdmittedInFlight is violated" \
+  "ConnCodes|ConnCodes42ABoundsAnsweredBug|Invariant OutOfScopeIsNoByte is violated" \
+  "ConnCodes|ConnCodes42AReadAheadBug|Invariant PipelinedJudgedOnSession is violated" \
   "Bootstrap|BootstrapEarlyIndexBug|Invariant BootAllOrNothing is violated" \
   "Bootstrap|BootstrapGateBug|Invariant NoRegistrationBeforeBootstrap is violated" \
   "Bootstrap|BootstrapConnectBug|Invariant ConnectPreAuthorized is violated" \
@@ -419,6 +436,8 @@ TLC_FINDING := \
   "ConnCodes|ConnCodesPipeAnswered|Invariant PreEstNonAuthNoByte is violated" \
   "ConnCodes|ConnCodesPipeNoByte|Invariant PipelinedPreEstAnswered is violated" \
   "PreAuthBytes|PreAuthBytesPipelined|Invariant HonestFitNeverClosed is violated" \
+  "RefusalOrder|RefusalOrder42ARenewRate|Invariant RenewRateAgreesWithOrder is violated" \
+  "PreAuthBytes|PreAuthBytesRefusedPin|Invariant HonestFitNeverClosed is violated" \
   "CaveatDeny|CaveatDenyTtlAsLifetime|Invariant TtlAsLifetime is violated" \
   "RevokeChain|RevokeChainConfigRoot|Invariant RevokedNeverHonored is violated" \
   "RevokeChain|RevokeChainC2AsProposed|Invariant P12AsProposed is violated" \
@@ -499,6 +518,11 @@ TLC_GREEN_PAIRS := \
   "RefusalOrder|RefusalOrder39C" \
   "RefusalOrder|RefusalOrder39CClassify" \
   "PreAuthBytes|PreAuthBytesToAuth" \
+  "RefusalOrder|RefusalOrder42A" \
+  "RefusalOrder|RefusalOrder42AClassify" \
+  "ConnCodes|ConnCodes42A" \
+  "PreAuthBytes|PreAuthBytes42A" \
+  "PreAuthBytes|PreAuthBytes42ARefused" \
   "TwoClocks|TwoClocksSenderClockSafe" \
   "RequestReach|RequestReachSkewed" \
   "FrameCanon|FrameCanonLocalSamePeer" \
