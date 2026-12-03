@@ -79,11 +79,70 @@
  *   -DCLOSEINFLIGHT    close with an admitted request in flight -> NoCloseWithAdmittedInFlight
  *   -DBOUNDSANSWERED   coded answer before establishment to a frame failing size, depth or
  *                      framing (the v0.8.3.41 reading)      -> OutOfScopeIsNoByte
- *   -DPIPENOBYTE       a READING, not a defect: all assertions hold.
+ *   -DPIPENOBYTE       a READING, not a defect: all assertions hold. Landed text only: it
+ *                      is an #error together with -DTEXT42A, where there is no such reading.
+ *   -DTEXT42A          the -42-A overlay (below): all assertions hold, two more asserted.
+ *   -DTEXT42A -D<any of the defects above>  the same control on the -42-A text.
+ *   -DTEXT42A -DREADAHEAD  a pipelined frame judged before its `authenticate` is decided
+ *                      (the responder -42-A P4 forbids) -> PipelinedJudgedOnSession
  *
  * Build / run (from spin/, image entity-spin):
  *   safety: make verify MODEL=conncodes [DEFS=-DMAPORDER]   (expect errors: 0 / assertion)
+ *
+ * ══════════════════════════════════════════════════════════════════════════════════════
+ * -DTEXT42A: PROPOSAL-POST-0.8.3.42-A ON THE v0.8.4 TEXT — a draft overlay, no pin moves
+ * ══════════════════════════════════════════════════════════════════════════════════════
+ * The second-engine twin of tla/ConnCodes.tla's `Text = "42A"` overlay, which was written
+ * against DRAFT 3. Read here against DRAFT 5 (protocol `dev` @ `9feea9a`). The OBLIGATIONS ARE
+ * DRAFT 3's, UNCHANGED: DRAFTs 4 and 5 move no answer this file encodes — DRAFT 4 states the
+ * rule once, in §4.2, and §4.11 now refers to it; DRAFT 5 adds what §4.10(g) counts, the
+ * holding bound and the drain, none of which is an input here.
+ * DRAFT 5 §2, §4.2's first bullet, replaced whole, verbatim:
+ *   "- **Before establishment the responder answers one frame: the session's first
+ *   `authenticate`, if it arrives after the responder's first frame and within the size and
+ *   nesting-depth bounds (0.8.3.26).** A frame is an `authenticate` when its `uri` and
+ *   `operation` say so; a frame whose `uri` or `operation` cannot be read, or is not text, is
+ *   not one. **Every other frame before establishment ends the session with no byte:** no
+ *   `CLOSE` and no frame is sent, and the transport ends (0.8.3.42). Among them: a frame past
+ *   the size bound (§4.10(a), (g)) or the nesting-depth bound (§4.10(d)), whatever the frame,
+ *   since both are judged before its `uri` and `operation` can be read; a frame whose root is
+ *   an EXECUTE_RESPONSE; any frame received before the responder's first frame; and a frame
+ *   that is not an `authenticate`, whatever cause of §4.7 or §4.11 it would also fail. The
+ *   `authenticate` the responder refuses — for any §4.7 or §4.11 cause — is answered with
+ *   §4.7's coded refusal, then the responder drains and closes; the drain discards what it
+ *   reads and holds none of it, so §4.10(g) does not end it: it ends at the initiator's
+ *   `CLOSE`, at the transport's end, or at the drain deadline (§4.0). **What is pipelined
+ *   behind the `authenticate` is judged after it:** the responder decides the `authenticate`
+ *   before it acts on any byte past it, and until then holds no input past the transport
+ *   message that carries the `authenticate`'s last byte, which it reads whole, as its binding
+ *   requires. If it is accepted, what follows is a frame on the established session, answered
+ *   as any frame there is, a size or depth refusal included (§4.11); if it is refused, what
+ *   follows is discarded unanswered, never admitted."
+ * DRAFT 5 §2, §4.11's scope sentences, replaced with, verbatim:
+ *   "This section's coded-frame obligation applies on an established session, and before
+ *   establishment to the frame §4.2 answers; §4.2 governs every other frame before
+ *   establishment."
+ * ENCODED: `jph`, the phase a frame is JUDGED at. A `pipelined` frame (behind an ACCEPTED
+ * `authenticate`) arriving before establishment is judged on the session — "answered as any
+ * frame there is, a size or depth refusal included" — so `unread` and the scope are read at
+ * `jph`; the before-the-first-frame and response-root arms read the arrival phase. There is no
+ * pre-establishment pipelined arm any more. Two assertions are added, each one §4.11 sentence of
+ * the TLA+ model: PipelinedJudgedOnSession and NoByteJudgedBeforeEst (and the TLA+ green's
+ * PipelinedPreEstAnswered, which holds under the overlay). Without -DTEXT42A this file is the
+ * landed encoding exactly; every line the overlay adds is inside #ifdef TEXT42A.
+ * NOT ENCODED, as in the TLA+ model: an admitted request in flight on a pipelined frame; two
+ * pipelined frames; a frame behind a REFUSED `authenticate`; what §4.10(g) counts; the holding
+ * bound; the drain. No witness: this file has none for the landed text either (TLC's is
+ * ConnCodes42AWitness); -DTEXT42A -DREADAHEAD failing on PipelinedJudgedOnSession is what shows
+ * that assertion's premise — a refused pipelined frame before establishment — is reached.
  */
+
+#if defined(TEXT42A) && defined(PIPENOBYTE)
+#error "-DPIPENOBYTE is a reading of the landed text; under -DTEXT42A use -DREADAHEAD"
+#endif
+#if defined(READAHEAD) && !defined(TEXT42A)
+#error "-DREADAHEAD is a control on the -42-A text; it needs -DTEXT42A"
+#endif
 
 /* receiver phases: before the responder's first frame (§4.1), before establishment, established */
 #define P_FIRST   0
@@ -157,6 +216,9 @@ active proctype responder()
 {
   bool wf, refused, unread, sent411, insc, outsc, rroot, counted, coded, framed, bnd, aftr, keep, req;
   byte first, pick, wire, rc, tc, want;
+#ifdef TEXT42A
+  byte jph;              /* the phase the frame is JUDGED at (-42-A) */
+#endif
   short rs, ts;
 
   do
@@ -201,12 +263,27 @@ active proctype responder()
        :: !wf -> skip
        :: else ->
          refused = (c1 != X_NONE || c2 != X_NONE);
+#ifdef TEXT42A
+         /* -42-A: "What is pipelined behind the `authenticate` is judged after it" — if accepted,
+          * "a frame on the established session, answered as any frame there is, a size or depth
+          * refusal included". `pipelined` is behind an ACCEPTED one only. */
+#ifdef READAHEAD
+         jph = ph;                             /* DEFECT: judged before the decision */
+#else
+         jph = ((ph == P_PREEST && kd == K_PIPE) -> P_EST : ph);
+#endif
+         /* §4.2: "a frame past the size bound … or the nesting-depth bound …, whatever the frame" */
+         unread = (jph == P_PREEST && (has(X_SIZE) || has(X_FRAMING) || has(X_DEPTH)));
+         /* §4.11: "on an established session, and before establishment to the frame §4.2 answers" */
+         sent411 = (jph == P_EST || (jph == P_PREEST && kd == K_AUTH));
+#else
          /* 0.8.4 §4.2: "with no byte, whatever the frame" */
          unread = (ph == P_PREEST && (has(X_SIZE) || has(X_FRAMING) || has(X_DEPTH)));
 #ifdef PIPENOBYTE
          sent411 = (ph == P_EST || (ph == P_PREEST && kd == K_AUTH));
 #else
          sent411 = (ph == P_EST || (ph == P_PREEST && (kd == K_AUTH || kd == K_PIPE)));
+#endif
 #endif
          insc = (refused && kd != K_RESP && sent411 && !unread);
          outsc = (refused && !insc);
@@ -301,6 +378,19 @@ active proctype responder()
          assert(!(aftr && !req));
          /* NoCloseWithAdmittedInFlight */
          assert(!(keep && cl));
+#ifdef TEXT42A
+         /* -42-A, LAST so every control above still trips its own property first.
+          * PipelinedJudgedOnSession: a refused frame pipelined behind an accepted `authenticate`
+          * is answered coded, WHATEVER it fails, size and depth included. */
+         assert(!(refused && kd == K_PIPE && ph == P_PREEST && (wire != W_CODED)));
+         /* PipelinedPreEstAnswered (asserted by the TLA+ 42A green; implied by the one above) */
+         assert(!(refused && kd == K_PIPE && ph == P_PREEST && !unread && (wire != W_CODED)));
+         /* NoByteJudgedBeforeEst, over the frames judged before establishment — DRAFT 5 §4.2:
+          * "Every other frame before establishment ends the session with no byte". */
+         assert(!(refused && jph == P_PREEST
+                  && !(kd == K_AUTH && !(has(X_SIZE) || has(X_FRAMING) || has(X_DEPTH)))
+                  && (wire == W_CODED)));
+#endif
        fi;
        /* reset, so iterations do not multiply the state space */
        ph = 0; kd = 0; c1 = 0; c2 = 0; wh = false; inf = false; cl = false;
@@ -308,6 +398,9 @@ active proctype responder()
        counted = false; coded = false; framed = false; bnd = false; aftr = false;
        keep = false; req = false; first = 0; pick = 0; wire = 0; rc = 0; tc = 0; want = 0;
        rs = 0; ts = 0;
+#ifdef TEXT42A
+       jph = 0;
+#endif
      }
   od;
 }

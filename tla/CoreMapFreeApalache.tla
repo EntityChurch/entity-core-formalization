@@ -151,6 +151,7 @@ CONNCODES == INSTANCE ConnCodesApalache WITH
   CloseInFlight      <- FALSE,
   BoundsAnswered     <- FALSE,   \* 0.8.4: the conformant pre-establishment carve-out
   PipeAnswered       <- TRUE,    \* §4.11's scope-sentence reading, as in tla/ConnCodes.cfg
+  Text               <- "landed",  \* the pinned v0.8.4 text, as in tla/CoreMapFree.tla (no -42-A overlay)
   \* REWRITE (2): the TLC twin substitutes `frm <- MapCCFrame(conn[RefPeer])`. The port has
   \* no `frm`; it has the frame's five fields as variables, so each is the same field of the
   \* same RefMap record. `seen <- MapCCSeen` has no counterpart (the port has no `seen`).

@@ -125,6 +125,8 @@ TLC_WITNESS := \
   "PreAuthBytes|PreAuthBytes42AWitness|Invariant WitnessNeverEstablished is violated" \
   "PreAuthBytes|PreAuthBytes42ARefusedWitness|Invariant WitnessNeverRefused is violated" \
   "PreAuthBytes|PreAuthBytes42AOverWitness|Invariant WitnessNeverClosed is violated" \
+  "PreAuthBytes|PreAuthBytes42AOneMsgWitness|Invariant WitnessNeverEstablished is violated" \
+  "PreAuthBytes|PreAuthBytes42AP4cWitness|Invariant WitnessNeverClosed is violated" \
   "CaveatDeny|CaveatDenyTtlWitness|Invariant WitnessTtlAccepted is violated" \
   "CaveatDeny|CaveatDenyDepthWitness|Invariant WitnessDepthAccepted is violated" \
   "FrameCanon|FrameCanonChainWitness|Invariant WitnessForeignBareStarChain is violated" \
@@ -327,6 +329,10 @@ TLC_NEG := \
   "ConnCodes|ConnCodes42ACloseInFlightBug|Invariant NoCloseWithAdmittedInFlight is violated" \
   "ConnCodes|ConnCodes42ABoundsAnsweredBug|Invariant OutOfScopeIsNoByte is violated" \
   "ConnCodes|ConnCodes42AReadAheadBug|Invariant PipelinedJudgedOnSession is violated" \
+  "PreAuthBytes|PreAuthBytes42AToAuthBug|Invariant MsgOverNeverAnswered is violated" \
+  "PreAuthBytes|PreAuthBytes42ACountsLaterBug|Invariant HonestFitNeverClosed is violated" \
+  "PreAuthBytes|PreAuthBytes42AHoldBug|Invariant UncountedBounded is violated" \
+  "PreAuthBytes|PreAuthBytes42ADrainAtGBug|Invariant RefusalNeverLost is violated" \
   "Bootstrap|BootstrapEarlyIndexBug|Invariant BootAllOrNothing is violated" \
   "Bootstrap|BootstrapGateBug|Invariant NoRegistrationBeforeBootstrap is violated" \
   "Bootstrap|BootstrapConnectBug|Invariant ConnectPreAuthorized is violated" \
@@ -523,6 +529,8 @@ TLC_GREEN_PAIRS := \
   "ConnCodes|ConnCodes42A" \
   "PreAuthBytes|PreAuthBytes42A" \
   "PreAuthBytes|PreAuthBytes42ARefused" \
+  "PreAuthBytes|PreAuthBytes42AOneMsg" \
+  "PreAuthBytes|PreAuthBytes42AP4c" \
   "TwoClocks|TwoClocksSenderClockSafe" \
   "RequestReach|RequestReachSkewed" \
   "FrameCanon|FrameCanonLocalSamePeer" \
@@ -720,6 +728,10 @@ tlc-finding:
 APALACHE_GREEN := \
   "PreAuthBytesApalache ConstInitToAuth HonestFitNeverClosed IndInit" \
   "PreAuthBytesApalache ConstInitTextFits HonestFitNeverClosed IndInit" \
+  "PreAuthBytesApalache ConstInitToMsg HonestFitNeverClosed IndInit5" \
+  "PreAuthBytesApalache ConstInitToMsg MsgOverNeverAnswered IndInit5" \
+  "PreAuthBytesApalache ConstInitToMsg UncountedBounded IndInit5" \
+  "PreAuthBytesApalache ConstInitToMsg RefusalNeverLost IndInit5" \
   "RevokeChainApalache ConstInitOK IndInit IndInit" \
   "RevokeChainApalache ConstInitOK UnrollDeep IndInit" \
   "RevokeChainApalache ConstInitOK LadderIsFixedPoint IndInit" \
@@ -800,6 +812,10 @@ APALACHE_GREEN := \
   "ConnCodesApalache ConstInitOK RequestCarriage IndInit" \
   "ConnCodesApalache ConstInitOK NoCloseWithAdmittedInFlight IndInit" \
   "ConnCodesApalache ConstInitNoByteReading Inv IndInit" \
+  "ConnCodesApalache ConstInit42A Inv42A IndInit42A" \
+  "ConnCodesApalache ConstInit42A PipelinedJudgedOnSession IndInit42A" \
+  "ConnCodesApalache ConstInit42A NoByteJudgedBeforeEst IndInit42A" \
+  "ConnCodesApalache ConstInit42A PipelinedPreEstAnswered IndInit42A" \
   "BootstrapApalache ConstInitOK InvAllOrNothing IndInitAllOrNothing" \
   "BootstrapApalache ConstInitOK InvRegGate IndInitRegGate" \
   "BootstrapApalache ConstInitOK InvConnect IndInitConnect" \
@@ -873,6 +889,7 @@ APALACHE_GREEN := \
 APALACHE_CLOSURE := \
   "PreAuthBytesApalache ConstInitToAuth IndInit" \
   "PreAuthBytesApalache ConstInitTextFits IndInit" \
+  "PreAuthBytesApalache ConstInitToMsg IndInit5" \
   "RevokeChainApalache ConstInitOK IndInit" \
   "RevokeChainApalache ConstInitDrop IndInit" \
   "RevokeChainApalache ConstInitC2ConfigChain IndInitC2" \
@@ -907,6 +924,7 @@ APALACHE_CLOSURE := \
   "CoreApalache ConstInitOK3 IndInitComposed" \
   "ConnCodesApalache ConstInitOK IndInit" \
   "ConnCodesApalache ConstInitNoByteReading IndInit" \
+  "ConnCodesApalache ConstInit42A IndInit42A" \
   "BootstrapApalache ConstInitOK IndInitAllOrNothing" \
   "BootstrapApalache ConstInitOK IndInitRegGate" \
   "BootstrapApalache ConstInitOK IndInitConnect" \
@@ -1009,6 +1027,25 @@ APALACHE_ENUM_GREEN := \
   "RefusalOrderApalache ConstInitLiteral TypeOK" \
   "RefusalOrderApalache ConstInitBugStructFirst TypeOK" \
   "RefusalOrderApalache ConstInit39CBugStructFirst TypeOK" \
+  "RefusalOrderApalache ConstInit42A TypeOK" \
+  "RefusalOrderApalache ConstInit42A OrderAgreesWithPreAuth" \
+  "RefusalOrderApalache ConstInit42A PreAdmAgreesWithPreAuth" \
+  "RefusalOrderApalache ConstInit42A PreAdmAgreesWithOrder" \
+  "RefusalOrderApalache ConstInit42A PreAdmAgreesWithOrderAfterHello" \
+  "RefusalOrderApalache ConstInit42A NoByteBeforeHello" \
+  "RefusalOrderApalache ConstInit42A OneAnswerBeforeEstablishment" \
+  "RefusalOrderApalache ConstInit42A StillThe501And409" \
+  "RefusalOrderApalache ConstInit42A SingleDimensionGetsItsRow" \
+  "RefusalOrderApalache ConstInit42AClassify TypeOK" \
+  "RefusalOrderApalache ConstInit42AClassify OrderAgreesWithPreAuth" \
+  "RefusalOrderApalache ConstInit42AClassify PreAdmAgreesWithPreAuth" \
+  "RefusalOrderApalache ConstInit42AClassify PreAdmAgreesWithOrder" \
+  "RefusalOrderApalache ConstInit42AClassify PreAdmAgreesWithOrderAfterHello" \
+  "RefusalOrderApalache ConstInit42AClassify NoByteBeforeHello" \
+  "RefusalOrderApalache ConstInit42AClassify OneAnswerBeforeEstablishment" \
+  "RefusalOrderApalache ConstInit42AClassify StillThe501And409" \
+  "RefusalOrderApalache ConstInit42AClassify SingleDimensionGetsItsRow" \
+  "RefusalOrderApalache ConstInit42ABugStructFirst TypeOK" \
   "CaveatDenyApalache ConstInitOK TypeOK" \
   "CaveatDenyApalache ConstInitOK NoEscapeByUnknownKey" \
   "CaveatDenyApalache ConstInitOK UnknownKeyDenies" \
@@ -1117,6 +1154,10 @@ APALACHE_ENUM_NEG := \
   "RefusalOrderApalache ConstInitOK WitnessNoBoundPreEst" \
   "RefusalOrderApalache ConstInit39C WitnessNoPipelinedPreAdm" \
   "RefusalOrderApalache ConstInit39CClassify WitnessNo501" \
+  "RefusalOrderApalache ConstInit42ABugStructFirst StillThe501And409" \
+  "RefusalOrderApalache ConstInit42A WitnessNoPipelinedPreAdm" \
+  "RefusalOrderApalache ConstInit42A WitnessNoBoundPreEst" \
+  "RefusalOrderApalache ConstInit42AClassify WitnessNo501" \
   "CaveatDenyApalache ConstInitBugNoTtl TtlWindow" \
   "CaveatDenyApalache ConstInitOK WitnessTtlAccepted" \
   "CaveatDenyApalache ConstInitOK WitnessDepthAccepted" \
@@ -1209,6 +1250,7 @@ APALACHE_ENUM_FINDING := \
   "RefusalOrderApalache ConstInitOK RenewRateAgreesWithOrder" \
   "RefusalOrderApalache ConstInit39C RenewRateAgreesWithOrder" \
   "RefusalOrderApalache ConstInit39C PreAdmAgreesWithOrder" \
+  "RefusalOrderApalache ConstInit42A RenewRateAgreesWithOrder" \
   "CaveatDenyApalache ConstInitFinding TtlAsLifetime" \
   "AttestLiveApalache ConstInitFinding SpecHeadFindsLiveHead" \
   "AttestRevokeApalache ConstInitFinding SelfRevReadingsAgree" \
@@ -1392,6 +1434,13 @@ APALACHE_NEG := \
   "PreAuthBytesApalache ConstInitToAuthOverWitness WitnessNeverClosed Init 3" \
   "PreAuthBytesApalache ConstInitToAuth WitnessNeverEstablished Init 4" \
   "PreAuthBytesApalache ConstInitTextFits WitnessNeverEstablished Init 4" \
+  "PreAuthBytesApalache ConstInitToMsg WitnessNeverEstablished Init 4" \
+  "PreAuthBytesApalache ConstInitToMsg WitnessNeverRefused Init 4" \
+  "PreAuthBytesApalache ConstInitToMsgP4c WitnessNeverClosed Init 4" \
+  "PreAuthBytesApalache ConstInitBugToAuthP4c MsgOverNeverAnswered Init 4" \
+  "PreAuthBytesApalache ConstInitBugCountsLater HonestFitNeverClosed Init 4" \
+  "PreAuthBytesApalache ConstInitBugNoHold UncountedBounded Init 4" \
+  "PreAuthBytesApalache ConstInitBugDrainAtG RefusalNeverLost Init 4" \
   "RevokeChainApalache ConstInitBugRootOnly RevokedNeverHonored Init 3" \
   "RevokeChainApalache ConstInitBugLeafOnly RevokedNeverHonored Init 3" \
   "RevokeChainApalache ConstInitBugLeafRoot RevokedNeverHonored Init 3" \
@@ -1462,6 +1511,18 @@ APALACHE_NEG := \
   "ConnCodesApalache ConstInitBugRequest RequestCarriage Init 1" \
   "ConnCodesApalache ConstInitBugCloseInFlight NoCloseWithAdmittedInFlight Init 1" \
   "ConnCodesApalache ConstInitBugBoundsAnswered OutOfScopeIsNoByte Init 1" \
+  "ConnCodesApalache ConstInit42ABugDrop      NoSilentDrop       Init 3" \
+  "ConnCodesApalache ConstInit42ABugBareClose NoBareCloseOnly    Init 3" \
+  "ConnCodesApalache ConstInit42ABugEcf       FramingIsNotEcf    Init 3" \
+  "ConnCodesApalache ConstInit42ABugCodedBeforeFirst OutOfScopeIsNoByte Init 1" \
+  "ConnCodesApalache ConstInit42ABugMapOrder CauseMajorOrder Init 1" \
+  "ConnCodesApalache ConstInit42ABugResponseRoot ResponseRootIsDiscarded Init 1" \
+  "ConnCodesApalache ConstInit42ABugRequest RequestCarriage Init 1" \
+  "ConnCodesApalache ConstInit42ABugCloseInFlight NoCloseWithAdmittedInFlight Init 1" \
+  "ConnCodesApalache ConstInit42ABugBoundsAnswered OutOfScopeIsNoByte Init 1" \
+  "ConnCodesApalache ConstInit42ABugReadAhead PipelinedJudgedOnSession Init 1" \
+  "ConnCodesApalache ConstInit42A Witness42ANoPipelined413 Init 0" \
+  "ConnCodesApalache ConstInit42A Witness42ANoPipelinedDepth400 Init 0" \
   "BootstrapApalache ConstInitBugEarlyIndex BootAllOrNothing             Init 6" \
   "BootstrapApalache ConstInitBugGate       NoRegistrationBeforeBootstrap Init 6" \
   "BootstrapApalache ConstInitBugConnect    ConnectPreAuthorized          Init 6" \

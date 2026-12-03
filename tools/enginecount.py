@@ -76,7 +76,7 @@ GREEN_TABLES = [
     # counts greens is the input-set failure D15 is about, one artifact over.
     ("tla/Makefile", ["TLC_GREEN", "TLC_GREEN_PAIRS"], "TLC"),
     ("tla/Makefile", ["APALACHE_GREEN", "APALACHE_ENUM_GREEN"], "Apalache"),
-    ("spin/Makefile", ["SPIN_GREEN", "SPIN_GREEN_SAFETY", "SPIN_GREEN_N3"], "Spin"),
+    ("spin/Makefile", ["SPIN_GREEN", "SPIN_GREEN_SAFETY", "SPIN_GREEN_SAFETY_DEFS", "SPIN_GREEN_N3"], "Spin"),
     ("tamarin/Makefile", ["PV_EXPECT"], "ProVerif"),
     ("tamarin/Makefile", ["TM_EXPECT"], "Tamarin"),
 ]

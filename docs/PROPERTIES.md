@@ -488,7 +488,7 @@ Reproduce: `make -C tamarin green`; `make -C tamarin neg` runs every bug control
      stopped matching.
 
      *The full grader inventory, so the class is closed rather than sampled* (docs/DISCIPLINE-CHARTER.md D14 —
-     the finding is what made that discipline necessary). Seventeen targets decide the 1091 runs.
+     the finding is what made that discipline necessary). Seventeen targets decide the 1171 runs.
 
      **This table carries no run counts, deliberately — corrected 2026-09-07.** It used to,
      and they were stale: `tlc-neg` sat at 40 against a real 45, `tlc-green` at 15 against 24,

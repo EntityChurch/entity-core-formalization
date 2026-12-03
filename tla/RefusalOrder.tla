@@ -85,34 +85,44 @@
 \*      ends the session whatever its other members hold."
 \* V-1 (§4.7 gains the rate step) has a direction and no text yet, so it is not in "39C".
 \*
-\* "42A" is the v0.8.4 text with PROPOSAL-POST-0.8.3.42-A DRAFT 3 §2 in place (protocol `dev` @
-\* `de21f4c`; it takes over -39-C C4-C6). Not a snapshot: no pin moves. Its sentences, verbatim:
-\*   §4.2  "A refused `authenticate` within the size and nesting-depth bounds — one that fails
-\*         another §4.11 cause included — is answered with §4.7's coded refusal, then the
-\*         responder drains and closes. What is pipelined behind an `authenticate` is judged
-\*         after it: the responder decides the first `authenticate` before it acts on, or counts
-\*         toward §4.10(g), any byte past it. If the `authenticate` is accepted, what follows is
-\*         a frame on the established session; if it is refused, what follows is discarded
-\*         unanswered, never admitted."
-\*   §4.7  order: "Before establishment the order is applied only to an `authenticate` within
-\*         the size and nesting-depth bounds; every other frame ends the session with no byte,
-\*         whichever step it would fail, step 1 included (§4.2)"
-\*   §4.7  1a: "A frame that is not an `authenticate` is not judged by this order: it ends the
-\*         session with no byte, whichever step it would fail (above)."
-\*   §4.7  emission: "Once its first frame has been sent, the responder MUST emit the coded error
-\*         EXECUTE_RESPONSE before any close it chooses on any of the above (§4.6 status
-\*         boundary): on an established session, and before establishment to an `authenticate`
-\*         within the size and nesting-depth bounds, the only frame answered there. Every other
-\*         frame before establishment, a frame pipelined behind a refused `authenticate`
-\*         included, ends the session with no byte (§4.2). Before its first frame, a refusal is
-\*         a close with no byte (§4.11)."
-\*   §4.11 "This section's coded-frame obligation applies on an established session and to an
-\*         `authenticate` within the size and nesting-depth bounds. What is pipelined behind an
-\*         `authenticate` is judged after it: on the session if it is accepted, and not at all
-\*         if it is refused (§4.2)." The next sentence is unchanged ("every frame before
-\*         establishment other than an `authenticate` within those bounds ends the session with
-\*         no byte"), and under "42A" it is transcribed: a frame that is not an `authenticate`
-\*         is answered "no" there, not "none".
+\* "42A" is the v0.8.4 text with PROPOSAL-POST-0.8.3.42-A DRAFT 5 §2 in place (protocol `dev` @
+\* `9feea9a`; it takes over -39-C C4-C6). Not a snapshot: no pin moves. Written at DRAFT 3
+\* (`de21f4c`); DRAFT 4 states the rule once, at §4.2, and turns every other home into a reference
+\* to it, and DRAFT 5 adds (g)'s carrying message, the holding bound and the drain (PreAuthBytes').
+\* No answer this module reads moved, so the functions below are DRAFT 3's. The one change is H,
+\* which now compares §4.2 before the responder's first frame too. That is a gap in H closed, not a
+\* DRAFT 5 change: §4.2 names the case at 0.8.4 already ("and any frame received before the
+\* responder's first frame (§4.11)") and in DRAFT 5. NOT IN THE MODEL under "42A": Order's 42A
+\* guard is DRAFT 3's scope (not an `authenticate`, or past the bounds), narrower than DRAFT 5's
+\* "the frame §4.2 answers"; a frame before the first frame or behind a refused `authenticate`
+\* still gets a code from Order and is silenced by Answered47's guards, so every answer is DRAFT
+\* 5's while Order's value on those inputs is not "not judged". A second `authenticate` before
+\* establishment has no input. Its sentences, verbatim:
+\*   §4.2  "Before establishment the responder answers one frame: the session's first
+\*         `authenticate`, if it arrives after the responder's first frame and within the size and
+\*         nesting-depth bounds (0.8.3.26)." "**Every other frame before establishment ends the
+\*         session with no byte:**" "Among them: a frame past the size bound (§4.10(a), (g)) or
+\*         the nesting-depth bound (§4.10(d)), whatever the frame, since both are judged before its
+\*         `uri` and `operation` can be read; a frame whose root is an EXECUTE_RESPONSE; any frame
+\*         received before the responder's first frame; and a frame that is not an
+\*         `authenticate`, whatever cause of §4.7 or §4.11 it would also fail." "The
+\*         `authenticate` the responder refuses — for any §4.7 or §4.11 cause — is answered with
+\*         §4.7's coded refusal, then the responder drains and closes" "if it is refused, what
+\*         follows is discarded unanswered, never admitted."
+\*   §4.7  order: "the order in which the responder can know each fact. Before establishment it
+\*         applies only to the frame §4.2 answers:"
+\*   §4.7  1a: "**Before establishment, the `authenticate` §4.2 answers has every member but its
+\*         `uri` and `operation` judged here, and one refused here is refused as this section
+\*         refuses an `authenticate`.**"
+\*   §4.7  emission: "The responder MUST emit the coded error EXECUTE_RESPONSE before any close it
+\*         chooses on any of the above (§4.6 status boundary): on an established session, and
+\*         before establishment to the frame §4.2 answers. §4.2 governs every other frame before
+\*         establishment."
+\*   §4.11 "This section's coded-frame obligation applies on an established session, and before
+\*         establishment to the frame §4.2 answers; §4.2 governs every other frame before
+\*         establishment." So under "42A" §4.11 answers every frame before establishment by
+\*         reference, and Answered411 is "no" (never "none") for a frame that is not an
+\*         `authenticate`.
 \* Under "42A" Classify is moot: the scope sentence decides before step 1a is reached. Both
 \* values are run. -39-C V-1 stays in -39-C (-42-A §3), so RenewRate is still expected violated.
 \*
@@ -127,7 +137,7 @@ EXTENDS Naturals
 CONSTANTS Classify,
           StructFirst,  \* NEG CONTROL when TRUE: step 4 judged before steps 2 and 3
           Text          \* "landed" (the pin), "39C" (0.8.3.39 with -39-C C4-C6), or
-                        \* "42A" (the pin with -42-A DRAFT 3 §2)
+                        \* "42A" (the pin with -42-A DRAFT 5 §2)
 
 Phases == {"preHello", "preEst", "est"}
 \* What the frame's `uri` and `operation` say. "notText": either is not a text string.
@@ -190,9 +200,12 @@ Answered47(i) ==
                         \/ i.op = "authenticate" /\ ~i.bound /\ ~i.behind
 
 \* ---------------- §4.2: answered or not, before establishment ----------------
-\* Defined only before establishment, where §4.2 speaks.
+\* Defined only before establishment, where §4.2 speaks. Before the responder's first frame it is
+\* read only by H, under "42A": §4.2 names that case ("any frame received before the responder's
+\* first frame", at 0.8.4 and in DRAFT 5), and H compared only "preEst" until DRAFT 5's re-read.
 Answered42(i) ==
-  IF i.bound /\ Text \in {"landed", "42A"} THEN FALSE     \* "with no byte, whatever the frame" (0.8.3.42)
+  IF i.phase = "preHello" THEN FALSE           \* -42-A DRAFT 5 §4.2: "any frame received before the responder's first frame"
+  ELSE IF i.bound /\ Text \in {"landed", "42A"} THEN FALSE     \* "with no byte, whatever the frame" (0.8.3.42)
   ELSE IF i.behind THEN FALSE                  \* "discarded, never admitted"
   ELSE IF i.op # "authenticate" THEN FALSE     \* "Anything else ends the session with no byte"
   ELSE Order(i) # SERVED                       \* "A refused `authenticate` ... is answered"
@@ -256,7 +269,7 @@ OneAnswerBeforeEstablishment ==
   (inp.phase # "est" /\ Order(inp) # SERVED) =>
     /\ Answered411(inp) # "none"
     /\ Answered47(inp) = (Answered411(inp) = "yes")
-    /\ inp.phase = "preEst" => Answered47(inp) = Answered42(inp)
+    /\ Answered47(inp) = Answered42(inp)
 
 \* D. §4.7's own derived sentence: steps 2 and 3 win over step 4, whatever the members hold.
 StillThe501And409 ==

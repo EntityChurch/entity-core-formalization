@@ -77,6 +77,13 @@ SPIN_GREEN := reentry store revoke emit register core
 # weaker form of corroboration is stated in each .pml header.
 SPIN_GREEN_SAFETY := authority bounds conncodes bootstrap
 
+# Safety-only green rows WITH defines, for a structural model whose fixed build is not the only
+# green one. Format: MODEL|DEFS. `conncodes -DTEXT42A` is the -42-A draft overlay (PROPOSAL-POST-
+# 0.8.3.42-A, read at DRAFT 5) on the v0.8.4 text: no pin moves, and the default `conncodes` row
+# above stays the pinned text. Twin of TLC's ConnCodes42A and ConnCodesApalache ConstInit42A.
+SPIN_GREEN_SAFETY_DEFS := \
+  "conncodes|-DTEXT42A"
+
 # N=3 green rows (2026-08-30). `reentry` and `core` are the two models whose peer topology was
 # hard-wired binary by `other(p) == 1 - p`; both now take -DNPEERS and run a directed ring.
 # Format: MODEL|DEFS|LTLFLAGS. LTLFLAGS is per-row because `core` at 3 peers runs 11 processes
@@ -185,6 +192,16 @@ SPIN_NEG := \
   "conncodes|-DREQONBOUNDARY|safety|bnd&&req" \
   "conncodes|-DCLOSEINFLIGHT|safety|keep&&cl" \
   "conncodes|-DBOUNDSANSWERED|safety|outsc&&(wire==0)" \
+  "conncodes|-DTEXT42A -DDROP|safety|insc&&(wire==2)" \
+  "conncodes|-DTEXT42A -DBARECLOSE|safety|insc&&(wire==1)" \
+  "conncodes|-DTEXT42A -DECFFRAMING|safety|framed&&(rc==3)" \
+  "conncodes|-DTEXT42A -DCODEDBEFOREFIRST|safety|outsc&&(wire==0)" \
+  "conncodes|-DTEXT42A -DMAPORDER|safety|coded&&(tc!=want)" \
+  "conncodes|-DTEXT42A -DANSWERRESPONSE|safety|rroot&&(wire==0)" \
+  "conncodes|-DTEXT42A -DREQONBOUNDARY|safety|bnd&&req" \
+  "conncodes|-DTEXT42A -DCLOSEINFLIGHT|safety|keep&&cl" \
+  "conncodes|-DTEXT42A -DBOUNDSANSWERED|safety|outsc&&(wire==0)" \
+  "conncodes|-DTEXT42A -DREADAHEAD|safety|(kd==1))&&(ph==1))&&(wire!=0)" \
   "bootstrap|-DEARLYINDEX|safety|(inIndex[i]&& !((facets[i]==" \
   "bootstrap|-DGATEONE|safety|(registered&& !((facets[j]==" \
   "bootstrap|-DNOCONNGATE|safety|(established&& !((facets[2]=="
@@ -260,6 +277,13 @@ green:
 	  $(RUN) spin -a $$m.pml || exit 1; \
 	  out=$$($(RUN) sh -c "gcc -O2 -DNOCLAIM -o pan pan.c && ./pan" 2>&1); echo "$$out"; \
 	  echo "$$out" | grep -q "errors: 0" || { echo "FAIL: $$m safety did not report errors: 0"; exit 1; }; \
+	done
+	@for row in $(SPIN_GREEN_SAFETY_DEFS); do \
+	  m=$$(echo "$$row" | cut -d'|' -f1); d=$$(echo "$$row" | cut -d'|' -f2); \
+	  echo "== Spin $$m $$d (safety; no LTL claim) =="; \
+	  $(RUN) spin -a $$d $$m.pml || exit 1; \
+	  out=$$($(RUN) sh -c "gcc -O2 -DNOCLAIM -o pan pan.c && ./pan" 2>&1); echo "$$out"; \
+	  echo "$$out" | grep -q "errors: 0" || { echo "FAIL: $$m $$d safety did not report errors: 0"; exit 1; }; \
 	done
 
 clean:

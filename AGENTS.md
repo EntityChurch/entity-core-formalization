@@ -158,7 +158,7 @@ snapshot, so it moves for two independent reasons — a new subject landing, or 
 
 Phase 0 spikes, Phase 1 (TLA+ all-Core concurrency +
 Tamarin/ProVerif active-attacker) and Phase 2 (prover surface-closure) are done. The full
-**1091-run** `make matrix` is the gate: **10** concurrency/structural modules checked by all
+**1171-run** `make matrix` is the gate: **10** concurrency/structural modules checked by all
 three of TLC + Apalache + Spin, **plus `AuthoritySelect` on TLC + Apalache only** (§6.8's
 authority-selection MUST, 2026-09-16, at the pin), both provers
 running every attacker theory (**22 ProVerif / 20 Tamarin** green theories), and a control and

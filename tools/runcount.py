@@ -85,6 +85,7 @@ DERIVATION = [
     ("apalache-finding",      "tla/Makefile",     "APALACHE_FINDING",      "rows", 1),
     ("spin green (safety+LTL)", "spin/Makefile",  "SPIN_GREEN",        "words", 2),
     ("spin green (safety)",   "spin/Makefile",    "SPIN_GREEN_SAFETY", "words", 1),
+    ("spin green (safety, defines)", "spin/Makefile", "SPIN_GREEN_SAFETY_DEFS", "rows", 1),
     ("spin green (N=3)",      "spin/Makefile",    "SPIN_GREEN_N3",     "rows",  2),
     ("spin neg",              "spin/Makefile",    "SPIN_NEG",          "rows",  1),
     ("proverif-green",        "tamarin/Makefile", "PV_GREEN",          "words", 1),
@@ -366,8 +367,18 @@ def check_status_slices(total: int, per: dict[str, int]) -> list[str]:
         "TLC non-vacuity witnesses": per["tlc-witness"],
         "Apalache inductive": per["apalache-green"],
         "Apalache negative controls": per["apalache-neg"],
+        "TLC findings": per["tlc-finding"],
+        "Apalache strengthening closure": per["apalache-closure"],
+        "Apalache enumeration green": per["apalache-enum-green"],
+        "Apalache enumeration controls": per["apalache-enum-neg"],
+        "Apalache finding rows, enumeration": per["apalache-enum-finding"],
+        "Apalache finding rows, transition": per["apalache-finding"],
+        # Every slice row is checked against its table, not only the sum: until 2026-12-02 the
+        # six rows above were covered by the sum alone, and SPIN_GREEN_SAFETY_DEFS, added that
+        # day, was missing from "Spin green" -- a stale row would have passed while the sum
+        # absorbed the difference elsewhere.
         "Spin green": per["spin green (safety+LTL)"] + per["spin green (safety)"]
-        + per["spin green (N=3)"],
+        + per["spin green (safety, defines)"] + per["spin green (N=3)"],
         "Spin negative controls": per["spin neg"],
         "ProVerif": per["proverif-green"] + per["proverif-neg"],
         "Tamarin": per["tamarin-green"] + per["tamarin-neg"],

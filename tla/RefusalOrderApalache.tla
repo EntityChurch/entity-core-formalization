@@ -65,6 +65,55 @@
 \* sentences are a PROPOSAL, not spec-data; this port takes them from the TLC module's header and
 \* does not re-derive them. V-1 (the rate step) has no text, so it is not in "39C".
 \*
+\* "42A" is the v0.8.4 text with PROPOSAL-POST-0.8.3.42-A in place, read at DRAFT 5 (protocol
+\* `dev` @ `9feea9a`). Not a snapshot: no pin moves. It takes over -39-C C4-C6. DRAFTs 4 and 5
+\* restate nothing: they state the rule once, at §4.2, and turn every other home into a reference
+\* to it, so they move no answer this model observes. The 42A SEMANTICS BELOW ARE DRAFT 3's
+\* OBLIGATIONS UNCHANGED (as RefusalOrder.tla transcribes them, protocol `de21f4c`), with one
+\* addition the TLC module made at DRAFT 5: H compares §4.2 before the responder's first frame
+\* too. DRAFT 5's sentences, verbatim (§2 of the proposal, each against the 0.8.4 text):
+\*   §4.2  the first bullet, replaced whole: "Before establishment the responder answers one
+\*         frame: the session's first `authenticate`, if it arrives after the responder's first
+\*         frame and within the size and nesting-depth bounds (0.8.3.26). A frame is an
+\*         `authenticate` when its `uri` and `operation` say so; a frame whose `uri` or
+\*         `operation` cannot be read, or is not text, is not one. Every other frame before
+\*         establishment ends the session with no byte: no `CLOSE` and no frame is sent, and the
+\*         transport ends (0.8.3.42). Among them: a frame past the size bound (§4.10(a), (g)) or
+\*         the nesting-depth bound (§4.10(d)), whatever the frame, since both are judged before
+\*         its `uri` and `operation` can be read; a frame whose root is an EXECUTE_RESPONSE; any
+\*         frame received before the responder's first frame; and a frame that is not an
+\*         `authenticate`, whatever cause of §4.7 or §4.11 it would also fail. The
+\*         `authenticate` the responder refuses — for any §4.7 or §4.11 cause — is answered with
+\*         §4.7's coded refusal, then the responder drains and closes; the drain discards what it
+\*         reads and holds none of it, so §4.10(g) does not end it: it ends at the initiator's
+\*         `CLOSE`, at the transport's end, or at the drain deadline (§4.0). What is pipelined
+\*         behind the `authenticate` is judged after it: the responder decides the
+\*         `authenticate` before it acts on any byte past it, and until then holds no input past
+\*         the transport message that carries the `authenticate`'s last byte, which it reads
+\*         whole, as its binding requires. If it is accepted, what follows is a frame on the
+\*         established session, answered as any frame there is, a size or depth refusal included
+\*         (§4.11); if it is refused, what follows is discarded unanswered, never admitted."
+\*   §4.7  the order's close: "the order in which the responder can know each fact. Before
+\*         establishment it applies only to the frame §4.2 answers:"
+\*   §4.7  step 1a: "Before establishment, the `authenticate` §4.2 answers has every member but
+\*         its `uri` and `operation` judged here, and one refused here is refused as this section
+\*         refuses an `authenticate`."
+\*   §4.7  emission: "The responder MUST emit the coded error EXECUTE_RESPONSE before any close
+\*         it chooses on any of the above (§4.6 status boundary): on an established session, and
+\*         before establishment to the frame §4.2 answers. §4.2 governs every other frame before
+\*         establishment."
+\*   §4.11 scope: "This section's coded-frame obligation applies on an established session, and
+\*         before establishment to the frame §4.2 answers; §4.2 governs every other frame before
+\*         establishment."
+\* Read through those references, "the frame §4.2 answers" is: after the responder's first frame,
+\* before establishment, an `authenticate` (by `uri`/`operation`), within the size / depth bounds
+\* (`~bound`), not pipelined behind a refused one (`~behind`). That is the set DRAFT 3's
+\* sentences named, which is why the operators below did not move. Under "42A" Classify is moot
+\* (the scope decides before step 1a is reached); both values are run. -39-C V-1 stays in -39-C
+\* (-42-A §3), so RenewRate is still expected violated. NOT IN THE MODEL from DRAFT 5: P4's
+\* counting / holding / drain (§4.10(g) through the carrying transport message), P5 (the admission row's arm
+\* (4d)), P6 (the conformance rows), and the EXECUTE_RESPONSE root (not an input here).
+\*
 \* THE READING (Classify), carried as a constant exactly as the TLC module does:
 \*   Classify = TRUE   before establishment, classify by `uri`/`operation` first; only an
 \*                     `authenticate` reaches step 1a.
@@ -113,7 +162,8 @@ CONSTANTS
   \* @type: Bool;
   StructFirst,  \* NEG CONTROL when TRUE: step 4 judged before steps 2 and 3
   \* @type: Str;
-  Text          \* "landed" (0.8.3.39) or "39C" (with -39-C C4-C6)
+  Text          \* "landed" (the pin), "39C" (0.8.3.39 with -39-C C4-C6), or
+                \* "42A" (the pin with -42-A in place; DRAFT 5, DRAFT 3's obligations)
 
 \* ENCODING REWRITE 1. RefusalOrder.tla has ONE state variable `inp`, a record drawn from the
 \* record set `Inputs`. Here each field is its own state variable and `inp` is an operator that
@@ -192,7 +242,8 @@ SERVED == "served"
 \* The first failing step's code, or SILENT where the step itself ends the session with no frame.
 \* @type: ({ phase: Str, behind: Bool, preAdm: Bool, op: Str, member: Bool, struct: Bool, proto: Bool, hash: Bool, key: Bool, rate: Bool, bound: Bool }) => Str;
 Order(i) ==
-  IF i.preAdm THEN "preadmission"
+  IF Text = "42A" /\ i.phase # "est" /\ (i.op # "authenticate" \/ i.bound) THEN SILENT  \* P2, P3
+  ELSE IF i.preAdm THEN "preadmission"
   ELSE IF i.op = "notText" /\ i.phase # "est" THEN SILENT
   ELSE IF i.op = "notText" THEN "400 invalid_request"    \* established: member types (§4.7 table)
   ELSE IF i.phase # "est" /\ i.op # "authenticate" /\ (Classify \/ Text = "39C") THEN SILENT  \* C6
@@ -213,12 +264,17 @@ Order(i) ==
 Answered47(i) ==
   /\ Order(i) \notin {SILENT, SERVED}
   /\ ~(Text = "39C" /\ i.phase = "preHello")                      \* C5: "Before it, ... no byte"
+  /\ Text = "42A" => /\ i.phase # "preHello"                       \* "after the responder's first frame"
+                     /\ \/ i.phase = "est"                           \* "on an established session"
+                        \/ i.op = "authenticate" /\ ~i.bound /\ ~i.behind  \* "the frame §4.2 answers"
 
 \* ---------------- §4.2: answered or not, before establishment ----------------
-\* Defined only before establishment, where §4.2 speaks.
+\* Defined only before establishment, where §4.2 speaks. Before the responder's first frame it is
+\* read only by H, under "42A" (as in RefusalOrder.tla): §4.2 names that case itself.
 \* @type: ({ phase: Str, behind: Bool, preAdm: Bool, op: Str, member: Bool, struct: Bool, proto: Bool, hash: Bool, key: Bool, rate: Bool, bound: Bool }) => Bool;
 Answered42(i) ==
-  IF i.bound /\ Text = "landed" THEN FALSE     \* "with no byte, whatever the frame" (0.8.3.42)
+  IF i.phase = "preHello" THEN FALSE           \* §4.2: "any frame received before the responder's first frame"
+  ELSE IF i.bound /\ Text \in {"landed", "42A"} THEN FALSE     \* "with no byte, whatever the frame" (0.8.3.42)
   ELSE IF i.behind THEN FALSE                  \* "discarded, never admitted"
   ELSE IF i.op # "authenticate" THEN FALSE     \* "Anything else ends the session with no byte"
   ELSE Order(i) # SERVED                       \* "A refused `authenticate` ... is answered"
@@ -229,9 +285,10 @@ Answered42(i) ==
 Answered411(i) ==
   IF i.phase = "preHello" THEN "no"                                  \* "a close with no byte"
   ELSE IF i.phase = "est" THEN "yes"
-  ELSE IF i.bound /\ Text = "landed" THEN "no"                      \* "is not answered" (0.8.3.42)
-  ELSE IF i.behind THEN (IF Text = "39C" THEN "no" ELSE "yes")     \* C4: "discarded unanswered"
+  ELSE IF i.bound /\ Text \in {"landed", "42A"} THEN "no"           \* "is not answered" (0.8.3.42)
+  ELSE IF i.behind THEN (IF Text \in {"39C", "42A"} THEN "no" ELSE "yes") \* C4; -42-A "discarded unanswered"
   ELSE IF i.op = "authenticate" THEN "yes"
+  ELSE IF Text = "42A" THEN "no"                                     \* "§4.2 governs every other frame"
   ELSE "none"
 
 \* ---------------- §4.10 (h): the renew past the rate bound ----------------
@@ -254,7 +311,7 @@ TypeOK ==
   /\ key \in BOOLEAN
   /\ rate \in BOOLEAN
   /\ WellFormed(inp)
-  /\ Text \in {"landed", "39C"}
+  /\ Text \in {"landed", "39C", "42A"}
 
 \* A. §4.7 and §4.2 agree, before establishment, on a frame NOT pipelined behind a refusal.
 OrderAgreesWithPreAuth ==
@@ -288,6 +345,16 @@ PreAdmAgreesWithOrderUnlessDiscarded ==
 \* F. §4.11's "a refusal there is a close with no byte", before the responder's first frame, read
 \* against §4.7's emission sentence for every refusal, not only a pre-admission one.
 NoByteBeforeHello == inp.phase = "preHello" => ~Answered47(inp)
+
+\* H. -42-A's claim, stated whole: before establishment §4.7's emission sentence, §4.2 and §4.11
+\* give every REFUSED input ONE answer -- answered, or no byte -- whatever it fails, pre-admission
+\* or not. (An input the order serves is not a refusal; §4.11's "yes" there is scope, not answer.)
+\* Under "42A" §4.11 speaks on every such input, so no "none" escapes the comparison.
+OneAnswerBeforeEstablishment ==
+  (inp.phase # "est" /\ Order(inp) # SERVED) =>
+    /\ Answered411(inp) # "none"
+    /\ Answered47(inp) = (Answered411(inp) = "yes")
+    /\ Answered47(inp) = Answered42(inp)
 
 \* D. §4.7's own derived sentence: steps 2 and 3 win over step 4, whatever the members hold.
 StillThe501And409 ==
@@ -357,4 +424,22 @@ ConstInit39CBugStructFirst ==
   /\ Classify = FALSE
   /\ StructFirst = TRUE
   /\ Text = "39C"
+\* GREEN under -42-A (DRAFT 5; DRAFT 3's obligations), read literally. RefusalOrder42A.cfg, and the
+\* constants of RefusalOrder42APipeWitness / 42ABoundWitness / 42ARenewRate.
+ConstInit42A ==
+  /\ Classify = FALSE
+  /\ StructFirst = FALSE
+  /\ Text = "42A"
+
+\* GREEN under -42-A, classification reading. RefusalOrder42AClassify.cfg.
+ConstInit42AClassify ==
+  /\ Classify = TRUE
+  /\ StructFirst = FALSE
+  /\ Text = "42A"
+
+\* NEG CONTROL: -42-A text with step 4 before steps 2 and 3. RefusalOrder42AStructFirstBug.cfg.
+ConstInit42ABugStructFirst ==
+  /\ Classify = FALSE
+  /\ StructFirst = TRUE
+  /\ Text = "42A"
 ====

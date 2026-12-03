@@ -30,6 +30,24 @@ Under it the three 0.8.4 findings no longer hold. `PreAuthBytes` now models a re
 byte where another emits the coded refusal. No pin moves; the overlay is retired, or becomes
 the pinned text, when the amendment folds.
 
+The overlay now reads the amendment's fifth draft, and runs on every engine that carries the three
+subjects (104 matrix rows in all; 1171 in the matrix):
+
+- **`PreAuthBytes` counts §4.10 (g) through the carrying transport message.** The fifth draft counts
+  through the transport message that carries the `authenticate`'s last byte, less the later frames'
+  bytes in it; a responder holds no input past that message until it decides; and a refused
+  `authenticate`'s drain is not ended by (g). The module models all three, and the new properties
+  `MsgOverNeverAnswered`, `UncountedBounded` and `RefusalNeverLost` hold; its Apalache twin proves
+  them, and `HonestFitNeverClosed`, inductive for every size and either decision. Four controls are
+  caught: the earlier drafts' count (to the end of the `authenticate`), a count that keeps the later
+  frames' bytes, a read past the message before deciding, and a drain that (g) ends.
+  **`PreAuthBytes` now requires four more constants** (`L`, `T`, `Hold`, `Drain`), and
+  `HonestFitNeverClosed`'s antecedent includes `T`; every existing configuration sets them so that
+  its result is unchanged.
+- **`ConnCodes` on Apalache and Spin, `RefusalOrder` on Apalache** now carry the overlay too, with
+  their controls. `ConnCodesApalache` requires a new constant, `Text`. `RefusalOrder`'s
+  `OneAnswerBeforeEstablishment` now also compares §4.2 before the responder's first frame.
+
 ### Changed — the core is pinned at `0.8.4`, the live text
 
 `spec-data/v0.8.4/` is vendored (the core protocol, CBOR encoding, native type system and three
