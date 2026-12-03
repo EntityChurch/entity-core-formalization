@@ -92,7 +92,7 @@ cite_prefix  = "CORE"
 # meaning is unchanged by this file: it names the snapshot the core models transcribe, and
 # every published core result is a statement about it. One canonical home per fact.
 pin_file     = "spec-data/MODELING-PIN"
-vendored     = "v0.8.3.40"
+vendored     = "v0.8.3.41"
 
 # The denominator of core's coverage claim is counted from this file's numbered `§N.M`
 # headings, inside whatever snapshot pin_file names.

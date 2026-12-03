@@ -120,7 +120,7 @@ is the learning on-ramp; `docs/PROPERTIES.md` is the PROVEN/MODELED scorecard, a
 single result, because it is the file that says which claims rest on one engine.
 
 - `spec-data/` — vendored, SHA-pinned, byte-for-byte spec snapshots. Currently `v0.8.0/`,
-  `v0.8.2/`, `v0.8.2.24/`, `v0.8.2.25/` and `v0.8.3.39/`; **`spec-data/MODELING-PIN` names the one the models actually transcribe**
+  `v0.8.2/`, `v0.8.2.24/`, `v0.8.2.25/`, `v0.8.3.39/`, `v0.8.3.40/` and `v0.8.3.41/`; **`spec-data/MODELING-PIN` names the one the models actually transcribe**
   (`v0.8.2`) and therefore the one every published result is about. Do not restate it
   here — read the file. `make specdrift` reports the distance from that pin to the live spec.
 - `tla/`, `spin/`, `tamarin/` — per-engine workspaces and reports.
@@ -136,7 +136,7 @@ of them have gone stale here with every gate green, each in a different way; the
 are in `docs/agents/memory/GATES-AND-DERIVED-NUMBERS.md` and the disciplines they earned
 (D15, D20) are in `docs/DISCIPLINE-CHARTER.md`.
 
-**Status:** pinned at `v0.8.2`; the live spec is **0.8.3.40** and `make specdrift` reports
+**Status:** pinned at `v0.8.2`; the live spec is **0.8.3.41** and `make specdrift` reports
 **7 of 8 cited sections moved** (cited at the pin; most models now cite off-pin, so the denominator fell). **Re-validation against `0.8.3.39` is under way, subject by subject:** most core
 subjects are re-pinned there via `model_pins` and have run (`docs/status/SIGNOFF-0.8.3.39.md`
 is the per-model verdict list). **Still at the pin, retired by the live text and kept because
