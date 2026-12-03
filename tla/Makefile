@@ -201,7 +201,15 @@ TLC_WITNESS := \
 # because "must be violated, on this named formula" is exactly what this grader asserts, not
 # because anything is broken. (At v0.8.2 this slot held CoreMapFreeCarried and
 # CoreRefinesGateBug, on tla/Conn.tla — archived in docs/archive/models/t4-conn/.)
+# 2026-11-29: TokenReplaceConcurrent and CaveatDenyOpen (and their Apalache rows, ConstInitFindingDelivered
+# and ConstInitFindingOpen) moved here from the FINDING tables. Both were findings against the 0.8.3.39 text,
+# and 0.8.3.41 folded their fixes (B1, B3), which is the FINDING table's own retirement condition. Their
+# constants still encode the superseded sentence, so they stay violated, now as controls. The text rules
+# each reading out, as TokenReplaceNoRevokeBug's pre-0.8.3.38 text already was. Both subjects are
+# model_pins'd at v0.8.3.41.
 TLC_NEG := \
+  "CaveatDeny|CaveatDenyOpen|Invariant NoEscapeByUnknownKey is violated" \
+  "TokenReplace|TokenReplaceConcurrent|Invariant AtMostOneLive is violated" \
   "TokenReplace|TokenReplaceNoRevokeBug|Invariant AtMostOneLive is violated" \
   "TokenReplace|TokenReplaceB1SplitStrands|Invariant NoStranding is violated" \
   "RevokeChain|RevokeChainRootOnlyBug|Invariant RevokedNeverHonored is violated" \
@@ -409,11 +417,9 @@ TLC_FINDING := \
   "RefusalOrder|RefusalOrder39CRenewRate|Invariant RenewRateAgreesWithOrder is violated" \
   "RefusalOrder|RefusalOrder39CDiscarded|Invariant PreAdmAgreesWithOrder is violated" \
   "PreAuthBytes|PreAuthBytesPipelined|Invariant HonestFitNeverClosed is violated" \
-  "CaveatDeny|CaveatDenyOpen|Invariant NoEscapeByUnknownKey is violated" \
   "CaveatDeny|CaveatDenyTtlAsLifetime|Invariant TtlAsLifetime is violated" \
   "RevokeChain|RevokeChainConfigRoot|Invariant RevokedNeverHonored is violated" \
   "RevokeChain|RevokeChainC2AsProposed|Invariant P12AsProposed is violated" \
-  "TokenReplace|TokenReplaceConcurrent|Invariant AtMostOneLive is violated" \
   "IdentityProcess|IdentityProcessSeedRow|Invariant SeedRowReachable is violated" \
   "IdentityProcess|IdentityProcessRevocation|Invariant RevocationSurvivesArrival is violated" \
   "IdentityProcess|IdentityProcessQUpdate|Invariant QuorumUpdateSurvivesArrival is violated" \
@@ -1068,6 +1074,7 @@ APALACHE_ENUM_GREEN := \
 # listed under ConstInitOK here — a witness row means "must be violated", and this one must not.
 # Format: MODULE CINIT INV.
 APALACHE_ENUM_NEG := \
+  "CaveatDenyApalache ConstInitFindingOpen NoEscapeByUnknownKey" \
   "CoreMapFreeApalache ConstInitOK FreeCCPhaseVaries" \
   "RequestReachApalache ConstInitBugNoAudience OnlyAtAudience" \
   "RequestReachApalache ConstInitBugNoStructure UnprotectedNeedsDeadline" \
@@ -1173,7 +1180,6 @@ APALACHE_ENUM_FINDING := \
   "RefusalOrderApalache ConstInitOK RenewRateAgreesWithOrder" \
   "RefusalOrderApalache ConstInit39C RenewRateAgreesWithOrder" \
   "RefusalOrderApalache ConstInit39C PreAdmAgreesWithOrder" \
-  "CaveatDenyApalache ConstInitFindingOpen NoEscapeByUnknownKey" \
   "CaveatDenyApalache ConstInitFinding TtlAsLifetime" \
   "AttestLiveApalache ConstInitFinding SpecHeadFindsLiveHead" \
   "AttestRevokeApalache ConstInitFinding SelfRevReadingsAgree" \
@@ -1333,7 +1339,6 @@ APALACHE_FINDING := \
   "PreAuthBytesApalache ConstInitFindingPipelinedTLC HonestFitNeverClosed Init 8" \
   "RevokeChainApalache ConstInitConfigRoot RevokedNeverHonored Init 4" \
   "RevokeChainApalache ConstInitC2AsProposed P12AsProposed Init 4" \
-  "TokenReplaceApalache ConstInitFindingDelivered AtMostOneLive Init 4" \
   "IdentityRecoveryApalache ConstInitFindingSeed   SeedFollowsArrival             Init 3" \
   "IdentityRecoveryApalache ConstInitFindingSeed   RecoveryAttainable             Init 5" \
   "IdentityRecoveryApalache ConstInitFindingAnchor AnchorWasValidated             Init 3" \
@@ -1352,6 +1357,7 @@ APALACHE_FINDING := \
   "QuorumTrustApalache ConstInitFindingDelete   CacheMatchesValidated Init 5"
 
 APALACHE_NEG := \
+  "TokenReplaceApalache ConstInitFindingDelivered AtMostOneLive Init 4" \
   "PreAuthBytesApalache ConstInitFindingPipelinedTLC WitnessNeverEstablished Init 6" \
   "PreAuthBytesApalache ConstInitOverWitness WitnessNeverClosed Init 3" \
   "PreAuthBytesApalache ConstInitToAuthOverWitness WitnessNeverClosed Init 3" \

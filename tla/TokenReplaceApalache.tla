@@ -2,9 +2,9 @@
 \* Apalache (SMT) second engine on tla/TokenReplace.tla -- §4.2's replaced-token revocation, and
 \* proposal post-0.8.3.39 -B's B1 (entity-core-protocol, docs/proposals/active/PROPOSAL-POST-0.8.3.39-
 \* B-ONE-LIVE-HANDSHAKE-TOKEN-IS-KEYED-ON-THE-RECORD-AND-ONCE-SURVIVES-A-CLOCK-THAT-STEPS-BACK.md,
-\* DRAFT 1 of 2026-11-27).
+\* DRAFT 1 of 2026-11-27). B1 is folded at 0.8.3.41, so ConstInitOK is the text as written.
 \*
-\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\* MODELING-PIN-OVERRIDE: v0.8.3.41
 \*
 \* WHAT IT PROVES (ConstInitOK, ConstInitSplit). Under B1's rule -- revoke every live RECORDED
 \* token for the identity -- at most one delivered token is live, as an INDUCTIVE invariant: from
@@ -125,7 +125,8 @@ ConstInitOK ==
 ConstInitSplit ==
   /\ Sess = {"s1", "s2", "s3"} /\ Reading = "recorded" /\ Atomic = FALSE /\ MaxTok = 6
 
-\* FINDING: the pinned 0.8.3.39 text, "previously delivered", two concurrent sessions.
+\* CONTROL (was the FINDING against 0.8.3.39; B1 folded its fix at 0.8.3.41): the superseded
+\* "previously delivered" text, two concurrent sessions.
 ConstInitFindingDelivered ==
   /\ Sess = {"s1", "s2"} /\ Reading = "delivered" /\ Atomic = TRUE /\ MaxTok = 4
 

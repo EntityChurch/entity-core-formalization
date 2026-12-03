@@ -15,7 +15,7 @@ exactly one **track**, declared in [`TRACKS.toml`](TRACKS.toml) and gated by `ma
 
 | Track | Subject | Spec owner | Status |
 |---|---|---|---|
-| **core** | Entity Core Protocol — connection, store, revocation, dispatch, registration, reentry | `entity-core-protocol` | **modeled** — 154 model files, 765 runs, pinned at `spec-data/v0.8.2` (4 of them at `v0.8.2.25`, 143 at `v0.8.3.39`) |
+| **core** | Entity Core Protocol — connection, store, revocation, dispatch, registration, reentry | `entity-core-protocol` | **modeled** — 154 model files, 765 runs, pinned at `spec-data/v0.8.2` (4 of them at `v0.8.2.25`, 139 at `v0.8.3.39`, 4 at `v0.8.3.41`) |
 | **attestation** | The signed-edge substrate: `attesting → attested`, four mandatory indexes, the supersedes chain | `entity-system-architecture` | **modeled** — 3 modules (§5.7 index invariants; §4.3/§5.1–5.3 liveness and the chain walks; §4.3's revocation recursion), 68 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-attestation-v1.3` |
 | **quorum** | K-of-N signer rosters; `quorum-update` / `quorum-publish`; `current_signer_set(as_of)` | `entity-system-architecture` | **modeled** — 3 modules (§4.2 the signer-set resolver and its clock; §4.2/§4.2.1 the arrival-time trust model; §4.1 K-of-N), 100 runs, **TLC and Apalache on all three**, pinned at `spec-data/ext-quorum-v1.2` |
 | **identity** | Cert chains, rotation by handoff, rotation by recovery, retirement | `entity-system-architecture` | **modeled** — 3 modules (§6.3 the arrival convergence point; §9.4 compromise-recovery validation; §3.6 topology dispatch and §9.2 key confinement), 139 runs, **TLC and Apalache on all three** — no module on this track is left on a single engine, pinned at `spec-data/ext-identity-v3.10` |

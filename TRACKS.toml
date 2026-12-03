@@ -310,7 +310,7 @@ models = [
 [track.core.model_pins]
 "tla/RequestReachApalache.tla"       = "v0.8.3.39"
 "tla/RefusalOrderApalache.tla"       = "v0.8.3.39"
-"tla/CaveatDenyApalache.tla"         = "v0.8.3.39"
+"tla/CaveatDenyApalache.tla"         = "v0.8.3.41"
 "tla/FrameCanonApalache.tla"         = "v0.8.3.39"
 "tla/PreAuthBytesApalache.tla"       = "v0.8.3.39"
 "tla/RevokeChainApalache.tla"        = "v0.8.3.39"
@@ -337,8 +337,8 @@ models = [
 "tamarin/ResolutionDiscardBug.spthy" = "v0.8.2.25"
 # 2026-11-27 -- the first models of 0.8.3.39 mechanisms with no v0.8.2 counterpart (§4.2b
 # `once`; §4.2's token replacement, 0.8.3.38). New subjects, so nothing is re-targeted.
-"tla/TokenReplace.tla"               = "v0.8.3.39"
-"tla/TokenReplaceApalache.tla"       = "v0.8.3.39"
+"tla/TokenReplace.tla"               = "v0.8.3.41"
+"tla/TokenReplaceApalache.tla"       = "v0.8.3.41"
 "tla/RevokeChain.tla"                = "v0.8.3.39"
 "tla/TwoClocks.tla"                  = "v0.8.3.39"
 "tla/TwoClocksApalache.tla"          = "v0.8.3.39"
@@ -378,7 +378,7 @@ models = [
 "tamarin/RevokeLeafOnlyBug.spthy"    = "v0.8.3.39"
 "tamarin/RevokeLeafRootBug.pv"       = "v0.8.3.39"
 "tamarin/RevokeLeafRootBug.spthy"    = "v0.8.3.39"
-"tla/CaveatDeny.tla"                 = "v0.8.3.39"
+"tla/CaveatDeny.tla"                 = "v0.8.3.41"
 "tla/FrameCanon.tla"                 = "v0.8.3.39"
 "tamarin/PlainSession.pv"            = "v0.8.3.39"
 "tamarin/PlainSessionDialedPeer.pv"  = "v0.8.3.39"

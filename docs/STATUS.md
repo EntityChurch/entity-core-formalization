@@ -45,7 +45,7 @@ separately.
 
 | Track | Subject | Status |
 |---|---|---|
-| `core` | Entity Core Protocol | **modeled** — 154 model files, 765 runs, pinned at `spec-data/v0.8.2` (4 of them at `v0.8.2.25`, 143 at `v0.8.3.39`) |
+| `core` | Entity Core Protocol | **modeled** — 154 model files, 765 runs, pinned at `spec-data/v0.8.2` (4 of them at `v0.8.2.25`, 139 at `v0.8.3.39`, 4 at `v0.8.3.41`) |
 | `attestation` | signed-edge substrate; four mandatory indexes; supersedes chain | **modeled** — 3 modules, 68 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-attestation-v1.3` |
 | `quorum` | K-of-N rosters; `quorum-update`/`quorum-publish`; `current_signer_set(as_of)` | **modeled** — 3 modules, 100 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-quorum-v1.2` |
 | `identity` | cert chains; rotation by handoff and by recovery; retirement | **modeled** — 3 modules, 139 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-identity-v3.10` |
@@ -745,16 +745,16 @@ normative surface 0.8.1/0.8.2 added was modeled, and `spec-data/MODELING-PIN` mo
 | slice | runs |
 |---|---|
 | TLC green (20 modules + Store liveness slice + `Reentry3` + `Core3` + `RevokeDeltaZero` + 15 T4 classifier rows (11 on §4.11, 4 on Store) + `TokenReplace` + `TokenReplaceRecorded` + `TokenReplaceB1Three` + `TokenReplaceB1Split` + `RevokeChain` + `RevokeChainDrop` + `TwoClocks` + `TwoClocksSenderClockSafe` + `HashGrant` + `RefusalOrder` + `RequestReach` + `RequestReachSkewed` + `CaveatDeny` + `FrameCanon` + `FrameCanonLocalSamePeer` + `BootstrapAllGrantless` + `RegisterAuthz` + `AuthoritySelectMaxScope` + `AuthoritySelectEmptyBound` + `RevokeEmptyInterval` + `PreAuthBytes` + `PreAuthBytesToAuth` + `RefusalOrder39C` + `RefusalOrder39CClassify` + `RevokeChainC2ConfigChain`) | 65 |
-| TLC negative controls | 106 |
+| TLC negative controls | 108 |
 | TLC non-vacuity witnesses | 72 |
-| TLC findings (must be violated; `tla/Makefile:TLC_FINDING`, whose header states which rows weaken nothing, which read toward the spec, and which read toward an implementation because the spec is silent, and — new 2026-09-16 — which are COMPOSITIONS of a finding constant and a control constant) | 38 |
+| TLC findings (must be violated; `tla/Makefile:TLC_FINDING`, whose header states which rows weaken nothing, which read toward the spec, and which read toward an implementation because the spec is silent, and — new 2026-09-16 — which are COMPOSITIONS of a finding constant and a control constant) | 36 |
 | Apalache inductive (121 invariant rows × base+step) | 242 |
 | Apalache strengthening closure (`apalache-closure`) | 52 |
 | Apalache enumeration green (extension and core tracks) | 110 |
-| Apalache negative controls + witnesses | 105 |
-| Apalache enumeration controls + witnesses | 60 |
-| Apalache finding rows, enumeration models (must be violated) | 30 |
-| Apalache finding rows, transition systems (must be violated; bounded from `Init`) | 21 |
+| Apalache negative controls + witnesses | 106 |
+| Apalache enumeration controls + witnesses | 61 |
+| Apalache finding rows, enumeration models (must be violated) | 29 |
+| Apalache finding rows, transition systems (must be violated; bounded from `Init`) | 20 |
 | Spin green (7 × safety+LTL, 4 safety-only, 5 × safety+LTL variant rows) | 28 |
 | Spin negative controls | 46 |
 | ProVerif (24 green + 29 controls) | 53 |

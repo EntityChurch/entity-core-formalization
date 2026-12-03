@@ -1,17 +1,27 @@
 ---- MODULE TokenReplace ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\* MODELING-PIN-OVERRIDE: v0.8.3.41
 \*
-\* A handshake token a fresh mint replaces is revoked (§4.2, 0.8.3.38, from proposal -P),
-\* at one granter, for one remote identity, over several CONCURRENT sessions. Transcribed
-\* from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §4.2:
+\* A handshake token a fresh mint replaces is revoked (§4.2, 0.8.3.38, from proposal -P; rule
+\* re-keyed at 0.8.3.41, B1), at one granter, for one remote identity, over several CONCURRENT
+\* sessions. Transcribed from spec-data/v0.8.3.41/ENTITY-CORE-PROTOCOL.md §4.2:
 \*
 \*   "The token it mints, at `authenticate` or `renew`, is recorded before the response is
 \*    sent (§5.1, 0.8.3.34). A token a fresh mint replaces is revoked [MUST] (0.8.3.38).
-\*    When the authenticate exchange or `renew` delivers a freshly minted token to a remote
-\*    identity to which this granter PREVIOUSLY DELIVERED one that is unexpired and
-\*    unrevoked, the granter revokes the previous token (§5.1) when it records the new one.
-\*    So a granter holds at most one live handshake token per remote identity."
+\*    When the granter records a freshly minted handshake token for a remote identity (at
+\*    `authenticate` or `renew`), it revokes (§5.1), IN THE SAME STEP, every handshake token
+\*    it has RECORDED for that identity that is unexpired and unrevoked (0.8.3.41). Whether
+\*    an earlier token's response was delivered does not matter. So a granter holds at most
+\*    one live handshake token per remote identity."
 \*   "Two peers MAY hold more than one session; each is independent" (§4.2).
+\*
+\* At 0.8.3.41 the text as written is Reading = "recorded" with Atomic = TRUE.
+\*
+\* THE SUPERSEDED TEXT, kept because the "delivered" reading is still modelled. At
+\* spec-data/v0.8.3.39 the rule read: "When the authenticate exchange or `renew` delivers a
+\* freshly minted token to a remote identity to which this granter PREVIOUSLY DELIVERED one
+\* that is unexpired and unrevoked, the granter revokes the previous token (§5.1) when it
+\* records the new one." The paragraph below is this model's finding against that sentence,
+\* and 0.8.3.41 folded the fix.
 \*
 \* The last sentence of the first quote is a CONSEQUENCE the text draws ("So"), not a rule
 \* it states, and this model checks whether the rule delivers it. The rule names the
@@ -21,8 +31,9 @@
 \* not yet delivered, so it is not "previously delivered" and is not revoked.
 \*
 \* `Reading` selects which set the revocation takes:
-\*   "delivered"  the text as written: live tokens previously DELIVERED to that identity.
-\*   "recorded"   the reading the "So" sentence needs: every live token RECORDED for it.
+\*   "delivered"  the superseded 0.8.3.39 text: live tokens previously DELIVERED to that identity.
+\*   "recorded"   the text as written at 0.8.3.41 (and the reading the "So" sentence needed at
+\*                0.8.3.39): every live token RECORDED for it.
 \*   "none"       negative control: the pre-0.8.3.38 text, no revocation on replacement.
 \*
 \* D11 -- NOT IN THE MODEL. Expiry (every token is unexpired throughout: the window that

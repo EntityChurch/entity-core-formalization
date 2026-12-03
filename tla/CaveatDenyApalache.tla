@@ -2,11 +2,11 @@
 \* Apalache (SMT) second engine on tla/CaveatDeny.tla -- §5.7's delegation caveats as `-39-B` B3
 \* leaves them (an unknown key denies), with §5.5's validity predicate.
 \*
-\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\* MODELING-PIN-OVERRIDE: v0.8.3.41
 \*
 \* Same override, same reason, and the SUBJECT carries it: `caveat-deny` holds both of its files
-\* at one snapshot. Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, verbatim, the
-\* same lines tla/CaveatDeny.tla quotes:
+\* at one snapshot. Transcribed from spec-data/v0.8.3.41/ENTITY-CORE-PROTOCOL.md, verbatim, the
+\* same lines tla/CaveatDeny.tla quotes (byte-identical at v0.8.3.39 apart from the DELETED one):
 \*
 \*   §5.7   "`delegation_caveats` is restriction-bearing [MUST] (§2.10, 0.8.3.26): an unknown key
 \*           in it denies the link, 403 capability_denied; a verifier cannot tell whether an
@@ -28,7 +28,7 @@
 \*           start < end and start − S ≤ now < end + S, with now the verifier's clock and S its
 \*           skew: at most 300 s (a protocol constant)" ... "A capability or link: start =
 \*           not_before if present else created_at; end = expires_at (absent: no end)."
-\*   §5.7   (STILL PRESENT at v0.8.3.39; DELETED by B3) "Unknown fields in the
+\*   §5.7   (present at v0.8.3.39; DELETED at 0.8.3.41, B3) "Unknown fields in the
 \*           `delegation_caveats` block follow standard open type rules (§2.10): preserved on
 \*           forwarding, not enforced by peers that do not understand them."  -- Open = TRUE.
 \*   §5.7   field table: max_delegation_depth / max_delegation_ttl are "primitive/uint", and
@@ -214,9 +214,9 @@ ConstInitBugNoTtl ==
   /\ S \in Int /\ S >= 0 /\ MaxT = 0 /\ Bounded = FALSE
   /\ Open = FALSE /\ NoTtl = TRUE
 
-\* FINDING (tla/CaveatDenyOpen.cfg; supports B3). The open-typing sentence the v0.8.3.39 text still
-\* carries: an unknown caveat key not enforced. NoEscapeByUnknownKey MUST be violated. Nothing is
-\* weakened: this constant reads TOWARD the pinned text.
+\* CONTROL (tla/CaveatDenyOpen.cfg; was the FINDING that supported B3, folded at 0.8.3.41). The
+\* open-typing sentence v0.8.3.39 carried and 0.8.3.41 deleted: an unknown caveat key not enforced.
+\* NoEscapeByUnknownKey MUST be violated.
 ConstInitFindingOpen ==
   /\ S \in Int /\ S >= 0 /\ S <= 300000 /\ MaxT = 0 /\ Bounded = FALSE
   /\ Open = TRUE /\ NoTtl = FALSE

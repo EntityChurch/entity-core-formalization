@@ -1,11 +1,12 @@
 ---- MODULE CaveatDeny ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\* MODELING-PIN-OVERRIDE: v0.8.3.41
 \*
-\* §5.7's delegation caveats as `-39-B` B3 leaves them (entity-core-protocol, docs/proposals/active/
+\* §5.7's delegation caveats as `-39-B` B3 leaves them, folded at 0.8.3.41 (entity-core-protocol, docs/proposals/active/
 \* PROPOSAL-POST-0.8.3.39-B-..., DRAFT 2, §3): the [MUST] that an unknown key denies stands, and
 \* the open-typing sentence is deleted. One parent link carrying caveats, one child link, one
 \* verifier reading; every combination is an initial state.
-\* Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from any summary of it:
+\* Transcribed from spec-data/v0.8.3.41/ENTITY-CORE-PROTOCOL.md, not from any summary of it.
+\* Every line quoted below is byte-identical at v0.8.3.39, apart from the one marked DELETED:
 \*
 \*   §5.7   "`delegation_caveats` is restriction-bearing [MUST] (§2.10, 0.8.3.26): an unknown key
 \*           in it denies the link, 403 capability_denied; a verifier cannot tell whether an
@@ -17,7 +18,7 @@
 \*   §5.7   "A link whose `created_at` is later than `now + S` is 403 capability_not_yet_valid"
 \*   §5.5   valid iff "start < end and start - S <= now < end + S, with now the verifier's clock
 \*           and S its skew"; start is created_at when there is no not_before.
-\*   §5.7   (DELETED by B3) "Unknown fields in the `delegation_caveats` block follow standard open
+\*   §5.7   (at v0.8.3.39 only; DELETED at 0.8.3.41, B3) "Unknown fields in the `delegation_caveats` block follow standard open
 \*           type rules (§2.10): preserved on forwarding, not enforced by peers that do not
 \*           understand them."  -- the constant Open = TRUE is that sentence.
 \*
