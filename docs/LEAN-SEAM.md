@@ -56,8 +56,12 @@ Files pinned by this ledger, at the revision the correspondences below were deri
 
 | File | sha256 |
 |---|---|
-| `protocol-generator/lean/proofs/EntityCoreProofs/CapabilityProofs.lean` | `78a157cdad043c4cab305636abd9aefe2a89cb8e98f6df456c07494aa567a1f8` |
-| `protocol-generator/lean/src/EntityCore/Capability.lean` | `dcba5d3442e32b64a289057c8d503502fedd83ad173ba892b1f6e3d6a52eccfc` |
+| `protocol-generator/lean/proofs/EntityCoreProofs/CapabilityProofs.lean` | `5306f2f79fc887770d31b326ef55078964db48f9d84f632e8ab90d4ee0fd8e41` |
+| `protocol-generator/lean/src/EntityCore/Capability.lean` | `a1d9ad156e9a9252d7afdc6dd44a2f39b900975259346a9ac1c833bdaf13f0d9` |
+
+*(Re-pinned 2026-11-27, after the re-read recorded beside the pin block in §5. The superseded
+pair is not restated here, deliberately — §5 step 5 refuses a digest the pin block does not
+declare, and the previous values are in git history.)*
 
 > **These two digests were WRONG from 2026-09-06 to 2026-09-09, with `make leanseam` green
 > every day, and the mechanism is this repo's own headline class.** The gate parses the
@@ -150,6 +154,43 @@ what it says is proved without a hole. Neither says the correspondence is the ri
   exactly as stated in the implemented one* — which is the seam this whole ledger exists to keep
   visible, arriving inside a single row. The row moves when K1 does.
   `docs/outbox/ROUTING-2026-09-09-KEYSTONE-SCOPE-SUBSET-TYPING.md` §4.
+- **Re-read 2026-11-27 against the re-pinned text. The verdict stays CLOSED-MODULO-H. The
+  corollary is weaker, and H has moved in both directions.**
+  - **`verifyChain_time_stable` is unchanged in statement**, and it is what discharges the
+    time half. It still says: two times on which every link's `temporalOk` agrees give the
+    same verdict. **What `temporalOk` means has changed underneath it.** It used to be
+    `not_before ≤ now ≤ expires_at` exactly. It is now `temporalFieldsRepresentable` plus
+    `linkValidity`, the S-8 interval predicate. The start is `not_before`, or `created_at` when
+    that is absent. There is a skew `S` on either side (`SKEW_S_MS`) and a discard record `R`
+    (`DISCARD_RECORD_R_MS`), and a `created_at` later than `now + S` is refused. The theorem
+    still holds and the model still needs no more than it gives.
+  - **⛔ The corollary `verifyChain_time_independent` is WEAKER, and close to vacuous for
+    conformant chains.** Its hypothesis gained a third conjunct: `created_at = none` on every
+    link. `created_at` is a **required** field of `system/capability/token`, not an optional
+    one, in `spec-data/v0.8.2` §3.6 and in `spec-data/v0.8.3.39` §3.6 alike. So the corollary now
+    applies only to chains in which every link lacks a required field. Before, it covered every
+    chain with no `not_before` and no `expires_at`, and both of those are optional. The sentence
+    above that calls it *"its corollary"* is still true. It is no longer a statement about
+    chains a conformant minter produces. **The row does not rest on it**: `verifyChain_time_stable`
+    carries the time half alone.
+  - **H, the peer half, gained a dimension.** `S` and `R` are per-peer values in the spec
+    (`spec-data/v0.8.3.39` §5.5 Validity: *"`S` its skew … declared in its documentation and its
+    `hello`"*). In this Lean development they are file-level constants, so no theorem can see
+    two peers holding different ones. Near an interval boundary, two peers with different `S`
+    answer differently at the same `now`. **So holding `ChainValid` equal at A and B now also
+    needs their `S`, and their `R`, to agree, or no link to sit within `S` of a bound.** This
+    widens H.
+  - **H also narrowed, and this row should have said so on 2026-09-15.** The K1 bullet above
+    says *"the row moves when K1 does"*. K1 closed at keystone's 2026-09-14 sweep (L6), and the
+    tip confirms it: `scopeSubset .id` compares with `matchesIdPattern` and calls no
+    `canonSegs`. **So in the implemented system `operations` and `peers` are frame-free**, as in
+    the specified one. The frame-dependent residual is `handlers` relative patterns, plus the
+    `peers` **default** value. That default is still `{ incl := [localPeer] }` in
+    `grantSubset` and still cannot be repaired by canonicalization.
+  - **Spec side, noted and not fixed here.** The row's assumed proposition cites §5.5/§5.6 at
+    the modelling pin. That pin has no skew: expiry is `now ≥ expires_at` (v0.8.2 §5.6 CAP-6).
+    The Lean predicate is the post-0.8.3.25 S-8 one. The model pins `ChainValid` to `TRUE` and
+    is unaffected, but the theorem and the pinned section no longer describe the same predicate.
 
 ### L2 · The verdict is computable before handler entry
 
@@ -164,6 +205,10 @@ what it says is proved without a hole. Neither says the correspondence is the ri
   cite and none is needed.
 - **Verdict: CLOSED** (by construction, not by theorem — stated so a reader does not go
   looking for a theorem name).
+- *Re-read 2026-11-27:* `walk` and `verifyChain` are still structural `def`s, and no `partial`,
+  `termination_by` or `decreasing_by` appears in `Capability.lean`. The wrappers added since
+  (`walkUntimed`, `classifyChain`, `verifyChainRootedAt`, `provenanceVerdict`) are structural
+  or non-recursive. Unchanged.
 
 ### L3 · An authority holding no grants covers nothing
 
@@ -175,7 +220,16 @@ what it says is proved without a hole. Neither says the correspondence is the ri
   differs (the model calls it an empty authority slot, Lean calls it a token with
   `grantsOfToken token = []`); the proposition is the same, and Lean's is about the real
   `checkPermission` rather than an abstraction of it.
-- **Verdict: CLOSED.**
+- **Re-read 2026-11-27. The statement is unchanged, and its reach narrowed by one
+  parameter.** `checkPermission` gained a sixth argument, `declaredKeys : List String := []`.
+  That argument holds the target handler's `constraint_keys`, which S-13 adds. Its grant test
+  also gained `g.wellTyped` and `constraintsDeclared`. The theorem writes
+  `checkPermission lp gp exec token hp`, so it is proved at the **default** `declaredKeys = []`.
+  The dispatch call site in `Peer.lean` passes the handler's declared keys. The proposition
+  holds for every value: the decision is `(grantsOfToken token).any grantOk`, and an `.any` over
+  `[]` is `false` whatever `grantOk` is. **But that step is ours, not a Lean theorem.** It
+  is a one-line generalization worth asking keystone for: quantify `declaredKeys`.
+- **Verdict: CLOSED**, unchanged, with the reach note above.
 
 > **Not a row: `checkResourceScope_no_targets_deny`.** An earlier survey paired this theorem
 > with `Authority.tla`'s resource gate. It does not discharge anything here. Lean's theorem
@@ -185,6 +239,21 @@ what it says is proved without a hole. Neither says the correspondence is the ri
 > resource check. The present-but-empty case is **unmodeled in this repo**. Recorded here
 > because a correspondence that does not exist is worth stating once, so it is not
 > re-proposed. See §4.
+>
+> **2026-11-27: the theorem named above no longer exists, and the rejection is re-pinned on
+> its successor, `checkResourceScope_no_targets_vacuous`.** Keystone removed the
+> `!targets.isEmpty` guard from `checkResourceScope` (their 2026-10-24 change) to follow §5.2's
+> pseudocode, which loops over the effective targets and returns `true` on an empty set. The
+> theorem was restated to match: with `targets` **absent**
+> (`mapGet resource "targets" = none`), the gate answers **`true`**, not `false`. Both the old
+> and the new hypothesis are about an *absent* `targets` key on a present `resource`. The
+> sentence above says "names no targets", which is that case. **The rejection holds, and more
+> clearly than before.** The theorem now proves that the resource gate does **not** deny, so it
+> cannot discharge a deny-by-default proposition. The deny moved out of the authority check: at
+> `spec-data/v0.8.3.39` §5.2 (member types, 0.8.3.29), a `resource` with no `targets`, or with
+> `targets: []`, is `400 invalid_request` *before authority*, because *"caller-controlled input
+> that makes an authority check vacuous is refused before authority"*. At the modelling pin
+> that admission rule does not exist, and the case remains unmodeled here, as stated above.
 
 ### L4 · The depth brake is pure structure, and runs before the authz work
 
@@ -201,6 +270,8 @@ what it says is proved without a hole. Neither says the correspondence is the ri
   conformant and neither claims the other's ground. The `> 65` / "max depth (64)" pairing in
   the Lean source reads as an off-by-one until you count the root link; noted here so the
   next reader does not re-derive it.
+- *Re-read 2026-11-27:* `chainExceedsDepth` and the theorem are unchanged in definition and statement
+  (`rc.links.length > 65`). Unchanged.
 - **Verdict: CLOSED.**
 
 ### L5 · Attenuation composes along a chain
@@ -301,6 +372,57 @@ what it says is proved without a hole. Neither says the correspondence is the ri
   its own hypothesis for the other two.** A link whose residual is written down is stronger
   than one whose residual is a phrase in a different file, which is the whole argument for
   this ledger and is worth having a row demonstrate.
+- **Re-read 2026-11-27, against keystone's text from their 2026-09-22 state to `b664f40c`. The
+  verdict stays CLOSED-MODULO-H with H = `IdPatternTrans`. The END-TO-END form has weakened
+  twice, and the "not a residual" claim above is WITHDRAWN IN PART.**
+  - **`isAttenuated_trans` has the same statement and is now a two-line composition.** The grant
+    half is `grantsCovered_trans`, a new theorem that is conditional on `IdPatternTrans` as
+    before. The expiry half is `expiryNotLater_trans`, also new and unconditional (L10). The
+    *"expiry conjunct … proved inline in `isAttenuated_trans`"* in the Discharged line above
+    is no longer how it is proved. The chain `grantSubset_trans` → `scopeSubset_trans` →
+    `matchesSegNM_trans` still carries the four dimensions.
+  - **The relation is stricter, and the composition is still proved.** `grantSubset` now also
+    requires `wellTyped` on **both** sides, which is §5.2 `grant_readable`. It also ends in
+    `attenuationSubset`: §5.5a constraint retention and allowance containment, compared as
+    byte pairs. That conjunct composes **unconditionally**, by `attenuationSubset_trans`, inside
+    `grantSubset_trans`. So `narrow` stands for a relation with more conjuncts than it did, and
+    every one of them composes. H does not grow.
+  - **The matcher under `matchesSegNM_trans` is now §5.4's** (K2 FIXED at `b664f40c`; see L6).
+    `matchesSeg_trans` has the same statement and was re-proved over the new two-level
+    definition. **So the K2 bullet above, *"the condition is discharged for a matcher strictly
+    more permissive than the specified one"*, no longer describes the tip**, apart from the
+    empty-segment residual L6 records. That bullet is left standing because it was true of the
+    tree it was written against. It retires when `make leanlemma` re-measures it (L6), and not
+    on this reading.
+  - **⛔ Weakening 1: the capstone no longer concludes `isAttenuated`.**
+    `allowed_chain_leaf_atten_root` now ends in **`grantsCovered`**: the leaf's GRANTS are
+    covered by the root's. **The expiry half was dropped from the conclusion.** Keystone narrowed
+    it on 2026-10-08, under a spec revision that relaxed §5.6's nil-vs-finite rule. Their
+    docstring says that since 2026-10-12 the rule is restored, the expiry half composes again,
+    and the conclusion *"could be widened back; it is left at grants"*. So the bullet above that
+    calls this declaration the fold into *"a leaf's authority is a subset of the root's"* now
+    overstates it. It folds **scope**, not expiry. Expiry is bounded per link by
+    `walk_allow_link_facts` (`temporalOk` on every link), and it composes by
+    `expiryNotLater_trans`, but **no Lean statement folds the expiry half end to end.** That is
+    worth asking keystone for, since they say it is available.
+  - **⛔ Weakening 2: `entityMatchable` is wider, and the "⭐ not a residual" claim above is
+    WITHDRAWN for the new part.** `grantMatchable` used to require only that the two path-scope
+    dimensions be matchable. It now also requires `g.wellTyped = true`,
+    `g.constraints.isSome = true` and `g.allowances.isSome = true`. **The `NEVER_MATCH` half still
+    excludes exactly what the spec refuses.** The readability half does not.
+    `spec-data/v0.8.3.39` §3.6 says *"Each grant is judged alone: one unreadable grant does not
+    void a readable sibling in the same token, at dispatch or as a delegation parent."* A
+    received capability carrying one unreadable grant beside readable ones is therefore **valid**
+    by the text, and its readable siblings carry authority. The capstone's side condition
+    excludes every chain containing one, root included. **So this is a residual of the END-TO-END
+    form.** It is narrow, and it errs in the benign direction: the excluded grant grants nothing.
+    It is also not empty. It does not enter H, because the row's verdict rests on
+    `isAttenuated_trans` and not on the capstone. At the modelling pin, `spec-data/v0.8.2`,
+    `grant_readable` does not exist, so the side condition is read against a later text than the
+    model transcribes.
+  - **What did not move:** `scopeSubset_trans` and `grantSubset_trans` have their 2026-09-15
+    statements, and `IdPatternTrans` is the same `abbrev`. Our `K-10`, the patch we owe for it, is
+    untouched, as keystone's packet §8 says.
 
 ### L6 · The path matcher is reflexive and transitive; excludes override includes
 
@@ -407,7 +529,49 @@ what it says is proved without a hole. Neither says the correspondence is the ri
   is pinned below. **This row's five cited theorems are unchanged and its verdict does not
   move**; what changed is that the function they sit beside is closer to §5.4 than it was, in
   one respect and not in the one K2 names.
-- **Verdict: CLOSED.**
+- **⭐ K2 IS FIXED AT KEYSTONE `b664f40c`, 2026-11-27, BY READING AND NOT YET BY OUR
+  MEASUREMENT.** `matchesSeg` now has two levels. There is a top-level `/*/` step,
+  `_ :: ps, "*" :: p :: pt => matchesLit ps (p :: pt)`, and otherwise `matchesLit`. The new
+  `matchesLit` keeps `["*"]` as the subtree arm and compares **every other segment literally,
+  `*` included**. So the interior-wildcard arm this row's K2 bullets are about is gone. The
+  five cited theorems have the **same statements**. `matchesSeg_refl` is re-proved through
+  `EntityCore.Capability.Proofs.matchesLit_refl` and `EntityCore.Capability.Proofs.matchesLit_imp_matchesSeg`, and
+  `matchesSeg_trans` through `EntityCore.Capability.Proofs.matchesLit_trans` and `…lead_cases`. These
+  helpers are written fully qualified because no row cites them: they are the proofs' route,
+  not the discharge. **So, by reading, `matchesSeg_refl` and `matchesSeg_trans`
+  are now theorems about §5.4's `matches_pattern`.** The exception is the residual below.
+  - **The reading was checked by a differential, run for this re-read and not gated.** The new
+    `matchesSeg` and `splitSegs` were transcribed in Python, beside the v0.8.2 §5.4 string
+    pseudocode, and compared over every path of 1–4 segments from `{P,q,x,""}` against every
+    pattern of 1–4 segments from `{P,q,x,*,""}`. That is 340 × 780 pairs. They disagree on 416
+    pairs. **Every one of the 416 has a pattern beginning `/*//`**: the text answers `true`, the
+    segment model `false`, and there is no disagreement in the other direction. Without an empty
+    segment, they agree on every pair. *This is a transcription, so it carries the D12 caveat in
+    full. It is evidence that keystone's account is right. It is not a measurement of their
+    function.*
+  - **The residual, which is keystone's `A-LEAN-K2-1`, and its direction.** A grant pattern can
+    hold an empty segment, because grant patterns are not admitted through §1.4's path rules.
+    §5.4 then takes the `/*/` arm twice: `matches_pattern("/P/q/x", "/*//*/x") = true` by the
+    text and `false` in Lean. In an **include**, Lean is narrower (fail-closed). In an
+    **exclude**, Lean is **wider**: such an exclude carves out less than the text says. That is
+    a cross-implementation ALLOW divergence of the same kind as K2, confined to patterns that
+    begin `/*//`. **No model or lemma in this repo covers the case, so none takes a reading of
+    it** (checked 2026-11-27). The `tamarin/` theories have three symbolic pattern forms
+    (`star`, `awild(p)`, `allp`) and no segment structure. `tla/` and `spin/` have no pattern
+    strings. The segment alphabets of `StarFree.lean` and `Chain.lean` have no `""`.
+    `Frame.lean` does list `""` and `tree/` among its patterns, which canonicalize to a
+    *trailing* empty segment. It compares keystone's functions with each other and not with the
+    §5.4 text, and neither pattern begins `/*//`.
+  - **This does not retire K2, and the verdict does not move.** Per `FINDINGS-INDEX.md` §7, a
+    finding retires when its measurement is re-run. The measurement is `make leanlemma`
+    (`lean/lemmas/StarFree.lean`, `Chain.lean`), and it has **not** been run against this tree.
+    It will not build as it stands: `matchesSeg_starFree` rewrites with `EntityCore.Capability.Proofs.ms_lit`, whose
+    right-hand side is now `matchesLit`, so the induction hypothesis no longer applies. Every
+    published K2 figure in `lean/lemma-gate.expect` (108/3276, 147, 30, …) is expected to move,
+    towards zero apart from the residual. Until that gate is repaired and re-run, *"K2 fixed"*
+    is keystone's measurement plus our reading. It is not ours.
+- **Verdict: CLOSED**, unchanged. The *"read as OPEN-in-effect"* qualifier above is now
+  stale by reading, and it stays until `make leanlemma` confirms that.
 
 ### L7 · Canonicalization roots a relative pattern at the granter's namespace
 
@@ -462,6 +626,18 @@ what it says is proved without a hole. Neither says the correspondence is the ri
   same thing by equation — `canon(star, fr) = awild(fr)` is `hframed`, written as a rewrite
   rule. Two engines, one shared undischarged assumption."* **That was wrong in both halves**
   — see §4.1.
+- **Re-read 2026-11-27. The verdict is unchanged, and one sentence of this row is stale.**
+  `grantPattern_namespace_isolation` and `absolutePattern_names_one_peer` have the same
+  statements, and both are still proved. Under the new `matchesSeg`, a pattern whose head is a
+  literal peer never reaches the `/*/` step, so both reduce to `matchesLit`'s literal head
+  comparison. **Stale:** *"`canonSegs` has two branches (`Capability.lean:118-119`)"*. It now
+  has five arms, and the absolute arm is tested **first**. They are: absolute passes through;
+  `entity://…` is normalized and then split (D-15, new); `./` and `../` give `neverMatch`; `*/`
+  gives `neverMatch`; everything else is rooted at the frame. The new `entity://` arm is a
+  second **unframed** branch: `canonSegs P "entity://Q/x"` has head `Q`. `hframed` excludes it
+  for the same reason it excludes the absolute form, so the scope restriction the row states
+  is unchanged in kind and covers one more spelling. The line citation is also D12's rot, which
+  is why rows cite symbols.
 
 ### L8 · A satisfied multi-sig root means a real quorum, including this peer
 
@@ -480,6 +656,14 @@ what it says is proved without a hole. Neither says the correspondence is the ri
   `multiSigRootOk signers k pn = true` carries but does not export. A reader chasing only the
   theorem name would not find it, and would be entitled to think the distinctness half was
   unproved. It is not — it is one projection away — but the row has to say so.
+- **Re-read 2026-11-27: the definition is stricter, and the theorem has not moved.**
+  `multiSigRootOk` gained a conjunct, `signers.any (fun s => s.isLocal && s.verified)`. That is
+  §5.5 M6's *"AND MUST have signed"*, which the modelling pin already states (`spec-data/v0.8.2`
+  §5.5 M6). By keystone's own docstring it was unchecked until 2026-10-07. `ResolvedSigner`
+  gained `verified`. `multiSigRootOk_quorum` still exports `k ≤ signed count` and
+  `signers.any isLocal`. Like distinctness, the new *local peer signed* conjunct is in the
+  hypothesis and is not exported. The row's proposition needs only membership, so it is
+  discharged as before.
 - **Verdict: CLOSED.**
 
 ### L9 · A foreign-rooted single-sig chain is denied outright
@@ -490,6 +674,10 @@ what it says is proved without a hole. Neither says the correspondence is the ri
   accepted, independently of `t`. Without this the topology lemmas are about a
   configuration, not a rule.
 - **Discharged:** `verifyChain_foreign_root` — `CapabilityProofs.lean`.
+- *Re-read 2026-11-27:* the statement and `rootAuthorityOk`'s single-sig arm are unchanged.
+  `verifyChainRootedAt` and `provenanceVerdict` are new wrappers for §1.4 PD-2. They relax root
+  trust for a credential the target minted, and they are not the §5.5 verdict this row is about.
+  The row's model sites model only the local-root verifier, so it is unaffected.
 - **Verdict: CLOSED.**
 
 ### L10 · Expiry composes downward
@@ -498,8 +686,22 @@ what it says is proved without a hole. Neither says the correspondence is the ri
   `tamarin/Expiry.spthy` — `expires_at` arithmetic reduced to the order.
 - **Assumed:** a child's expiry never exceeds its parent's, and a parent with a finite
   expiry forbids a child with none.
-- **Discharged:** the expiry conjunct of `isAttenuated_trans` — `CapabilityProofs.lean` —
-  which proves exactly the `{finite < ∞}` lattice step, `none` as top.
+- **Discharged (re-cited 2026-11-27):** `expiryNotLater_trans` — `CapabilityProofs.lean` —
+  the expiry half of §5.6 as a theorem of its own: `expiryNotLater A B` and
+  `expiryNotLater B C` give `expiryNotLater A C`, **with no hypothesis**, `none` as top. The
+  refusal half of the assumption, *a finite parent forbids a child with none*, is
+  `expiryNotLater_absent_child_finite_parent`, which proves it directly (`= false`). That
+  theorem also makes the composition non-vacuous on that arm. *(Until this date the row cited
+  "the expiry conjunct of `isAttenuated_trans`", proved inline. That proof now delegates to
+  `expiryNotLater_trans`, and the narrowest theorem that discharges a row is the one it cites.)*
+- **What moved in between, so the next reader does not have to find it.** From 2026-10-08
+  to 2026-10-12 keystone built a spec revision (post-0.8.3.25 rev 5, S-8) that relaxed the
+  absent-child arm to *accepted*. Revision 14 restored landed §5.6, and the acceptance arm is
+  deleted at the tip. `expiryNotLater`'s three arms are the landed rule. They read as the
+  `is_attenuated` expiry step, which is the same in `spec-data/v0.8.2` §5.6 and
+  `spec-data/v0.8.3.39` §5.6: a finite parent with a null child is `false`, and a child later than
+  its parent is `false`. Neither re-pin saw the relaxed state,
+  because both of our pins sit outside that window.
 - **This row did NOT move with L5 on 2026-09-15, and that is worth one line rather than
   silence.** `isAttenuated_trans` became conditional on `IdPatternTrans` at keystone's
   2026-09-14 sweep, and L5 is CLOSED-MODULO-H because of it. **The expiry conjunct is explicitly
@@ -554,6 +756,18 @@ what it says is proved without a hole. Neither says the correspondence is the ri
   byte-unchanged and carry no new hypothesis** — the capstone that consumes them is where the
   conditions landed, and the ledger's own convention of citing the narrowest theorem that
   discharges a row is why this row holds while L5 moves.
+- **Re-read 2026-11-27. The six theorems have unchanged statements, and the verdict stands.**
+  `walk` gained a per-link gate. `here` is now
+  `temporalOk && delegationCaveatsReadable && (…edgeOk…)`, which is S-13: an unreadable
+  `delegation_caveats` block denies on every link. The proofs of `walk_allow_cons` and
+  `walk_allow_head` were adjusted to take the extra conjunct apart. **Their conclusions are
+  the same**, so an `allow` still yields `edgeOk`, and therefore `isAttenuated`, on every edge.
+  `edgeOk_atten` and `edgeOk_caveats` read the same `edgeOk`, whose shape is unchanged
+  (linkage, `isAttenuated`, §5.7 caveats). The walk now rejects more, and nothing this row
+  extracts is lost. **The capstone that consumes these theorems moved again**, and L5 records
+  it. It concludes `grantsCovered`, not `isAttenuated`, and its `entityMatchable` side condition
+  is wider. The convention in the bullet above is why this row holds while the capstone
+  narrows. The verdict above stands unchanged.
 
 ### L12 · An absolute pattern denotes the same thing in any frame
 
@@ -577,6 +791,10 @@ what it says is proved without a hole. Neither says the correspondence is the ri
   every request presenting a delegated capability.
 - **Verdict: CLOSED.** Added 2026-09-06; keystone proved it unprompted alongside the ask we
   did make.
+- *Re-read 2026-11-27:* the statement is unchanged. `canonSegs` now tests the absolute arm
+  **first**, and the proof is `unfold canonSegs; rw [if_pos hp, if_pos hp]`, so it reduces by
+  that arm and nothing else. The `entity://` arm (L7) is not reached by a `p` that starts with
+  `/`.
 
 ### L13 · The wildcard form is peer-agnostic by design, not by omission
 
@@ -595,6 +813,10 @@ what it says is proved without a hole. Neither says the correspondence is the ri
   model. Stating it as a theorem is what distinguishes *"we checked and it is deliberately
   universal"* from *"nobody looked at this form."* We had neither a row nor a theorem for it
   before 2026-09-06, which is the more honest way to say we had not looked.
+- *Re-read 2026-11-27:* the statement is unchanged and it was re-proved over the two-level
+  `matchesSeg`. A pattern `"*" :: pt` with `pt` non-empty takes the `/*/` step, which drops the
+  path's first segment whatever it is. With `pt = []` it is `matchesLit`'s `["*"]` arm, which
+  ignores the first segment too. The by-design universality is still exactly that.
 - **Verdict: CLOSED.**
 
 ---
@@ -1020,6 +1242,9 @@ resource gate. It does not — it is about a resource present with no targets, a
 mistake, because the model never relied on the theorem; but a ledger that lists a phantom
 discharge is worse than one that lists none.
 
+*(2026-11-27: that theorem is gone. Its successor `checkResourceScope_no_targets_vacuous`
+proves the opposite value, `true`, and the rejection is re-pinned on it. See the note under L3.)*
+
 ### 4.3 The invariant names in the earlier survey were not the invariants
 
 That survey named `Revoke.InvDet`, `Authority.InvGrantless`, `Authority.InvResource`,
@@ -1144,16 +1369,61 @@ above; every prose citation must have a line here.
 >   both pinned digests are UNCHANGED**, verified out of their tree 2026-09-16 rather than
 >   taken from their commit message, which says the same thing. `Host.lean` is not pinned here.
 
+> ⛔ **RE-PINNED 2026-11-27 AGAINST KEYSTONE `dev` @ `b664f40c`, AND THIS IS THE RE-READ THAT
+> LICENSES IT.** The two notes above describe 2026-09-14/15 and are left as they were. The
+> digests being replaced were keystone's files **as of their 2026-09-22 commit `4407e8d1`**,
+> not as of any `-M` rewrite. So the re-read covered two months of their history
+> (`git diff 4407e8d1 b664f40c` on both files: +1247/−241, 24 commits), not only `K2`. Their
+> later tip `e7729507` changes only docs, and both files are byte-identical there (sha256
+> verified 2026-11-27). Every row citing either file was re-read, each cited theorem was compared
+> **statement by statement**, old against new, and each verdict was re-derived. The per-row
+> record is a dated bullet in each row. In summary:
+>
+> - **Statements changed:** `verifyChain_time_independent` gained `created_at = none` (L1, now
+>   near-vacuous for conformant chains). `allowed_chain_leaf_atten_root` concludes `grantsCovered`,
+>   not `isAttenuated` (L5, L11). The theorem `checkResourceScope_no_targets_deny` is gone (L3,
+>   rejected, re-pinned on its successor). Keystone's two restated arm lemmas
+>   (`EntityCore.Capability.Proofs.ms_lead`, `…ms_lit`) are cited by no row. **Every other cited
+>   statement is identical.**
+> - **Definitions changed under unchanged statements:** `matchesSeg` (K2 fixed, L6), `temporalOk`
+>   (S-8 skew, L1), `grantSubset` (`wellTyped` + `attenuationSubset`, L5), `walk`
+>   (`delegationCaveatsReadable`, L11), `multiSigRootOk` (M6 signed, L8), `checkPermission`
+>   (`declaredKeys`, L3), `canonSegs` (arm order + `entity://`, L7/L12), `entityMatchable` (wider, L5).
+> - **Verdicts: none moved.** L1 and L5 stay CLOSED-MODULO-H, and every other Class L row stays
+>   CLOSED. **What weakened is named in the rows rather than hidden by an unchanged label.** The
+>   L1 corollary is near-vacuous, and L1's H gains the per-peer `S`/`R`. The capstone dropped
+>   its expiry half. One part of the capstone's side condition is no longer *"exactly what the
+>   spec excludes"* (L5).
+> - **Re-cited:** L10 now cites `expiryNotLater_trans` and
+>   `expiryNotLater_absent_child_finite_parent` in place of a conjunct of `isAttenuated_trans`.
+>   L5 adds `grantsCovered_trans` and `attenuationSubset_trans`, the two new halves of its
+>   composition.
+> - ⚠ **Not done by this re-read, and it gates two claims above:** `make leanproof` and
+>   `make leanlemma` were **not run** (they need the container, and the host was serial-locked).
+>   Both are expected red. `lean/proof-gate.expect` declares 41 gates and keystone's tree has
+>   67, one of the 41 being the removed theorem. `lean/lemmas/StarFree.lean` rewrites with
+>   `EntityCore.Capability.Proofs.ms_lit` and will not build. "K2 fixed" (L6) and the axiom sets of the four newly pinned
+>   theorems are therefore **keystone's measurement plus our reading**, not ours. The §7
+>   negative controls will not apply either. Three of them (`neg-sorry`, `neg-axiom`,
+>   `neg-broken`) anchor on the old tactic proof of `matchesSeg_refl`, which is now a one-line
+>   term (`fun x => …`). `neg-sorry`'s declared propagation ×3 is also expected to become ×4,
+>   because the base case now runs through the new, gated `…grantsCovered_refl`. That is our
+>   reading of the dependency graph, and it has not been measured.
+
 ```leanseam-pins
-file  proofs/EntityCoreProofs/CapabilityProofs.lean  78a157cdad043c4cab305636abd9aefe2a89cb8e98f6df456c07494aa567a1f8
-file  src/EntityCore/Capability.lean                 dcba5d3442e32b64a289057c8d503502fedd83ad173ba892b1f6e3d6a52eccfc
+file  proofs/EntityCoreProofs/CapabilityProofs.lean  5306f2f79fc887770d31b326ef55078964db48f9d84f632e8ab90d4ee0fd8e41
+file  src/EntityCore/Capability.lean                 a1d9ad156e9a9252d7afdc6dd44a2f39b900975259346a9ac1c833bdaf13f0d9
 
 theorem  verifyChain_time_stable          proofs/EntityCoreProofs/CapabilityProofs.lean  L1
 theorem  verifyChain_time_independent     proofs/EntityCoreProofs/CapabilityProofs.lean  L1
 theorem  verifyChain_foreign_root         proofs/EntityCoreProofs/CapabilityProofs.lean  L1,L9
 theorem  checkPermission_no_grants_deny   proofs/EntityCoreProofs/CapabilityProofs.lean  L3
 theorem  chainExceedsDepth_iff            proofs/EntityCoreProofs/CapabilityProofs.lean  L4
-theorem  isAttenuated_trans               proofs/EntityCoreProofs/CapabilityProofs.lean  L5,L10
+theorem  isAttenuated_trans               proofs/EntityCoreProofs/CapabilityProofs.lean  L5
+theorem  grantsCovered_trans              proofs/EntityCoreProofs/CapabilityProofs.lean  L5
+theorem  attenuationSubset_trans          proofs/EntityCoreProofs/CapabilityProofs.lean  L5
+theorem  expiryNotLater_trans             proofs/EntityCoreProofs/CapabilityProofs.lean  L10
+theorem  expiryNotLater_absent_child_finite_parent proofs/EntityCoreProofs/CapabilityProofs.lean  L10
 theorem  grantSubset_trans                proofs/EntityCoreProofs/CapabilityProofs.lean  L5
 theorem  scopeSubset_trans                proofs/EntityCoreProofs/CapabilityProofs.lean  L5
 theorem  matchesSeg_trans                 proofs/EntityCoreProofs/CapabilityProofs.lean  L5,L6
@@ -1179,7 +1449,7 @@ theorem  allowed_chain_leaf_atten_root    proofs/EntityCoreProofs/CapabilityProo
 # theorem that discharges nothing here. Pinning it is deliberate: it is what lets the
 # sync check tell a phantom citation from a real one, and it means re-proposing the
 # pairing later runs into a written record rather than an absence. See §4.2.
-rejected checkResourceScope_no_targets_deny proofs/EntityCoreProofs/CapabilityProofs.lean L3
+rejected checkResourceScope_no_targets_vacuous proofs/EntityCoreProofs/CapabilityProofs.lean L3
 ```
 
 ---
@@ -1276,8 +1546,8 @@ check doing its job on the document that describes it.)*
 ### 7.3 What `make leanproof` asserts
 
 The assertion is made against the **axiom sets**, because that is the only place the two
-invisible failures show up. `lean/proof-gate.expect` declares all **37** `#print axioms`
-gates in the peer's proof track with the axiom set each must report, and the run must
+invisible failures show up. `lean/proof-gate.expect` declares every `#print axioms`
+gate in the peer's proof track with the axiom set each must report, and the run must
 produce exactly that set — no more, no less, both directions:
 
 1. **Toolchain** — the Lean version the image resolves equals keystone's own
@@ -1288,8 +1558,10 @@ produce exactly that set — no more, no less, both directions:
    axioms (`propext`, `Classical.choice`, `Quot.sound`) *and* exactly its declared set. A
    row of `proof-gate.expect` may not declare an untrusted axiom: the file is rejected at
    parse time if it does, because a hole you can declare away is not a hole that was caught.
-4. **The ledger tie** — all 27 theorems pinned in §5's block (26 discharging + the one
-   pinned as **rejected**) are among the declarations that reported. This is what makes the
+4. **The ledger tie** — every theorem pinned in §5's block, the discharging ones and the one
+   pinned as **rejected**, is among the declarations that reported. *(This item gave the count as
+   "27 (26 + 1)" until 2026-11-27, and the re-pin made it 31 (30 + 1). `make leanseam` prints the
+   pair on every run, so read it there.)* This is what makes the
    gate about *this ledger* rather than about "some proofs built".
 5. **Warnings** — a Lean warning fails the build unless declared with an owner. One is
    declared, 2026-09-15: Lean's linter reporting an unused `simp` argument inside

@@ -152,7 +152,16 @@ def load_tracks() -> dict:
 
 def measure(track_name: str, track: dict) -> dict:
     """Derive the obligation split for one track from its pin and its own models."""
-    pin_dir = track.get("vendored")
+    # The PIN, read from `pin_file` -- never `vendored`. This read `vendored` until
+    # 2026-11-27, which named the same snapshot only while nothing newer had been vendored;
+    # vendoring v0.8.3.39 moved this gate's denominator to text no model transcribes.
+    # "Vendored is not pinned" (AGENTS.md), now held here too. Same parse as spec-drift.
+    pin_file = track.get("pin_file", "")
+    pin_path = ROOT / pin_file if pin_file else None
+    if not (pin_path and pin_path.is_file()):
+        return {}
+    pin_dir = next((ln.strip() for ln in pin_path.read_text(encoding="utf-8").splitlines()
+                    if ln.strip() and not ln.strip().startswith("#")), "")
     if not pin_dir:
         return {}
     spec = ROOT / "spec-data" / pin_dir / track["primary_spec"]

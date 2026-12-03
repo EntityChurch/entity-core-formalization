@@ -573,8 +573,13 @@ def measure(root: str, track: str, live: str, fmt: str, emit) -> tuple[int, int,
             f"pass\n"
             f"  --track {track} --live <path>. Every other gate here runs standalone.")
 
-    files = sorted(f for f in os.listdir(pin_dir)
-                   if f.endswith(".md") and f not in ("MANIFEST.md", "README.md"))
+    # At any depth, as paths relative to the snapshot: core's channel specs live in
+    # `channels/`, and a flat read would drop them from the comparison silently.
+    files = sorted(
+        os.path.relpath(os.path.join(dp, f), pin_dir).replace(os.sep, "/")
+        for dp, _, fns in os.walk(pin_dir) for f in fns
+        if f.endswith(".md") and os.path.relpath(os.path.join(dp, f), pin_dir)
+        not in ("MANIFEST.md", "README.md"))
     if not files:
         raise SystemExit(f"no spec files in {pin_dir}")
 

@@ -356,6 +356,9 @@ reads as though the risk was handled.*
 | **5.2a** | **verdict-to-status enumeration** | **reason codes distinct** | ● | ● | ● | | |
 | **6.3** | **`check_path_permission` / the listing filter** | **the call the §6.8 rule is carried out by — its ONE `authority` argument, and the listing filter's single call** | ● | ● | | | |
 | **6.7** | **handler execution context** | **the context supplies BOTH the handler's own grant and the caller's verified capability, which is what makes row 1 implementable at all** | ● | ● | | | |
+| **1.12** | **threat model (v0.8.3.39)** | **P-12 "losing state never widens what a peer honors" against A6, read apart from P-11 and "Not provided" by a ghost record** | ● | | | | |
+| **3.2** | **EXECUTE `expires_at` (v0.8.3.39)** | **expired at or past `expires_at + S` — the one rule `Once` uses** | ● | | | | |
+| **4.2b** | **`once` (v0.8.3.39)** | **atomic check-and-insert; record until `expires_at + S`; restart: record survives or quiet period** | ● | | | | |
 
 ⭐ **The five §1/§3 rows are the `resolution` subject, added 2026-09-16, and they are the first
 rows in this document that exist because a defect was found by somebody else.** `0.8.2.23`

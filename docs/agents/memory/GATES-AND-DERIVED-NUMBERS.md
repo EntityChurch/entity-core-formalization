@@ -85,3 +85,19 @@ disciplines. The fourth (`docs/archive/status/AUDIT-2026-08-30-LEAN-TIER.md`) ad
 is the more useful for it: five hypotheses, five confirmed, every one an instance of D13,
 D14 or D15 — applied to work built the same session **under their own banner**. (The one exception is now `docs/PROPERTIES.md` §D.1 — a real contradiction in
 the spec text, surfaced by modeling a section the coverage grid wrongly claimed was covered.)
+
+## Two fields that named the same value until the day they did not (2026-11-27)
+
+`tools/obligations.py` took its "pinned" spec from `TRACKS.toml`'s `vendored`, not from
+`pin_file`. The two named the same snapshot from the day the gate was written until the day a
+newer snapshot was vendored, so the gate was green throughout and **its correctness was a
+coincidence of two values**. It went red the moment `v0.8.3.39` was vendored, which is the only
+reason it was caught: it was reading text no model transcribes. Same shape, the same day:
+`tools/vendor-spec.py` and `tools/spec-drift.py` read a snapshot with a flat `listdir`, so a
+spec in a subdirectory (`channels/`) would have been copied but **never re-hashed and never
+measured**, with both gates printing OK.
+
+**Candidate** (bit once, in two files): *a gate that reads field A where it means field B passes
+for exactly as long as A = B.* Before relying on a gate, ask which field it actually reads, and
+whether anything currently forces that field to equal the one it should read. Promotion needs a
+second, differently shaped instance.

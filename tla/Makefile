@@ -83,7 +83,8 @@ TLC_GREEN := Reentry Conn Store Revoke Emit Register Core Authority Bounds \
               ConnCodes Bootstrap AuthoritySelect \
               AttestIndex AttestLive AttestRevoke \
               QuorumSignerSet QuorumTrust QuorumKofN \
-              IdentityProcess IdentityRecovery IdentityCertChain
+              IdentityProcess IdentityRecovery IdentityCertChain \
+              Once TokenReplace
 
 # NON-VACUITY WITNESSES (added 0.8.2). TLC has no ProVerif-style reachability query, so a
 # witness is an invariant asserted in order to be VIOLATED: the violation exhibits the
@@ -103,6 +104,9 @@ TLC_GREEN := Reentry Conn Store Revoke Emit Register Core Authority Bounds \
 # assignment. A "sequenced" model whose sequence is never reached is the same vacuity in new
 # source code; only a violated reachability assertion rules that out.
 TLC_WITNESS := \
+  "Once|OnceWitness|Invariant WitnessNeverExecuted is violated" \
+  "Once|OnceStepWithinRun|Invariant AtMostOnce is violated" \
+  "TokenReplace|TokenReplaceWitness|Invariant WitnessNoReplacement is violated" \
   "IdentityProcess|IdentityProcessUnbindWitness|Invariant WitnessUnbindReached is violated" \
   "IdentityProcess|IdentityProcessPhase2Witness|Invariant WitnessPhase2Reached is violated" \
   "IdentityProcess|IdentityProcessEventWitness|Invariant WitnessFailureEvent is violated" \
@@ -175,6 +179,8 @@ TLC_WITNESS := \
 # grader asserts, not because anything is broken. Its six MANUFACTURED siblings are in
 # TLC_GREEN_PAIRS, where a passing green is likewise the finding rather than the success.
 TLC_NEG := \
+  "Once|OnceNoQuietBug|Invariant NoWideningOnLoss is violated" \
+  "TokenReplace|TokenReplaceNoRevokeBug|Invariant AtMostOneLive is violated" \
   "IdentityProcess|IdentityProcessScopeBug|Invariant LocalCreateNeverUnbinds is violated" \
   "IdentityProcess|IdentityProcessHandlerBug|Invariant UnbindOnlyOnRejection is violated" \
   "IdentityProcess|IdentityProcessNoEmitBug|Invariant FailureIsObservable is violated" \
@@ -345,6 +351,8 @@ TLC_NEG := \
 # the property lost its teeth, which is TLC_NEG's meaning. Two constants, one of each kind,
 # and the retirement condition is what decides the table.
 TLC_FINDING := \
+  "Once|OnceRestartReset|Invariant NoWideningOnLoss is violated" \
+  "TokenReplace|TokenReplaceConcurrent|Invariant AtMostOneLive is violated" \
   "AuthoritySelect|AuthoritySelectRow1Signature|Invariant Row1CeilingHolds is violated" \
   "AuthoritySelect|AuthoritySelectDeputy|Invariant NoDeputySubstitution is violated" \
   "IdentityProcess|IdentityProcessSeedRow|Invariant SeedRowReachable is violated" \
@@ -414,6 +422,8 @@ tlc_asserts = grep -qE '^[[:space:]]*(INVARIANT|PROPERTY)' $(1).cfg || { \
 # carried by the composed model. Anyone reading the gate table should read them that way
 # round; each cfg says so in its own header.
 TLC_GREEN_PAIRS := \
+  "Once|OncePersistReset" \
+  "TokenReplace|TokenReplaceRecorded" \
   "Reentry|Reentry3" \
   "Core|Core3" \
   "Revoke|RevokeDeltaZero" \

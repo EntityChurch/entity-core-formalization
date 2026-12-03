@@ -140,7 +140,7 @@ cites.
 section     = "3.2"
 obligations = 7
 disposition = "UNEXAMINED"
-note        = ""
+note        = "Cited only by tla/Once.tla, which transcribes spec-data/v0.8.3.39/ (model_pins), and of §3.2 uses exactly one rule: a request is expired at or past expires_at + S. Nothing here examines §3.2 as the pin states it."
 
 [[track.core.uncited]]
 section     = "6.3"

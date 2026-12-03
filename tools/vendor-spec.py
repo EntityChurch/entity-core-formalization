@@ -104,6 +104,24 @@ def snapshots(root: str) -> list[str]:
     )
 
 
+def spec_files(d: str) -> list[str]:
+    """Every spec file in a snapshot, as a path RELATIVE to it, at any depth.
+
+    Was a flat `os.listdir`, which made a snapshot a single directory by construction. Core
+    0.8.3.x put the channel-binding specs in `specs/channels/`, and a flat read would have
+    left them out of the freeze while this gate printed OK -- a check reporting clean on
+    files it never looked at. MANIFEST rows name the same relative path (`channels/X.md`).
+    """
+    out = []
+    for dp, dns, fns in os.walk(d):
+        dns[:] = sorted(n for n in dns if not n.startswith("."))
+        for f in fns:
+            rel = os.path.relpath(os.path.join(dp, f), d)
+            if f.endswith(".md") and rel not in SKIP:
+                out.append(rel.replace(os.sep, "/"))
+    return sorted(out)
+
+
 def verify(root: str) -> int:
     problems: list[str] = []
     print("== every spec-data snapshot against its own MANIFEST ==")
@@ -121,7 +139,7 @@ def verify(root: str) -> int:
             continue
         declared = {m[0]: (m[1], m[2].replace(" ", "").replace(" ", ""), m[3])
                     for m in ROW.findall(read(man))}
-        present = sorted(f for f in os.listdir(d) if f.endswith(".md") and f not in SKIP)
+        present = spec_files(d)
 
         if not declared:
             problems.append(
@@ -177,8 +195,7 @@ def verify(root: str) -> int:
         for p in problems:
             print(f"  - {p}")
         return 1
-    n = sum(len([f for f in os.listdir(os.path.join(root, "spec-data", s))
-                 if f.endswith(".md") and f not in SKIP]) for s in snaps)
+    n = sum(len(spec_files(os.path.join(root, "spec-data", s))) for s in snaps)
     print(
         f"OK -- {n} pinned spec file(s) across {len(snaps)} snapshot(s); every file hashes to\n"
         "its MANIFEST row and every row has a file. This asserts the snapshots have NOT MOVED.\n"
@@ -287,6 +304,7 @@ def vendor(root: str, track: str, date: str, dry: bool) -> int:
         size = os.path.getsize(p)
         ver = (VERSION.search(read(p)) or [None, "?"])[1]
         if not dry:
+            os.makedirs(os.path.dirname(os.path.join(dest, s)), exist_ok=True)
             shutil.copyfile(p, os.path.join(dest, s))
             got = sha256(os.path.join(dest, s))
             if got != want:

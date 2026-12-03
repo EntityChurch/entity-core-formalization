@@ -1,8 +1,20 @@
 # Spec-drift assessment — the pin vs the live spec
 
-> **LIVE — the pin is behind again, and this document is the measurement.** The models are
-> pinned at `spec-data/v0.8.2/`; the live protocol is **0.8.2.32**, and `make specdrift`
-> reports **15 of 29 cited sections moved**. §1 below is that measurement, taken 2026-09-06
+> **2026-11-27 — the live protocol is 0.8.3.39, and the per-section reading below is OF 0.8.2.32.**
+> The models are pinned at `spec-data/v0.8.2/`, and `make specdrift` reports **25 of 29 cited
+> sections moved**. `spec-data/v0.8.3.39/` (with `channels/`) is vendored for re-validation;
+> the re-validation gives every model a verdict against that text, and that per-model verdict
+> supersedes a per-section reading at this distance. **Several moved sections now contradict a
+> model**, by reading and not yet by a run: the connection mechanism `Conn`, the §4.7 half of
+> `ConnCodes` and `BindingReplay` model was retired at 0.8.3.26, `ResolutionDiscard`'s at
+> 0.8.3.27, and `Register`'s `NoUserAtSystem` has contradicted §6.2 since 0.8.2.13 — which the
+> §1 reading below missed, inside the 0.8.2.32 text it measured. The three extension specs are
+> marked Draft and under redesign upstream; their drift is measured in the table below and
+> their models are not being re-targeted.
+>
+> **Until 2026-11-27 — the pin was behind, and this document was the measurement.** The models were
+> pinned at `spec-data/v0.8.2/`; the live protocol was **0.8.2.32**, and the drift gate then
+> reported fifteen of 29 cited sections moved. §1 below is that measurement, taken 2026-09-06
 > and re-derived **seven times since** — twice on 2026-09-09, again on 2026-09-10, on
 > 2026-09-12, on **2026-09-14**, on **2026-09-15**, and again on **2026-09-17**, because the
 > upstream repo committed **0.8.2.15 through 0.8.2.32** across that window — **fourteen
@@ -79,12 +91,12 @@ does not read.
 
 | Track | Pin | Live tree | Files | Cited § moved |
 |---|---|---|---|---|
-| `core` | `spec-data/v0.8.2` | `entity-core-protocol/specs` | 3 differ | `make specdrift` reports **15 of 29 cited sections moved** |
-| `attestation` | `spec-data/ext-attestation-v1.3` | `entity-system-architecture/specs/extensions` | 1 differs | `make specdrift` reports **`attestation` no drift** |
-| `quorum` | `spec-data/ext-quorum-v1.2` | `entity-system-architecture/specs/extensions` | 1 differs | `make specdrift` reports **`quorum` no drift** |
-| `identity` | `spec-data/ext-identity-v3.10` | `entity-system-architecture/specs/extensions` | 1 differs | `make specdrift` reports **`identity` no drift** |
+| `core` | `spec-data/v0.8.2` | `entity-core-protocol/specs` | 3 differ | `make specdrift` reports **25 of 29 cited sections moved** |
+| `attestation` | `spec-data/ext-attestation-v1.3` | `entity-system-architecture/specs/extensions` | 1 differs | `make specdrift` reports **`attestation` 6 of 15 cited sections moved** — spec Draft, under redesign upstream |
+| `quorum` | `spec-data/ext-quorum-v1.2` | `entity-system-architecture/specs/extensions` | 1 differs | `make specdrift` reports **`quorum` 9 of 14 cited sections moved** — spec Draft, under redesign upstream |
+| `identity` | `spec-data/ext-identity-v3.10` | `entity-system-architecture/specs/extensions` | 1 differs | `make specdrift` reports **`identity` 17 of 23 cited sections moved** — spec Draft, under redesign upstream |
 
-**All three extension files DIFFER and no cited section moved, and both halves matter.** Each
+**As measured in September 2026: all three extension files DIFFERED and no cited section had moved, and both halves mattered.** *(Superseded 2026-11-27 by the table above.)* Each
 diff is a single additive front-matter "dependency contract" block — a derived summary of the
 spec's own sections, written per `GUIDE-EXTENSION-DEVELOPMENT.md` §3.3 — inserted *before*
 `## 1. Overview`. **Zero lines removed, zero numbered section bodies touched**, all three at

@@ -119,8 +119,8 @@ is the learning on-ramp; `docs/PROPERTIES.md` is the PROVEN/MODELED scorecard, a
 **`docs/CORROBORATION.md` is the per-subject engine ledger** — read it before quoting any
 single result, because it is the file that says which claims rest on one engine.
 
-- `spec-data/` — vendored, SHA-pinned, byte-for-byte spec snapshots. Currently `v0.8.0/`
-  and `v0.8.2/`; **`spec-data/MODELING-PIN` names the one the models actually transcribe**
+- `spec-data/` — vendored, SHA-pinned, byte-for-byte spec snapshots. Currently `v0.8.0/`,
+  `v0.8.2/`, `v0.8.2.24/`, `v0.8.2.25/` and `v0.8.3.39/`; **`spec-data/MODELING-PIN` names the one the models actually transcribe**
   (`v0.8.2`) and therefore the one every published result is about. Do not restate it
   here — read the file. `make specdrift` reports the distance from that pin to the live spec.
 - `tla/`, `spin/`, `tamarin/` — per-engine workspaces and reports.
@@ -136,8 +136,10 @@ of them have gone stale here with every gate green, each in a different way; the
 are in `docs/agents/memory/GATES-AND-DERIVED-NUMBERS.md` and the disciplines they earned
 (D15, D20) are in `docs/DISCIPLINE-CHARTER.md`.
 
-**Status:** pinned at `v0.8.2`; the live spec is **0.8.2.32** and `make specdrift` reports
-**15 of 29 cited sections moved**, and **none of the moved set now contradicts a model**.
+**Status:** pinned at `v0.8.2`; the live spec is **0.8.3.39** and `make specdrift` reports
+**25 of 29 cited sections moved**. **Several moved sections now contradict a model**, by our reading of the text and not yet by a run: the connection mechanism `Conn`, the §4.7 half of `ConnCodes` and `BindingReplay` model was retired at 0.8.3.26, `ResolutionDiscard`'s at 0.8.3.27, and `Register`'s `NoUserAtSystem` has contradicted §6.2 since 0.8.2.13 — this paragraph said *"none"* until 2026-11-27,
+measured against a text that already withdrew the reservation. `spec-data/v0.8.3.39/` is
+vendored (channels included) for re-validation; that does not move the pin.
 `docs/SPEC-DRIFT-ASSESSMENT.md` §1 is the per-section reading and
 `docs/agents/memory/SPEC-PIN-AND-DRIFT.md` is what the distance has cost; **`make
 driftclaim` must be run at a release boundary and on a schedule**, because its input is a
@@ -151,7 +153,7 @@ independent reasons — a new subject landing, or live advancing — and both ha
 
 Phase 0 spikes, Phase 1 (TLA+ all-Core concurrency +
 Tamarin/ProVerif active-attacker) and Phase 2 (prover surface-closure) are done. The full
-**687-run** `make matrix` is the gate: **11** concurrency/structural modules checked by all
+**698-run** `make matrix` is the gate: **11** concurrency/structural modules checked by all
 three of TLC + Apalache + Spin, **plus `AuthoritySelect` on TLC + Apalache only** (§6.8's
 authority-selection MUST, 2026-09-16, `model_pins`-targeted at `v0.8.2.25`), both provers
 running every attacker theory (**17 ProVerif / 16 Tamarin** green theories), and a control and

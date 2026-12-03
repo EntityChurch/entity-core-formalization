@@ -13,13 +13,51 @@ text a result is a statement *about* is named by a pin, never by the number on `
 
 Which spec text the models actually transcribe — and therefore what every result in this
 repository is a statement *about* — is named by `spec-data/MODELING-PIN`, which reads
-**`v0.8.2`**. The live protocol has since advanced to **0.8.2.32** and `make specdrift`
-reports **15 of 29 cited sections moved**. That gap is deliberate and visible rather than
+**`v0.8.2`**. The live protocol has since advanced to **0.8.3.39** and `make specdrift`
+reports **25 of 29 cited sections moved**. That gap is deliberate and visible rather than
 hidden: the pin moves only as the last step of re-validating the models, never on a file
 copy, so between a spec release and a re-validation this repository is *behind on purpose*.
 `docs/SPEC-DRIFT-ASSESSMENT.md` measures the distance section by section.
 
 ## [Unreleased]
+
+### Added — the `0.8.3.39` text is vendored, and the first two models of it each find something
+
+- **`spec-data/v0.8.3.39/`**, byte-for-byte, with the three channel-binding specs under
+  `channels/` for the first time. `spec-data/MODELING-PIN` does **not** move: every published
+  result is still a statement about `0.8.2`, and the re-validation that would move it is under way.
+- **`tla/Once.tla`** — `once` (§4.2b) at one verifier whose clock can be stepped or reset
+  (§1.12 A6), across a restart, transcribing `spec-data/v0.8.3.39/` through a per-model pin. It
+  separates the three rows the text keeps apart: P-11, P-12, and the *Not provided* line on
+  wrong-clock lifetimes. **On §4.2b item 5's no-persistence branch, a wall clock set back at
+  restart by as little as one tick re-admits a request admitted before the crash**, which is a
+  counterexample to P-12, whose row claims A6 for exactly that mechanism. With an honest clock,
+  and on the branch where the record survives, the property holds.
+- **`tla/TokenReplace.tla`** — §4.2's rule that a token a fresh mint replaces is revoked
+  (0.8.3.38), over concurrent sessions. **Two concurrent `renew`s leave two live handshake tokens
+  for one remote identity**, contradicting the sentence the rule is meant to deliver: revocation
+  is keyed on tokens *previously delivered*, and a concurrent session's token is recorded before
+  its response delivers it. One session, or revoking every live *recorded* token, holds.
+- Both are TLC-only, and neither is yet corroborated by a second engine.
+
+### Fixed — two gates that would have reported clean on the wrong input
+
+- **The snapshot freeze and the drift measurement read only the top level of a snapshot.**
+  `make specfreeze` and `make specdrift` now read a snapshot at any depth, so the channel specs
+  are frozen and measured rather than silently skipped.
+- **`make obligations` counted its denominator in the newest *vendored* snapshot, not the
+  pinned one.** It named the same text only while nothing newer had been vendored. It now reads
+  the pin, as every other gate does.
+
+### Changed — the status prose is re-derived against `0.8.3.39`
+
+The drift banner now reads **25 of 29 cited sections moved**. The sentence *"none of the moved
+set contradicts a model"* is withdrawn: by reading, the connection-mechanism models (`Conn`, the
+§4.7 half of `ConnCodes`, `BindingReplay`) describe text retired at 0.8.3.26, `ResolutionDiscard`
+text retired at 0.8.3.27, and `Register`'s `NoUserAtSystem` has contradicted §6.2 since
+0.8.2.13 — inside the text the sentence was measured against. Each result remains a true
+statement about `0.8.2`. The three extension specs are Draft and under redesign upstream; their
+drift is now stated, and their models are not being re-targeted.
 
 ## [0.8.3] — 2026-09-22
 
@@ -503,7 +541,7 @@ to be carried by **at least two structurally different engines**, and a result c
 must say so by name. **`docs/CORROBORATION.md`** is the ledger — per modeled subject, which
 engines have a *green* result on it, and every subject that rests on a single engine listed
 individually with the reason — and **`make enginecount`** derives the whole thing from the gate
-tables and fails when any published figure disagrees. It is **35 of 37** subjects on two or more
+tables and fails when any published figure disagrees. It is **35 of 39** subjects on two or more
 engines, **9 of 9** on the three extension protocols.
 
 The ledger says in its own text what a second engine does **not** buy, because the number is

@@ -92,7 +92,7 @@ cite_prefix  = "CORE"
 # meaning is unchanged by this file: it names the snapshot the core models transcribe, and
 # every published core result is a statement about it. One canonical home per fact.
 pin_file     = "spec-data/MODELING-PIN"
-vendored     = "v0.8.2"
+vendored     = "v0.8.3.39"
 
 # The denominator of core's coverage claim is counted from this file's numbered `§N.M`
 # headings, inside whatever snapshot pin_file names.
@@ -101,6 +101,11 @@ specs        = [
   "ENTITY-CORE-PROTOCOL.md",
   "ENTITY-CBOR-ENCODING.md",
   "ENTITY-NATIVE-TYPE-SYSTEM.md",
+  # The channel bindings (core §4.0a) are separate documents from 0.8.3.x, in `specs/channels/`.
+  # Kept at that relative path inside the snapshot; vendor-spec and spec-drift read at depth.
+  "channels/ENTITY-CHANNEL-ECS.md",
+  "channels/ENTITY-CHANNEL-PLAIN.md",
+  "channels/ENTITY-CHANNEL-TLS13.md",
 ]
 
 # Where core's coverage claim is published. `coverage-check` reads the grid under this
@@ -215,6 +220,8 @@ models = [
   "tla/RevokeApalache.tla",
   "tla/Store.tla",
   "tla/StoreApalache.tla",
+  "tla/Once.tla",
+  "tla/TokenReplace.tla",
 ]
 
 # ── PER-MODEL PIN OVERRIDES ─────────────────────────────────────────────────────────────
@@ -262,6 +269,10 @@ models = [
 "tamarin/ResolutionDiscard.spthy"    = "v0.8.2.25"
 "tamarin/ResolutionDiscardBug.pv"    = "v0.8.2.25"
 "tamarin/ResolutionDiscardBug.spthy" = "v0.8.2.25"
+# 2026-11-27 -- the first models of 0.8.3.39 mechanisms with no v0.8.2 counterpart (§4.2b
+# `once`; §4.2's token replacement, 0.8.3.38). New subjects, so nothing is re-targeted.
+"tla/Once.tla"                       = "v0.8.3.39"
+"tla/TokenReplace.tla"               = "v0.8.3.39"
 
 # ════════════════════════════════════════════════════════════════════════════════════════
 # EXTENSION TRACKS — all three are modeled as of 2026-09-07. NONE is scoped, which is itself a
