@@ -1,7 +1,7 @@
 # Spec-drift assessment — the pin vs the live spec
 
 > **2026-11-27 — the live protocol is 0.8.3.39, and the per-section reading below is OF 0.8.2.32.**
-> The models are pinned at `spec-data/v0.8.2/`, and `make specdrift` reports **25 of 29 cited
+> The models are pinned at `spec-data/v0.8.2/`, and `make specdrift` reports **22 of 26 cited
 > sections moved**. `spec-data/v0.8.3.39/` (with `channels/`) is vendored for re-validation;
 > the re-validation gives every model a verdict against that text, and that per-model verdict
 > supersedes a per-section reading at this distance. **Several moved sections now contradict a
@@ -91,7 +91,7 @@ does not read.
 
 | Track | Pin | Live tree | Files | Cited § moved |
 |---|---|---|---|---|
-| `core` | `spec-data/v0.8.2` | `entity-core-protocol/specs` | 3 differ | `make specdrift` reports **25 of 29 cited sections moved** |
+| `core` | `spec-data/v0.8.2` | `entity-core-protocol/specs` | 3 differ | `make specdrift` reports **22 of 26 cited sections moved** |
 | `attestation` | `spec-data/ext-attestation-v1.3` | `entity-system-architecture/specs/extensions` | 1 differs | `make specdrift` reports **`attestation` 6 of 15 cited sections moved** — spec Draft, under redesign upstream |
 | `quorum` | `spec-data/ext-quorum-v1.2` | `entity-system-architecture/specs/extensions` | 1 differs | `make specdrift` reports **`quorum` 9 of 14 cited sections moved** — spec Draft, under redesign upstream |
 | `identity` | `spec-data/ext-identity-v3.10` | `entity-system-architecture/specs/extensions` | 1 differs | `make specdrift` reports **`identity` 17 of 23 cited sections moved** — spec Draft, under redesign upstream |

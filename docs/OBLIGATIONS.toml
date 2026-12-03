@@ -80,8 +80,8 @@ note        = ""
 [track.core]
 spec                 = "spec-data/v0.8.2/ENTITY-CORE-PROTOCOL.md"
 total                = 365
-cited_obligations    = 235
-uncited_obligations  = 130
+cited_obligations    = 221
+uncited_obligations  = 144
 
 [[track.core.uncited]]
 section     = "1.4"
@@ -259,7 +259,13 @@ note        = ""
 section     = "2.10"
 obligations = 2
 disposition = "UNEXAMINED"
-note        = ""
+note        = """
+Cited ONLY by a pin-overridden model -- `tla/CaveatDeny.tla`, at `spec-data/v0.8.3.39`,
+2026-11-28 -- through §5.7's "(§2.10, 0.8.3.26)", and of §2.10 it transcribes exactly the
+0.8.3.26 "A restriction is fail-closed [MUST]" as applied to `delegation_caveats`. That rule
+does not exist at the pin. The pin's two obligations -- unknown fields preserved on storage and
+forwarding; entities not rejected for them -- are examined by nothing here.
+"""
 
 [[track.core.uncited]]
 section     = "3.1"
@@ -313,6 +319,41 @@ supplies BOTH the handler's own grant and the caller's verified capability, whic
 about that; they sit in the resolution-first dispatch / information-leak paragraph (404 before
 403), which no model here represents. `UNEXAMINED` is the honest disposition and the citation
 does not change it.
+"""
+
+[[track.core.uncited]]
+section     = "6.1"
+obligations = 4
+disposition = "UNEXAMINED"
+note        = """
+Cited ONLY by pin-overridden models -- `tla/Register.tla`, `tla/RegisterApalache.tla` and
+`spin/register.pml`, at `spec-data/v0.8.3.39`, 2026-11-28: registration atomicity and the
+index-to-tree coherence it buys. At the pin these were Matrix A results; after the retarget
+nothing here verifies §6.1 as the PIN states it.
+"""
+
+[[track.core.uncited]]
+section     = "6.6"
+obligations = 9
+disposition = "UNEXAMINED"
+note        = """
+Cited ONLY by pin-overridden models -- `tla/Register.tla`, `tla/RegisterApalache.tla`,
+`spin/register.pml`, `tla/Bootstrap.tla` and `spin/bootstrap.pml`, at `spec-data/v0.8.3.39`,
+2026-11-28 -- and only for the dispatch index: the cache must agree with the tree. Longest-prefix
+resolution, the tree-walk and dispatch uniformity were never modeled (`docs/RETRACTIONS.toml`
+R15), at the pin or off it.
+"""
+
+[[track.core.uncited]]
+section     = "6.9"
+obligations = 1
+disposition = "UNEXAMINED"
+note        = """
+Cited ONLY by pin-overridden models -- `tla/Bootstrap.tla`, `tla/BootstrapApalache.tla` and
+`spin/bootstrap.pml`, at `spec-data/v0.8.3.39`, 2026-11-28: the three handlers exist before
+registration or connection, and are dispatchable only when complete under §6.2's 0.8.3.26 "No
+default grant". The pin's obligation is the same sentence; nothing here checks it against the
+pin's text, which still gives every bootstrap handler a grant.
 """
 
 [[track.core.uncited]]

@@ -1,25 +1,34 @@
 ---- MODULE RevokeApalache ----
+\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\*
 \* Apalache (SMT) cross-check of the Revoke module (tla/Revoke.tla), cross-check #A per
 \* docs/HANDOFF-CROSSCHECK.md Track A. A typed HAND-PORT of Revoke's data layer (markerWritten,
-\* revObserved, t, banned) + the §5.10 Verdict1 definition + the two safety invariants. The
-\* pc/control structure is abstracted to the underlying data transitions (Sample / Observe /
-\* Write) — the invariants are state predicates over the data, so this is faithful.
+\* revObserved, t, banned, skew) + the §5.10 Verdict1 definition, with §5.5's validity predicate
+\* as its temporal input, + the safety invariants. Re-transcribed with tla/Revoke.tla on
+\* 2026-11-28 to spec-data/v0.8.3.39/ — what moved is stated in that module's header and not
+\* repeated here. The pc/control structure is abstracted to the underlying data transitions
+\* (Sample / Observe / Write) — the invariants are state predicates over the data.
 \*
-\* What this buys over TLC (the whole point of the cross-check): TLC ENUMERATES states at the
-\* bound; Apalache proves the invariants are INDUCTIVE via Z3 —
+\* What this buys over TLC: TLC ENUMERATES states at the bound; Apalache proves the invariants
+\* INDUCTIVE via Z3 —
 \*   base:  Init        => Inv
 \*   step:  Inv /\ Next  => Inv'
-\* both NoError ⇒ the invariant holds for EVERY state symbolically (a second independent engine,
-\* and an unbounded argument), not just the enumerated ones. The negative-control ConstInits make
-\* Apalache report a counterexample, exactly where TLC's RevokeIgnoreBug / RevokeLeakBug do — so
-\* the two tools agree on the secure design AND on the defects.
+\* both NoError => the invariant holds for EVERY state symbolically. The negative-control
+\* ConstInits make Apalache report a counterexample where TLC's controls do.
+\*
+\* D11 — as tla/Revoke.tla: one cap, interval [NotBefore, ExpiresAt), structure abstracted
+\* (ChainValid). The propagation clock and the liveness property are not ported (TLC + Spin).
 EXTENDS Integers
 
 CONSTANTS
   \* @type: Bool;
-  HonorRevocation,   \* §5.1: an observed revocation makes the cap fail every check
+  HonorRevocation,   \* §5.1: an observed marker makes the cap fail every check
   \* @type: Bool;
-  LeakLayer1         \* §5.10: FALSE = Layer-1 verdict ignores local policy (correct)
+  LeakLayer1,        \* §5.10: FALSE = Layer-1 verdict ignores local policy (correct)
+  \* @type: Int;
+  ExpiresAt,         \* §5.5 `end = expires_at`: 2 = interval [1, 2); 1 = empty interval
+  \* @type: Bool;
+  IntervalGuard      \* §5.5: TRUE = the `start < end` conjunct is checked (correct)
 
 Peers == {"A", "B"}
 
@@ -33,49 +42,50 @@ VARIABLES
   \* @type: Str -> Bool;
   banned,
   \* @type: Str -> Int;
-  \* §5.10 (0.8.1, W7 Knob 3): each peer's DECLARED skew tolerance — a Layer-1 input
-  \* alongside `t`, per the clause's own words ("it introduces no concealed state").
-  delta
+  \* §5.5/§6.2: each verifier's DECLARED skew `S` — §6.2 "a Layer-1 input alongside `t`".
+  skew
 
-vars == << markerWritten, revObserved, t, banned, delta >>
+vars == << markerWritten, revObserved, t, banned, skew >>
 
-\* ----- §5.10 verdict (transcribed verbatim from Revoke.tla) -----
+\* ----- §5.10 verdict (transcribed from Revoke.tla) -----
 ChainValid == TRUE
-\* §5.10 cross-clock temporal model (0.8.1, W7 Knob 3), the two DENY rules negated:
-\*   `expires_at + delta < t -> DENY` and `t + delta < not_before -> DENY`,
-\* window [not_before - delta, expires_at + delta]. NotBefore = ExpiresAt = 1 keeps the
-\* pre-0.8.3 boundary; at delta = 0 this is `t[p] = 1` exactly, which is what the scalar
-\* TLC row RevokeDeltaZero runs as the clause's own equivalence check.
+\* §5.5 Validity: "valid at a verifier iff `start < end` and `start − S ≤ now < end + S`".
 NotBefore  == 1
-ExpiresAt  == 1
-TTLok(p)   == /\ NotBefore <= t[p] + delta[p]
-              /\ t[p] <= ExpiresAt + delta[p]
+TTLok(p)   == /\ (IF IntervalGuard THEN NotBefore < ExpiresAt ELSE TRUE)
+              /\ NotBefore <= t[p] + skew[p]
+              /\ t[p] < ExpiresAt + skew[p]
 Verdict1(p) == /\ ChainValid
                /\ TTLok(p)
                /\ (IF HonorRevocation THEN ~revObserved[p] ELSE TRUE)
                /\ (IF LeakLayer1      THEN ~banned[p]      ELSE TRUE)
 
-\* §5.1/§6.8: once observed, the cap fails every subsequent check.
+\* §5.1: once observed, the cap fails every subsequent check.
 RevokedNeverPasses == \A p \in Peers : revObserved[p] => ~Verdict1(p)
 
-\* §5.10 cross-peer determinism MUST: same t and same observed-revocation => identical verdict.
-\* `delta` is in the antecedent because §5.10 puts it there: "two peers with different
-\* declared `delta` may permissibly differ at the boundary, the same way different `t` does."
+\* §5.10 cross-peer determinism MUST. `skew` is in the antecedent because §6.2 puts it there:
+\* "two peers with different declared `S` may permissibly differ at the boundary, the same way
+\* different `t` does (§5.10)".
 VerdictFnOfLayer1 ==
-  (t["A"] = t["B"] /\ delta["A"] = delta["B"] /\ revObserved["A"] = revObserved["B"])
+  (t["A"] = t["B"] /\ skew["A"] = skew["B"] /\ revObserved["A"] = revObserved["B"])
     => (Verdict1("A") = Verdict1("B"))
+
+\* §5.5: "at or past `end + S`, or an empty interval, is expired". No verdict passes when
+\* start >= end, at any `t` and any declared `S`.
+EmptyIntervalNeverPasses ==
+  (NotBefore >= ExpiresAt) => (\A p \in Peers : ~Verdict1(p))
 
 \* ----- type/domain invariant (the inductive strengthening) -----
 TypeOK ==
   /\ markerWritten \in BOOLEAN
   /\ revObserved \in [Peers -> BOOLEAN]
-  /\ t \in [Peers -> {1, 2}]      \* reachable t domain (Init=1, Sample in {1,2}) — §5.10 boundary
+  /\ t \in [Peers -> 0..3]        \* reachable t domain (Init=1, Sample in 0..3) — §5.5 boundaries
   /\ banned \in [Peers -> BOOLEAN]
-  /\ delta \in [Peers -> {0, 1}]  \* reachable delta domain (Init=0, Sample in {0,1}) — W7 Knob 3
+  /\ skew \in [Peers -> {0, 1}]   \* reachable S domain (Init=0, Sample in {0,1})
 
 \* The invariants we prove inductive (TypeOK strengthens each to be inductive).
-InvDet  == TypeOK /\ VerdictFnOfLayer1
-InvRev  == TypeOK /\ RevokedNeverPasses
+InvDet   == TypeOK /\ VerdictFnOfLayer1
+InvRev   == TypeOK /\ RevokedNeverPasses
+InvEmpty == TypeOK /\ EmptyIntervalNeverPasses
 
 \* ----- transitions (data layer of Revoke.tla's PSample / PSync / RWrite) -----
 Init ==
@@ -83,23 +93,23 @@ Init ==
   /\ revObserved = [p \in Peers |-> FALSE]
   /\ t = [p \in Peers |-> 1]
   /\ banned = [p \in Peers |-> FALSE]
-  /\ delta = [p \in Peers |-> 0]
+  /\ skew = [p \in Peers |-> 0]
 
 Sample(p) ==
-  \E tv \in {1, 2} : \E bv \in BOOLEAN : \E dv \in {0, 1} :
+  \E tv \in 0..3 : \E bv \in BOOLEAN : \E sv \in {0, 1} :
     /\ t' = [t EXCEPT ![p] = tv]
     /\ banned' = [banned EXCEPT ![p] = bv]
-    /\ delta' = [delta EXCEPT ![p] = dv]
+    /\ skew' = [skew EXCEPT ![p] = sv]
     /\ UNCHANGED << markerWritten, revObserved >>
 
 Observe(p) ==
   /\ markerWritten
   /\ revObserved' = [revObserved EXCEPT ![p] = TRUE]
-  /\ UNCHANGED << markerWritten, t, banned, delta >>
+  /\ UNCHANGED << markerWritten, t, banned, skew >>
 
 Write ==
   /\ markerWritten' = TRUE
-  /\ UNCHANGED << revObserved, t, banned, delta >>
+  /\ UNCHANGED << revObserved, t, banned, skew >>
 
 Next ==
   \/ Write
@@ -107,11 +117,39 @@ Next ==
   \/ UNCHANGED vars
 
 \* ----- inductive-step inits: arbitrary typed state satisfying the invariant -----
-IndInitDet == TypeOK /\ VerdictFnOfLayer1
-IndInitRev == TypeOK /\ RevokedNeverPasses
+IndInitDet   == TypeOK /\ VerdictFnOfLayer1
+IndInitRev   == TypeOK /\ RevokedNeverPasses
+IndInitEmpty == TypeOK /\ EmptyIntervalNeverPasses
 
-\* ----- constant inits (correct model + the two negative controls) -----
-ConstInitOK      == HonorRevocation = TRUE  /\ LeakLayer1 = FALSE  \* §5.1 + §5.10 honored
-ConstInitBugRev  == HonorRevocation = FALSE /\ LeakLayer1 = FALSE  \* neg ctrl: revocation ignored
-ConstInitBugLeak == HonorRevocation = TRUE  /\ LeakLayer1 = TRUE   \* neg ctrl: Layer-2 leaks into verdict
+\* ----- constant inits (correct model + the negative controls) -----
+\* §5.1 + §5.10 honored, interval [1, 2).
+ConstInitOK ==
+  /\ HonorRevocation = TRUE
+  /\ LeakLayer1 = FALSE
+  /\ ExpiresAt = 2
+  /\ IntervalGuard = TRUE
+\* neg ctrl: revocation ignored.
+ConstInitBugRev ==
+  /\ HonorRevocation = FALSE
+  /\ LeakLayer1 = FALSE
+  /\ ExpiresAt = 2
+  /\ IntervalGuard = TRUE
+\* neg ctrl: Layer-2 leaks into the verdict.
+ConstInitBugLeak ==
+  /\ HonorRevocation = TRUE
+  /\ LeakLayer1 = TRUE
+  /\ ExpiresAt = 2
+  /\ IntervalGuard = TRUE
+\* §5.5 empty interval (start = end), correct verifier: EmptyIntervalNeverPasses holds.
+ConstInitEmpty ==
+  /\ HonorRevocation = TRUE
+  /\ LeakLayer1 = FALSE
+  /\ ExpiresAt = 1
+  /\ IntervalGuard = TRUE
+\* neg ctrl: the `start < end` conjunct dropped on an empty interval; violated at S = 1, t in {0,1}.
+ConstInitBugEmpty ==
+  /\ HonorRevocation = TRUE
+  /\ LeakLayer1 = FALSE
+  /\ ExpiresAt = 1
+  /\ IntervalGuard = FALSE
 ====

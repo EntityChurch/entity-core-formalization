@@ -1,0 +1,122 @@
+(* MODELING-PIN-OVERRIDE: v0.8.3.39
+ *
+ * NEGATIVE CONTROL for Revoke.pv -- the verifier reads the markers of the LEAF and the ROOT and
+ * skips every intermediate link (the shape planted on the keystone side). At depth 1 or 2 it is
+ * indistinguishable from the text; at depth 3 it fails open on the intermediate link alone.
+ * Differs from Revoke.pv only in the Verifier's token reads. EXPECT: chain M (intermediate
+ * revoked) reachable (false); chains R and L unreachable (true); chain O reachable (false).
+ *
+ * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from any summary of it:
+ *
+ *   §5.1  "A capability is revoked when a marker exists at
+ *          `system/capability/revocations/{hex(h)}` for its content hash `h`, or for the content
+ *          hash of any link in its chain. A capability's storage path is an index, and **as to
+ *          revocation** a missing or rebound path is evidence of nothing."
+ *   §5.1  "Revocation checking is the orthogonal layer that validates the peer still honors
+ *          **every link** of the chain."
+ *   §5.1  "**`is_revoked` algorithm `[MUST]`.** Every peer checks every link:" -- the loop
+ *          `if marker_exists(current.content_hash, ctx): return true` over leaf, parent, ...,
+ *          root.
+ *   §5.1  "**Conformance.** Revocation checking is MUST-level in `verify_request` (§5.2) and at
+ *          every reader of a stored capability. An implementation that writes the marker on
+ *          `revoke` but does not read it at every link fails open on delegated revocation."
+ *   §6.2  "The handler writes a revocation marker at `system/capability/revocations/{cap_hash_hex}`
+ *          -- the only revocation authority (§5.1, 0.8.3.26)."
+ *
+ * WHY DEPTH 3. At the core pin (v0.8.2) this theory modelled one root capability, where the leaf
+ * IS the root: "every link", "the leaf only", "the root only" and "leaf and root" are one rule
+ * there, and a green result cannot tell the live text from any of them. Three links is the least
+ * depth with an INTERMEDIATE link, the only link that separates every-link from leaf-and-root.
+ *
+ * THE MECHANISM. A marker is the ABSENCE of a validity token on the private channel `tok`, one
+ * token per link content hash. Phase 0 issues four depth-3 chains and writes three markers;
+ * phase 1 serves a token, replicated, for every link with no marker, and for no other. The
+ * verifier's `marker_exists(h)` is `in(tok, =h)`: it proceeds only if a token for `h` exists.
+ * The four chains, one per question (all under the single authority P):
+ *
+ *   chain O  (lo, mo, r1)  no link revoked            grantee skGo   -- must be accepted
+ *   chain M  (lm, mm, r1)  INTERMEDIATE mm revoked    grantee skGr   -- the live rule's case
+ *   chain R  (lr, mr, r2)  ROOT r2 revoked            grantee skGrr
+ *   chain L  (ll, ml, r1)  LEAF ll revoked            grantee skGrl
+ *
+ * Only the intermediate link is revoked on chain M, and its leaf and root are live, so chain M is
+ * refused only by a verifier that reads the intermediate link's marker.
+ *
+ * D11 -- NOT IN THE MODEL. Signatures and chain linkage beyond "P signed the whole chain" (§5.5:
+ * Lean's, DeepChain's and Unforge's); scope, attenuation, caveats; expiry and clocks; the
+ * request's view and `resolve` -- every link resolves, so the text's
+ * `if parent is null: return true ; unresolvable link` branch and its cycle guard are never
+ * taken; store failures (a failed marker read is `500 storage_error`, never an absent marker --
+ * assumed); storage paths and unbinding (no index exists in the model, so "a missing or rebound
+ * path is evidence of nothing" holds by construction, not by check); issuance records (§5.5 root
+ * trust, §5.2 step 4b); restarts; revocation DURING phase 1 (markers are written before any
+ * verification -- the ordering lemma is the Tamarin twin's); depth other than 3. `minted_under`
+ * is NOT modelled: a presented chain with a link carrying it is refused at §5.2 step 3
+ * (`403 capability_denied`), a different rule from revocation, and the stored-entry half
+ * ("Revoking the caller's token revokes what it minted", §6.2 rule 3) is carried by
+ * tla/RevokeChain.tla's MintedUnderFollows.
+ *)
+
+set traceDisplay = long.
+
+type skey.
+type pkey.
+
+free net: channel.
+free tok: channel [private].       (* per-link validity tokens; absence == marker present *)
+
+fun pk(skey): pkey.
+fun sign(bitstring, skey): bitstring.
+reduc forall m: bitstring, k: skey; checksign(sign(m, k), pk(k)) = m.
+
+const chainTag: bitstring [data].
+
+free skP:   skey [private].        (* root authority P; signs every chain *)
+free skGo:  skey [private].        (* leaf grantee, chain O: no link revoked *)
+free skGr:  skey [private].        (* leaf grantee, chain M: INTERMEDIATE link revoked *)
+free skGrr: skey [private].        (* leaf grantee, chain R: ROOT revoked *)
+free skGrl: skey [private].        (* leaf grantee, chain L: LEAF revoked *)
+
+event Revoked(bitstring).          (* a §6.2 marker written for this link content hash *)
+event Accept(pkey).                (* verifier accepted a chain whose leaf grantee is this key *)
+
+(* §5.1 live rule: a chain with a marker on its INTERMEDIATE link is never accepted. *)
+query event(Accept(pk(skGr))).     (* EXPECT: false (reachable) *)
+
+(* A chain with a marker on its ROOT is never accepted. *)
+query event(Accept(pk(skGrr))).    (* EXPECT: true (unreachable) *)
+
+(* A chain with a marker on its LEAF is never accepted. *)
+query event(Accept(pk(skGrl))).    (* EXPECT: true (unreachable) *)
+
+(* Non-vacuity: a chain with no marker on any link IS accepted. *)
+query event(Accept(pk(skGo))).     (* EXPECT: false (reachable) *)
+
+let Setup =
+  new r1: bitstring; new r2: bitstring;
+  new mo: bitstring; new mm: bitstring; new mr: bitstring; new ml: bitstring;
+  new lo: bitstring; new lm: bitstring; new lr: bitstring; new ll: bitstring;
+  out(net, sign((chainTag, pk(skGo),  lo, mo, r1), skP));
+  out(net, sign((chainTag, pk(skGr),  lm, mm, r1), skP));
+  out(net, sign((chainTag, pk(skGrr), lr, mr, r2), skP));
+  out(net, sign((chainTag, pk(skGrl), ll, ml, r1), skP));
+  event Revoked(mm);               (* §6.2 marker: chain M's intermediate link *)
+  event Revoked(r2);               (* §6.2 marker: chain R's root *)
+  event Revoked(ll);               (* §6.2 marker: chain L's leaf *)
+  phase 1;
+  (* a token for every link with no marker -- and for mm, r2, ll, none *)
+  ( ! out(tok, r1) | ! out(tok, mo) | ! out(tok, mr) | ! out(tok, ml)
+  | ! out(tok, lo) | ! out(tok, lm) | ! out(tok, lr) ).
+
+(* phase 1: the chain is one P signed, and markers are read for the LEAF and the ROOT only *)
+let Verifier =
+  phase 1;
+  in(net, c: bitstring);
+  let (=chainTag, g: pkey, l: bitstring, m: bitstring, r: bitstring) = checksign(c, pk(skP)) in
+  in(tok, =l);                      (* marker_exists(leaf) *)
+  in(tok, =r);                      (* marker_exists(root) -- the intermediate is skipped *)
+  event Accept(g).
+
+process
+  out(net, pk(skP));
+  ( Setup | !Verifier )

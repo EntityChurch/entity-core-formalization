@@ -1,0 +1,97 @@
+theory CarriedRequest
+/*
+ * MODELING-PIN-OVERRIDE: v0.8.3.39
+ *
+ * Tamarin twin of tamarin/CarriedRequest.pv: a CARRIED request and its response. P-8, and
+ * §4.2a's confused-deputy rule. Transcription and D11 are the ProVerif theory's; read its header
+ * for the quoted text. In short:
+ *
+ *   §4.2a  "A carried request runs under its own `capability` and nothing else. The carrying
+ *          session's grant ... never apply to it".
+ *   §4.2a  "An EXECUTE_RESPONSE answers a request its receiver sent; one that fails §3.3's tests
+ *          -- no signature over its root by the peer asked, no `request`, or a `request` naming
+ *          nothing outstanding -- is discarded".
+ *   §1.12  P-6, P-7 (`audience`), P-8 "A caller accepts a response only from the peer it asked,
+ *          and only for the request it sent -- on every binding".
+ *
+ * Every message is on the open network: the carrier is the attacker, whose key is public, and
+ * every binding is `plain`'s worst case. The target is told a session peer and a session grant
+ * by the network, and must not use them (Target ignores both; the DeputyBug twin uses the grant).
+ */
+
+begin
+
+builtins: signing, hashing
+
+restriction Equality: "All x y #i. Eq(x, y) @ i ==> x = y"
+restriction OneKeyPerName: "All A #i #j. Register(A) @ i & Register(A) @ j ==> #i = #j"
+
+// The target and the honest author keep their keys; the carrier's is the attacker's.
+rule Register_T:
+  [ Fr(~k) ] --[ Register('T'), TargetKey(pk(~k)) ]-> [ !Ltk('T', ~k), !Pk('T', pk(~k)), Out(pk(~k)) ]
+rule Register_A:
+  [ Fr(~k) ] --[ Register('A'), HonestA(pk(~k)) ]-> [ !Ltk('A', ~k), !Pk('A', pk(~k)), Out(pk(~k)) ]
+rule Register_C:
+  [ Fr(~k) ] --[ Register('C') ]-> [ !Pk('C', pk(~k)), Out(~k), Out(pk(~k)) ]
+
+// The target mints the author's capability and the carrier's session grant.
+rule Mint_A:
+  let capm = <'cap', pk(skT), pkA, 'scopeAuthor'> in
+  [ !Ltk('T', skT), !Pk('A', pkA) ]
+  --[ Granted(pk(skT), pkA, 'scopeAuthor') ]->
+  [ Out(<capm, sign(capm, skT)>) ]
+rule Mint_C:
+  let capm = <'cap', pk(skT), pkC, 'scopeCarrier'> in
+  [ !Ltk('T', skT), !Pk('C', pkC) ]
+  --[ Granted(pk(skT), pkC, 'scopeCarrier') ]->
+  [ Out(<capm, sign(capm, skT)>) ]
+
+// The author signs a request under the capability it was granted; anyone may carry it.
+rule Author_Send:
+  let capm = <'cap', pkT, pk(skA), sc>
+      req  = <'req', pk(skA), <capm, capsig>, pkT, ~n, ~op> in
+  [ !Ltk('A', skA), !Pk('T', pkT), In(<capm, capsig>), Fr(~n), Fr(~op) ]
+  --[ Eq(verify(capsig, capm, pkT), true), Authored(pk(skA), ~n, ~op) ]->
+  [ Out(<req, sign(req, skA)>), AuthorWait(pk(skA), pkT, req) ]
+
+// It accepts a response only if it names the request it sent and the peer asked signed it.
+rule Author_Recv:
+  let resp = <'resp', h(req), res> in
+  [ AuthorWait(pkA, pkT, req), In(<resp, rsig>) ]
+  --[ Eq(verify(rsig, resp, pkT), true), AcceptedResponse(pkA, h(req), res) ]->
+  [ ]
+
+// The target serves a session whose peer and grant the network names; a request runs under
+// its own capability, whose leaf grantee is the request's author (§5.2), and nothing else.
+rule Target:
+  let capm = <'cap', pk(skT), a, sc>
+      req  = <'req', a, <capm, capsig>, pk(skT), n, op>
+      res  = h(<'res', n, op>)
+      resp = <'resp', h(req), res> in
+  [ !Ltk('T', skT), In(<peer, sessionScope>), In(<req, sig>) ]
+  --[ Eq(verify(sig, req, a), true), Eq(verify(capsig, capm, pk(skT)), true),
+      Executed(a, n, op, sc), Responded(pk(skT), h(req), res) ]->
+  [ Out(<resp, sign(resp, skT)>) ]
+
+// P-6 / P-7: the target executes only what the honest author signed.
+lemma executes_only_authored:
+  "All pkA n op sc #i #r. Executed(pkA, n, op, sc) @ i & HonestA(pkA) @ r
+     ==> Ex #j. Authored(pkA, n, op) @ j & #j < #i"
+
+// §4.2a: under authority the target granted to the request's AUTHOR, never the carrier's.
+lemma executes_under_authors_grant:
+  "All a n op sc #i. Executed(a, n, op, sc) @ i
+     ==> Ex pkT #j. Granted(pkT, a, sc) @ j & #j < #i"
+
+// P-8: a response is accepted only from the peer asked, for the request sent, and once.
+lemma response_from_peer_asked:
+  "All a hr res #i #t pkT. AcceptedResponse(a, hr, res) @ i & TargetKey(pkT) @ t
+     ==> (Ex #j. Responded(pkT, hr, res) @ j & #j < #i)
+       & (All a2 #i2. AcceptedResponse(a2, hr, res) @ i2 ==> #i2 = #i)"
+
+// Non-vacuity: the honest author accepts a response.
+lemma accepted_reachable:
+  exists-trace
+  "Ex a hr res #i. AcceptedResponse(a, hr, res) @ i"
+
+end

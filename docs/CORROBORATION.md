@@ -87,7 +87,7 @@ A subject may sit at one engine for a while; that is a scheduling decision, not 
 describe it as verified. The rule the gate enforces is that **the exemption is written down**.
 
 <!-- enginecount-site: docs/CORROBORATION.md :: Derived, not recalled -->
-**Derived, not recalled: 39 of 47 subjects carry a green on two or more engines.** On the three
+**Derived, not recalled: 41 of 49 subjects carry a green on two or more engines.** On the three
 extension tracks it is **9 of 9**. Both numbers are re-derived by `make enginecount` from the
 green tables on every run of `make check` and `make matrix`; every prose site that states them
 is checked against the derivation, because the "five of the nine" in `AGENTS.md` was written by
@@ -114,7 +114,7 @@ hand on 2026-09-08, was true that day, and was stale the next morning.
 | `deepchainn` | core | `tamarin/DeepChainN.pv` `tamarin/DeepChainN.spthy` `tamarin/DeepChainNBug.pv` `tamarin/DeepChainNBug.spthy` | ProVerif · Tamarin | 2 |
 | `depthbound` | core | `tamarin/DepthBound.pv` `tamarin/DepthBound.spthy` `tamarin/DepthBoundBug.pv` `tamarin/DepthBoundBug.spthy` | ProVerif · Tamarin | 2 |
 | `emit` | core | `spin/emit.pml` `tla/Emit.tla` `tla/EmitApalache.tla` | TLC · Apalache · Spin | 3 |
-| `expiry` | core | `tamarin/Expiry.pv` `tamarin/Expiry.spthy` `tamarin/ExpiryBug.pv` `tamarin/ExpiryBug.spthy` | ProVerif · Tamarin | 2 |
+| `expiry` | core | `tamarin/Expiry.pv` `tamarin/Expiry.spthy` `tamarin/ExpiryBug.pv` `tamarin/ExpiryBug.spthy` `tamarin/ExpiryBugEmpty.pv` `tamarin/ExpiryBugEmpty.spthy` `tamarin/ExpiryBugNotYet.pv` `tamarin/ExpiryBugNotYet.spthy` `tamarin/ExpiryNoSkew.pv` `tamarin/ExpiryNoSkew.spthy` | ProVerif · Tamarin | 2 |
 | `malformed` | core | `tamarin/Malformed.pv` `tamarin/Malformed.spthy` `tamarin/MalformedBug.pv` `tamarin/MalformedBug.spthy` | ProVerif · Tamarin | 2 |
 | `multisig` | core | `tamarin/Multisig.pv` `tamarin/Multisig.spthy` `tamarin/MultisigBug.pv` `tamarin/MultisigBug.spthy` | ProVerif · Tamarin | 2 |
 | `multisigkn` | core | `tamarin/MultisigKN.pv` `tamarin/MultisigKN.spthy` `tamarin/MultisigKNBug.pv` `tamarin/MultisigKNBug.spthy` | ProVerif · Tamarin | 2 |
@@ -123,16 +123,18 @@ hand on 2026-09-08, was true that day, and was stale the next morning.
 | `reentry` | core | `spin/reentry.pml` `tla/Reentry.tla` `tla/ReentryApalache.tla` | TLC · Apalache · Spin | 3 |
 | `register` | core | `spin/register.pml` `tla/Register.tla` `tla/RegisterApalache.tla` | TLC · Apalache · Spin | 3 |
 | `resolution` | core | `tamarin/Resolution.pv` `tamarin/Resolution.spthy` `tamarin/ResolutionBug.pv` `tamarin/ResolutionBug.spthy` `tamarin/ResolutionDiscard.pv` `tamarin/ResolutionDiscard.spthy` `tamarin/ResolutionDiscardBug.pv` `tamarin/ResolutionDiscardBug.spthy` | ProVerif · Tamarin | 2 |
-| `revoke` | core | `spin/revoke.pml` `tamarin/Revoke.pv` `tamarin/Revoke.spthy` `tamarin/RevokeBug.pv` `tamarin/RevokeBug.spthy` `tla/Revoke.tla` `tla/RevokeApalache.tla` | TLC · Apalache · Spin · ProVerif · Tamarin | 5 |
+| `revoke` | core | `spin/revoke.pml` `tamarin/Revoke.pv` `tamarin/Revoke.spthy` `tamarin/RevokeBug.pv` `tamarin/RevokeBug.spthy` `tamarin/RevokeLeafOnlyBug.pv` `tamarin/RevokeLeafOnlyBug.spthy` `tamarin/RevokeLeafRootBug.pv` `tamarin/RevokeLeafRootBug.spthy` `tla/Revoke.tla` `tla/RevokeApalache.tla` | TLC · Apalache · Spin · ProVerif · Tamarin | 5 |
 | `ecs-session` | core | `tamarin/CrossBinding.pv` `tamarin/CrossBindingNoChannel.pv` `tamarin/EcsSession.pv` `tamarin/EcsSession.spthy` `tamarin/EcsSessionBothBroken.pv` `tamarin/EcsSessionBugDHOnly.pv` `tamarin/EcsSessionBugDHOnly.spthy` `tamarin/EcsSessionBugNoBinding.pv` `tamarin/EcsSessionBugNoPrologue.pv` `tamarin/EcsSessionBugNoPrologue.spthy` `tamarin/EcsSessionClearFrames.pv` `tamarin/EcsSessionDialedPeer.pv` | ProVerif · Tamarin | 2 |
 | `once` | core | `tla/Once.tla` `tla/OnceApalache.tla` `tla/OnceCeilingApalache.tla` | TLC · Apalache | 2 |
 | `revoke-chain` | core | `tla/RevokeChain.tla` | TLC | 1 |
 | `plain-session` | core | `tamarin/PlainSession.pv` `tamarin/PlainSessionDialedPeer.pv` | ProVerif | 1 |
 | `two-clocks` | core | `tla/TwoClocks.tla` `tla/TwoClocksApalache.tla` | TLC · Apalache | 2 |
-| `hash-grant` | core | `tla/HashGrant.tla` | TLC | 1 |
+| `hash-grant` | core | `tla/HashGrant.tla` `tla/HashGrantApalache.tla` | TLC · Apalache | 2 |
 | `refusal-order` | core | `tla/RefusalOrder.tla` | TLC | 1 |
 | `request-reach` | core | `tla/RequestReach.tla` | TLC | 1 |
-| `carried-request` | core | `tamarin/CarriedRequest.pv` `tamarin/CarriedRequestDeputyBug.pv` `tamarin/CarriedRequestNoRequestBug.pv` | ProVerif | 1 |
+| `caveat-deny` | core | `tla/CaveatDeny.tla` | TLC | 1 |
+| `frame-canon` | core | `tla/FrameCanon.tla` | TLC | 1 |
+| `carried-request` | core | `tamarin/CarriedRequest.pv` `tamarin/CarriedRequest.spthy` `tamarin/CarriedRequestDeputyBug.pv` `tamarin/CarriedRequestNoRequestBug.pv` | ProVerif · Tamarin | 2 |
 | `revokemech` | core | `tamarin/RevokeMech.spthy` |  | 0 |
 | `store` | core | `spin/store.pml` `tla/Store.tla` `tla/StoreApalache.tla` | TLC · Apalache · Spin | 3 |
 | `token-replace` | core | `tla/TokenReplace.tla` `tla/TokenReplaceApalache.tla` | TLC · Apalache | 2 |
@@ -174,10 +176,10 @@ to prevent.
 - **`revokemech`** — ZERO engines, and the only such row. `tamarin/RevokeMech.spthy` is genuinely non-terminating: it is excluded from `make matrix` by design, run standalone or skipped (`AGENTS.md` §Build). Nothing about the revocation *mechanism* theory is machine-checked, and the revocation *property* it was written beside is carried five ways by `revoke`. Naming it here is the disclosure; the alternative — leaving a file out of the ledger — is how a model nobody runs reads as a model that passes.
 - **`revoke-chain`** — TLC only, against `spec-data/v0.8.3.39/` (a `model_pins` override). §5.1's every-link revocation, `minted_under`, and the two restart branches, swept over every delegation forest of four tokens; written 2026-11-27. Its one finding is text-permitted (configuration-derived roots re-issued with the same bytes after branch 2). An Apalache port, and the Tamarin chain theory the subject was scoped with, are owed before it is relied on.
 - **`plain-session`** — ProVerif only, against `spec-data/v0.8.3.39/` (a `model_pins` override). The session over `plain`, written 2026-11-27 as the one-rule swap from `ecs-session`; one of its declared rows is FALSE by design (agreement on peer ids, which `plain` does not give). A Tamarin twin is owed; `ecs-session`'s Tamarin theory is the shape it would take.
-- **`carried-request`** — ProVerif only, against `spec-data/v0.8.3.39/`. §4.2a's carried request (runs under its own capability, never the carrier's session grant) and P-8's response binding; written 2026-11-27. A Tamarin twin is owed.
-- **`hash-grant`** — TLC only, against `spec-data/v0.8.3.39/`. P-13, §6.8 *A hash the request names*: supplied or readable through the named path, one structural hop, a handler following for its caller; written 2026-11-27. Small and finite; an Apalache port is owed.
 - **`refusal-order`** — TLC only, against `spec-data/v0.8.3.39/`. §4.7's refusal order on the connect path, transcribed beside §4.2 and §4.11, with each section's answered-or-not rule checked against the others over every input; written 2026-11-28. Finite and exhaustive: every input is an initial state, so an unbounded engine adds nothing the enumeration does not already decide. A second engine is owed only for the ledger's rule, not for coverage.
 - **`request-reach`** — TLC only, against `spec-data/v0.8.3.39/`. §1.12 P-7: a request executes only at its `audience`, and an unprotected one only within its deadline; written 2026-11-28. Finite and exhaustive over every presentation (peer, session, binding, deadline, clock reading). A second engine is owed only for the ledger's rule.
+- **`caveat-deny`** — TLC only, against `spec-data/v0.8.3.39/`. §5.7's caveat check as `-39-B` B3 leaves it (an unknown key denies) with §5.5's validity predicate, over every caveat set, child link, depth and verifier reading; written 2026-11-28. Finite and exhaustive. The v0.8.2 `caveats` subject (ProVerif · Tamarin) is a different pin and stays separate until it is re-pinned whole.
+- **`frame-canon`** — TLC only, against `spec-data/v0.8.3.39/`. §5.5a's granter-frame canonicalization on surfaces 2 (per-link attenuation, three links, any granters) and 4 (a mint at a caller's request); written 2026-11-28. Finite set arithmetic, decided by enumeration.
 - **`core-refinement`** — TLC only. `tla/CoreMapFree.tla` is T4's classifier and `tla/RefMap.tla` is the refinement mapping it and `Core|CoreRefines` share; six of its seven rows are greens whose green IS a finding (a component invariant manufactured by the mapping rather than carried by the composition). Porting a *classifier* to a second engine would corroborate the classification, not the protocol, so this one is deliberately last in the queue rather than merely undone.
 
 ## The declared prose sites

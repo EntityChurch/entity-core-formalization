@@ -416,3 +416,18 @@ caught it on the row's first run, which is the row working."""
 pattern = "the one (place|section|row)[a-z ]*the live (text|spec) contradicts a model"
 witness = "docs/SPEC-DRIFT-ASSESSMENT.md"
 allow   = ["docs/RETRACTIONS.toml", "README.md"]
+
+# ── 2026-11-28 ─────────────────────────────────────────────────────────────────────────────
+
+[[retraction]]
+id      = "R15"
+retired = "2026-11-28"
+claim   = "§6.6 longest-prefix dispatch is verified (TLC + Spin)"
+why     = """Never modeled. Matrix A's §6.6 row read "handler resolution | longest-prefix dispatch"
+with TLC and Spin dots, but every §6.6 citation in the repo is to the dispatch INDEX (the cache
+`IndexMatchesTree` and `RegisterAllOrNothing` check against the tree), and `tla/PHASE1-PROGRESS.md`
+declared the longest-prefix tree-walk a scope boundary from the start. Found while the row moved to
+A-OFFPIN with the Register/Bootstrap retarget. The §3a class: a row's label outran its models."""
+pattern = "handler resolution \\| longest-prefix dispatch"
+witness = "docs/COVERAGE-MATRIX.md"
+allow   = ["docs/RETRACTIONS.toml"]

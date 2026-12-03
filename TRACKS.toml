@@ -157,6 +157,12 @@ models = [
   "tamarin/Expiry.spthy",
   "tamarin/ExpiryBug.pv",
   "tamarin/ExpiryBug.spthy",
+  "tamarin/ExpiryNoSkew.pv",
+  "tamarin/ExpiryNoSkew.spthy",
+  "tamarin/ExpiryBugNotYet.pv",
+  "tamarin/ExpiryBugNotYet.spthy",
+  "tamarin/ExpiryBugEmpty.pv",
+  "tamarin/ExpiryBugEmpty.spthy",
   "tamarin/Malformed.pv",
   "tamarin/Malformed.spthy",
   "tamarin/MalformedBug.pv",
@@ -189,6 +195,10 @@ models = [
   "tamarin/Revoke.spthy",
   "tamarin/RevokeBug.pv",
   "tamarin/RevokeBug.spthy",
+  "tamarin/RevokeLeafOnlyBug.pv",
+  "tamarin/RevokeLeafOnlyBug.spthy",
+  "tamarin/RevokeLeafRootBug.pv",
+  "tamarin/RevokeLeafRootBug.spthy",
   "tamarin/RevokeMech.spthy",
   "tamarin/Unforge.pv",
   "tamarin/Unforge.spthy",
@@ -229,13 +239,17 @@ models = [
   "tla/TwoClocks.tla",
   "tla/TwoClocksApalache.tla",
   "tla/HashGrant.tla",
+  "tla/HashGrantApalache.tla",
   "tla/RefusalOrder.tla",
   "tla/RequestReach.tla",
+  "tla/CaveatDeny.tla",
+  "tla/FrameCanon.tla",
   "tamarin/PlainSession.pv",
   "tamarin/PlainSessionDialedPeer.pv",
   "tamarin/CrossBinding.pv",
   "tamarin/CrossBindingNoChannel.pv",
   "tamarin/CarriedRequest.pv",
+  "tamarin/CarriedRequest.spthy",
   "tamarin/CarriedRequestDeputyBug.pv",
   "tamarin/CarriedRequestNoRequestBug.pv",
   "tamarin/EcsSession.pv",
@@ -281,12 +295,17 @@ models = [
 # two mechanisms that discharge it, are §1.8 item 1 at 0.8.2.23. A model of the REPAIR cannot
 # be a statement about a snapshot that does not contain it. All eight files move together —
 # both green theories, both controls, both engines — for the reason stated above.
+#
+# 2026-11-28 -- WAVE 3: `conncodes` and `authority-select` move from v0.8.2.25 to v0.8.3.39, each
+# whole. conncodes keeps only §4.11 (its §4.7 half retired at 0.8.3.26/27; §4.7's order is
+# tla/RefusalOrder.tla's); authority-select takes §6.8's serve bound and armed principals, and its
+# two v0.8.2.25 findings are adopted text, so they are now controls.
 [track.core.model_pins]
-"tla/AuthoritySelect.tla"            = "v0.8.2.25"
-"tla/AuthoritySelectApalache.tla"    = "v0.8.2.25"
-"tla/ConnCodes.tla"                  = "v0.8.2.25"
-"tla/ConnCodesApalache.tla"          = "v0.8.2.25"
-"spin/conncodes.pml"                 = "v0.8.2.25"
+"tla/AuthoritySelect.tla"            = "v0.8.3.39"
+"tla/AuthoritySelectApalache.tla"    = "v0.8.3.39"
+"tla/ConnCodes.tla"                  = "v0.8.3.39"
+"tla/ConnCodesApalache.tla"          = "v0.8.3.39"
+"spin/conncodes.pml"                 = "v0.8.3.39"
 "tamarin/Resolution.pv"              = "v0.8.2.25"
 "tamarin/Resolution.spthy"           = "v0.8.2.25"
 "tamarin/ResolutionBug.pv"           = "v0.8.2.25"
@@ -306,13 +325,48 @@ models = [
 "tla/TwoClocks.tla"                  = "v0.8.3.39"
 "tla/TwoClocksApalache.tla"          = "v0.8.3.39"
 "tla/HashGrant.tla"                  = "v0.8.3.39"
+"tla/HashGrantApalache.tla"          = "v0.8.3.39"
 "tla/RefusalOrder.tla"               = "v0.8.3.39"
 "tla/RequestReach.tla"               = "v0.8.3.39"
+# 2026-11-28 -- wave 3, the first re-pinned v0.8.2 subject: `bootstrap` (all three files), for
+# §6.9's grantless bootstrap handler (0.8.3.27) and §6.2 "No default grant" (0.8.3.26).
+"tla/Bootstrap.tla"                  = "v0.8.3.39"
+"tla/BootstrapApalache.tla"          = "v0.8.3.39"
+"spin/bootstrap.pml"                 = "v0.8.3.39"
+"tla/Register.tla"                   = "v0.8.3.39"
+"tla/RegisterApalache.tla"           = "v0.8.3.39"
+"spin/register.pml"                  = "v0.8.3.39"
+"tla/Revoke.tla"                     = "v0.8.3.39"
+"tla/RevokeApalache.tla"             = "v0.8.3.39"
+"spin/revoke.pml"                    = "v0.8.3.39"
+"tamarin/Expiry.pv"                  = "v0.8.3.39"
+"tamarin/Expiry.spthy"               = "v0.8.3.39"
+"tamarin/ExpiryBug.pv"               = "v0.8.3.39"
+"tamarin/ExpiryBug.spthy"            = "v0.8.3.39"
+"tamarin/ExpiryNoSkew.pv"            = "v0.8.3.39"
+"tamarin/ExpiryNoSkew.spthy"         = "v0.8.3.39"
+"tamarin/ExpiryBugNotYet.pv"         = "v0.8.3.39"
+"tamarin/ExpiryBugNotYet.spthy"      = "v0.8.3.39"
+"tamarin/ExpiryBugEmpty.pv"          = "v0.8.3.39"
+"tamarin/ExpiryBugEmpty.spthy"       = "v0.8.3.39"
+# 2026-11-28 -- wave 3: `revoke`, prover half at chain depth 3 (§5.1 every link); the TLA+/
+# Apalache/Spin half is re-pinned with it, so the subject moves whole.
+"tamarin/Revoke.pv"                  = "v0.8.3.39"
+"tamarin/Revoke.spthy"               = "v0.8.3.39"
+"tamarin/RevokeBug.pv"               = "v0.8.3.39"
+"tamarin/RevokeBug.spthy"            = "v0.8.3.39"
+"tamarin/RevokeLeafOnlyBug.pv"       = "v0.8.3.39"
+"tamarin/RevokeLeafOnlyBug.spthy"    = "v0.8.3.39"
+"tamarin/RevokeLeafRootBug.pv"       = "v0.8.3.39"
+"tamarin/RevokeLeafRootBug.spthy"    = "v0.8.3.39"
+"tla/CaveatDeny.tla"                 = "v0.8.3.39"
+"tla/FrameCanon.tla"                 = "v0.8.3.39"
 "tamarin/PlainSession.pv"            = "v0.8.3.39"
 "tamarin/PlainSessionDialedPeer.pv"  = "v0.8.3.39"
 "tamarin/CrossBinding.pv"            = "v0.8.3.39"
 "tamarin/CrossBindingNoChannel.pv"   = "v0.8.3.39"
 "tamarin/CarriedRequest.pv"          = "v0.8.3.39"
+"tamarin/CarriedRequest.spthy"       = "v0.8.3.39"
 "tamarin/CarriedRequestDeputyBug.pv" = "v0.8.3.39"
 "tamarin/CarriedRequestNoRequestBug.pv"= "v0.8.3.39"
 # 2026-11-27 -- the session over `ecs` (ENTITY-CHANNEL-ECS.md, a channel spec first vendored at

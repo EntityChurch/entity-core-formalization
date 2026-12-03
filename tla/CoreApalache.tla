@@ -101,10 +101,12 @@ ServeNeedsEstablished ==
 NoServeWhenRevoked == servedRevoked = {}
 FramesNotInterleaved == ~interleaved
 
-\* THE COMPOSITION CLAIM: all four at once. This is the conjunction that was never proved
-\* until the 0.8.2 audit — and it is four real conjuncts rather than four plus a tautology.
+\* THE COMPOSITION CLAIM. Four conjuncts at the 0.8.2 audit; three since 2026-11-28, when
+\* DispatchNeedsEstablished stopped being a claim: the initiator "MAY pipeline EXECUTEs behind"
+\* `authenticate` (section 4.0 at v0.8.3.39), so the client's wait on establishment is this model's
+\* simplification, not a rule (tla/Core.tla's D11). It is still TRUE of the model, and EstabSound
+\* still carries it as part of the strengthening; it is no longer asserted as a property.
 ComposedSafety ==
-  /\ DispatchNeedsEstablished
   /\ ServeNeedsEstablished
   /\ NoServeWhenRevoked
   /\ FramesNotInterleaved

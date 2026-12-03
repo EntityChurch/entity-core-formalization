@@ -1,5 +1,12 @@
 /*
+ * MODELING-PIN-OVERRIDE: v0.8.3.39
+ *
  * bootstrap.pml — INDEPENDENT Promela re-encoding of V8 §6.9 Bootstrap.
+ * Re-transcribed 2026-11-28 to spec-data/v0.8.3.39/: "their grants exist ... — except a compiled
+ * bootstrap handler with an empty grant scope, which has none (§6.2, 0.8.3.27; `system/tree`,
+ * which declares `max_scope` alone, is one)", and §6.2 "No default grant [MUST] (0.8.3.26)".
+ * A complete system/tree is F_NOGRANT (manifest, types, iface); -DALLGRANTLESS makes all three so;
+ * -DDEFAULTGRANT is the v0.8.2 shape and violates "no default grant".
  * Cross-check #B for the TLA+ `Bootstrap` model (tla/Bootstrap.tla).
  *
  * DISCIPLINE (docs/CROSSCHECK-RESULTS.md, Track B): written FROM §6.9's text — which three
@@ -58,6 +65,18 @@
 #define F_NONE  0
 #define F_EARLY 1
 #define F_FULL  2
+#define F_NOGRANT 3   /* complete, with no grant and no grant signature */
+
+#ifdef ALLGRANTLESS
+#define NEED(h) F_NOGRANT
+#else
+#define NEED(h) ((h) == H_TREE -> F_NOGRANT : F_FULL)
+#endif
+#ifdef DEFAULTGRANT
+#define DONE(h) (facets[h] == F_FULL)
+#else
+#define DONE(h) (facets[h] == NEED(h))
+#endif
 
 byte facets[NBOOT];        /* how much of each bootstrap handler exists */
 bool inIndex[NBOOT];       /* the §6.6 dispatch index */
@@ -82,15 +101,19 @@ active proctype boot()
        facets[h] = F_EARLY; inIndex[h] = true;
 #else
        /* §6.9 post-state: dispatchable only once every facet exists. */
+#ifdef DEFAULTGRANT
        facets[h] = F_FULL; inIndex[h] = true;
+#else
+       facets[h] = NEED(h); inIndex[h] = true;
+#endif
 #endif
      }
 
   :: /* The late grant/sig/types writes, in the early-index variant. */
      if
-     :: (facets[H_TREE]    == F_EARLY) -> facets[H_TREE]    = F_FULL;
-     :: (facets[H_HANDLER] == F_EARLY) -> facets[H_HANDLER] = F_FULL;
-     :: (facets[H_CONNECT] == F_EARLY) -> facets[H_CONNECT] = F_FULL;
+     :: (facets[H_TREE]    == F_EARLY) -> facets[H_TREE]    = NEED(H_TREE);
+     :: (facets[H_HANDLER] == F_EARLY) -> facets[H_HANDLER] = NEED(H_HANDLER);
+     :: (facets[H_CONNECT] == F_EARLY) -> facets[H_CONNECT] = NEED(H_CONNECT);
      fi;
 
   :: /* §6.9: "before any handler registration can occur".
@@ -123,16 +146,18 @@ active proctype boot()
       * §6.2's all-or-nothing on the path that BYPASSES the register lifecycle. */
      i = 0;
      do
-     :: (i < NBOOT) -> assert(!(inIndex[i] && facets[i] != F_FULL)); i++;
+     :: (i < NBOOT) -> assert(!(inIndex[i] && !DONE(i))); i++;
      :: else -> break
      od;
      /* §6.9: all THREE must exist before any registration — not just the one serving it. */
      j = 0;
      do
-     :: (j < NBOOT) -> assert(!(registered && facets[j] != F_FULL)); j++;
+     :: (j < NBOOT) -> assert(!(registered && !DONE(j))); j++;
      :: else -> break
      od;
      /* §6.9: connect is pre-authorized. */
-     assert(!(established && facets[H_CONNECT] != F_FULL));
+     assert(!(established && !DONE(H_CONNECT)));
+     /* §6.2 "No default grant": a grantless handler never carries a grant. */
+     assert(!(facets[H_TREE] == F_FULL));
   od;
 }

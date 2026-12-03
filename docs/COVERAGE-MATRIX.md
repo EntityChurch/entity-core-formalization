@@ -118,7 +118,7 @@ Derived from the `§`-citations the `core` models themselves carry, not from pro
 with `make specdrift` (which reads the same citations) or by grepping `§` in the files
 `TRACKS.toml` assigns to `core`.
 
-**Coverage: 27 of 91 numbered `§N.M` sections (30%).** Read by area, not as one number —
+**Coverage: 24 of 91 numbered `§N.M` sections (26%).** Read by area, not as one number —
 see §5 for why the zeros are zeros. **This is a statement about the `core` track**; there is
 no repo-wide coverage number and there deliberately will not be one, because averaging a
 verified protocol with three unmodeled ones produces a figure that is true of nothing.
@@ -143,12 +143,9 @@ verified protocol with three unmodeled ones produces a figure that is true of no
 | **5.8** | **chain inclusion + topology** | **cross-peer provenance at a 3rd-party verifier** | | | | ● | ● |
 | **5.9** | **bounds propagation** | **depth brake before TTL; single decrement** | ● | ● | ● | | |
 | 5.10 | verdict determinism | Layer-1 determinism; propagation bound | ● | ● | ● | ● | ● |
-| 6.1 | handler registration | atomicity; index↔tree coherence | ● | ● | ● | | |
 | 6.2 | system handlers | system-namespace guard | ● | ● | ● | ● | ● |
 | 6.5 | dispatch chain | no handler entry pre-gate | ● | ● | ● | | |
-| 6.6 | handler resolution | longest-prefix dispatch | ● | | ● | | |
 | 6.8 | handler grant | confused deputy; persistent re-check | ● | ● | ● | ● | ● |
-| **6.9** | **bootstrap** | **pre-loaded handler safety; registration precondition** | ● | ● | ● | | |
 | 6.10 | event emission | event iff real work; correct type | ● | ● | ● | | |
 | **6.11** | **transport reentry** | **Class-G deadlock; frame-write atomicity** | ● | ● | ● | | |
 | 7.3 | signatures | signature verification (as crypto wall) | | | | ● | ● |
@@ -290,8 +287,8 @@ originated findings on, which is the argument against reading a productive track
 one. The gate requires a written disposition for every uncited obligation-bearing section from
 a closed vocabulary (`modeled-elsewhere` / `out-of-scope` with a reason / `UNEXAMINED`), and it
 prints the **UNEXAMINED** total as its headline so the number a reader sees is the size of the
-hole rather than the fact that someone wrote it down. On `core`, **130 of 365 core obligations
-sit in sections no model cites**. Of those, **122 of 365 core obligations are UNEXAMINED**; the
+hole rather than the fact that someone wrote it down. On `core`, **144 of 365 core obligations
+sit in sections no model cites**. Of those, **136 of 365 core obligations are UNEXAMINED**; the
 remaining 8 are §9.1, an index that restates obligations stated normatively elsewhere.
 
 **What it still does not assert, stated here because that is the whole lesson of this
@@ -363,6 +360,24 @@ reads as though the risk was handled.*
 | **4.2a** | **what a session carries (v0.8.3.39)** | **a carried request runs under its own capability, never the carrier's session grant; a response is accepted only from the peer asked, for the request sent (P-8)** | | | | ● | |
 | **4.0a** | **channel bindings (v0.8.3.39)** | **the session over `plain` (C-0 only): P-1 as written holds; agreement on peer ids does not** | | | | ● | |
 | **4.0** | **the channel and the session layer (v0.8.3.39)** | **before the responder's first frame, a refusal is a close with no byte (§4.11's sentence, read against §4.7's emission rule: they disagree)** | ● | | | | |
+| **6.1** | **handler registration (v0.8.3.39)** | **atomicity; index↔tree coherence; installation at a `system/*` path authorized like any other path** | ● | ● | ● | | |
+| **6.6** | **the dispatch index (v0.8.3.39)** | **the index is a cache of the tree: a handler is in it only when every facet it needs exists. Longest-prefix resolution is NOT modeled** | ● | ● | ● | | |
+| **6.9** | **bootstrap (v0.8.3.39)** | **pre-loaded handler safety; registration and connection preconditions; a grantless handler is complete without a grant** | ● | ● | ● | | |
+| **2.10** | **a restriction is fail-closed (v0.8.3.39)** | **an unknown key in `delegation_caveats` denies, as §5.7 applies it. The open-type rules are NOT modeled** | ● | | | | |
+
+⭐ **§6.1, §6.6 and §6.9 left Matrix A on 2026-11-28, for the same reason §4.7 and §5.2a did.**
+`Register`, `Bootstrap` and their Apalache and Spin encodings were re-transcribed against
+`spec-data/v0.8.3.39/`, where §6.2 withdrew the system-path guard and added *"No default grant
+[MUST]"*. No pin-targeting model cites any of the three now, so nothing here verifies them as the
+PIN states them, and the coverage pair fell with them. §2.10 is new to this table: `CaveatDeny`
+reaches it through §5.7, and of §2.10 transcribes the 0.8.3.26 fail-closed rule only.
+
+⛔ **The §6.6 row read `handler resolution | longest-prefix dispatch` in Matrix A, and nothing ever
+modeled that.**
+Every §6.6 citation is to the dispatch index — the cache whose coherence with the tree
+`IndexMatchesTree` and `RegisterAllOrNothing` check — and `tla/PHASE1-PROGRESS.md` declared the
+longest-prefix tree-walk a scope boundary from the start. The row's label outran its models,
+which is §3a's §5.4 mistake. It was found while moving the row, and is `docs/RETRACTIONS.toml` R15.
 
 ⭐ **The five §1/§3 rows are the `resolution` subject, added 2026-09-16, and they are the first
 rows in this document that exist because a defect was found by somebody else.** `0.8.2.23`
@@ -897,7 +912,7 @@ refers to `Revoke.pv`'s private-channel token — there is no `RevokeMech.pv`.
 
 ## 5. What is NOT covered — three different kinds of "no"
 
-Conflating these is how a coverage number becomes dishonest. **64 of 91 sections are not
+Conflating these is how a coverage number becomes dishonest. **67 of 91 sections are not
 cited by any model.** They fall into three groups and only the third is a backlog.
 
 ### (a) Out of scope by design — another layer owns it

@@ -1,8 +1,46 @@
-(* Phase 2 / Inc 8 — NEGATIVE CONTROL for Expiry.pv (§5.5 temporal validity), ProVerif.
+(* MODELING-PIN-OVERRIDE: v0.8.3.39
  *
- * The ONLY change from Expiry.pv: the verifier omits the §5.5 temporal check (the
- * `expires_at < t` consult). An expired cap is then accepted — stale-cap admit. The
- * expired-at-t0 query flips to false-with-attack.
+ * NEGATIVE CONTROL for Expiry.pv (exactly one change): the verifier drops the upper bound
+ * `t < end + S` (lt(tm, exp)) -- stale-cap admit. expiry_validity flips; everything else holds.
+ * Expected verdicts: tamarin/Makefile PV_NEG_EXPECT / TM_NEG_EXPECT.
+ *
+ * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from any summary of it:
+ *
+ * §5.5 Validity [MUST] (0.8.3.26): "A time-bounded statement with interval `[start, end)` is
+ * valid at a verifier iff **`start < end` and `start − S ≤ now < end + S`**, with `now` the
+ * verifier's clock and `S` its skew ... A capability or link: `start = not_before` if present
+ * else `created_at`; `end = expires_at` (absent: no end). Below `start − S` is not yet valid
+ * (**403 `capability_not_yet_valid`**); at or past `end + S`, or an empty interval, is expired
+ * (**403 `capability_expired`**)."
+ * §5.5 pseudocode, `t` "sampled once at function entry (v7.76; NOT re-sampled per link), S the
+ * verifier's skew":
+ *     if end is not null and start >= end: return DENY      ; 403 capability_expired
+ *     if t < start - S: return DENY                         ; 403 capability_not_yet_valid
+ *     if end is not null and t >= end + S: return DENY      ; 403 capability_expired
+ * §5.6: "A capability is expired at or past `expires_at + S` (§5.5 Validity)."
+ *
+ * WHAT MOVED from v0.8.2. The pin's check was `expires_at < t -> DENY` with no skew and no
+ * `not_before`, so `expires_at == t` was valid and the theory's lemma read "expires_at < t is
+ * never accepted". Under the live text that lemma is FALSE for S > 0 (a cap with expires_at
+ * just below t is valid until expires_at + S), and the seeded `le(t1,t1)` admitted a cap with
+ * expires_at == t, which the live text expires at S = 0 (ExpiryNoSkew.pv).
+ *
+ * THE ENCODING. S is folded into the time order, so no arithmetic is needed: five points
+ * x0 < tm < x2 < tp < x4, with x2 = t (the single sampled evaluation timestamp), tm = t − S and
+ * tp = t + S for one S > 0, plus x5 > x4 so a start of x4 has an end above it. `lt` / `le` are
+ * the strict / non-strict orders, seeded as reduc tables (the finite-order idiom of
+ * NoEscalation). The three DENY lines, negated, are:
+ *     start < end           lt(start, exp)
+ *     start − S ≤ t         le(start, tp)       (start ≤ t + S)
+ *     t < end + S           lt(tm, exp)         (t − S < end)
+ * The issuer signs <grantee, start, exp> and the NETWORK chooses start and exp, so every pair
+ * of points is presented. Non-recursive throughout (one issue, one verify), so it terminates.
+ *
+ * D11 — NOT IN THE MODEL. One link, not a chain (every link is judged by the same predicate,
+ * §5.5); `start` stands for `not_before`-or-`created_at` without modelling which; no absent
+ * `expires_at`; S's 300 s ceiling; the distinction between the two 403 codes (a verdict here is
+ * accept / not); the cross-peer "different t near a boundary" question (tla/Revoke.tla).
+ * expires_at arithmetic and ttl conversion are abstracted to the order (TtlCaveat / Lean).
  *)
 
 set traceDisplay = long.
@@ -13,41 +51,104 @@ type tstamp.
 
 free net: channel.
 
+(* ---- symbolic signatures -- the crypto wall ---- *)
 fun pk(skey): pkey.
 fun sign(bitstring, skey): bitstring.
 reduc forall m: bitstring, k: skey; checksign(sign(m, k), pk(k)) = m.
 
-const t0: tstamp [data].
-const t1: tstamp [data].
-const t2: tstamp [data].
+(* ---- finite time order (§5.5): lt(a,b) reduces iff a < b, le(a,b) iff a <= b ---- *)
+(* x0 < tm < x2 < tp < x4 < x5; x2 = t, tm = t − S, tp = t + S (S > 0) *)
+const x0: tstamp [data].
+const tm: tstamp [data].
+const x2: tstamp [data].
+const tp: tstamp [data].
+const x4: tstamp [data].
+const x5: tstamp [data].
 const wit: bitstring [data].
+fun lt(tstamp, tstamp): bitstring
+reduc    lt(x0, tm) = wit
+otherwise lt(x0, x2) = wit
+otherwise lt(x0, tp) = wit
+otherwise lt(x0, x4) = wit
+otherwise lt(x0, x5) = wit
+otherwise lt(tm, x2) = wit
+otherwise lt(tm, tp) = wit
+otherwise lt(tm, x4) = wit
+otherwise lt(tm, x5) = wit
+otherwise lt(x2, tp) = wit
+otherwise lt(x2, x4) = wit
+otherwise lt(x2, x5) = wit
+otherwise lt(tp, x4) = wit
+otherwise lt(tp, x5) = wit
+otherwise lt(x4, x5) = wit.
 fun le(tstamp, tstamp): bitstring
-reduc    le(t0, t0) = wit
-otherwise le(t0, t1) = wit
-otherwise le(t0, t2) = wit
-otherwise le(t1, t1) = wit
-otherwise le(t1, t2) = wit
-otherwise le(t2, t2) = wit.
+reduc    le(x0, x0) = wit
+otherwise le(x0, tm) = wit
+otherwise le(x0, x2) = wit
+otherwise le(x0, tp) = wit
+otherwise le(x0, x4) = wit
+otherwise le(x0, x5) = wit
+otherwise le(tm, tm) = wit
+otherwise le(tm, x2) = wit
+otherwise le(tm, tp) = wit
+otherwise le(tm, x4) = wit
+otherwise le(tm, x5) = wit
+otherwise le(x2, x2) = wit
+otherwise le(x2, tp) = wit
+otherwise le(x2, x4) = wit
+otherwise le(x2, x5) = wit
+otherwise le(tp, tp) = wit
+otherwise le(tp, x4) = wit
+otherwise le(tp, x5) = wit
+otherwise le(x4, x4) = wit
+otherwise le(x4, x5) = wit
+otherwise le(x5, x5) = wit.
 
-free skP: skey [private].
+free skP: skey [private].   (* honest root authority P *)
 
-event Issued(pkey, tstamp).
-event Accepted(pkey, tstamp).
+(* ---- events ---- *)
+event Issued(pkey, tstamp, tstamp).     (* P signed a cap with this (start, expires_at) *)
+event Accepted(pkey, tstamp, tstamp).   (* the verifier accepted it at the sampled t *)
 
-query g: pkey; event(Accepted(g, t0)).
-   (* expect: REACHABLE (false) — the dropped temporal check admits an expired cap. *)
-query g: pkey; event(Accepted(g, t2)).
+(* ---- expiry_validity: at or past end + S is expired. end in {x0, tm} means end ≤ t − S,
+ * i.e. t ≥ end + S. *)
+query g: pkey, s: tstamp; event(Accepted(g, s, x0)).
+query g: pkey, s: tstamp; event(Accepted(g, s, tm)).
+   (* expect: true, both -- NOT reachable. *)
 
+(* ---- not_yet_valid: start = x4 > t + S, i.e. t < start − S. *)
+query g: pkey, e: tstamp; event(Accepted(g, x4, e)).
+   (* expect: true -- NOT reachable. *)
+
+(* ---- empty_interval: start = end is expired at every t (§5.6 "expired at every instant"). *)
+query g: pkey, same: tstamp; event(Accepted(g, same, same)).
+   (* expect: true -- NOT reachable. *)
+
+(* ---- WITNESS: expires_at == t IS accepted, because S > 0 (t < end + S). The pin's theory
+ * accepted it for the wrong reason (`t <= expires_at`); ExpiryNoSkew.pv refuses it at S = 0. *)
+query g: pkey; event(Accepted(g, x0, x2)).
+   (* expect: false -- reachable. *)
+
+(* ---- WITNESS: the lower bound is inclusive. start = t + S, i.e. t = start − S, accepted. *)
+query g: pkey; event(Accepted(g, tp, x4)).
+   (* expect: false -- reachable. *)
+
+(* ---- honest principals ---- *)
+
+(* P issues a cap to A over an interval the network picks. *)
 let Pauthority(gA: pkey) =
-  in(net, exp: tstamp);
-  event Issued(gA, exp);
-  out(net, sign((gA, exp), skP)).
+  in(net, (st: tstamp, exp: tstamp));
+  event Issued(gA, st, exp);
+  out(net, sign((gA, st, exp), skP)).
 
-(* BUG: the §5.5 temporal check is gone — the verifier accepts regardless of expiry. *)
+(* Verifier (§5.5): one sampled t (= x2), one predicate. *)
 let Verifier(gA: pkey) =
   in(net, rc: bitstring);
-  let (=gA, exp: tstamp) = checksign(rc, pk(skP)) in
-  event Accepted(gA, exp).
+  let (=gA, st: tstamp, exp: tstamp) = checksign(rc, pk(skP)) in
+  let ok1 = lt(st, exp) in     (* start < end *)
+  let ok2 = le(st, tp) in      (* start − S ≤ t, i.e. start ≤ t + S *)
+  (* BUG: this guard is dropped -- see the header *)
+  event Accepted(gA, st, exp).
 
 process
   out(net, pk(skP));

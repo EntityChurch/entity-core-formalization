@@ -84,7 +84,7 @@ TLC_GREEN := Reentry Conn Store Revoke Emit Register Core Authority Bounds \
               AttestIndex AttestLive AttestRevoke \
               QuorumSignerSet QuorumTrust QuorumKofN \
               IdentityProcess IdentityRecovery IdentityCertChain \
-              Once TokenReplace RevokeChain TwoClocks HashGrant RefusalOrder RequestReach
+              Once TokenReplace RevokeChain TwoClocks HashGrant RefusalOrder RequestReach CaveatDeny FrameCanon
 
 # NON-VACUITY WITNESSES (added 0.8.2). TLC has no ProVerif-style reachability query, so a
 # witness is an invariant asserted in order to be VIOLATED: the violation exhibits the
@@ -115,6 +115,11 @@ TLC_WITNESS := \
   "RefusalOrder|RefusalOrderPipeWitness|Invariant WitnessNoPipelinedPreAdm is violated" \
   "RequestReach|RequestReachCarriedWitness|Invariant WitnessCarriedExecutes is violated" \
   "RequestReach|RequestReachProtectedWitness|Invariant WitnessProtectedNoDeadline is violated" \
+  "RefusalOrder|RefusalOrderRateWitness|Invariant WitnessNoRenewPastRate is violated" \
+  "CaveatDeny|CaveatDenyTtlWitness|Invariant WitnessTtlAccepted is violated" \
+  "CaveatDeny|CaveatDenyDepthWitness|Invariant WitnessDepthAccepted is violated" \
+  "FrameCanon|FrameCanonChainWitness|Invariant WitnessForeignBareStarChain is violated" \
+  "FrameCanon|FrameCanonMintWitness|Invariant WitnessCrossPeerMint is violated" \
   "HashGrant|HashGrantWitness|Invariant WitnessTrieHop is violated" \
   "IdentityProcess|IdentityProcessUnbindWitness|Invariant WitnessUnbindReached is violated" \
   "IdentityProcess|IdentityProcessPhase2Witness|Invariant WitnessPhase2Reached is violated" \
@@ -150,18 +155,25 @@ TLC_WITNESS := \
   "Conn|ConnWitness|Invariant WitnessDispatched is violated" \
   "Revoke|RevokeWitness|Invariant WitnessRevocationObserved is violated" \
   "Revoke|RevokeDeltaWitness|Invariant WitnessDeltaDivergence is violated" \
+  "Revoke|RevokeLowerBoundWitness|Invariant WitnessLowerBoundary is violated" \
   "Emit|EmitWitness|Invariant WitnessEventFired is violated" \
   "Register|RegisterWitness|Invariant WitnessHandlerLive is violated" \
   "Register|RegisterSeqWitness|Invariant WitnessTreePartial is violated" \
   "Core|CoreWitness|Invariant WitnessExchangeComplete is violated" \
   "Authority|AuthorityWitness|Invariant WitnessSubAllowed is violated" \
   "Bounds|BoundsWitness|Invariant WitnessDepthBrakeFires is violated" \
-  "ConnCodes|ConnCodesWitness|Invariant WitnessAllRowsEmitted is violated" \
+  "ConnCodes|ConnCodesWitness|Invariant WitnessAllCausesEmitted is violated" \
   "Bootstrap|BootstrapWitness|Invariant WitnessBootComplete is violated" \
+  "Register|RegisterSysWitness|Invariant WitnessSysNotLive is violated" \
+  "Register|RegisterRefusedWitness|Invariant WitnessNothingRefused is violated" \
   "AuthoritySelect|AuthoritySelectDerivedWitness|Invariant WitnessDerivedAllowed is violated" \
   "AuthoritySelect|AuthoritySelectStandingWitness|Invariant WitnessStandingLeg is violated" \
   "AuthoritySelect|AuthoritySelectSilentWitness|Invariant WitnessSilentSubstitution is violated" \
-  "AuthoritySelect|AuthoritySelectDivergeWitness|Invariant WitnessReadingsDiverge is violated"
+  "AuthoritySelect|AuthoritySelectDivergeWitness|Invariant WitnessReadingsDiverge is violated" \
+  "AuthoritySelect|AuthoritySelectAdvanceWitness|Invariant WitnessAdvanceDispatch is violated" \
+  "AuthoritySelect|AuthoritySelectArmedWitness|Invariant WitnessArmedAllowed is violated" \
+  "AuthoritySelect|AuthoritySelectMaxScopeWitness|Invariant HandlerGrantIsAlwaysCeiling is violated" \
+  "AuthoritySelect|AuthoritySelectMaxScopeCostWitness|Invariant WitnessMisfiledOnDeclaredReach is violated"
 
 # NEGATIVE CONTROLS. Every row MUST fail — a green here means the property has no teeth —
 # AND IT MUST FAIL FOR THE STATED REASON. Format: MODULE|CFG|expected TLC verdict line.
@@ -202,6 +214,12 @@ TLC_NEG := \
   "RefusalOrder|RefusalOrderStructFirstBug|Invariant StillThe501And409 is violated" \
   "RequestReach|RequestReachNoAudienceBug|Invariant OnlyAtAudience is violated" \
   "RequestReach|RequestReachNoStructureBug|Invariant UnprotectedNeedsDeadline is violated" \
+  "CaveatDeny|CaveatDenyNoTtlBug|Invariant TtlWindow is violated" \
+  "FrameCanon|FrameCanonLocalBug|Invariant ChainAttenuates is violated" \
+  "FrameCanon|FrameCanonShortCircuitBug|Invariant ChainAttenuates is violated" \
+  "FrameCanon|FrameCanonBothLocalOutsideBug|Invariant MintWithinPresented is violated" \
+  "FrameCanon|FrameCanonBothLocalInsideBug|Invariant MintNotSpuriouslyRefused is violated" \
+  "FrameCanon|FrameCanonBothCallerBug|Invariant MintWithinPresented is violated" \
   "HashGrant|HashGrantStoreBug|Invariant NothingLearnedByHash is violated" \
   "HashGrant|HashGrantFollowRefBug|Invariant NothingLearnedByHash is violated" \
   "HashGrant|HashGrantTrieBug|Invariant NothingLearnedByHash is violated" \
@@ -245,14 +263,16 @@ TLC_NEG := \
   "Revoke|RevokeNoConvergeBug|Temporal property RevocationConverges was violated" \
   "Revoke|RevokeUnboundedBug|Invariant BoundHonored is violated" \
   "Revoke|RevokeDeltaBlindBug|Invariant VerdictFnOfLayer1_DeltaBlind is violated" \
+  "Revoke|RevokeEmptyIntervalBug|Invariant EmptyIntervalNeverPasses is violated" \
   "Emit|EmitFireBug|Invariant EventIffRealWork is violated" \
   "Emit|EmitMarkerBug|Invariant EventTypeCorrect is violated" \
   "Emit|EmitStallBug|Temporal property EmitTerminates was violated" \
   "Register|RegisterAtomicBug|Invariant RegisterAllOrNothing is violated" \
-  "Register|RegisterSysGuardBug|Invariant NoUserAtSystem is violated" \
+  "Register|RegisterAuthzBug|Invariant NoUnauthorizedInstall is violated" \
+  "Register|RegisterUnregSigBug|Invariant UnregisterKeepsSig is violated" \
   "Register|RegisterWedgeBug|Temporal property RegisterSettles was violated" \
   "Core|CoreBug|Deadlock reached" \
-  "Core|CoreEstabBug|Invariant DispatchNeedsEstablished is violated" \
+  "Core|CoreEstabBug|Invariant ServeNeedsEstablished is violated" \
   "Core|CoreRevokeBug|Invariant NoServeWhenRevoked is violated" \
   "Core|CoreFrameBug|Invariant FramesNotInterleaved is violated" \
   "Authority|AuthorityOptAllowBug|Invariant NoGrantlessAllow is violated" \
@@ -267,20 +287,25 @@ TLC_NEG := \
   "AuthoritySelect|AuthoritySelectInitiatorBug|Invariant OwnBehalfNotSpuriouslyDenied is violated" \
   "AuthoritySelect|AuthoritySelectFlatBug|Invariant CallerFacingNeedsCaller is violated" \
   "AuthoritySelect|AuthoritySelectPeerRootBug|Invariant PeerRootNeverDenied is violated" \
+  "AuthoritySelect|AuthoritySelectRow1Signature|Invariant Row1CeilingHolds is violated" \
+  "AuthoritySelect|AuthoritySelectDeputy|Invariant NoDeputySubstitution is violated" \
+  "AuthoritySelect|AuthoritySelectPropagatedPrincipal|Invariant CallerFacingNeedsCaller is violated" \
   "Bounds|BoundsEqualBug|Invariant DepthBrakeFirst is violated" \
   "Bounds|BoundsRatioBug|Invariant DepthBrakeFirst is violated" \
   "Bounds|BoundsDoubleCountBug|Invariant TtlNotDoubleCounted is violated" \
   "Bounds|BoundsCodeBug|Invariant ReasonCodesDistinct is violated" \
-  "ConnCodes|ConnCodesCollapseBug|Invariant ReasonCodesDistinct is violated" \
-  "ConnCodes|ConnCodesStatusBug|Invariant StatusMatchesCode is violated" \
-  "ConnCodes|ConnCodesSeqReadingBug|Invariant PreHelloAuthIsInvalidNonce is violated" \
-  "ConnCodes|ConnCodesAddressOrderBug|Invariant AddressVerdictPhaseIndependent is violated" \
   "ConnCodes|ConnCodesDropBug|Invariant NoSilentDrop is violated" \
   "ConnCodes|ConnCodesBareCloseBug|Invariant NoBareCloseOnly is violated" \
   "ConnCodes|ConnCodesEcfBug|Invariant FramingIsNotEcf is violated" \
+  "ConnCodes|ConnCodesCodedBeforeFirstBug|Invariant OutOfScopeIsNoByte is violated" \
+  "ConnCodes|ConnCodesMapOrderBug|Invariant CauseMajorOrder is violated" \
+  "ConnCodes|ConnCodesResponseRootAnsweredBug|Invariant ResponseRootIsDiscarded is violated" \
+  "ConnCodes|ConnCodesRequestOnBoundaryBug|Invariant RequestCarriage is violated" \
+  "ConnCodes|ConnCodesCloseInFlightBug|Invariant NoCloseWithAdmittedInFlight is violated" \
   "Bootstrap|BootstrapEarlyIndexBug|Invariant BootAllOrNothing is violated" \
   "Bootstrap|BootstrapGateBug|Invariant NoRegistrationBeforeBootstrap is violated" \
   "Bootstrap|BootstrapConnectBug|Invariant ConnectPreAuthorized is violated" \
+  "Bootstrap|BootstrapDefaultGrantBug|Invariant NoGrantForGrantless is violated" \
   "Core|CoreRefinesGateBug|Invariant RefinesConnDispatched is violated" \
   "CoreMapFree|CoreMapFreeCarried|Invariant FreeConnDispatched is violated"
 
@@ -382,11 +407,12 @@ TLC_FINDING := \
   "RefusalOrder|RefusalOrderPipelined|Invariant PreAdmAgreesWithPreAuth is violated" \
   "RefusalOrder|RefusalOrderBeforeHello|Invariant NoByteBeforeHello is violated" \
   "RequestReach|RequestReachRowAsWorded|Invariant OnlyBeforeExpiresAt is violated" \
+  "RefusalOrder|RefusalOrderRenewRate|Invariant RenewRateAgreesWithOrder is violated" \
+  "CaveatDeny|CaveatDenyOpen|Invariant NoEscapeByUnknownKey is violated" \
+  "CaveatDeny|CaveatDenyTtlAsLifetime|Invariant TtlAsLifetime is violated" \
   "Once|OnceB2AbsoluteTwoS|Invariant NoWideningOnLoss is violated" \
   "RevokeChain|RevokeChainConfigRoot|Invariant RevokedNeverHonored is violated" \
   "TokenReplace|TokenReplaceConcurrent|Invariant AtMostOneLive is violated" \
-  "AuthoritySelect|AuthoritySelectRow1Signature|Invariant Row1CeilingHolds is violated" \
-  "AuthoritySelect|AuthoritySelectDeputy|Invariant NoDeputySubstitution is violated" \
   "IdentityProcess|IdentityProcessSeedRow|Invariant SeedRowReachable is violated" \
   "IdentityProcess|IdentityProcessRevocation|Invariant RevocationSurvivesArrival is violated" \
   "IdentityProcess|IdentityProcessQUpdate|Invariant QuorumUpdateSurvivesArrival is violated" \
@@ -463,9 +489,15 @@ TLC_GREEN_PAIRS := \
   "RevokeChain|RevokeChainDrop" \
   "TwoClocks|TwoClocksSenderClockSafe" \
   "RequestReach|RequestReachSkewed" \
+  "FrameCanon|FrameCanonLocalSamePeer" \
+  "Bootstrap|BootstrapAllGrantless" \
+  "Register|RegisterAuthz" \
+  "AuthoritySelect|AuthoritySelectMaxScope" \
+  "AuthoritySelect|AuthoritySelectEmptyBound" \
   "Reentry|Reentry3" \
   "Core|Core3" \
   "Revoke|RevokeDeltaZero" \
+  "Revoke|RevokeEmptyInterval" \
   "Core|CoreRefines" \
   "CoreMapFree|CoreMapFreeMfgConnTokens" \
   "CoreMapFree|CoreMapFreeMfgConnNonce" \
@@ -648,17 +680,19 @@ APALACHE_GREEN := \
   "OnceCeilingApalache ConstInitSlow NoWideningOnLoss IndInit" \
   "TwoClocksApalache ConstInitOK Inv IndInit" \
   "TwoClocksApalache ConstInitSenderClockSafe TargetJudgesOnItsClock IndInitSafe" \
+  "HashGrantApalache ConstInitOK NothingLearnedByHash IndInit" \
   "TokenReplaceApalache ConstInitOK AtMostOneLive IndInit" \
   "TokenReplaceApalache ConstInitSplit AtMostOneLive IndInit" \
   "RevokeApalache ConstInitOK InvDet IndInitDet" \
   "RevokeApalache ConstInitOK InvRev IndInitRev" \
+  "RevokeApalache ConstInitEmpty InvEmpty IndInitEmpty" \
   "StoreApalache  ConstInitOK InvRace IndInitRace" \
   "StoreApalache  ConstInitOK InvBound IndInitBound" \
   "StoreApalache  ConstInitOK InvUAF IndInitUAF" \
   "ConnApalache   ConstInitOK Inv IndInit" \
   "EmitApalache   ConstInitOK InvIff IndInitIff" \
   "EmitApalache   ConstInitOK InvType IndInitType" \
-  "RegisterApalache ConstInitOK Inv IndInit" \
+  "RegisterApalache ConstInitOK InvAuthz IndInitAuthz" \
   "RegisterApalache ConstInitOK InvAoN IndInitAoN" \
   "ReentryApalache ConstInitOK InvFrame IndInitFrame" \
   "ReentryApalache ConstInitOK3 InvFrame IndInitFrame" \
@@ -674,22 +708,46 @@ APALACHE_GREEN := \
   "AuthoritySelectApalache ConstInitOK NoStaleTokenAuthority IndInit" \
   "AuthoritySelectApalache ConstInitOK OwnBehalfNotSpuriouslyDenied IndInit" \
   "AuthoritySelectApalache ConstInitOK PeerRootNeverDenied IndInit" \
+  "AuthoritySelectApalache ConstInitOK ServeBoundCeilsRow1 IndInit" \
+  "AuthoritySelectApalache ConstInitOK MisclassificationConfinedToDeclaredReach IndInit" \
+  "AuthoritySelectApalache ConstInitMaxScope NoDeputySubstitution IndInit" \
+  "AuthoritySelectApalache ConstInitMaxScope CallerFacingNeedsCaller IndInit" \
+  "AuthoritySelectApalache ConstInitMaxScope Row1CeilingHolds IndInit" \
+  "AuthoritySelectApalache ConstInitMaxScope ServeBoundCeilsRow1 IndInit" \
+  "AuthoritySelectApalache ConstInitMaxScope MisclassificationConfinedToDeclaredReach IndInit" \
+  "AuthoritySelectApalache ConstInitMaxScope NoStaleTokenAuthority IndInit" \
+  "AuthoritySelectApalache ConstInitMaxScope OwnBehalfNotSpuriouslyDenied IndInit" \
+  "AuthoritySelectApalache ConstInitMaxScope PeerRootNeverDenied IndInit" \
+  "AuthoritySelectApalache ConstInitEmptyBound EmptyBoundServesNothing IndInit" \
+  "AuthoritySelectApalache ConstInitEmptyBound EmptyGrantActsForNoOne IndInit" \
+  "AuthoritySelectApalache ConstInitEmptyBound NoDeputySubstitution IndInit" \
+  "AuthoritySelectApalache ConstInitEmptyBound CallerFacingNeedsCaller IndInit" \
+  "AuthoritySelectApalache ConstInitEmptyBound Row1CeilingHolds IndInit" \
+  "AuthoritySelectApalache ConstInitEmptyBound ServeBoundCeilsRow1 IndInit" \
+  "AuthoritySelectApalache ConstInitEmptyBound HandlerGrantIsAlwaysCeiling IndInit" \
+  "AuthoritySelectApalache ConstInitEmptyBound MisclassificationCostsAvailabilityOnly IndInit" \
+  "AuthoritySelectApalache ConstInitEmptyBound MisclassificationConfinedToDeclaredReach IndInit" \
+  "AuthoritySelectApalache ConstInitEmptyBound NoStaleTokenAuthority IndInit" \
+  "AuthoritySelectApalache ConstInitEmptyBound PeerRootNeverDenied IndInit" \
   "BoundsApalache ConstInitOK InvBrake IndInitBrake" \
   "BoundsApalache ConstInitOK InvCount IndInitCount" \
   "BoundsApalache ConstInitOK InvCodes IndInitCodes" \
   "CoreApalache ConstInitOK InvComposed IndInitComposed" \
   "CoreApalache ConstInitOK3 InvComposed IndInitComposed" \
-  "ConnCodesApalache ConstInitOK ReasonCodesDistinct IndInit" \
-  "ConnCodesApalache ConstInitOK StatusMatchesCode IndInit" \
-  "ConnCodesApalache ConstInitOK StateConflictsAre409 IndInit" \
-  "ConnCodesApalache ConstInitOK AddressVerdictPhaseIndependent IndInit" \
-  "ConnCodesApalache ConstInitOK PreHelloAuthIsInvalidNonce IndInit" \
   "ConnCodesApalache ConstInitOK PreAdmissionRefusalIsCoded IndInit" \
   "ConnCodesApalache ConstInitOK RefusalCodeMatchesCause IndInit" \
   "ConnCodesApalache ConstInitOK FramingIsNotEcf IndInit" \
+  "ConnCodesApalache ConstInitOK NoSilentDrop IndInit" \
+  "ConnCodesApalache ConstInitOK NoBareCloseOnly IndInit" \
+  "ConnCodesApalache ConstInitOK OutOfScopeIsNoByte IndInit" \
+  "ConnCodesApalache ConstInitOK ResponseRootIsDiscarded IndInit" \
+  "ConnCodesApalache ConstInitOK CauseMajorOrder IndInit" \
+  "ConnCodesApalache ConstInitOK RequestCarriage IndInit" \
+  "ConnCodesApalache ConstInitOK NoCloseWithAdmittedInFlight IndInit" \
   "BootstrapApalache ConstInitOK InvAllOrNothing IndInitAllOrNothing" \
   "BootstrapApalache ConstInitOK InvRegGate IndInitRegGate" \
   "BootstrapApalache ConstInitOK InvConnect IndInitConnect" \
+  "BootstrapApalache ConstInitAllGrantless InvAllOrNothing IndInitAllOrNothing" \
   "AttestIndexApalache ConstInitOK Inv IndInitIx" \
   "IdentityRecoveryApalache ConstInitOK RecoveryFailClosed IndInitRec" \
   "IdentityRecoveryApalache ConstInitOK AcceptedRecoveryIsQuorumSigned IndInitRec" \
@@ -763,17 +821,19 @@ APALACHE_CLOSURE := \
   "OnceCeilingApalache ConstInitSlow IndInit" \
   "TwoClocksApalache ConstInitOK IndInit" \
   "TwoClocksApalache ConstInitSenderClockSafe IndInitSafe" \
+  "HashGrantApalache ConstInitOK IndInit" \
   "TokenReplaceApalache ConstInitOK IndInit" \
   "TokenReplaceApalache ConstInitSplit IndInit" \
   "RevokeApalache ConstInitOK IndInitDet" \
   "RevokeApalache ConstInitOK IndInitRev" \
+  "RevokeApalache ConstInitEmpty IndInitEmpty" \
   "StoreApalache ConstInitOK IndInitRace" \
   "StoreApalache ConstInitOK IndInitBound" \
   "StoreApalache ConstInitOK IndInitUAF" \
   "ConnApalache ConstInitOK IndInit" \
   "EmitApalache ConstInitOK IndInitIff" \
   "EmitApalache ConstInitOK IndInitType" \
-  "RegisterApalache ConstInitOK IndInit" \
+  "RegisterApalache ConstInitOK IndInitAuthz" \
   "RegisterApalache ConstInitOK IndInitAoN" \
   "ReentryApalache ConstInitOK IndInitFrame" \
   "ReentryApalache ConstInitOK3 IndInitFrame" \
@@ -782,6 +842,8 @@ APALACHE_CLOSURE := \
   "AuthorityApalache ConstInitOK IndInitResource" \
   "AuthorityApalache ConstInitOK IndInitTarget" \
   "AuthoritySelectApalache ConstInitOK IndInit" \
+  "AuthoritySelectApalache ConstInitMaxScope IndInit" \
+  "AuthoritySelectApalache ConstInitEmptyBound IndInit" \
   "BoundsApalache ConstInitOK IndInitBrake" \
   "BoundsApalache ConstInitOK IndInitCount" \
   "BoundsApalache ConstInitOK IndInitCodes" \
@@ -791,6 +853,7 @@ APALACHE_CLOSURE := \
   "BootstrapApalache ConstInitOK IndInitAllOrNothing" \
   "BootstrapApalache ConstInitOK IndInitRegGate" \
   "BootstrapApalache ConstInitOK IndInitConnect" \
+  "BootstrapApalache ConstInitAllGrantless IndInitAllOrNothing" \
   "AttestIndexApalache ConstInitOK IndInitIx" \
   "IdentityRecoveryApalache ConstInitOK IndInitRec" \
   "IdentityRecoveryApalache ConstInitRotations IndInitRec" \
@@ -1143,8 +1206,6 @@ APALACHE_FINDING := \
   "OnceCeilingApalache ConstInitFixed   NoWideningOnLoss Init 4" \
   "OnceCeilingApalache ConstInitLastRun NoWideningOnLoss Init 4" \
   "TokenReplaceApalache ConstInitFindingDelivered AtMostOneLive Init 4" \
-  "AuthoritySelectApalache ConstInitFindingSignature Row1CeilingHolds     Init 4" \
-  "AuthoritySelectApalache ConstInitFindingDeputy    NoDeputySubstitution Init 4" \
   "IdentityRecoveryApalache ConstInitFindingSeed   SeedFollowsArrival             Init 3" \
   "IdentityRecoveryApalache ConstInitFindingSeed   RecoveryAttainable             Init 5" \
   "IdentityRecoveryApalache ConstInitFindingAnchor AnchorWasValidated             Init 3" \
@@ -1166,6 +1227,10 @@ APALACHE_NEG := \
   "OnceApalache ConstInitBugShort NoWideningOnLoss Init 4" \
   "OnceCeilingApalache ConstInitBugShort NoWideningOnLoss Init 4" \
   "TwoClocksApalache ConstInitBugSenderClock NoWithheldAuthority Init 2" \
+  "HashGrantApalache ConstInitBugStore     NothingLearnedByHash Init 3" \
+  "HashGrantApalache ConstInitBugFollowRef NothingLearnedByHash Init 3" \
+  "HashGrantApalache ConstInitBugTrie      NothingLearnedByHash Init 3" \
+  "HashGrantApalache ConstInitBugHandler   NothingLearnedByHash Init 3" \
   "TokenReplaceApalache ConstInitBugNone AtMostOneLive Init 2" \
   "TokenReplaceApalache ConstInitBugSplitStrands NoStranding Init 6" \
   "AttestIndexApalache ConstInitBugAtomic NoResidueOnFailure    Init 8" \
@@ -1192,25 +1257,38 @@ APALACHE_NEG := \
   "AuthoritySelectApalache ConstInitOK WitnessStandingLeg        Init 4" \
   "AuthoritySelectApalache ConstInitOK WitnessSilentSubstitution Init 4" \
   "AuthoritySelectApalache ConstInitOK WitnessReadingsDiverge    Init 4" \
+  "AuthoritySelectApalache ConstInitBugSignature Row1CeilingHolds Init 4" \
+  "AuthoritySelectApalache ConstInitBugDeputy NoDeputySubstitution Init 4" \
+  "AuthoritySelectApalache ConstInitBugPropagatedPrincipal CallerFacingNeedsCaller Init 4" \
+  "AuthoritySelectApalache ConstInitOK WitnessAdvanceDispatch Init 4" \
+  "AuthoritySelectApalache ConstInitOK WitnessArmedAllowed Init 4" \
+  "AuthoritySelectApalache ConstInitMaxScope HandlerGrantIsAlwaysCeiling Init 4" \
+  "AuthoritySelectApalache ConstInitMaxScope WitnessMisfiledOnDeclaredReach Init 4" \
   "BoundsApalache ConstInitBugEqual  DepthBrakeFirst     Init 10" \
   "BoundsApalache ConstInitBugRatio  DepthBrakeFirst     Init 10" \
   "BoundsApalache ConstInitBugDouble TtlNotDoubleCounted Init 4" \
   "BoundsApalache ConstInitBugCode   ReasonCodesDistinct Init 6" \
   "CoreApalache ConstInitBugFrame  FramesNotInterleaved     Init 8" \
   "CoreApalache ConstInitBugFrame3 FramesNotInterleaved     Init 8" \
-  "CoreApalache ConstInitBugEstab  DispatchNeedsEstablished Init 6" \
+  "CoreApalache ConstInitBugEstab  ServeNeedsEstablished Init 6" \
   "RegisterApalache ConstInitBugAoN RegisterAllOrNothing Init 6" \
+  "RegisterApalache ConstInitBugAuthz NoUnauthorizedInstall Init 6" \
+  "RevokeApalache ConstInitBugEmpty EmptyIntervalNeverPasses Init 2" \
+  "RevokeApalache ConstInitBugRev RevokedNeverPasses Init 2" \
+  "RevokeApalache ConstInitBugLeak VerdictFnOfLayer1 Init 2" \
   "CoreApalache ConstInitBugRevoke NoServeWhenRevoked       Init 8" \
-  "ConnCodesApalache ConstInitBugCollapse ReasonCodesDistinct Init 6" \
-  "ConnCodesApalache ConstInitBugStatus   StatusMatchesCode   Init 6" \
-  "ConnCodesApalache ConstInitSeqReading  PreHelloAuthIsInvalidNonce Init 6" \
-  "ConnCodesApalache ConstInitBugAddressOrder AddressVerdictPhaseIndependent Init 6" \
   "ConnCodesApalache ConstInitBugDrop      NoSilentDrop       Init 3" \
   "ConnCodesApalache ConstInitBugBareClose NoBareCloseOnly    Init 3" \
   "ConnCodesApalache ConstInitBugEcf       FramingIsNotEcf    Init 3" \
+  "ConnCodesApalache ConstInitBugCodedBeforeFirst OutOfScopeIsNoByte Init 1" \
+  "ConnCodesApalache ConstInitBugMapOrder CauseMajorOrder Init 1" \
+  "ConnCodesApalache ConstInitBugResponseRoot ResponseRootIsDiscarded Init 1" \
+  "ConnCodesApalache ConstInitBugRequest RequestCarriage Init 1" \
+  "ConnCodesApalache ConstInitBugCloseInFlight NoCloseWithAdmittedInFlight Init 1" \
   "BootstrapApalache ConstInitBugEarlyIndex BootAllOrNothing             Init 6" \
   "BootstrapApalache ConstInitBugGate       NoRegistrationBeforeBootstrap Init 6" \
   "BootstrapApalache ConstInitBugConnect    ConnectPreAuthorized          Init 6" \
+  "BootstrapApalache ConstInitBugDefaultGrant NoGrantForGrantless          Init 6" \
   "IdentityRecoveryApalache ConstInitBugOpen  RecoveryFailClosed             Init 4" \
   "IdentityRecoveryApalache ConstInitBugFresh AcceptedRecoveryIsQuorumSigned Init 5" \
   "IdentityRecoveryApalache ConstInitOK WitnessAnchorSeeded     Init 3" \

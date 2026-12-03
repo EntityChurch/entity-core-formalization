@@ -1,5 +1,22 @@
 ---- MODULE Bootstrap ----
-\* §6.9 Bootstrap — pre-loaded handler safety, added at 0.8.2's second gate audit.
+\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\*
+\* §6.9 Bootstrap — pre-loaded handler safety, added at 0.8.2's second gate audit; re-transcribed
+\* to spec-data/v0.8.3.39/ on 2026-11-28 (wave 3). WHAT MOVED: a compiled bootstrap handler with
+\* an empty grant scope has NO grant, and `system/tree` is named as one:
+\*   §6.9   "their grants exist at `system/capability/grants/{pattern}` — except a compiled
+\*           bootstrap handler with an empty grant scope, which has none (§6.2, 0.8.3.27;
+\*           `system/tree`, which declares `max_scope` alone, is one)"
+\*   §6.2   "No default grant [MUST] (0.8.3.26). Every handler, the peer's built-ins included,
+\*           receives exactly the scope it declares"
+\* At v0.8.2 every bootstrap handler had all five facets, and BootAllOrNothing required them: on
+\* the live text that green row describes a peer that violates "No default grant". The text
+\* names only `system/tree`; whether `system/handler` and `system/protocol/connect` declare a grant
+\* scope it does not say, so Grantless is a constant and BootstrapAllGrantless sweeps the other
+\* end. (§6.2's grants listing still shows a `system/tree` grant -- a contradiction in the text,
+\* routed, not modeled.) §6.9 never names a signature facet for a bootstrap handler; the model
+\* keeps `sig` with `grant`, which is the only shape §6.2's writes give it.
+\*
 \*
 \* WHY THIS EXISTS. §6.9 was listed in COVERAGE-MATRIX.md as a real single-tool result
 \* ("TLC only, via Register.tla"). It was not covered at all: both §6.9 citations in the repo
@@ -54,14 +71,20 @@ CONSTANTS
                   \*         handlers exist. CORRECT.
                   \* FALSE = neg control: registration is admitted as soon as system/handler
                   \*         is dispatchable, while system/tree may still be installing.
-  GateConnect     \* TRUE  = §6.9: system/protocol/connect is "pre-authorized" — it exists
+  GateConnect,    \* TRUE  = §6.9: system/protocol/connect is "pre-authorized" — it exists
                   \*         from initialization, so no connection can establish before it.
                   \* FALSE = neg control: connections are served before connect is installed.
+  Grantless,      \* the bootstrap handlers with an empty grant scope; contains "tree" (§6.9)
+  DefaultGrant    \* TRUE = neg control: every handler gets a grant, the v0.8.2 shape
 
 \* The five §6.2 facets, same abstraction as Register.tla (manifest / types / grant / sig /
 \* iface). §6.9 installs them at initialization instead of through the register lifecycle.
 FACETS  == {"manifest", "types", "grant", "sig", "iface"}
 Live(s) == s = FACETS
+
+\* What a complete bootstrap handler has at v0.8.3.39: no grant (and so no grant signature) when
+\* its grant scope is empty.
+Need(h) == IF h \in Grantless THEN FACETS \ {"grant", "sig"} ELSE FACETS
 
 \* §6.9's three MUST-exist handlers.
 Boot == {"tree", "handler", "connect"}
@@ -79,6 +102,9 @@ VARIABLES
 
 vars == << facets, disp, registered, established >>
 
+\* A bootstrap handler is complete when it has exactly what Need(h) says it needs.
+Complete(h) == facets[h] = Need(h)
+
 \* ===== transitions =====
 Init ==
   /\ facets      = [h \in Boot |-> {}]
@@ -92,7 +118,7 @@ Init ==
 InstallBoot(h) ==
   /\ facets[h] = {}
   /\ IF AtomicPublish
-       THEN /\ facets' = [facets EXCEPT ![h] = FACETS]
+       THEN /\ facets' = [facets EXCEPT ![h] = IF DefaultGrant THEN FACETS ELSE Need(h)]
             /\ disp'   = disp \cup {h}
        ELSE /\ facets' = [facets EXCEPT ![h] = EARLY]
             /\ disp'   = disp \cup {h}
@@ -101,7 +127,7 @@ InstallBoot(h) ==
 \* The late grant/sig/types writes, in the non-atomic variant.
 InstallFinish(h) ==
   /\ facets[h] = EARLY
-  /\ facets' = [facets EXCEPT ![h] = FACETS]
+  /\ facets' = [facets EXCEPT ![h] = IF DefaultGrant THEN FACETS ELSE Need(h)]
   /\ UNCHANGED << disp, registered, established >>
 
 \* §6.9: "before any handler registration can occur". Correct: every bootstrap handler must
@@ -143,18 +169,21 @@ TypeOK ==
 \* dispatch-visible before all of its facets exist. This is Register.tla's
 \* RegisterAllOrNothing on the path that BYPASSES §6.2's register lifecycle, which is the
 \* whole reason §6.9 needs its own model. Violated by AtomicPublish = FALSE.
-BootAllOrNothing == \A h \in disp : Live(facets[h])
+\* (The DefaultGrant disjunct keeps the v0.8.2-shaped control from failing here: that control's
+\* defect is the grant itself, NoGrantForGrantless's, not an incomplete handler.)
+BootAllOrNothing == \A h \in disp : Complete(h) \/ (DefaultGrant /\ Live(facets[h]))
 
 \* SAFETY — §6.9: "Three handlers MUST exist from system initialization, before any handler
 \* registration can occur." Note this quantifies over ALL THREE, not over the handler serving
 \* the request. Violated by GateAll = FALSE.
 NoRegistrationBeforeBootstrap ==
-  registered => (\A h \in Boot : Live(facets[h]))
+  registered => (\A h \in Boot : Complete(h) \/ (DefaultGrant /\ Live(facets[h])))
 
 \* SAFETY — §6.9: system/protocol/connect is bootstrapped and "pre-authorized", so a
 \* connection can never be served by a handler that does not yet exist. Violated by
 \* GateConnect = FALSE.
-ConnectPreAuthorized == established => Live(facets["connect"])
+ConnectPreAuthorized ==
+  established => (Complete("connect") \/ (DefaultGrant /\ Live(facets["connect"])))
 
 \* NON-VACUITY WITNESS (PROPERTIES.md §C.4 / BootstrapWitness.cfg). Asserted as an invariant
 \* that MUST FAIL: a violation exhibits a reachable state in which initialization completed,
@@ -162,5 +191,9 @@ ConnectPreAuthorized == established => Live(facets["connect"])
 \* properties above are not vacuously true of a system that never finishes booting.
 \* Expected verdict: VIOLATION.
 WitnessBootComplete ==
-  ~(registered /\ established /\ \A h \in Boot : Live(facets[h]))
+  ~(registered /\ established /\ \A h \in Boot : Complete(h))
+
+\* SAFETY — §6.2 "No default grant" at the bootstrap path: a grantless handler never has a grant.
+\* Violated by DefaultGrant = TRUE, the v0.8.2 shape.
+NoGrantForGrantless == \A h \in Grantless : facets[h] \cap {"grant", "sig"} = {}
 ====

@@ -1,53 +1,63 @@
 /*
- * revoke.pml — INDEPENDENT Promela re-encoding of the V7 §5.1 / §5.10 revocation +
- * cross-peer verdict-determinism design. Cross-check #B for the TLA+ `Revoke` model
- * (tla/Revoke.tla). It corroborates BOTH the two §5.1/§5.10 safety invariants AND the
- * §5.10 RevocationConverges liveness property that Apalache (safety-only) cannot reach.
+ * MODELING-PIN-OVERRIDE: v0.8.3.39
  *
- * DISCIPLINE (docs/HANDOFF-CROSSCHECK.md, Track B): written FROM the V7 §5.1/§5.10 design —
- * two conformant peers evaluating the same capability chain, a revoker writing the marker,
- * each peer sampling its per-verdict timestamp `t` + a (Layer-2) local banlist bit and
- * asynchronously observing the marker — NOT translated from the .tla. The point of the
- * cross-check is an independent paradigm reaching the SAME verdict, so a shared transcription
- * error is unlikely to survive in both.
+ * revoke.pml — INDEPENDENT Promela re-encoding of the §5.1 / §5.10 revocation + cross-peer
+ * verdict-determinism design, with §5.5's validity predicate as the temporal input.
+ * Cross-check #B for the TLA+ `Revoke` model (tla/Revoke.tla). It corroborates the §5.1/§5.10
+ * safety invariants AND the §5.10 RevocationConverges liveness property that Apalache
+ * (safety-only) cannot reach. Re-transcribed 2026-11-28 to spec-data/v0.8.3.39/.
  *
- * Fidelity (5th wall, ../docs/ASSURANCE-MAP.md): the chain's STRUCTURAL validity (§5.5/§5.6
- * attenuation, signatures) is Lean's — abstracted to the opaque always-true `ChainValid`.
- * What is modeled is the §5.10 TEMPORAL/OBSERVATION layer around the verdict: `t` as a declared
- * per-verdict input (boundary at 1: valid at t==1, expired at t==2), revocation as a convergent
- * async-observed Layer-1 input, and the Layer-1/Layer-2 separation. Both peers pinned to the
- * supports_revocation=full tier. Same abstraction the TLA+ model makes.
+ * DISCIPLINE (docs/HANDOFF-CROSSCHECK.md, Track B): written FROM the spec text — two
+ * conformant peers evaluating the same capability chain, a revoker writing the marker, each
+ * peer sampling its per-verdict timestamp `t`, its declared skew `S` and a (Layer-2) local
+ * banlist bit and asynchronously observing the marker — NOT translated from the .tla.
+ *
+ * THE TEXT, v0.8.3.39:
+ *   §5.5 "A time-bounded statement with interval `[start, end)` is valid at a verifier iff
+ *        **`start < end` and `start − S ≤ now < end + S`** ... Below `start − S` is not yet
+ *        valid ...; at or past `end + S`, or an empty interval, is expired".
+ *   §6.2 "The tolerance is the verifier's declared skew `S` (§5.5 Validity), applied
+ *        symmetrically at both ends of the interval; it is a Layer-1 input alongside `t`, and
+ *        two peers with different declared `S` may permissibly differ at the boundary".
+ *        (This file cited that clause as "§5.10" until the re-pin; it is §6.2, pin and live.)
+ *   §5.1 "A capability is revoked when a marker exists at `system/capability/revocations/
+ *        {hex(h)}` ... **as to revocation** a missing or rebound path is evidence of nothing."
+ *        "Every peer checks every link" — there is no longer a revocation tier.
+ *
+ * SCOPE. §5.1's mechanism (every link, issuance records, marker-before-index, restart) is
+ * tla/RevokeChain.tla's. This file keeps §5.10: Layer-1/Layer-2 determinism, the convergent
+ * marker, and liveness. The chain's STRUCTURE (§5.5 linkage, §5.6 attenuation, signatures) is
+ * Lean's — abstracted to an always-true chain. One cap, interval [NB, EA) = [1, 2); `t` in
+ * {0..3}, S in {0, 1}. The propagation-bound clock is TLC's only (tla/Revoke.tla).
  *
  * PROPERTIES checked:
- *   SAFETY   RevokedNeverPasses  revObserved[p] => !verdict(p)             (§5.1/§6.8)
- *   SAFETY   VerdictFnOfLayer1   same t & same observed-rev => same verdict (§5.10 determinism MUST)
- *   LIVENESS RevocationConverges markerWritten ~> all peers observe         (§5.10 convergence)
+ *   SAFETY   RevokedNeverPasses       revObserved[p] => !verdict(p)               (§5.1)
+ *   SAFETY   VerdictFnOfLayer1        same t, S & observed-rev => same verdict    (§5.10, §6.2)
+ *   SAFETY   EmptyIntervalNeverPasses nb >= ea => no verdict passes               (§5.5, §5.6)
+ *   LIVENESS RevocationConverges      markerWritten ~> all peers observe          (§5.10)
  *
- * VARIANTS (mirror the TLA+ negative controls; select via -D<NAME>):
- *   (default)     fix: all three properties hold.
- *   -DNOHONOR     HonorRevocation=FALSE — an observed revocation is ignored -> RevokedNeverPasses
- *                 VIOLATED (matches TLA+ RevokeIgnoreBug).
- *   -DLEAKL1      LeakLayer1=TRUE — a local banlist (Layer 2) modulates the Layer-1 verdict ->
- *                 VerdictFnOfLayer1 VIOLATED (matches TLA+ RevokeLeakBug).
- *   -DNOCONVERGE  NoConverge=TRUE — a peer may finish blind, never observing the marker ->
- *                 RevocationConverges (liveness) FAILS (matches TLA+ RevokeNoConvergeBug).
- *   -DDELTABLIND  §5.10 W7 Knob 3 NEG CONTROL — the determinism assertion written with the
- *                 PRE-0.8.3 antecedent, blind to the declared skew tolerance `delta`. The
- *                 defect it names is a verifier that APPLIES a tolerance without DECLARING
- *                 it as a Layer-1 input, which §5.10 admits `delta` only on condition of
- *                 ("it introduces no concealed state") -> that assertion VIOLATED
- *                 (matches TLA+ RevokeDeltaBlindBug).
- *   -DDELTAZERO   §5.10 W7 Knob 3: pin every peer to delta == 0. The clause states
- *                 "`delta = 0` reproduces today's exact behavior", so this re-runs the full
- *                 property set against the pre-0.8.3 boundary and MUST be green. It catches
- *                 a transcription that widened the window in a way the default build (which
- *                 EXPECTS a wider window) cannot (matches TLA+ RevokeDeltaZero).
+ * VARIANTS (mirror the TLA+ controls; select via -D<NAME>):
+ *   (default)        all properties hold.
+ *   -DNOHONOR        an observed marker is ignored -> RevokedNeverPasses VIOLATED
+ *                    (TLA+ RevokeIgnoreBug).
+ *   -DLEAKL1         a local banlist (Layer 2) modulates the Layer-1 verdict ->
+ *                    VerdictFnOfLayer1 VIOLATED (TLA+ RevokeLeakBug).
+ *   -DNOCONVERGE     a peer may finish blind -> RevocationConverges FAILS (TLA+ RevokeNoConvergeBug).
+ *   -DDELTABLIND     the determinism assertion with an antecedent blind to the declared skew:
+ *                    a verifier that APPLIES `S` without DECLARING it (§5.5 "declared in its
+ *                    documentation and its `hello` (`skew_ms`)") -> VIOLATED (TLA+ RevokeDeltaBlindBug).
+ *   -DDELTAZERO      every S == 0; full set MUST be green. A self-check on the transcription:
+ *                    at S == 0 the window is t == 1 exactly (TLA+ RevokeDeltaZero). The pin's
+ *                    "δ = 0 reproduces today's exact behavior" is gone; the name is historical.
+ *   -DEMPTYINTERVAL  ea == nb == 1, an empty interval; full set MUST be green (TLA+
+ *                    RevokeEmptyInterval).
+ *   -DNOINTERVALGUARD  §5.5's `start < end` conjunct dropped. With -DEMPTYINTERVAL ->
+ *                    EmptyIntervalNeverPasses VIOLATED at S == 1 (TLA+ RevokeEmptyIntervalBug).
  *
- * Build/run (from spin/, image entity-spin): the ltl{} claim disables invalid-end/assert
- * detection in a default pan run, so safety compiles the claim OUT (-DNOCLAIM) and liveness
- * runs it under weak fairness (-a -f):
- *   safety:   make verify MODEL=revoke [DEFS=-DNOHONOR|-DLEAKL1]   (expect errors: 0 / assertion)
- *   liveness: make ltl    MODEL=revoke [DEFS=-DNOCONVERGE]         (expect errors: 0 / accept cycle)
+ * Build/run (from spin/, image entity-spin): safety compiles the claim OUT (-DNOCLAIM),
+ * liveness runs it under weak fairness (-a -f):
+ *   safety:   make verify MODEL=revoke [DEFS=-DNOHONOR|-DLEAKL1|...]   (errors: 0 / assertion)
+ *   liveness: make ltl    MODEL=revoke [DEFS=-DNOCONVERGE]             (errors: 0 / accept cycle)
  */
 
 #define A 0
@@ -67,27 +77,34 @@
   #define LEAK false
 #endif
 
-bool markerWritten = false;   /* §5.1: revocation marker written (put(path,null)) */
+bool markerWritten = false;   /* §5.1: a marker exists at system/capability/revocations/{hex(h)} */
 bool revObserved[2] = false;  /* §5.10: has peer p OBSERVED the marker? (async-convergent) */
 byte t[2] = 1;                /* §5.10: each peer's per-verdict evaluation timestamp (init 1) */
 bool banned[2] = false;       /* §5.10 Layer-2: a purely-local banlist bit (policy state) */
-byte delta[2] = 0;            /* §5.10 (0.8.1 W7 Knob 3): each peer's DECLARED skew tolerance —
-                               * a Layer-1 input ALONGSIDE t, per the clause's own words. Not
-                               * Layer-2 policy: unlike `banned`, it legitimately changes the
-                               * verdict, and that is why it belongs in the antecedent below. */
+byte skew[2] = 0;             /* §5.5/§6.2: each verifier's DECLARED skew S — "a Layer-1 input
+                               * alongside `t`". Not Layer-2 policy: unlike `banned`, it
+                               * legitimately changes the verdict, which is why it belongs in
+                               * the antecedent below. */
 
-/* §5.10 cross-clock temporal model (0.8.1 W7 Knob 3), the two DENY rules negated:
- *   `expires_at + delta < t -> DENY`   and   `t + delta < not_before -> DENY`
- * giving the window [not_before - delta, expires_at + delta]. NOTBEFORE == EXPIRESAT == 1
- * keeps the pre-0.8.3 boundary; at delta == 0 this reduces to (t[p] == 1) character for
- * character, which -DDELTAZERO runs as the clause's own stated equivalence.
- *
- * Re-derived from the clause here rather than translated from Revoke.tla — the whole value of
- * this file is that it is an INDEPENDENT encoding, so a shared transcription error is what it
- * exists to catch. */
-#define NOTBEFORE 1
-#define EXPIRESAT 1
-#define ttlok(p)  ( (NOTBEFORE <= t[p] + delta[p]) && (t[p] <= EXPIRESAT + delta[p]) )
+/* §5.5: "`start = not_before` if present else `created_at`; `end = expires_at`". Globals that
+ * never change, so the assertions print by name (nb, ea) — spin/Makefile's neg signatures. */
+byte nb = 1;
+#ifdef EMPTYINTERVAL
+byte ea = 1;                  /* start == end: an empty interval */
+#else
+byte ea = 2;                  /* the interval [1, 2) */
+#endif
+
+/* §5.5 Validity: "valid at a verifier iff `start < end` and `start − S ≤ now < end + S`".
+ * `start − S ≤ now` is written `start ≤ now + S` (unsigned bytes).
+ * Re-derived from the clause here rather than translated from Revoke.tla — the value of this
+ * file is that it is an INDEPENDENT encoding. */
+#ifdef NOINTERVALGUARD
+  #define nonempty  true      /* NEG CONTROL: the `start < end` conjunct dropped */
+#else
+  #define nonempty  (nb < ea)
+#endif
+#define ttlok(p)  ( nonempty && (nb <= t[p] + skew[p]) && (t[p] < ea + skew[p]) )
 
 /* §5.10 Layer-1 verdict: ChainValid (abstract true) /\ ttlok /\ honor-revocation /\
  * (only under the LEAK defect) the local banlist. Promela conditional-expr form (c -> a : b). */
@@ -95,31 +112,35 @@ byte delta[2] = 0;            /* §5.10 (0.8.1 W7 Knob 3): each peer's DECLARED 
                      && (HONORREV -> (!revObserved[p]) : true) \
                      && (LEAK     -> (!banned[p])      : true) )
 
-/* §5.1/§6.8: once observed, the cap fails every check. §5.10: same Layer-1 inputs => same verdict
- * (written as !antecedent || consequent). Checked at every state mutation. */
+/* §5.1: once observed, the cap fails every check. §5.10: same Layer-1 inputs => same verdict
+ * (written as !antecedent || consequent). §5.5: an empty interval never passes. Checked at every
+ * state mutation. The first two assertions keep their leading terms: spin/Makefile's signatures
+ * for NOHONOR, LEAKL1 and DELTABLIND match on them. */
 inline checkInv() {
   assert( (!revObserved[A] || !verdict(A)) && (!revObserved[B] || !verdict(B)) );
 #ifdef DELTABLIND
-  /* NEG CONTROL: the pre-0.8.3 antecedent, blind to `delta`. MUST be violated once two peers
-   * can declare different tolerances — that is the point of the control. */
+  /* NEG CONTROL: the antecedent blind to `skew`. MUST be violated once two peers can declare
+   * different S — at t == 0 (S == 1 admits, S == 0 not yet valid) and at t == 2. */
   assert( t[A] != t[B] || revObserved[A] != revObserved[B] || (verdict(A) == verdict(B)) );
 #else
-  assert( t[A] != t[B] || delta[A] != delta[B] || revObserved[A] != revObserved[B]
+  assert( t[A] != t[B] || skew[A] != skew[B] || revObserved[A] != revObserved[B]
           || (verdict(A) == verdict(B)) );
 #endif
+  assert( (nb < ea) || (!verdict(A) && !verdict(B)) );
 }
 
 /* Each peer samples its per-verdict `t` + (Layer-1-irrelevant) local policy, then asynchronously
  * observes the revocation marker once it exists (§5.10 convergent input). */
 proctype peer(byte id) {
-  /* PSample (§5.10): pick this verdict's timestamp and the local banlist bit. */
+  /* PSample (§5.10): pick this verdict's timestamp, the declared S and the local banlist bit.
+   * t ranges over start − S, start, end, end + S for S in {0, 1}. */
   atomic {
-    if :: t[id] = 1 :: t[id] = 2 fi;
+    if :: t[id] = 0 :: t[id] = 1 :: t[id] = 2 :: t[id] = 3 fi;
     if :: banned[id] = true :: banned[id] = false fi;
 #ifdef DELTAZERO
-    delta[id] = 0;   /* the clause's own equivalence check: delta = 0 is pre-0.8.3 behaviour */
+    skew[id] = 0;    /* self-check: at S == 0 the window is t == 1 exactly */
 #else
-    if :: delta[id] = 0 :: delta[id] = 1 fi;
+    if :: skew[id] = 0 :: skew[id] = 1 fi;
 #endif
     checkInv();
   }
@@ -134,7 +155,8 @@ proctype peer(byte id) {
 #endif
 }
 
-/* The revoker writes the revocation marker (§5.1 put(path,null)); both peers converge on it. */
+/* The revoker writes the marker (§5.1 "Every operation that revokes ... writes a marker"); both
+ * peers converge on it. */
 proctype revoker() {
   atomic { markerWritten = true; checkInv() }
 }
@@ -145,8 +167,8 @@ init {
   }
 }
 
-/* LIVENESS §5.10: revocation is a CONVERGENT input — a written marker is eventually observed by
- * every verifier in the same tier. Needs weak fairness (pan -a -f). Holds in the fix; under
+/* LIVENESS §5.10: "revocation markers are designed to converge" — a written marker is eventually
+ * observed by every peer. Needs weak fairness (pan -a -f). Holds in the fix; under
  * -DNOCONVERGE a peer can finish blind so it is never observed -> claim violated (accept cycle).
  * Mirrors TLA+ RevocationConverges. */
 #define converged (revObserved[A] && revObserved[B])

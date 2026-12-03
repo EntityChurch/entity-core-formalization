@@ -17,18 +17,22 @@
  * composition is the corroboration that was missing.
  *
  * PROPERTIES checked:
- *   SAFETY   DispatchNeedsEstablished §4.2 no dispatch before the connection is established
- *   SAFETY   ServeNeedsEstablished    §6.5 no handler entry before establishment
+ *   SAFETY   ServeNeedsEstablished    §4.2/§6.5 no handler entry before establishment
+ *   (NOT     DispatchNeedsEstablished — the client's wait. A model simplification, not a rule:
+ *            the model has no authenticate frame and so no pipelined dispatch, and the live
+ *            text lets the initiator "MAY pipeline EXECUTEs behind it". Re-labelled and its
+ *            assert removed 2026-11-28; see tla/Core.tla's header.)
  *   SAFETY   NoServeWhenRevoked       §5.1/§6.8 no store write under an observed revocation
  *   SAFETY   FramesNotInterleaved     §6.11(a′) two frames' bytes never interleave
  *   LIVENESS EventuallyResolved       §4.9(a) every dispatched request resolves (Class-G)
  *
  * VARIANTS (mirror the TLA+ negative controls; select via -D<NAME>):
- *   (default)        all six hold.
+ *   (default)        all hold.
  *   -DSERIALIZED     §6.11(a) write lock held across send+recv -> Class-G DEADLOCK
  *                    (invalid end state), and EventuallyResolved fails under -a -f.
  *   -DNOATOMICFRAME  §6.11(a′) dropped -> FramesNotInterleaved VIOLATED, no deadlock.
- *   -DNOESTABGATE    §4.2 establishment gate dropped -> DispatchNeedsEstablished VIOLATED.
+ *   -DNOESTABGATE    establishment gate dropped -> ServeNeedsEstablished VIOLATED (a server
+ *                    whose request arrives before its link has run enters handler dispatch).
  *   -DNOREVGATE      §5.1 revocation gate dropped -> NoServeWhenRevoked VIOLATED.
  *
  * Fidelity (5th wall): each subsystem is its minimal composed essence — the handshake is the
@@ -111,7 +115,7 @@ proctype revoker() {
  * demuxed response. */
 proctype client(byte p) {
 #ifndef NOESTABGATE
-  established[p];               /* §4.2: no dispatch pre-establishment */
+  established[p];               /* the client's wait: a model simplification (header) */
 #endif
   /* --- request frame, chunk 1 (§6.11(a′)) --- */
   atomic {
@@ -134,11 +138,8 @@ proctype client(byte p) {
 #endif
 #endif
     assert(!interleaved);                       /* §6.11(a′) */
-    /* §4.2 DispatchNeedsEstablished. NOTE the assert is NOT compiled out by -DNOESTABGATE:
-     * a negative control that removes both the gate AND its detector reports errors: 0 and
-     * looks like a pass. That mistake was made here during the 0.8.2 audit and caught by
-     * the control failing to fail. Only the GATE is variant-conditional. */
-    assert(established[p]);
+    /* NO DispatchNeedsEstablished ASSERT HERE (removed 2026-11-28): the client's wait is not
+     * a rule — see the header. -DNOESTABGATE is graded on the SERVER's assert below. */
   }
   /* CRecv — release only a lock we hold. */
   atomic {
@@ -179,12 +180,16 @@ proctype server(byte q) {
      * `assert(store[q] <= MAXKEYS)`, and the write above used to be a SATURATING one that
      * clamped at MAXKEYS. The assertion was therefore enforced by the statement three lines
      * above it: no -D control, and no interleaving, could ever violate it. That is the same
-     * defect as the -DNOESTABGATE control that compiled out its own detector (see the note in
-     * client() above) — an assertion whose detector is disabled by construction — and it sat
-     * 30 lines below that note. The store bound is store.pml's; here the write is only the
+     * defect as the -DNOESTABGATE control that compiled out its own detector (see the note on
+     * ServeNeedsEstablished just below; it sat in client() until 2026-11-28) — an assertion
+     * whose detector is disabled by construction. The store bound is store.pml's; here the write is only the
      * observable the revocation gate protects. */
     assert(!servedRevoked);                     /* §5.1/§6.8 NoServeWhenRevoked */
-    assert(established[q]);                     /* §6.5 ServeNeedsEstablished (see note above) */
+    /* §4.2/§6.5 ServeNeedsEstablished. NOTE the assert is NOT compiled out by -DNOESTABGATE:
+     * a negative control that removes both the gate AND its detector reports errors: 0 and
+     * looks like a pass. That mistake was made here during the 0.8.2 audit and caught by
+     * the control failing to fail. Only the GATE is variant-conditional. */
+    assert(established[q]);
   }
   /* --- chunk 2; respond either way (§4.9(c) deliver-or-signal); release --- */
   atomic {

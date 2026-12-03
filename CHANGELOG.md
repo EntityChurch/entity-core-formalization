@@ -14,7 +14,7 @@ text a result is a statement *about* is named by a pin, never by the number on `
 Which spec text the models actually transcribe — and therefore what every result in this
 repository is a statement *about* — is named by `spec-data/MODELING-PIN`, which reads
 **`v0.8.2`**. The live protocol has since advanced to **0.8.3.39** and `make specdrift`
-reports **25 of 29 cited sections moved**. That gap is deliberate and visible rather than
+reports **22 of 26 cited sections moved**. That gap is deliberate and visible rather than
 hidden: the pin moves only as the last step of re-validating the models, never on a file
 copy, so between a spec release and a re-validation this repository is *behind on purpose*.
 `docs/SPEC-DRIFT-ASSESSMENT.md` measures the distance section by section.
@@ -124,7 +124,32 @@ copy, so between a spec release and a re-validation this repository is *behind o
   control: admitting what the store holds, following a reference inside an entity, a trie write
   that does not check its child, and a handler following under its own grant. Each leaks.
 
-### Fixed — two gates that would have reported clean on the wrong input
+### Added — the existing models, re-transcribed against `0.8.3.39`
+
+`ConnCodes` (§4.11), `AuthoritySelect`, `Core`, `Register`, `Bootstrap` and `Revoke` on the
+concurrency engines, and `Expiry` and `Revoke` on both provers, now transcribe
+`spec-data/v0.8.3.39/` through per-model pins. Each holds against the newer text, with its
+negative controls rebuilt for what the text now says.
+
+- **Both of `AuthoritySelect`'s earlier findings are fixed in the text.** The single-call ceiling
+  on §6.8 row 1, and the deputy substitution that needed two flipped constants to appear, were
+  finding rows against `0.8.2.25`. `0.8.3.39` adopted both fixes, so both rows are now negative
+  controls: the model with the defect put back is caught.
+- **`Core` no longer asserts that a client never dispatches before establishment.** The
+  initiator may pipeline requests behind `authenticate`. The fact stays in the inductive
+  strengthening, as the model's simplified client, and nothing that depended on it is lost.
+- **`tla/CaveatDeny.tla`** — §5.7's delegation caveats, and §2.10's rule that a restriction is
+  fail-closed. An unknown caveat key denies. With the open-type sentence that the pending
+  revision deletes put back, a child that violates a narrowing the verifier cannot read is
+  accepted. Read as its own description (*"maximum lifetime"*), `max_delegation_ttl` is exceeded
+  by up to the skew allowance.
+- **`tla/FrameCanon.tla`** — §5.5a's granter-frame canonicalization on chain attenuation and on
+  a mint at a caller's request. It holds, with five controls.
+- **§4.10 (h) and §4.7 disagree.** §4.10 (h) refuses a `renew` past the rate bound with 429
+  `rate_limited`, and §4.7's table of connect refusals has no 429 and no step that yields one.
+- **Second engines:** `HashGrantApalache` (P-13, inductive), and `CarriedRequest` on Tamarin.
+
+### Fixed — three gates that would have reported clean on the wrong input
 
 - **The snapshot freeze and the drift measurement read only the top level of a snapshot.**
   `make specfreeze` and `make specdrift` now read a snapshot at any depth, so the channel specs
@@ -132,16 +157,40 @@ copy, so between a spec release and a re-validation this repository is *behind o
 - **`make obligations` counted its denominator in the newest *vendored* snapshot, not the
   pinned one.** It named the same text only while nothing newer had been vendored. It now reads
   the pin, as every other gate does.
+- **`spin/Makefile`'s negative-control check compared a prefix.** An expected string containing
+  `||` was cut at the first one, so six controls were checked on less than their row states, and
+  two of them on an identical string. Each is now checked on the full string, and all six still
+  pass.
 
 ### Changed — the status prose is re-derived against `0.8.3.39`
 
-The drift banner now reads **25 of 29 cited sections moved**. The sentence *"none of the moved
+The drift banner now reads **22 of 26 cited sections moved** (25 of 29 until §6.1, §6.6 and §6.9 left the pin with the `Register` and `Bootstrap` re-transcriptions). The sentence *"none of the moved
 set contradicts a model"* is withdrawn: by reading, the connection-mechanism models (`Conn`, the
 §4.7 half of `ConnCodes`, `BindingReplay`) describe text retired at 0.8.3.26, `ResolutionDiscard`
 text retired at 0.8.3.27, and `Register`'s `NoUserAtSystem` has contradicted §6.2 since
 0.8.2.13 — inside the text the sentence was measured against. Each result remains a true
 statement about `0.8.2`. The three extension specs are Draft and under redesign upstream; their
 drift is now stated, and their models are not being re-targeted.
+
+### Changed in ways that can break an existing caller
+
+- **A published claim is withdrawn: §6.6 longest-prefix dispatch was never verified.** The
+  coverage matrix's §6.6 row named it, with TLC and Spin results. Every model citing §6.6 checks
+  the dispatch index, the cache that must agree with the tree, and longest-prefix resolution was
+  a declared scope boundary throughout.
+- **§6.1, §6.6 and §6.9 now sit with the newer-snapshot results**, and the core coverage pair
+  moves from 27 to 24 of 91. Nothing here verifies those three as `0.8.2` states them.
+- **Required constants changed.** `AuthoritySelect` takes `MaxScope`; `Bootstrap` takes
+  `DefaultGrant` and `Grantless`; `Register` takes `CheckAuthz`, `Covered` and `ReverseAllFive`
+  in place of `GuardSystem`; `Revoke` takes `ExpiresAt`, `IntervalGuard` and `SkewVals` in place
+  of `DeltaVals`; `ConnCodes` replaces its four `0.8.2.25` control constants with
+  `CodedBeforeFirst`, `MapOrder`, `AnswerResponseRoot`, `RequestOnBoundary` and `CloseInFlight`.
+  The Apalache ports follow their modules.
+- **Properties removed with the text they transcribed.** `Register`'s `NoUserAtSystem`;
+  `ConnCodes`' §4.7 half (`ReasonCodesDistinct`, `StatusMatchesCode`, `StateConflictsAre409`,
+  `PreHelloAuthIsInvalidNonce`, `AddressVerdictPhaseIndependent`). Their five configurations are
+  deleted: `ConnCodesAddressOrderBug`, `ConnCodesCollapseBug`, `ConnCodesSeqReadingBug`,
+  `ConnCodesStatusBug`, `RegisterSysGuardBug`.
 
 ## [0.8.3] — 2026-09-22
 
@@ -625,7 +674,7 @@ to be carried by **at least two structurally different engines**, and a result c
 must say so by name. **`docs/CORROBORATION.md`** is the ledger — per modeled subject, which
 engines have a *green* result on it, and every subject that rests on a single engine listed
 individually with the reason — and **`make enginecount`** derives the whole thing from the gate
-tables and fails when any published figure disagrees. It is **39 of 47** subjects on two or more
+tables and fails when any published figure disagrees. It is **41 of 49** subjects on two or more
 engines, **9 of 9** on the three extension protocols.
 
 The ledger says in its own text what a second engine does **not** buy, because the number is

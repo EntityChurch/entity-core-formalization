@@ -86,7 +86,9 @@ SPIN_GREEN_SAFETY := authority bounds conncodes bootstrap
 SPIN_GREEN_N3 := \
   "reentry|-DNPEERS=3|$(LTLFLAGS)" \
   "core|-DNPEERS=3|-DNFAIR=4" \
-  "revoke|-DDELTAZERO|$(LTLFLAGS)"
+  "revoke|-DDELTAZERO|$(LTLFLAGS)" \
+  "register|-DUNCOVERED|$(LTLFLAGS)" \
+  "revoke|-DEMPTYINTERVAL|$(LTLFLAGS)"
 
 # The revoke row above is not an N-peer variant — it reuses this table because it has the same
 # MODEL|DEFS|LTLFLAGS shape. It is §5.10 (0.8.1 W7 Knob 3) run at delta == 0, which the clause
@@ -153,11 +155,13 @@ SPIN_NEG := \
   "revoke|-DLEAKL1|safety|(t[0]!=t[1])||" \
   "revoke|-DDELTABLIND|safety|(t[0]!=t[1])||(revObserved[0]!=revObserved[1])" \
   "revoke|-DNOCONVERGE|ltl|acceptance cycle" \
+  "revoke|-DEMPTYINTERVAL -DNOINTERVALGUARD|safety|(nb<ea)||" \
   "emit|-DEMITFIRE|safety|(sEvt==hashNew)&&(tEvt==changed)" \
   "emit|-DEMITMARKER|safety|!(tEvt)||(etype==" \
   "emit|-DEMITSTALL|ltl|acceptance cycle" \
-  "register|-DNOATOMIC|safety|!(disp[0])||(tree[0]==5)" \
-  "register|-DNOSYSGUARD|safety|assertion violated (tree[1]==0)" \
+  "register|-DNOATOMIC|safety|!(disp[1])||(tree[1]==31)" \
+  "register|-DNOAUTHZ|safety|covered[1]" \
+  "register|-DREVERSEALL|safety|(tree[0]&8)" \
   "register|-DWEDGE|ltl|acceptance cycle" \
   "authority|-DOPTALLOW|safety|(kind[d]==2)&& !(hasGrant[d])" \
   "authority|-DOPTDENY|safety|(kind[d]==1)&&((res[d]==0)" \
@@ -169,28 +173,32 @@ SPIN_NEG := \
   "bounds|-DSHARECODE|safety|(halt==1)&&(code!=1)" \
   "core|-DSERIALIZED|safety|invalid end state" \
   "core|-DNOATOMICFRAME|safety|assertion violated !(interleaved)" \
-  "core|-DNOESTABGATE|safety|assertion violated established[p]" \
+  "core|-DNOESTABGATE|safety|assertion violated established[q]" \
   "core|-DNOREVGATE|safety|assertion violated !(servedRevoked)" \
   "reentry|-DNPEERS=3 -DSERIALIZED|safety|invalid end state" \
   "reentry|-DNPEERS=3 -DNOATOMICFRAME|safety|assertion violated !(interleaved)" \
   "core|-DNPEERS=3 -DSERIALIZED|safety|invalid end state" \
-  "conncodes|-DCOLLAPSE|safety|nc1!=nc2" \
-  "conncodes|-DWRONGSTATUS|safety|statOf[i]!=want" \
-  "conncodes|-DSEQREADING|safety|fired[3]&&(codeOf[3]!=1)" \
-  "conncodes|-DAUTHFIRST|safety|fired[7]&&((codeOf[7]!=4)||(statOf[7]!=400))" \
-  "conncodes|-DDROP|safety|refused[x]&&(wire==2)" \
-  "conncodes|-DBARECLOSE|safety|refused[x]&&(wire==1)" \
-  "conncodes|-DECFFRAMING|safety|refused[3]&&(rcodeOf[3]==8)" \
-  "bootstrap|-DEARLYINDEX|safety|inIndex[i]&&(facets[i]!=2)" \
-  "bootstrap|-DGATEONE|safety|registered&&(facets[j]!=2)" \
-  "bootstrap|-DNOCONNGATE|safety|established&&(facets[2]!=2)"
+  "conncodes|-DDROP|safety|insc&&(wire==2)" \
+  "conncodes|-DBARECLOSE|safety|insc&&(wire==1)" \
+  "conncodes|-DECFFRAMING|safety|framed&&(rc==3)" \
+  "conncodes|-DCODEDBEFOREFIRST|safety|outsc&&(wire==0)" \
+  "conncodes|-DMAPORDER|safety|coded&&(tc!=want)" \
+  "conncodes|-DANSWERRESPONSE|safety|rroot&&(wire==0)" \
+  "conncodes|-DREQONBOUNDARY|safety|bnd&&req" \
+  "conncodes|-DCLOSEINFLIGHT|safety|keep&&cl" \
+  "bootstrap|-DEARLYINDEX|safety|(inIndex[i]&& !((facets[i]==" \
+  "bootstrap|-DGATEONE|safety|(registered&& !((facets[j]==" \
+  "bootstrap|-DNOCONNGATE|safety|(established&& !((facets[2]=="
 
 .PHONY: green neg
 # Each negative control MUST fail. Inverted exit status: a clean run is the failure.
+# `want` is field 4 TO THE END (`-f4-`): an expected string may itself contain `||`, and `-f4`
+# cut it at the first one, so the gate checked a prefix of what its row states (2026-11-28:
+# DELTABLIND's check was identical to LEAKL1's).
 neg:
 	@for row in $(SPIN_NEG); do \
 	  m=$$(echo "$$row" | cut -d'|' -f1); d=$$(echo "$$row" | cut -d'|' -f2); \
-	  mode=$$(echo "$$row" | cut -d'|' -f3); want=$$(echo "$$row" | cut -d'|' -f4); \
+	  mode=$$(echo "$$row" | cut -d'|' -f3); want=$$(echo "$$row" | cut -d'|' -f4-); \
 	  echo "== Spin neg control $$m $$d ($$mode, MUST fail: $$want) =="; \
 	  $(RUN) spin -a $$d $$m.pml >/dev/null || exit 1; \
 	  if [ "$$mode" = "safety" ]; then \

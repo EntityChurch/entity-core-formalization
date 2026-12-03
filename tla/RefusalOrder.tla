@@ -31,6 +31,10 @@
 \*          "The responder MUST emit the coded error EXECUTE_RESPONSE before closing on any of
 \*           the above (§4.6 status boundary)." -- the rows above include non_canonical_ecf and
 \*           unsupported_content_hash_format, both pre-admission.
+\*   §4.10  "(h) handshakes begun per second, SHOULD also per source. `connect:renew` counts
+\*           against (h) and is refused 429 `rate_limited` past it." Its error-code table:
+\*           "`rate_limited` | 429 | `connect:renew` past the handshake-rate bound (§4.10(h))".
+\*           §4.7's order and its table carry no 429 and no rate step.
 \*   §4.11  "This section's coded-frame obligation applies on an established session, and to
 \*           `authenticate` and what is pipelined behind it. Before the responder's first frame
 \*           has been sent no frame can be authenticated, so a refusal there is a close with no
@@ -67,10 +71,14 @@ Inputs == [phase : Phases,
            struct : BOOLEAN,     \* step 4
            proto : BOOLEAN,      \* step 5
            hash : BOOLEAN,       \* step 6
-           key : BOOLEAN]        \* step 7
+           key : BOOLEAN,        \* step 7
+           rate : BOOLEAN]       \* a `connect:renew` past §4.10 (h)'s handshake-rate bound
 
 \* Pipelining is a pre-establishment fact, and a refused `authenticate` is one at preEst.
-WellFormed(i) == i.behind => i.phase = "preEst"
+\* (h)'s 429 is defined for `renew`, an implemented connect operation on an established session.
+WellFormed(i) ==
+  /\ i.behind => i.phase = "preEst"
+  /\ i.rate => (i.phase = "est" /\ i.op = "implemented")
 
 VARIABLE inp
 Init == inp \in {i \in Inputs : WellFormed(i)}
@@ -117,6 +125,9 @@ Answered411(i) ==
   ELSE IF i.op = "authenticate" \/ i.behind THEN "yes"
   ELSE "none"
 
+\* ---------------- §4.10 (h): the renew past the rate bound ----------------
+Answer410h(i) == "429 rate_limited"
+
 \* ---------------- the properties ----------------
 TypeOK == inp \in Inputs /\ WellFormed(inp)
 
@@ -156,9 +167,16 @@ SingleDimensionGetsItsRow ==
     /\ (~inp.proto /\ inp.hash /\ ~inp.key => Order(inp) = "400 incompatible_hash_format")
     /\ (~inp.proto /\ ~inp.hash /\ inp.key => Order(inp) = "400 unsupported_key_type")
 
+\* G. §4.10 (h) and §4.7 agree on a `renew` past the rate bound that fails nothing earlier in §4.7.
+\* §4.7 has no step that yields 429, so this is violated on every such input: a responder that
+\* follows §4.7's table serves it, or refuses it at step 4-7, where §4.10 says 429.
+RenewRateAgreesWithOrder ==
+  (inp.rate /\ ~inp.preAdm /\ ~inp.member) => Order(inp) = Answer410h(inp)
+
 \* ---------------- non-vacuity ----------------
 \* Each MUST be violated: the input set reaches the row.
 WitnessNo501 == Order(inp) # "501 unsupported_operation"
 WitnessNoKeyRow == Order(inp) # "400 unsupported_key_type"
 WitnessNoPipelinedPreAdm == ~(inp.behind /\ inp.preAdm)
+WitnessNoRenewPastRate == ~inp.rate
 ====

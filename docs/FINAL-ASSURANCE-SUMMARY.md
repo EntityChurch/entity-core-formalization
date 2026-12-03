@@ -55,7 +55,7 @@ in §5 (Findings and residual risk).
 
 > **Which spec version this capstone certifies.** Everything here certifies models written
 > against the SHA-pinned `spec-data/v0.8.2/` — the protocol at spec version **0.8.2**. The
-> live spec is **0.8.3.39** and `make specdrift` reports **25 of 29 cited sections moved**, so
+> live spec is **0.8.3.39** and `make specdrift` reports **22 of 26 cited sections moved**, so
 > this capstone certifies 0.8.2 and nothing later. **Some results below no longer describe the
 > protocol:** **several moved sections now contradict a model**, by our reading of the text and not yet by a run: the connection mechanism `Conn`, the §4.7 half of `ConnCodes` and `BindingReplay` model was retired at 0.8.3.26, `ResolutionDiscard`'s at 0.8.3.27, and `Register`'s `NoUserAtSystem` has contradicted §6.2 since 0.8.2.13. Each stays a true statement about 0.8.2.
 > *(Until 2026-11-27 this read "no section in the moved set contradicts a model.")* ⛔ *This sentence read
@@ -183,7 +183,7 @@ The Spin/Apalache cross-check (details in `docs/CROSSCHECK-RESULTS.md`) is the
 corroboration the TLA+ track had been missing — an independent re-encoding (Spin) *and* an
 unbounded proof (Apalache) for every modeled subsystem, not a re-run of an existing result.
 
-**794 runs in one `make matrix`, and all 794 ran clean in one full matrix with zero failures.** The thirty-seven rows for `tla/Once.tla`, `tla/TokenReplace.tla` and their two Apalache ports, against `spec-data/v0.8.3.39/`, include seven finding rows whose violation is the result. The ten for the session over `ecs` (`tamarin/EcsSession.*` and its controls) are the first prover theories of a 0.8.3.39 mechanism, and the eleven for `tla/RevokeChain.tla` sweep every-link revocation over every delegation forest of four tokens; eight more carry the two-clock rule, the session over `plain`, and the transfer of a proof between bindings, three a carried request and its response, and six the rule that a named hash grants nothing.
+**918 runs in one `make matrix`, and all 918 ran clean in one full matrix with zero failures.** The thirty-seven rows for `tla/Once.tla`, `tla/TokenReplace.tla` and their two Apalache ports, against `spec-data/v0.8.3.39/`, include seven finding rows whose violation is the result. The ten for the session over `ecs` (`tamarin/EcsSession.*` and its controls) are the first prover theories of a 0.8.3.39 mechanism, and the eleven for `tla/RevokeChain.tla` sweep every-link revocation over every delegation forest of four tokens; eight more carry the two-clock rule, the session over `plain`, and the transfer of a proof between bindings, three a carried request and its response, and six the rule that a named hash grants nothing.
 (The v0.8.0 line was 76 model runs + 50 cross-check runs. The growth is the 0.8.2 normative
 surface, the non-vacuity witnesses, the Apalache ports and Spin re-encodings the coverage
 audit added, controls for all of it, and — in the second gate audit — `BindingReplayBug`, a
@@ -296,7 +296,7 @@ bound.
 > The claim as written is true. It is kept, unedited, with this box beside it, because the
 > failure is not a wrong sentence — it is a **true sentence whose scope nobody could check**.
 > `docs/LEAN-SEAM.md` **O23** names the abstraction; `make obligations` measures the class
-> (**122 of 365 core obligations are UNEXAMINED**);
+> (**136 of 365 core obligations are UNEXAMINED**);
 > `docs/status/AUDIT-2026-09-14-THE-DENOMINATOR-WAS-OUR-OWN-CITATIONS.md` is the audit.
 
 **Residual risk, ranked (carried verbatim from the reports — not papered over):**

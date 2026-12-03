@@ -277,17 +277,18 @@ Reproduce: `make -C tamarin green`; 17 ProVerif + 17 Tamarin bug controls each f
    Same trust boundaries Lean takes as axioms — not re-proven here.
 3. **Liveness is bounded-only** (see A2). Safety is lifted to unbounded by Apalache;
    liveness is not.
-3a. **Four subjects rest on ONE engine, and they are named rather than inferred.**
+3a. **Eight subjects rest on one engine or none, and they are named rather than inferred.**
    `docs/CORROBORATION.md` is the ledger and `make enginecount` is its gate (D16, added
    2026-09-09): per subject, which engines have a **green** on it, derived from the gate tables
-   rather than from which files exist. **39 of 47** subjects carry two or more; the eight that do
+   rather than from which files exist. **41 of 49** subjects carry two or more; the eight that do
    not are all on `core` — `revokemech` (zero — genuinely non-terminating, excluded from the
-   matrix by design), `core-refinement` (TLC, T4's classifier, deliberately last), and four
-   added 2026-11-27 against `spec-data/v0.8.3.39/` whose second engine is owed: `revoke-chain`
-   and `hash-grant` (TLC), and `plain-session` and `carried-request` (ProVerif); and `refusal-order` and `request-reach`
-   (TLC), added 2026-11-28, finite and decided by enumeration. `once`
-   and `token-replace`, added 2026-11-27 against `spec-data/v0.8.3.39/` on TLC alone, gained
-   their Apalache ports the same day; `two-clocks` gained its port on 2026-11-28.
+   matrix by design), `core-refinement` (TLC, T4's classifier, deliberately last), two added
+   2026-11-27 against `spec-data/v0.8.3.39/` whose second engine is owed — `revoke-chain` (TLC)
+   and `plain-session` (ProVerif) — and four on TLC added 2026-11-28, finite and decided by
+   enumeration: `refusal-order`, `request-reach`, `caveat-deny` and `frame-canon`. `once` and
+   `token-replace`, added 2026-11-27 on TLC alone, gained their Apalache ports the same day;
+   `two-clocks` and `hash-grant` gained theirs on 2026-11-28, and `carried-request` its Tamarin
+   theory.
    **No extension subject is single-engine as of 2026-09-09.**
    **`identityprocess` was the fourth until 2026-09-09**, when the port that closed it produced
    two findings (N3, N4) by lifting its single-arrival domain rather than by re-checking its
@@ -412,7 +413,7 @@ Reproduce: `make -C tamarin green`; 17 ProVerif + 17 Tamarin bug controls each f
      stopped matching.
 
      *The full grader inventory, so the class is closed rather than sampled* (docs/DISCIPLINE-CHARTER.md D14 —
-     the finding is what made that discipline necessary). Seventeen targets decide the 794 runs.
+     the finding is what made that discipline necessary). Seventeen targets decide the 918 runs.
 
      **This table carries no run counts, deliberately — corrected 2026-09-07.** It used to,
      and they were stale: `tlc-neg` sat at 40 against a real 45, `tlc-green` at 15 against 24,
@@ -744,7 +745,7 @@ trusted-forever fail-open, at the modeled bound.
 > as terms, so there is no address to forge (`content_hash` occurs **0** times across the 60
 > files in `tamarin/`). That is not a limit that was disclosed and accepted; it was undisclosed
 > until this date. It is booked as `docs/LEAN-SEAM.md` **O23**, measured as part of
-> **122 of 365 core obligations are UNEXAMINED** (`make obligations`), and audited in
+> **136 of 365 core obligations are UNEXAMINED** (`make obligations`), and audited in
 > `docs/status/AUDIT-2026-09-14-THE-DENOMINATOR-WAS-OUR-OWN-CITATIONS.md`.
 >
 > **Read every "admits no X" in this document as "no model here exhibits X", and read the

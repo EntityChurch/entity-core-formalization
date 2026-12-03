@@ -137,7 +137,7 @@ are in `docs/agents/memory/GATES-AND-DERIVED-NUMBERS.md` and the disciplines the
 (D15, D20) are in `docs/DISCIPLINE-CHARTER.md`.
 
 **Status:** pinned at `v0.8.2`; the live spec is **0.8.3.39** and `make specdrift` reports
-**25 of 29 cited sections moved**. **Several moved sections now contradict a model**, by our reading of the text and not yet by a run: the connection mechanism `Conn`, the §4.7 half of `ConnCodes` and `BindingReplay` model was retired at 0.8.3.26, `ResolutionDiscard`'s at 0.8.3.27, and `Register`'s `NoUserAtSystem` has contradicted §6.2 since 0.8.2.13 — this paragraph said *"none"* until 2026-11-27,
+**22 of 26 cited sections moved**. **Several moved sections now contradict a model**, by our reading of the text and not yet by a run: the connection mechanism `Conn`, the §4.7 half of `ConnCodes` and `BindingReplay` model was retired at 0.8.3.26, `ResolutionDiscard`'s at 0.8.3.27, and `Register`'s `NoUserAtSystem` has contradicted §6.2 since 0.8.2.13 — this paragraph said *"none"* until 2026-11-27,
 measured against a text that already withdrew the reservation. `spec-data/v0.8.3.39/` is
 vendored (channels included) for re-validation; that does not move the pin.
 `docs/SPEC-DRIFT-ASSESSMENT.md` §1 is the per-section reading and
@@ -153,10 +153,10 @@ independent reasons — a new subject landing, or live advancing — and both ha
 
 Phase 0 spikes, Phase 1 (TLA+ all-Core concurrency +
 Tamarin/ProVerif active-attacker) and Phase 2 (prover surface-closure) are done. The full
-**794-run** `make matrix` is the gate: **11** concurrency/structural modules checked by all
+**918-run** `make matrix` is the gate: **11** concurrency/structural modules checked by all
 three of TLC + Apalache + Spin, **plus `AuthoritySelect` on TLC + Apalache only** (§6.8's
 authority-selection MUST, 2026-09-16, `model_pins`-targeted at `v0.8.2.25`), both provers
-running every attacker theory (**23 ProVerif / 17 Tamarin** green theories), and a control and
+running every attacker theory (**24 ProVerif / 19 Tamarin** green theories), and a control and
 witness set whose sizes `docs/STATUS.md`'s slice table states per target. No inductive
 invariant is deferred; no control is known-weak. *`make runcount` declares this paragraph a
 site and reads **the run total** and nothing else — the other three numbers in it are on

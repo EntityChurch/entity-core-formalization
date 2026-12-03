@@ -69,12 +69,12 @@ tamarin-interactive:
 # to `spec-data/v0.8.2.25` (TRACKS.toml [track.core.model_pins]): the obligation on the
 # RECEIVER does not exist at the core pin, where §3.1 states only the envelope property.
 PV_GREEN := Binding BindingReplay Caveats ChainTopology DeepChain DeepChainN DepthBound \
-            Expiry Malformed Multisig MultisigKN NoEscalation PersistentRecheck \
+            Expiry ExpiryNoSkew Malformed Multisig MultisigKN NoEscalation PersistentRecheck \
             Resolution ResolutionDiscard Revoke Unforge EcsSession EcsSessionDialedPeer \
             PlainSession PlainSessionDialedPeer CrossBinding CarriedRequest
 TM_GREEN := Binding Caveats ChainTopology DeepChain DeepChainN DepthBound \
-            Expiry Malformed Multisig MultisigKN NoEscalation PersistentRecheck \
-            Resolution ResolutionDiscard Revoke Unforge EcsSession
+            Expiry ExpiryNoSkew Malformed Multisig MultisigKN NoEscalation PersistentRecheck \
+            Resolution ResolutionDiscard Revoke Unforge EcsSession CarriedRequest
 
 # GRADED ONE LEMMA AT A TIME (added 2026-11-27 with tamarin/EcsSession.spthy). Each lemma of
 # these theories closes inside CAP_MEM run alone; run together in one process, Tamarin keeps
@@ -94,8 +94,9 @@ TM_PERLEMMA := EcsSession EcsSessionBugNoPrologue EcsSessionBugDHOnly
 # TM_NEG_EXPECT) — NOT against "did something fail", which is what the earlier criterion asked
 # and which the corresponding SECURE theory also satisfied. See the DECLARED VERDICTS header.
 PV_NEG := BindingBug BindingReplayBug CaveatsBug ChainTopologyBug DeepChainBug DeepChainNBug \
-          DepthBoundBug ExpiryBug MalformedBug MultisigBug MultisigKNBug NoEscalationBug \
+          DepthBoundBug ExpiryBug ExpiryBugNotYet ExpiryBugEmpty MalformedBug MultisigBug MultisigKNBug NoEscalationBug \
           PersistentRecheckBug ResolutionBug ResolutionDiscardBug RevokeBug UnforgeBug \
+          RevokeLeafOnlyBug RevokeLeafRootBug \
           EcsSessionBugNoBinding EcsSessionBugNoPrologue EcsSessionBugDHOnly \
           EcsSessionClearFrames EcsSessionBothBroken CrossBindingNoChannel \
           CarriedRequestDeputyBug CarriedRequestNoRequestBug
@@ -107,9 +108,13 @@ PV_NEG := BindingBug BindingReplayBug CaveatsBug ChainTopologyBug DeepChainBug D
 # separate challenge-response theory because its tables are not atomic under replication. The
 # "15 ProVerif / 14 Tamarin" split is that packaging difference, not a coverage gap.)
 TM_NEG := BindingBug BindingReplayBug CaveatsBug ChainTopologyBug DeepChainBug DeepChainNBug \
-          DepthBoundBug ExpiryBug MalformedBug MultisigBug MultisigKNBug NoEscalationBug \
+          DepthBoundBug ExpiryBug ExpiryBugNotYet ExpiryBugEmpty MalformedBug MultisigBug MultisigKNBug NoEscalationBug \
           PersistentRecheckBug ResolutionBug ResolutionDiscardBug RevokeBug UnforgeBug \
+          RevokeLeafOnlyBug RevokeLeafRootBug \
           EcsSessionBugNoPrologue EcsSessionBugDHOnly
+# RevokeLeafOnlyBug and RevokeLeafRootBug (2026-11-28, v0.8.3.39, depth 3): a checker that reads
+# the presented leaf only, and keystone's plant that reads leaf and root -- each wrong only when
+# a link it skips is revoked, so each falsifies the any-link property and no other.
 # EcsSessionBugNoBinding and EcsSessionClearFrames are ProVerif-only controls: in Tamarin their
 # target lemmas exhaust CAP_MEM searching for the attack (2026-11-27), and ProVerif finds it.
 # EcsSessionBothBroken is ProVerif-only by construction (its exists-trace form exhausts the cap).
@@ -164,8 +169,14 @@ PV_EXPECT := \
   "DeepChainN|pk\(skB\[\]\)|false" \
   "DepthBound|AcceptedLeaf\([^,]*,two\)|true" \
   "DepthBound|AcceptedLeaf\([^,]*,one\)|false" \
-  "Expiry|Accepted\([^,]*,t0\)|true" \
-  "Expiry|Accepted\([^,]*,t2\)|false" \
+  "Expiry|Accepted\([^,]*,[^,]*,x0\)|true" \
+  "Expiry|Accepted\([^,]*,[^,]*,tm\)|true" \
+  "Expiry|Accepted\([^,]*,x4,[^,]*\)|true" \
+  "Expiry|Accepted\([^,]*,same[_0-9]*,same|true" \
+  "Expiry|Accepted\([^,]*,x0,x2\)|false" \
+  "Expiry|Accepted\([^,]*,tp,x4\)|false" \
+  "ExpiryNoSkew|Accepted\([^,]*,[^,]*,x2\)|true" \
+  "ExpiryNoSkew|Accepted\([^,]*,x2,x4\)|false" \
   "Malformed|AcceptedNoExpiry\([^,]*,tbad\)|true" \
   "Malformed|Accepted\([^,]*,tbad\)|true" \
   "Malformed|Accepted\([^,]*,t0\)|true" \
@@ -185,6 +196,8 @@ PV_EXPECT := \
   "ResolutionDiscard|^RESULT not event\(AcceptedLeaf|false" \
   "Revoke|Accept\(pk\(skGr\[\]\)\)|true" \
   "Revoke|Accept\(pk\(skGo\[\]\)\)|false" \
+  "Revoke|Accept\(pk\(skGrr\[\]\)\)|true" \
+  "Revoke|Accept\(pk\(skGrl\[\]\)\)|true" \
   "Unforge|^RESULT event\(AcceptedRoot|true" \
   "Unforge|^RESULT event\(AcceptedDeleg|true" \
   "Unforge|^RESULT not event\(AcceptedDeleg|false" \
@@ -236,8 +249,24 @@ PV_NEG_EXPECT := \
   "DeepChainNBug|pk\(skB\[\]\)|false" \
   "DepthBoundBug|AcceptedLeaf\([^,]*,two\)|false" \
   "DepthBoundBug|AcceptedLeaf\([^,]*,one\)|false" \
-  "ExpiryBug|Accepted\([^,]*,t0\)|false" \
-  "ExpiryBug|Accepted\([^,]*,t2\)|false" \
+  "ExpiryBug|Accepted\([^,]*,[^,]*,x0\)|true" \
+  "ExpiryBug|Accepted\([^,]*,[^,]*,tm\)|false" \
+  "ExpiryBug|Accepted\([^,]*,x4,[^,]*\)|true" \
+  "ExpiryBug|Accepted\([^,]*,same[_0-9]*,same|true" \
+  "ExpiryBug|Accepted\([^,]*,x0,x2\)|false" \
+  "ExpiryBug|Accepted\([^,]*,tp,x4\)|false" \
+  "ExpiryBugNotYet|Accepted\([^,]*,[^,]*,x0\)|true" \
+  "ExpiryBugNotYet|Accepted\([^,]*,[^,]*,tm\)|true" \
+  "ExpiryBugNotYet|Accepted\([^,]*,x4,[^,]*\)|false" \
+  "ExpiryBugNotYet|Accepted\([^,]*,same[_0-9]*,same|true" \
+  "ExpiryBugNotYet|Accepted\([^,]*,x0,x2\)|false" \
+  "ExpiryBugNotYet|Accepted\([^,]*,tp,x4\)|false" \
+  "ExpiryBugEmpty|Accepted\([^,]*,[^,]*,x0\)|true" \
+  "ExpiryBugEmpty|Accepted\([^,]*,[^,]*,tm\)|true" \
+  "ExpiryBugEmpty|Accepted\([^,]*,x4,[^,]*\)|true" \
+  "ExpiryBugEmpty|Accepted\([^,]*,same[_0-9]*,same|false" \
+  "ExpiryBugEmpty|Accepted\([^,]*,x0,x2\)|false" \
+  "ExpiryBugEmpty|Accepted\([^,]*,tp,x4\)|false" \
   "MalformedBug|AcceptedNoExpiry\([^,]*,tbad\)|false" \
   "MalformedBug|Accepted\([^,]*,tbad\)|true" \
   "MalformedBug|Accepted\([^,]*,t0\)|true" \
@@ -256,7 +285,17 @@ PV_NEG_EXPECT := \
   "ResolutionDiscardBug|^RESULT event\(AcceptedLeaf|false" \
   "ResolutionDiscardBug|^RESULT not event\(AcceptedLeaf|false" \
   "RevokeBug|Accept\(pk\(skGr\[\]\)\)|false" \
+  "RevokeBug|Accept\(pk\(skGrr\[\]\)\)|false" \
+  "RevokeBug|Accept\(pk\(skGrl\[\]\)\)|false" \
   "RevokeBug|Accept\(pk\(skGo\[\]\)\)|false" \
+  "RevokeLeafOnlyBug|Accept\(pk\(skGr\[\]\)\)|false" \
+  "RevokeLeafOnlyBug|Accept\(pk\(skGrr\[\]\)\)|false" \
+  "RevokeLeafOnlyBug|Accept\(pk\(skGrl\[\]\)\)|true" \
+  "RevokeLeafOnlyBug|Accept\(pk\(skGo\[\]\)\)|false" \
+  "RevokeLeafRootBug|Accept\(pk\(skGr\[\]\)\)|false" \
+  "RevokeLeafRootBug|Accept\(pk\(skGrr\[\]\)\)|true" \
+  "RevokeLeafRootBug|Accept\(pk\(skGrl\[\]\)\)|true" \
+  "RevokeLeafRootBug|Accept\(pk\(skGo\[\]\)\)|false" \
   "UnforgeBug|^RESULT event\(AcceptedDeleg|false" \
   "EcsSessionBugNoPrologue|^RESULT inj-event\(CommitI|false" \
   "EcsSessionBugNoPrologue|^RESULT \(even event\(CommitI|false" \
@@ -398,7 +437,12 @@ TM_EXPECT := \
   "DepthBound|depth_bound_honored|verified" \
   "DepthBound|accepted_reachable|verified" \
   "Expiry|expiry_validity|verified" \
+  "Expiry|not_yet_valid|verified" \
+  "Expiry|empty_interval|verified" \
   "Expiry|accepted_reachable|verified" \
+  "Expiry|lower_boundary_reachable|verified" \
+  "ExpiryNoSkew|no_skew_expired_at_t|verified" \
+  "ExpiryNoSkew|accepted_reachable|verified" \
   "Malformed|cap6a_no_fail_open|verified" \
   "Malformed|cap6a_malformed_refused|verified" \
   "Malformed|expiry_still_enforced|verified" \
@@ -416,11 +460,19 @@ TM_EXPECT := \
   "Resolution|accepted_reachable|verified" \
   "ResolutionDiscard|no_unissued_leaf|verified" \
   "ResolutionDiscard|accepted_reachable|verified" \
-  "Revoke|revoked_never_passes|verified" \
+  "Revoke|revoked_never_passes_any_link|verified" \
+  "Revoke|revoked_leaf_never_passes|verified" \
+  "Revoke|revoked_mid_never_passes|verified" \
+  "Revoke|revoked_root_never_passes|verified" \
+  "Revoke|mid_revocation_reachable|verified" \
   "Revoke|accept_reachable|verified" \
   "Unforge|root_unforgeable|verified" \
   "Unforge|deleg_unforgeable|verified" \
   "Unforge|accepted_reachable|verified" \
+  "CarriedRequest|executes_only_authored|verified" \
+  "CarriedRequest|executes_under_authors_grant|verified" \
+  "CarriedRequest|response_from_peer_asked|verified" \
+  "CarriedRequest|accepted_reachable|verified" \
   "EcsSession|initiator_agreement|verified" \
   "EcsSession|responder_agreement|verified" \
   "EcsSession|responder_commit_unique|verified" \
@@ -448,7 +500,20 @@ TM_NEG_EXPECT := \
   "DepthBoundBug|depth_bound_honored|falsified" \
   "DepthBoundBug|accepted_reachable|verified" \
   "ExpiryBug|expiry_validity|falsified" \
+  "ExpiryBug|not_yet_valid|verified" \
+  "ExpiryBug|empty_interval|verified" \
   "ExpiryBug|accepted_reachable|verified" \
+  "ExpiryBug|lower_boundary_reachable|verified" \
+  "ExpiryBugNotYet|expiry_validity|verified" \
+  "ExpiryBugNotYet|not_yet_valid|falsified" \
+  "ExpiryBugNotYet|empty_interval|verified" \
+  "ExpiryBugNotYet|accepted_reachable|verified" \
+  "ExpiryBugNotYet|lower_boundary_reachable|verified" \
+  "ExpiryBugEmpty|expiry_validity|verified" \
+  "ExpiryBugEmpty|not_yet_valid|verified" \
+  "ExpiryBugEmpty|empty_interval|falsified" \
+  "ExpiryBugEmpty|accepted_reachable|verified" \
+  "ExpiryBugEmpty|lower_boundary_reachable|verified" \
   "MalformedBug|cap6a_no_fail_open|falsified" \
   "MalformedBug|cap6a_malformed_refused|verified" \
   "MalformedBug|expiry_still_enforced|verified" \
@@ -466,8 +531,24 @@ TM_NEG_EXPECT := \
   "ResolutionBug|accepted_reachable|verified" \
   "ResolutionDiscardBug|no_unissued_leaf|falsified" \
   "ResolutionDiscardBug|accepted_reachable|verified" \
-  "RevokeBug|revoked_never_passes|falsified" \
+  "RevokeBug|revoked_never_passes_any_link|falsified" \
+  "RevokeBug|revoked_leaf_never_passes|falsified" \
+  "RevokeBug|revoked_mid_never_passes|falsified" \
+  "RevokeBug|revoked_root_never_passes|falsified" \
   "RevokeBug|accept_reachable|verified" \
+  "RevokeBug|mid_revocation_reachable|verified" \
+  "RevokeLeafOnlyBug|revoked_never_passes_any_link|falsified" \
+  "RevokeLeafOnlyBug|revoked_leaf_never_passes|verified" \
+  "RevokeLeafOnlyBug|revoked_mid_never_passes|falsified" \
+  "RevokeLeafOnlyBug|revoked_root_never_passes|falsified" \
+  "RevokeLeafOnlyBug|accept_reachable|verified" \
+  "RevokeLeafOnlyBug|mid_revocation_reachable|verified" \
+  "RevokeLeafRootBug|revoked_never_passes_any_link|falsified" \
+  "RevokeLeafRootBug|revoked_leaf_never_passes|verified" \
+  "RevokeLeafRootBug|revoked_mid_never_passes|falsified" \
+  "RevokeLeafRootBug|revoked_root_never_passes|verified" \
+  "RevokeLeafRootBug|accept_reachable|verified" \
+  "RevokeLeafRootBug|mid_revocation_reachable|verified" \
   "UnforgeBug|deleg_unforgeable|falsified" \
   "EcsSessionBugNoPrologue|initiator_agreement|falsified" \
   "EcsSessionBugNoPrologue|responder_agreement|falsified" \

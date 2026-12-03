@@ -2,10 +2,12 @@
 \* Apalache (SMT) second engine on tla/AuthoritySelect.tla — §6.8's authority-selection MUST.
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* MODELING-PIN-OVERRIDE: v0.8.2.25
+\* MODELING-PIN-OVERRIDE: v0.8.3.39
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* Same override, same reason, and the SUBJECT is what carries it: `docs/CORROBORATION.md`
-\* holds `authority-select` with BOTH of its files at `v0.8.2.25`. Retargeting one file of a
+\* holds `authority-select` with BOTH of its files at one snapshot. Re-pinned 2026-11-28 from
+\* `v0.8.2.25` to `v0.8.3.39` together with the TLC module, whose header carries the
+\* transcription, the two adopted findings, and the two candidate text inconsistencies. Retargeting one file of a
 \* multi-engine subject would publish two engines over two texts as agreement, which is the
 \* failure AGENTS.md's retarget rule names. See AuthoritySelect.tla's header for why the rule
 \* modeled here does not exist at the core pin at all.
@@ -39,6 +41,12 @@
 \* It is also STRONG ENOUGH ON ITS OWN: every property here follows from it, because each is a
 \* statement about what `Decide` returns. So `IndInit` is `TypeOK /\ DecisionSound` for every
 \* row rather than one strengthened init per invariant, and ONE closure row covers them all.
+\*
+\* v0.8.3.39 ADDS A FIFTH CONSTANT, `MaxScope`, AND IT IS NOT A CONTROL — each value is a
+\* legal handler (no `max_scope`; a declared one extending the own grant; an empty own grant
+\* with none). The closure is therefore run once PER VALUE (ConstInitOK, ConstInitMaxScope,
+\* ConstInitEmptyBound): `DecisionSound` does not mention `MaxScope`, but `Decide` does, so a
+\* closure under one bound shape says nothing about another.
 EXTENDS Integers, FiniteSets
 
 CONSTANTS
@@ -47,23 +55,35 @@ CONSTANTS
   \* @type: Str;
   Discriminator,     \* "serves" | "derivation" | "initiator"
   \* @type: Str;
-  Row1Authorities,   \* "both" | "caller-only" | "grant-only"
+  Row1Authorities,   \* "both" | "caller-only" | "grant-only" | "propagated-principal"
   \* @type: Bool;
-  PeerRootChecked    \* §6.8 row 3: FALSE = no check, which is the rule
+  PeerRootChecked,   \* §6.8 row 3: FALSE = no check, which is the rule
+  \* @type: Str;
+  MaxScope           \* "none" | "declared" | "emptyNone" — the serve bound's shape
 
 H       == {1, 2, 3}
-Origins == {"unused", "caller", "standing", "autonomous", "peerroot"}
+Origins == {"unused", "caller", "armed", "standing", "autonomous", "peerroot"}
 Provs   == {"none", "named", "derived", "own"}
-Paths   == {"pc", "pg", "pb", "ps", "pn"}
+Paths   == {"pc", "pg", "pb", "px", "pa", "ps", "pn"}
 Outcomes == {"pending", "allow", "deny"}
 
-\* Abstract path coverage — overlapping, NOT nested, so both directions of §6.8's dual are
-\* observable. See the TLC module's header for why a nested relation would make row 1's
-\* converse unfalsifiable.
+\* Abstract path coverage — overlapping, NOT nested. See the TLC module for the seven points.
+\* §6.3 `serve_bound`: "The manifest's max_scope when declared; otherwise the handler's own
+\* grant", and an absent grant gives "{data: {grants: []}}".
+\* @type: Str => Bool;
+InGrant(p) == MaxScope # "emptyNone" /\ p \in {"pg", "pb"}
+\* @type: Str => Bool;
+InBound(p) ==
+  IF MaxScope = "none" THEN InGrant(p)
+  ELSE IF MaxScope = "declared" THEN (InGrant(p) \/ p = "px")
+  ELSE FALSE
+
 \* @type: (Str, Str) => Bool;
 Covers(a, p) ==
-  IF a = "caller" THEN p \in {"pc", "pb"}
-  ELSE IF a = "grant" THEN p \in {"pg", "pb"}
+  IF a = "caller" THEN p \in {"pc", "pb", "px"}
+  ELSE IF a = "grant" THEN InGrant(p)
+  ELSE IF a = "bound" THEN InBound(p)
+  ELSE IF a = "armed" THEN p \in {"pg", "pa"}
   ELSE IF a = "stale" THEN p = "ps"
   ELSE FALSE
 
@@ -79,23 +99,29 @@ VARIABLES
 
 \* The annotation is REQUIRED here and is not boilerplate: all four variables have the same
 \* type, so Snowcat cannot tell a 4-tuple from a `Seq` and refuses the module ("Found 2
-\* matching operator signatures"). tla/AuthorityApalache.tla needs no such line only because
-\* its five variables happen to have mixed types.
+\* matching operator signatures").
 \* @type: <<Int -> Str, Int -> Str, Int -> Str, Int -> Str>>;
 vars == << origin, prov, path, outcome >>
 
 \* @type: Int => Bool;
 Live(h) == origin[h] = "caller"
 \* @type: Int => Bool;
-Ext(h) == origin[h] \in {"caller", "standing"}
+Armed(h) == origin[h] = "armed"
+\* @type: Int => Bool;
+Ext(h) == origin[h] \in {"caller", "armed", "standing"}
 
 \* The value in `ctx.caller_capability` at this hop — propagated unchanged, for attribution.
 \* @type: Int => Str;
 PropAt(h) == IF Ext(h) THEN "caller" ELSE "stale"
 
+\* Row 1's principal — §6.3 `check_caller_path`: the live caller's verified capability, or a
+\* standing capability a principal armed — "never a propagated one".
+\* @type: Int => Str;
+Principal(h) == IF Armed(h) THEN "armed" ELSE "caller"
+
 \* @type: (Str, Int) => Bool;
 Row1Under(disc, h) ==
-  IF disc = "serves" THEN (Live(h) /\ prov[h] \in {"named", "derived"})
+  IF disc = "serves" THEN ((Live(h) \/ Armed(h)) /\ prov[h] \in {"named", "derived"})
   ELSE IF disc = "derivation" THEN prov[h] = "named"
   ELSE Ext(h)
 
@@ -106,8 +132,9 @@ AuthSetUnder(src, disc, r1, h) ==
   ELSE IF src = "propagated" THEN {PropAt(h)}
   ELSE IF src = "grant" THEN {"grant"}
   ELSE IF Row1Under(disc, h)
-    THEN (IF r1 = "both" THEN {"caller", "grant"}
-          ELSE IF r1 = "caller-only" THEN {"caller"}
+    THEN (IF r1 = "both" THEN {Principal(h), "bound"}
+          ELSE IF r1 = "caller-only" THEN {Principal(h)}
+          ELSE IF r1 = "propagated-principal" THEN {PropAt(h), "bound"}
           ELSE {"grant"})
   ELSE {"grant"}
 
@@ -132,8 +159,9 @@ PropVerdict(h) == DecideUnder("propagated", "serves", "both", h)
 \* @type: Int => Set(Str);
 PropAuths(h) == AuthSetUnder("propagated", "serves", "both", h)
 
+\* §6.3: "an access that exercises a principal's authority (§6.8 row 1)".
 \* @type: Int => Bool;
-Serves(h) == Live(h) /\ prov[h] \in {"named", "derived"}
+Serves(h) == (Live(h) \/ Armed(h)) /\ prov[h] \in {"named", "derived"}
 \* @type: Int => Bool;
 InScope(h) == origin[h] # "unused" /\ origin[h] # "peerroot"
 
@@ -144,23 +172,36 @@ NoDeputySubstitution ==
 
 CallerFacingNeedsCaller ==
   \A h \in H : (outcome[h] = "allow" /\ InScope(h) /\ Serves(h))
-                 => Covers("caller", path[h])
+                 => Covers(Principal(h), path[h])
 
 Row1CeilingHolds ==
   \A h \in H : (outcome[h] = "allow" /\ InScope(h) /\ Serves(h))
-                 => Covers("grant", path[h])
+                 => Covers("bound", path[h])
 
+ServeBoundCeilsRow1 ==
+  \A h \in H : (outcome[h] = "allow" /\ InScope(h))
+                 => (IF Serves(h) THEN Covers("bound", path[h]) ELSE Covers("grant", path[h]))
+
+\* Holds only where the serve bound is the own grant (MaxScope "none"; vacuously "emptyNone").
 HandlerGrantIsAlwaysCeiling ==
   \A h \in H : (outcome[h] = "allow" /\ InScope(h)) => Covers("grant", path[h])
 
-\* Quantified over all three readings of the discriminator, so its green is a claim about the
-\* RULE rather than about this run's constant — and unbounded here rather than over chains of
-\* three, which is the row this port most wanted.
+\* §6.8: "Where the serve bound is the default … an access wrongly placed in row 1 can only be
+\* refused, never over-authorized." Quantified over all three readings of the discriminator,
+\* so its green is a claim about the RULE — and unbounded here rather than over chains of three.
 MisclassificationCostsAvailabilityOnly ==
   \A h \in H :
     \A d \in {"serves", "derivation", "initiator"} :
       (DecideUnder("selected", d, Row1Authorities, h) = "allow" /\ InScope(h))
         => Covers("grant", path[h])
+
+\* §6.8: "A declared `max_scope` gives the property up on the paths it adds beyond the own
+\* grant, and only there".
+MisclassificationConfinedToDeclaredReach ==
+  \A h \in H :
+    \A d \in {"serves", "derivation", "initiator"} :
+      (DecideUnder("selected", d, Row1Authorities, h) = "allow" /\ InScope(h))
+        => (Covers("grant", path[h]) \/ Covers("bound", path[h]))
 
 NoStaleTokenAuthority ==
   \A h \in H : (origin[h] # "unused") => ("stale" \notin AuthSet(h))
@@ -172,12 +213,26 @@ OwnBehalfNotSpuriouslyDenied ==
 PeerRootNeverDenied ==
   \A h \in H : (origin[h] = "peerroot") => outcome[h] # "deny"
 
+EmptyBoundServesNothing ==
+  (MaxScope = "emptyNone") =>
+    \A h \in H : (InScope(h) /\ Serves(h)) => outcome[h] # "allow"
+
+EmptyGrantActsForNoOne ==
+  (MaxScope = "emptyNone") =>
+    \A h \in H : (InScope(h) /\ ~Serves(h)) => outcome[h] # "allow"
+
 \* ----- non-vacuity witnesses (each asserted IN ORDER TO BE VIOLATED) -----
 WitnessDerivedAllowed ==
   ~(\E h \in H : prov[h] = "derived" /\ Serves(h) /\ outcome[h] = "allow")
 
 WitnessStandingLeg ==
   ~(\E h \in H : origin[h] = "standing" /\ outcome[h] # "pending")
+
+WitnessAdvanceDispatch ==
+  ~(\E h \in H : Armed(h) /\ prov[h] = "own" /\ outcome[h] = "allow")
+
+WitnessArmedAllowed ==
+  ~(\E h \in H : Armed(h) /\ Serves(h) /\ outcome[h] = "allow")
 
 \* §6.8's own wire-invisibility sentence: both readings allow, and differ only in which
 \* authority was consulted.
@@ -191,11 +246,20 @@ WitnessSilentSubstitution ==
 WitnessReadingsDiverge ==
   ~(\E h \in H : origin[h] # "unused" /\ SpecVerdict(h) # V21Verdict(h))
 
+\* §6.8: "a misfiled own-behalf access on such a path is authorized by a principal's
+\* capability". Asserted under ConstInitMaxScope.
+WitnessMisfiledOnDeclaredReach ==
+  ~(\E h \in H :
+      \E d \in {"serves", "derivation", "initiator"} :
+        /\ InScope(h)
+        /\ ~Serves(h)
+        /\ DecideUnder("selected", d, Row1Authorities, h) = "allow"
+        /\ ~Covers("grant", path[h]))
+
 \* ----- the inductive strengthening -----
 \* A decided hop carries exactly the verdict the rule computes for it; an unused slot is
 \* undecided and carries the defaults. Sound because `Check` writes only `outcome`, and
-\* `Decide(h)` reads only slot h's own inputs — so no transition can change the verdict owed
-\* to a hop that has already been decided.
+\* `Decide(h)` reads only slot h's own inputs and the constants.
 DecisionSound ==
   /\ \A h \in H : (outcome[h] # "pending") => (outcome[h] = Decide(h))
   /\ \A h \in H : (origin[h] = "unused") => (outcome[h] = "pending")
@@ -248,40 +312,67 @@ Next ==
   \/ UNCHANGED vars
 
 \* ----- constant inits -----
-\* §6.8 as written at v0.8.2.25.
+\* §6.8 as written at v0.8.3.39, the serve bound at its default (the own grant).
 ConstInitOK ==
   /\ AuthoritySource = "selected" /\ Discriminator = "serves"
   /\ Row1Authorities = "both"     /\ PeerRootChecked = FALSE
+  /\ MaxScope = "none"
+
+\* §6.8 as written, for a handler that declares `max_scope` beyond its own grant. Not a control.
+ConstInitMaxScope ==
+  /\ AuthoritySource = "selected" /\ Discriminator = "serves"
+  /\ Row1Authorities = "both"     /\ PeerRootChecked = FALSE
+  /\ MaxScope = "declared"
+
+\* §6.8 as written, for a handler with an empty own grant and no `max_scope`. Not a control.
+ConstInitEmptyBound ==
+  /\ AuthoritySource = "selected" /\ Discriminator = "serves"
+  /\ Row1Authorities = "both"     /\ PeerRootChecked = FALSE
+  /\ MaxScope = "emptyNone"
 
 \* Controls — each weakens the model AWAY from §6.8, and each names a reading the section or
-\* §6.3 records somebody holding.
+\* §6.3 records somebody holding or forbids by name.
 ConstInitBugPropagated ==
   /\ AuthoritySource = "propagated" /\ Discriminator = "serves"
   /\ Row1Authorities = "both"       /\ PeerRootChecked = FALSE
+  /\ MaxScope = "none"
 ConstInitBugGrant ==
   /\ AuthoritySource = "grant" /\ Discriminator = "serves"
   /\ Row1Authorities = "both"  /\ PeerRootChecked = FALSE
+  /\ MaxScope = "none"
 ConstInitBugDerivation ==
   /\ AuthoritySource = "selected" /\ Discriminator = "derivation"
   /\ Row1Authorities = "both"     /\ PeerRootChecked = FALSE
+  /\ MaxScope = "none"
 ConstInitBugInitiator ==
   /\ AuthoritySource = "selected" /\ Discriminator = "initiator"
   /\ Row1Authorities = "both"     /\ PeerRootChecked = FALSE
+  /\ MaxScope = "none"
 ConstInitBugFlat ==
   /\ AuthoritySource = "selected"   /\ Discriminator = "serves"
   /\ Row1Authorities = "grant-only" /\ PeerRootChecked = FALSE
+  /\ MaxScope = "none"
 ConstInitBugPeerRoot ==
   /\ AuthoritySource = "selected" /\ Discriminator = "serves"
   /\ Row1Authorities = "both"     /\ PeerRootChecked = TRUE
+  /\ MaxScope = "none"
+\* §6.8 row 1: "never a propagated one".
+ConstInitBugPropagatedPrincipal ==
+  /\ AuthoritySource = "selected"             /\ Discriminator = "serves"
+  /\ Row1Authorities = "propagated-principal" /\ PeerRootChecked = FALSE
+  /\ MaxScope = "none"
 
-\* FINDING cinits — NOT controls. `caller-only` is the shape §6.3's own single-`authority`
-\* signature forces, so it flips the model TOWARD the spec's algorithm and away from the
-\* spec's prose. See AuthoritySelectRow1Signature.cfg and AuthoritySelectDeputy.cfg for the
-\* full statement and the retirement conditions.
-ConstInitFindingSignature ==
+\* WERE FINDING cinits through v0.8.2.25 (ConstInitFindingSignature / ConstInitFindingDeputy).
+\* The text adopted both at 0.8.3.1 — §6.3 "ONE CALL OF THIS FUNCTION EVALUATES ONE AUTHORITY,
+\* so row 1 is never a single call", §6.8 "Omitting the ceiling and misreading the
+\* discriminator are each a defect alone; together they are an escalation" — so they are now
+\* controls, renamed to say so.
+ConstInitBugSignature ==
   /\ AuthoritySource = "selected"    /\ Discriminator = "serves"
   /\ Row1Authorities = "caller-only" /\ PeerRootChecked = FALSE
-ConstInitFindingDeputy ==
+  /\ MaxScope = "none"
+ConstInitBugDeputy ==
   /\ AuthoritySource = "selected"    /\ Discriminator = "initiator"
   /\ Row1Authorities = "caller-only" /\ PeerRootChecked = FALSE
+  /\ MaxScope = "none"
 ====

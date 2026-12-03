@@ -21,6 +21,40 @@
 \* against the 0.8.2 snapshot (no section was added, removed or renumbered — see
 \* docs/SPEC-DRIFT-ASSESSMENT.md), so the composition itself is unaffected by the version move.
 \*
+\* ⛔ `DispatchNeedsEstablished` IS A MODEL SIMPLIFICATION, NOT A TRANSCRIBED RULE (D11,
+\* re-labelled 2026-11-28). It says the CLIENT never dispatches before its connection is
+\* established, and no text states that:
+\*   - at the pin, §4.2 constrains the RESPONDER only: "EXECUTE targeting any other path
+\*     without valid authentication MUST be rejected per [s]5.2a". Nothing in it binds the
+\*     initiator to wait. ([s] = a sigil elided: that section is not one of this file's
+\*     citations, and writing it would move core's coverage pair.)
+\*   - at spec-data/v0.8.3.39 the initiator is told the opposite, in the section numbered 4.0
+\*     there: it "sends `authenticate` (§4.6) and MAY pipeline EXECUTEs behind it. The session
+\*     is established when the responder accepts `authenticate`." And §4.2 there: "Before
+\*     establishment the responder accepts only `authenticate` and what is pipelined behind
+\*     it (0.8.3.26). … A refused `authenticate` is answered, then the responder drains and
+\*     closes; EXECUTEs pipelined behind it are discarded, never admitted."
+\* This model has no `authenticate` frame — the `link` process sets `conn[p]` to
+\* "established" in one step — and so it has no pipelined dispatch. The client's `CEst` wait
+\* is the shape that choice gives the client, not §4.2, and the operator is kept only as a
+\* fact about this model. It is NO LONGER ASSERTED in any Core cfg nor in spin/core.pml.
+\* (The comment at `CEst` inside the algorithm still reads "A §4.2: no dispatch
+\* pre-establishment"; it is left unedited so the PlusCal checksum stands, and this paragraph
+\* supersedes it.)
+\*
+\* What remains asserted is `ServeNeedsEstablished` — the RESPONDER does not enter handler
+\* dispatch before establishment. That is our reading of both texts: at the pin, the §4.2
+\* rejection of unauthenticated EXECUTEs; at v0.8.3.39, that EXECUTEs pipelined behind an
+\* `authenticate` are "never admitted" if it is refused, which is only decidable once it has
+\* been accepted. The negative control CoreEstabBug (and Spin's -DNOESTABGATE) now grades on
+\* it: with the gate dropped, a server whose request arrives before its link has run enters
+\* `serving` on `conn = "new"`.
+\*
+\* NOT DONE HERE, AND IT IS A SEPARATE JOB: the §T4 block below reports Conn's
+\* `DispatchedImpliesEstablished` as CARRIED and identifies it with this operator. That
+\* refinement half depends on tla/Conn.tla, whose connection mechanism the live text
+\* retired; it is unchanged by this paragraph and is not re-validated by it.
+\*
 \* §6.11(a′) FRAME-WRITE ATOMICITY IS CARRIED HERE TOO, under composition. An earlier revision
 \* of this header argued it should not be — that carrying it would "duplicate Reentry without
 \* producing an interleaving Reentry cannot already exhibit." That was an EMPIRICAL claim
@@ -76,8 +110,11 @@ CONSTANTS Serialized,     \* FALSE = §6.11 fix (reader-demux: mutex spans the w
                           \*         byte level while dispatch stays concurrent.
                           \* FALSE = negative control: a yielding write primitive — another
                           \*         writer can begin a frame between this frame's chunks.
-          GateEstablished,\* TRUE = A §4.2: client + server gate on established; FALSE = negative
-                          \*        control: dispatch before establishment -> *NeedsEstablished fail.
+          GateEstablished,\* TRUE = client + server gate on established (the server's gate is
+                          \*        the §4.2 responder rule; the client's is a model
+                          \*        simplification — see the header); FALSE = negative
+                          \*        control: serve before establishment ->
+                          \*        ServeNeedsEstablished fails.
           GateRevocation  \* TRUE = F §5.1/§6.5: handler write gated on the verdict (not revoked);
                           \*        FALSE = negative control: serve a revoked cap -> NoServeWhenRevoked fails.
 

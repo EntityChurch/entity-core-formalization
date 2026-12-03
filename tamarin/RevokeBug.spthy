@@ -1,8 +1,64 @@
 theory RevokeBug
 /*
- * NEGATIVE CONTROL for Revoke.spthy — the HonorRevocation restriction (is_revoked
- * consultation) is REMOVED. Expect revoked_never_passes to FALSIFY: a revoked cap is
- * still accepted afterwards (the §5.1 silent fail-open). Tamarin cross-check of RevokeBug.pv.
+ * MODELING-PIN-OVERRIDE: v0.8.3.39
+ *
+ * NEGATIVE CONTROL for Revoke.spthy -- the verifier reads NO marker, the extreme case of "writes
+ * the marker on `revoke` but does not read it at every link" (§5.1 Conformance). Differs from
+ * Revoke.spthy only in the
+ * Verify rule's NotRevoked set, which is empty (and so in HonorRevocation, which then has nothing
+ * to constrain and is omitted -- see below). EXPECT: revoked_never_passes_any_link and all
+ * three per-link lemmas FALSIFIED; accept_reachable and mid_revocation_reachable verified.
+ *
+ * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from any summary of it:
+ *
+ *   §5.1  "A capability is revoked when a marker exists at
+ *          `system/capability/revocations/{hex(h)}` for its content hash `h`, or for the content
+ *          hash of any link in its chain. A capability's storage path is an index, and **as to
+ *          revocation** a missing or rebound path is evidence of nothing."
+ *   §5.1  "Revocation checking is the orthogonal layer that validates the peer still honors
+ *          **every link** of the chain."
+ *   §5.1  "**`is_revoked` algorithm `[MUST]`.** Every peer checks every link:" -- the loop
+ *          `if marker_exists(current.content_hash, ctx): return true` over leaf, parent, ...,
+ *          root.
+ *   §5.1  "**Conformance.** Revocation checking is MUST-level in `verify_request` (§5.2) and at
+ *          every reader of a stored capability. An implementation that writes the marker on
+ *          `revoke` but does not read it at every link fails open on delegated revocation."
+ *   §6.2  "The handler writes a revocation marker at `system/capability/revocations/{cap_hash_hex}`
+ *          -- the only revocation authority (§5.1, 0.8.3.26)."
+ *
+ * WHY DEPTH 3. At the core pin (v0.8.2) these theories modelled one root capability, where the
+ * leaf IS the root: "every link", "the leaf only", "the root only" and "leaf and root" are then
+ * one rule, and a green result cannot tell the live text from any of them. Three links is the
+ * least depth at which an INTERMEDIATE link exists, which is the only link that separates
+ * every-link from leaf-and-root. The depth is fixed: three distinct fixed-arity link kinds,
+ * no recursion, no fact copied from a parent.
+ *
+ * WHAT CARRIES THE PROPERTY -- said plainly. Tamarin cannot run the mechanistic linear-token
+ * encoding of a marker (tamarin/RevokeMech.spthy: the regenerated validity fact loops the
+ * backward search). So `marker_exists(h)` is the restriction HonorRevocation, stated for ONE
+ * link hash at a time: a `NotRevoked(x)` action is admissible only if no `Revoke(x)` precedes it.
+ * Which links the verifier consults is NOT in the restriction: it is the set of `NotRevoked`
+ * actions the Verify rule emits, one per link it reads a marker for. The secure theory emits
+ * all three (leaf, intermediate, root); each control differs from it in that set and nowhere
+ * else. So the lemma `revoked_never_passes_any_link` is a statement about the COMPOSITION --
+ * "the rule's checks cover every link" -- and its proof in the secure theory is close to
+ * immediate. Its teeth are the three controls, each of which must falsify it, and the per-link
+ * lemmas, which say WHICH link each control fails on. The ProVerif twin carries the mechanistic
+ * reading (a private validity token per link).
+ *
+ * D11 -- NOT IN THE MODEL. Signatures and chain linkage beyond "the verifier holds the chain the
+ * issuer built" (§5.5: Lean's, DeepChain's and Unforge's); scope, attenuation, caveats; expiry and
+ * clocks; the request's view and `resolve` -- every link resolves, so the text's
+ * `if parent is null: return true ; unresolvable link` branch and its cycle guard are never
+ * taken; store failures (a failed marker read is `500 storage_error`, never an absent marker --
+ * assumed); storage paths and unbinding (no index exists in the model, so "a missing or rebound
+ * path is evidence of nothing" holds by construction, not by check); issuance records (§5.5 root
+ * trust, §5.2 step 4b); restarts; depth other than 3; one authority P, which signs the whole chain
+ * once, at the leaf's issue (per-link granters and signatures are abstracted).
+ * `minted_under` is NOT modelled: a presented chain with a link carrying it is refused at §5.2
+ * step 3 (`403 capability_denied`), a different rule from revocation, and the stored-entry half
+ * ("Revoking the caller's token revokes what it minted", §6.2 rule 3) is carried by
+ * tla/RevokeChain.tla's MintedUnderFollows.
  */
 begin
 
@@ -10,39 +66,71 @@ builtins: signing
 
 restriction Equality: "All x y #i. Eq(x,y) @ i ==> x = y"
 restriction OneP:     "All #i #j. OnlyP() @ i & OnlyP() @ j ==> #i = #j"
+// HonorRevocation is OMITTED here, and only because the Verify rule below emits no NotRevoked
+// action for it to constrain: Tamarin reports a restriction over an action no rule emits as a
+// wellformedness failure, which the grader refuses. With an empty NotRevoked set the restriction
+// would constrain nothing, so omitting it changes no trace.
 
 rule Setup_P:
     [ Fr(~skP) ] --[ OnlyP() ]-> [ !LtkP(~skP), !PkP(pk(~skP)), Out(pk(~skP)) ]
 
-// P issues a cap (fresh id ~cid, signed). Persistent !Issued = cryptographic validity.
-rule Issue:
-    let cap = <~cid, sign(~cid, ~skP)> in
-    [ !LtkP(~skP), Fr(~cid) ]
-  --[ Issue(~cid) ]->
-    [ Out(cap), !Issued(~cid) ]
+// Three link kinds, three fact names of fixed arity. A Mid is minted only under a Root and a Leaf
+// only under a Mid, so no rule can extend a chain past depth 3 (no recursion).
+rule Issue_Root:
+    [ !LtkP(~skP), Fr(~r) ] --[ IssueRoot(~r) ]-> [ !Root(~r), Out(~r) ]
 
-// Verifier (§5.1 + §5.5): cap valid AND (via HonorRevocation) not revoked earlier.
+rule Delegate1:
+    [ !Root(r), Fr(~m) ] --[ IssueMid(~m, r) ]-> [ !Mid(~m, r), Out(~m) ]
+
+rule Delegate2:
+    let chain = <~l, m, r> in
+    [ !LtkP(~skP), !Mid(m, r), Fr(~l) ]
+  --[ IssueLeaf(~l, m, r) ]->
+    [ !Leaf(~l, m, r), Out(<chain, sign(chain, ~skP)>) ]
+
+// Verifier (§5.1 + §5.2): the presented chain is one the issuer built, and
+//   NO marker is read (the check is removed).
 rule Verify:
-    [ !PkP(pkP), In(<cid, sig>), !Issued(cid) ]
-  --[ Eq(verify(sig, cid, pkP), true), Accept(cid) ]->
+    [ !PkP(pkP), In(<<l, m, r>, sig>), !Leaf(l, m, r) ]
+  --[ Eq(verify(sig, <l, m, r>, pkP), true), Accept(l, m, r) ]->
     [ ]
 
-// Revoke (§6.2): write the revocation marker for the cap.
-rule Revoke:
-    [ !Issued(cid) ]
-  --[ Revoke(cid) ]->
-    [ ]
+// Revoke (§6.2): write the marker for ANY link's content hash -- a root, an intermediate or a
+// leaf. One rule per link kind, because each kind is its own fact.
+rule Revoke_Root:
+    [ !Root(r) ] --[ Revoke(r) ]-> [ ]
 
-/* ---- the revocation lemma ---- */
+rule Revoke_Mid:
+    [ !Mid(m, r) ] --[ Revoke(m) ]-> [ ]
 
-// RevokedNeverPasses: a cap is accepted only BEFORE it is revoked — once the marker is
-// written, no later acceptance is possible.
-lemma revoked_never_passes:
-  "All cid #r #a. Revoke(cid) @ r & Accept(cid) @ a ==> #a < #r"
+rule Revoke_Leaf:
+    [ !Leaf(l, m, r) ] --[ Revoke(l) ]-> [ ]
 
-// Non-vacuity: a (non-revoked) cap IS accepted.
+/* ---- the revocation lemmas ---- */
+
+// §5.1, the live rule: a chain is accepted only BEFORE a marker is written for ANY of its links.
+lemma revoked_never_passes_any_link:
+  "All l m r x #v #a. Accept(l, m, r) @ a & Revoke(x) @ v & (x = l | x = m | x = r) ==> #a < #v"
+
+// The same, one link at a time -- these say WHICH link a control fails on.
+lemma revoked_leaf_never_passes:
+  "All l m r #v #a. Accept(l, m, r) @ a & Revoke(l) @ v ==> #a < #v"
+
+lemma revoked_mid_never_passes:
+  "All l m r #v #a. Accept(l, m, r) @ a & Revoke(m) @ v ==> #a < #v"
+
+lemma revoked_root_never_passes:
+  "All l m r #v #a. Accept(l, m, r) @ a & Revoke(r) @ v ==> #a < #v"
+
+// Non-vacuity: a depth-3 chain IS accepted.
 lemma accept_reachable:
   exists-trace
-  "Ex cid #a. Accept(cid) @ a"
+  "Ex l m r #a. Accept(l, m, r) @ a"
+
+// Non-vacuity of the intermediate case: an accepted chain's INTERMEDIATE link can be revoked
+// afterwards, so revoked_mid_never_passes does not hold for want of a Revoke(m).
+lemma mid_revocation_reachable:
+  exists-trace
+  "Ex l m r #a #v. Accept(l, m, r) @ a & Revoke(m) @ v & #a < #v"
 
 end
