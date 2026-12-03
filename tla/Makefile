@@ -631,6 +631,10 @@ tlc-finding:
 APALACHE_GREEN := \
   "OnceApalache ConstInitOK NoWideningOnLoss IndInit" \
   "OnceApalache ConstInitThreeS NoWideningOnLoss IndInit" \
+  "OnceCeilingApalache ConstInitOK NoWideningOnLoss IndInit" \
+  "OnceCeilingApalache ConstInitSlow NoWideningOnLoss IndInit" \
+  "TwoClocksApalache ConstInitOK Inv IndInit" \
+  "TwoClocksApalache ConstInitSenderClockSafe TargetJudgesOnItsClock IndInitSafe" \
   "TokenReplaceApalache ConstInitOK AtMostOneLive IndInit" \
   "TokenReplaceApalache ConstInitSplit AtMostOneLive IndInit" \
   "RevokeApalache ConstInitOK InvDet IndInitDet" \
@@ -742,6 +746,10 @@ APALACHE_GREEN := \
 APALACHE_CLOSURE := \
   "OnceApalache ConstInitOK IndInit" \
   "OnceApalache ConstInitThreeS IndInit" \
+  "OnceCeilingApalache ConstInitOK IndInit" \
+  "OnceCeilingApalache ConstInitSlow IndInit" \
+  "TwoClocksApalache ConstInitOK IndInit" \
+  "TwoClocksApalache ConstInitSenderClockSafe IndInitSafe" \
   "TokenReplaceApalache ConstInitOK IndInit" \
   "TokenReplaceApalache ConstInitSplit IndInit" \
   "RevokeApalache ConstInitOK IndInitDet" \
@@ -1118,6 +1126,9 @@ APALACHE_ENUM_FINDING := \
 APALACHE_FINDING := \
   "OnceApalache ConstInitB2Relative NoWideningOnLoss Init 5" \
   "OnceApalache ConstInitB2Absolute NoWideningOnLoss Init 4" \
+  "OnceCeilingApalache ConstInitFast    NoWideningOnLoss Init 4" \
+  "OnceCeilingApalache ConstInitFixed   NoWideningOnLoss Init 4" \
+  "OnceCeilingApalache ConstInitLastRun NoWideningOnLoss Init 4" \
   "TokenReplaceApalache ConstInitFindingDelivered AtMostOneLive Init 4" \
   "AuthoritySelectApalache ConstInitFindingSignature Row1CeilingHolds     Init 4" \
   "AuthoritySelectApalache ConstInitFindingDeputy    NoDeputySubstitution Init 4" \
@@ -1140,6 +1151,8 @@ APALACHE_FINDING := \
 
 APALACHE_NEG := \
   "OnceApalache ConstInitBugShort NoWideningOnLoss Init 4" \
+  "OnceCeilingApalache ConstInitBugShort NoWideningOnLoss Init 4" \
+  "TwoClocksApalache ConstInitBugSenderClock NoWithheldAuthority Init 2" \
   "TokenReplaceApalache ConstInitBugNone AtMostOneLive Init 2" \
   "TokenReplaceApalache ConstInitBugSplitStrands NoStranding Init 6" \
   "AttestIndexApalache ConstInitBugAtomic NoResidueOnFailure    Init 8" \

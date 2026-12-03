@@ -1033,7 +1033,7 @@ engines" be quoted as "corroborated" without the sentence that says what it corr
 `docs/CORROBORATION.md` declares subject → files → engines; the gate derives the engine set from
 the **green** tables in the three engine Makefiles and fails on any disagreement, on a model file
 in no subject, on a single-engine subject with no written reason, on a stale exemption, and on a
-prose site whose corroboration pair has drifted. It is **38 of 45** subjects overall and **9 of 9**
+prose site whose corroboration pair has drifted. It is **39 of 45** subjects overall and **9 of 9**
 on the extension tracks; do not quote either number without running it.
 
 *It earned its keep in the hour it was written, on the derivation rather than the arithmetic.*

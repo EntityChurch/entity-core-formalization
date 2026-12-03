@@ -45,7 +45,7 @@ separately.
 
 | Track | Subject | Status |
 |---|---|---|
-| `core` | Entity Core Protocol | **modeled** — 129 model files, 455 runs, pinned at `spec-data/v0.8.2` (13 of them at `v0.8.2.25`, 24 at `v0.8.3.39`) |
+| `core` | Entity Core Protocol | **modeled** — 129 model files, 472 runs, pinned at `spec-data/v0.8.2` (13 of them at `v0.8.2.25`, 24 at `v0.8.3.39`) |
 | `attestation` | signed-edge substrate; four mandatory indexes; supersedes chain | **modeled** — 3 modules, 68 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-attestation-v1.3` |
 | `quorum` | K-of-N rosters; `quorum-update`/`quorum-publish`; `current_signer_set(as_of)` | **modeled** — 3 modules, 100 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-quorum-v1.2` |
 | `identity` | cert chains; rotation by handoff and by recovery; retirement | **modeled** — 3 modules, 139 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-identity-v3.10` |
@@ -224,7 +224,7 @@ this was the pass that gets the tree to a clean, quotable state.
   connection, which is `tla/Reentry.tla`'s subject exactly. **Fourth time an inherited blocker was
   already resolved in someone else's tree** — read the source before pressing an ask.
 - ✅ **THE RELEASE GATE IS GREEN ON ONE CLEAN, UNCONTENDED, SERIAL RUN.** `make matrix` — all
-  **762** runs (re-run clean 2026-11-27 with the `Once`/`TokenReplace` rows, their Apalache ports, the `EcsSession`, `PlainSession`, `CrossBinding` and `CarriedRequest` prover theories, `RevokeChain`, `TwoClocks` and `HashGrant`, from a private copy of the tree — see below), every property, every negative control, every non-vacuity witness — reports its
+  **779** runs (762 of them re-run clean 2026-11-27 with the `Once`/`TokenReplace` rows, their Apalache ports, the `EcsSession`, `PlainSession`, `CrossBinding` and `CarriedRequest` prover theories, `RevokeChain`, `TwoClocks` and `HashGrant`, from a private copy of the tree — see below; the 17 Apalache rows for `OnceCeilingApalache` and `TwoClocksApalache`, added 2026-11-28, each pass when run alone and await the next full run), every property, every negative control, every non-vacuity witness — reports its
   **positive completion line**, *"FULL matrix complete — properties held, controls caught,
   witnesses fired"*, rather than merely exiting 0, which is the only form of this claim the repo
   accepts. The eight claim gates and `make driftclaim` are green beside it, **re-run after** the
@@ -494,7 +494,7 @@ one to read.
   `docs/CORROBORATION.md` is the per-subject ledger — subject → files → engines — and the gate
   derives the engine set from the **GREEN** gate tables, not from which files exist, then fails
   on a stale exemption, an undeclared subject, or a prose site whose pair has drifted. It is
-  **38 of 45** subjects overall and **9 of 9** on the extension tracks. The figure it replaces
+  **39 of 45** subjects overall and **9 of 9** on the extension tracks. The figure it replaces
   ("five of the nine") was written by hand on 2026-09-08 and was stale the next morning, which
   is the fourth artifact in this repo to fail that way. *(This line said 30 and 6 when it was
   written this morning and moved by lunchtime, when `identityrecovery` gained its second engine
@@ -701,7 +701,7 @@ normative surface 0.8.1/0.8.2 added was modeled, and `spec-data/MODELING-PIN` mo
   `entity-core-protocol`; the census has since been *measured* by `entity-core-keystone` rather
   than read, which upheld ours and corrected two things we published. Full statement, both
   corrections, and why our four-word remedy was incomplete: `docs/PROPERTIES.md` §D.1.
-- **The full matrix is 762 runs** and `make matrix` is the gate: **green** (does every
+- **The full matrix is 779 runs** and `make matrix` is the gate: **green** (does every
   property hold?) + **negative controls** (could it have failed?) + **witnesses** (does the
   model do anything?). Green alone answers only the first question, which is why `make
   check` now says so out loud. `make coverage` runs first and checks the coverage *claim*
@@ -748,20 +748,20 @@ normative surface 0.8.1/0.8.2 added was modeled, and `spec-data/MODELING-PIN` mo
 | TLC negative controls | 92 |
 | TLC non-vacuity witnesses | 53 |
 | TLC findings (must be violated; `tla/Makefile:TLC_FINDING`, whose header states which rows weaken nothing, which read toward the spec, and which read toward an implementation because the spec is silent, and — new 2026-09-16 — which are COMPOSITIONS of a finding constant and a control constant) | 32 |
-| Apalache inductive (77 invariants × base+step, + 2 at N=3) | 158 |
-| Apalache strengthening closure (`apalache-closure`) | 42 |
+| Apalache inductive (81 invariants × base+step, + 2 at N=3) | 166 |
+| Apalache strengthening closure (`apalache-closure`) | 46 |
 | Apalache enumeration green (extension tracks) | 43 |
-| Apalache negative controls + witnesses | 73 |
+| Apalache negative controls + witnesses | 75 |
 | Apalache enumeration controls + witnesses | 31 |
 | Apalache finding rows, enumeration models (must be violated) | 21 |
-| Apalache finding rows, transition systems (must be violated; bounded from `Init`) | 21 |
+| Apalache finding rows, transition systems (must be violated; bounded from `Init`) | 24 |
 | Spin green (7 × safety+LTL, 4 safety-only, 3 × safety+LTL variant rows) | 24 |
 | Spin negative controls | 43 |
 | ProVerif (23 green + 25 controls) | 48 |
 | Tamarin (17 green + 19 controls) | 36 |
-| **total** | **762** |
+| **total** | **779** |
 
-Split by proof track, derived by `make runcount` rather than stated by hand: **455 runs** on
+Split by proof track, derived by `make runcount` rather than stated by hand: **472 runs** on
 `core`, **68** on `attestation`, **100** on `quorum` and **139** on `identity`. Attestation:
 `AttestIndex` — 1 green, 3 controls, 3 witnesses; `AttestLive` — 1 green, 2 controls,
 3 witnesses, 2 findings; `AttestRevoke` — 1 green, 2 controls, 3 witnesses, 2 findings; plus

@@ -30,7 +30,8 @@
 \* (records survive): Once.tla's OncePersistReset covers it. In-run clock steps (P-11 and "Not
 \* provided", not P-12): Once.tla's OnceStepWithinRun. Time advances by any k >= 1 per Tick
 \* rather than by 1; this includes TLC's unit step, so it is a generalisation, not an abstraction.
-\* `up` runs at the rate of true time: a monotonic clock that drifts is not modeled.
+\* `up` runs at the rate of true time: a monotonic clock that drifts is not modeled here, and L is
+\* one constant. tla/OnceCeilingApalache.tla lifts both.
 EXTENDS Integers
 
 CONSTANTS

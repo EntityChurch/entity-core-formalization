@@ -48,6 +48,12 @@ copy, so between a spec release and a re-validation this repository is *behind o
   because each restart starts the period over and the backward steps add up. **Longest lifetime
   plus `3S`, with the wall clock within `S` of true time, is proved for every lifetime, every
   `S` and any number of restarts.** One tick short of that bound is violated.
+- **`tla/OnceCeilingApalache.tla` lifts the two things that proof held fixed.** The declared
+  lifetime may change at every restart: a period from the largest lifetime ever declared holds,
+  and a period from only the last run's declaration fails at two restarts with no clock error at
+  all. The clock that measures the period may drift: a clock that runs slow is safe by any amount,
+  a clock that runs fast ends the period early, and waiting `(1 + ρ)` times the period, for a
+  clock that can gain a fraction `ρ`, is proved. No fixed allowance covers every lifetime.
 
 ### Added — the session over `ecs`, on both provers
 
@@ -69,7 +75,8 @@ copy, so between a spec release and a re-validation this repository is *behind o
   values collide, because the proof names its binding. Without that field, it can.
 - **`tla/TwoClocks.tla`**: a sender presenting a credential its target minted never refuses it on
   its own clock, under any skew; the target judges every clock-reading check on arrival. A sender
-  that reads its own clock costs availability, not safety.
+  that reads its own clock costs availability, not safety. `tla/TwoClocksApalache.tla` proves
+  it for every integer clock, every interval and every skew.
 - Tamarin terminates on every lemma, run one at a time within the 2 GB cap. The gate runs this
   theory lemma by lemma and refuses any lemma that is not declared.
 
@@ -605,7 +612,7 @@ to be carried by **at least two structurally different engines**, and a result c
 must say so by name. **`docs/CORROBORATION.md`** is the ledger — per modeled subject, which
 engines have a *green* result on it, and every subject that rests on a single engine listed
 individually with the reason — and **`make enginecount`** derives the whole thing from the gate
-tables and fails when any published figure disagrees. It is **38 of 45** subjects on two or more
+tables and fails when any published figure disagrees. It is **39 of 45** subjects on two or more
 engines, **9 of 9** on the three extension protocols.
 
 The ledger says in its own text what a second engine does **not** buy, because the number is

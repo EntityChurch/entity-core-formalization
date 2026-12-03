@@ -222,10 +222,12 @@ models = [
   "tla/StoreApalache.tla",
   "tla/Once.tla",
   "tla/OnceApalache.tla",
+  "tla/OnceCeilingApalache.tla",
   "tla/TokenReplace.tla",
   "tla/TokenReplaceApalache.tla",
   "tla/RevokeChain.tla",
   "tla/TwoClocks.tla",
+  "tla/TwoClocksApalache.tla",
   "tla/HashGrant.tla",
   "tamarin/PlainSession.pv",
   "tamarin/PlainSessionDialedPeer.pv",
@@ -295,10 +297,12 @@ models = [
 # `once`; §4.2's token replacement, 0.8.3.38). New subjects, so nothing is re-targeted.
 "tla/Once.tla"                       = "v0.8.3.39"
 "tla/OnceApalache.tla"               = "v0.8.3.39"
+"tla/OnceCeilingApalache.tla"        = "v0.8.3.39"
 "tla/TokenReplace.tla"               = "v0.8.3.39"
 "tla/TokenReplaceApalache.tla"       = "v0.8.3.39"
 "tla/RevokeChain.tla"                = "v0.8.3.39"
 "tla/TwoClocks.tla"                  = "v0.8.3.39"
+"tla/TwoClocksApalache.tla"          = "v0.8.3.39"
 "tla/HashGrant.tla"                  = "v0.8.3.39"
 "tamarin/PlainSession.pv"            = "v0.8.3.39"
 "tamarin/PlainSessionDialedPeer.pv"  = "v0.8.3.39"
