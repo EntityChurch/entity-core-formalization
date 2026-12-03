@@ -115,3 +115,16 @@ names only the core repo to vendor an extension finds nothing, and *the absence 
 Procedure: `spec-data/<pin>/MANIFEST.md` §"Re-vendor discipline". `tools/vendor-spec.py` is
 the mechanical half (copy byte-for-byte, recompute SHA-256, record provenance and what
 moved); `make specfreeze` asserts afterwards that no snapshot has moved.
+
+## Aim at the drafts being confirmed, not at the last fold (2026-12-02)
+
+**The fold is the confirmation, not the trigger.** Drafts circulate so every seat can confirm
+them BEFORE the fold; our models must be run against the draft text while it is still open, so a
+finding reaches arch as a correction to a draft rather than as a disagreement in released text.
+**What went wrong:** on 11-30 we read `-41-B` DRAFT 4 / `-41-C` DRAFT 2, signed off on `.41`, and
+stopped. DRAFTs 5–11 (`-41-A/B/C`) were never re-read; one added the pre-establishment
+size/depth carve-out. Result: two subjects moved and two text disagreements were found only after
+the fold, in `0.8.4`. **Rule:** while a draft is open, every new DRAFT revision of a proposal that
+touches a cited section gets the same read as a fold (quotecheck `--from <pin> --to` a scratch
+copy of the draft text, plus the section read), and the sign-off names the draft revision it
+covers. A sign-off on the last fold while drafts are live is a sign-off on the wrong text.
