@@ -61,6 +61,8 @@ with an independent lifecycle. You are working inside one of them; see its `AGEN
 - **Never lose or rewrite history.** No history-destroying rebase or reset on shared
   branches. No clobbering remote refs. **Never force-push** (`--force` /
   `--force-with-lease`), anywhere. If a non-fast-forward seems necessary, **stop and ask.**
+- **Always push your commits** (fast-forward, your own `dev`) when you commit. **Do not ask.**
+  An unpushed packet is undelivered.
 - **Stay in your tree.** Do not reach changes into sibling or meta repos. Cross-repo
   coordination goes through a review hand-off. If you read a sibling repo, treat its git as
   read-only: `git status` first, stage **specific paths**, never `git add -A` in a repo that
@@ -85,7 +87,8 @@ with an independent lifecycle. You are working inside one of them; see its `AGEN
   The gate is the accountable human plus the quality bar, applied equally however much
   tooling was used.
 - **Open a PR; keep CI and the conformance suite green.** A **tag is a release**, not a
-  push ([ADR-0015]).
+  push ([ADR-0015]). **Stabilize on an internal version first** (folds, models, peers all
+  signed off); the public number is assigned last and is a re-tag, never new work.
 
 ## Working across the polyrepo
 
