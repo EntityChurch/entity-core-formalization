@@ -84,7 +84,7 @@ TLC_GREEN := Reentry Conn Store Revoke Emit Register Core Authority Bounds \
               AttestIndex AttestLive AttestRevoke \
               QuorumSignerSet QuorumTrust QuorumKofN \
               IdentityProcess IdentityRecovery IdentityCertChain \
-              Once TokenReplace RevokeChain TwoClocks HashGrant RefusalOrder
+              Once TokenReplace RevokeChain TwoClocks HashGrant RefusalOrder RequestReach
 
 # NON-VACUITY WITNESSES (added 0.8.2). TLC has no ProVerif-style reachability query, so a
 # witness is an invariant asserted in order to be VIOLATED: the violation exhibits the
@@ -113,6 +113,8 @@ TLC_WITNESS := \
   "RefusalOrder|RefusalOrderWitness|Invariant WitnessNo501 is violated" \
   "RefusalOrder|RefusalOrderKeyWitness|Invariant WitnessNoKeyRow is violated" \
   "RefusalOrder|RefusalOrderPipeWitness|Invariant WitnessNoPipelinedPreAdm is violated" \
+  "RequestReach|RequestReachCarriedWitness|Invariant WitnessCarriedExecutes is violated" \
+  "RequestReach|RequestReachProtectedWitness|Invariant WitnessProtectedNoDeadline is violated" \
   "HashGrant|HashGrantWitness|Invariant WitnessTrieHop is violated" \
   "IdentityProcess|IdentityProcessUnbindWitness|Invariant WitnessUnbindReached is violated" \
   "IdentityProcess|IdentityProcessPhase2Witness|Invariant WitnessPhase2Reached is violated" \
@@ -198,6 +200,8 @@ TLC_NEG := \
   "RevokeChain|RevokeChainStaleRemintBug|Invariant RevokedNeverHonored is violated" \
   "TwoClocks|TwoClocksSenderClockBug|Invariant SenderRefusesOnlyOnBytes is violated" \
   "RefusalOrder|RefusalOrderStructFirstBug|Invariant StillThe501And409 is violated" \
+  "RequestReach|RequestReachNoAudienceBug|Invariant OnlyAtAudience is violated" \
+  "RequestReach|RequestReachNoStructureBug|Invariant UnprotectedNeedsDeadline is violated" \
   "HashGrant|HashGrantStoreBug|Invariant NothingLearnedByHash is violated" \
   "HashGrant|HashGrantFollowRefBug|Invariant NothingLearnedByHash is violated" \
   "HashGrant|HashGrantTrieBug|Invariant NothingLearnedByHash is violated" \
@@ -377,6 +381,7 @@ TLC_FINDING := \
   "RefusalOrder|RefusalOrderLiteral|Invariant OrderAgreesWithPreAuth is violated" \
   "RefusalOrder|RefusalOrderPipelined|Invariant PreAdmAgreesWithPreAuth is violated" \
   "RefusalOrder|RefusalOrderBeforeHello|Invariant NoByteBeforeHello is violated" \
+  "RequestReach|RequestReachRowAsWorded|Invariant OnlyBeforeExpiresAt is violated" \
   "Once|OnceB2AbsoluteTwoS|Invariant NoWideningOnLoss is violated" \
   "RevokeChain|RevokeChainConfigRoot|Invariant RevokedNeverHonored is violated" \
   "TokenReplace|TokenReplaceConcurrent|Invariant AtMostOneLive is violated" \
@@ -457,6 +462,7 @@ TLC_GREEN_PAIRS := \
   "TokenReplace|TokenReplaceB1Split" \
   "RevokeChain|RevokeChainDrop" \
   "TwoClocks|TwoClocksSenderClockSafe" \
+  "RequestReach|RequestReachSkewed" \
   "Reentry|Reentry3" \
   "Core|Core3" \
   "Revoke|RevokeDeltaZero" \

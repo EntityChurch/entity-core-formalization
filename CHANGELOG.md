@@ -85,6 +85,11 @@ copy, so between a spec release and a re-validation this repository is *behind o
   responder's first frame (§4.7 emits a coded frame, §4.11 closes with no byte). Read literally,
   the order also answers a mistyped frame that is not an `authenticate` before establishment,
   which §4.2 forbids.
+- **`tla/RequestReach.tla`** — §1.12 P-7 over every presentation of a signed request. It executes
+  only at its `audience`, and an unprotected one needs a deadline. **P-7's row says "only before
+  its author's `expires_at`", and §3.2 accepts it until `expires_at + S`**, so the row overclaims
+  by `S` even with honest clocks; with clocks within a skew of true time, the reach is
+  `expires_at + S` plus that skew.
 - Tamarin terminates on every lemma, run one at a time within the 2 GB cap. The gate runs this
   theory lemma by lemma and refuses any lemma that is not declared.
 
@@ -620,7 +625,7 @@ to be carried by **at least two structurally different engines**, and a result c
 must say so by name. **`docs/CORROBORATION.md`** is the ledger — per modeled subject, which
 engines have a *green* result on it, and every subject that rests on a single engine listed
 individually with the reason — and **`make enginecount`** derives the whole thing from the gate
-tables and fails when any published figure disagrees. It is **39 of 46** subjects on two or more
+tables and fails when any published figure disagrees. It is **39 of 47** subjects on two or more
 engines, **9 of 9** on the three extension protocols.
 
 The ledger says in its own text what a second engine does **not** buy, because the number is
