@@ -2,7 +2,7 @@
 \* Apalache (SMT) second engine on tla/HashGrant.tla -- §6.8 "A hash the request names is
 \* authority to nothing [MUST]", P-13 (0.8.3.35).
 \*
-\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\* MODELING-PIN-OVERRIDE: v0.8.3.41
 \*
 \* Transcription and D11: tla/HashGrant.tla's, unchanged; read that header for the quoted text.
 \* The world is the same finite one, so this port adds an engine, not generality: what it adds

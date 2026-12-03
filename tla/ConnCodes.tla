@@ -5,7 +5,7 @@
 \* modeled. See COVERAGE-MATRIX.md section 3a-b.
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\* MODELING-PIN-OVERRIDE: v0.8.3.41
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* ⛔ THIS MODULE DOES NOT TRANSCRIBE THE TRACK PIN. `spec-data/MODELING-PIN` names `v0.8.2`
 \* and every other core model here is a statement about it. This one is a statement about

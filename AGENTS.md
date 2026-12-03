@@ -137,21 +137,20 @@ are in `docs/agents/memory/GATES-AND-DERIVED-NUMBERS.md` and the disciplines the
 (D15, D20) are in `docs/DISCIPLINE-CHARTER.md`.
 
 **Status:** pinned at `v0.8.2`; the live spec is **0.8.3.41** and `make specdrift` reports
-**7 of 8 cited sections moved** (cited at the pin; most models now cite off-pin, so the denominator fell). **Re-validation against `0.8.3.39` is under way, subject by subject:** most core
-subjects are re-pinned there via `model_pins` and have run (`docs/status/SIGNOFF-0.8.3.39.md`
-is the per-model verdict list). **Still at the pin, retired by the live text and kept because
+**7 of 8 cited sections moved** (cited at the pin; most models now cite off-pin, so the denominator fell). **Re-validation against `0.8.3.41` (the sign-off text):** 143 core files are re-pinned there
+via `model_pins`, after their `.39` runs (`.40` and `.41` moved no line they quote but one comment;
+`docs/status/SIGNOFF-0.8.3.39.md` is the per-model verdict list). **Still at the pin, retired by the live text and kept because
 they are true of `v0.8.2`:** `Conn` and `BindingReplay` (0.8.3.26), `ResolutionDiscard` (0.8.3.27,
 held at `v0.8.2.25`); they are archived when the pin moves, not before. **`once` (§4.2b) left
 the core at 0.8.3.40**: its three `Once*` modules are archived with the retired models, their results
-**retired with the mechanism, not retracted** — true of `0.8.3.39`. `spec-data/v0.8.3.39/` is
-vendored (channels included) for re-validation; that does not move the pin.
+**retired with the mechanism, not retracted** — true of `0.8.3.39`. Vendoring a snapshot does not move the pin.
 `docs/SPEC-DRIFT-ASSESSMENT.md` §1 is the per-section reading and
 `docs/agents/memory/SPEC-PIN-AND-DRIFT.md` is what the distance has cost; **`make
 driftclaim` must be run at a release boundary and on a schedule**, because its input is a
 sibling tree and no diff of ours will trigger it.
 
 ⛔ **The off-pin group has a shelf life.** Files retargeted via `[track.core.model_pins]`
-sit at `v0.8.2.25` or `v0.8.3.39`; `make trackcheck` §D2 states the split, so do not.
+sit at `v0.8.2.25` or `v0.8.3.41`; `make trackcheck` §D2 states the split, so do not.
 `make specdrift` reports ONE number for ALL files sharing a snapshot, so it moves for two
 independent reasons — a new subject landing, or live advancing — and both have fired.
 **Derive it every time; `0 of N` is a measurement, not a property of an override.**
@@ -160,7 +159,7 @@ Phase 0 spikes, Phase 1 (TLA+ all-Core concurrency +
 Tamarin/ProVerif active-attacker) and Phase 2 (prover surface-closure) are done. The full
 **1072-run** `make matrix` is the gate: **11** concurrency/structural modules checked by all
 three of TLC + Apalache + Spin, **plus `AuthoritySelect` on TLC + Apalache only** (§6.8's
-authority-selection MUST, 2026-09-16, `model_pins`-targeted at `v0.8.3.39`), both provers
+authority-selection MUST, 2026-09-16, `model_pins`-targeted, now at `v0.8.3.41`), both provers
 running every attacker theory (**24 ProVerif / 21 Tamarin** green theories), and a control and
 witness set whose sizes `docs/STATUS.md`'s slice table states per target. No inductive
 invariant is deferred; no control is known-weak. *`make runcount` declares this paragraph a

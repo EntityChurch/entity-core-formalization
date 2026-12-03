@@ -1,5 +1,5 @@
 ---- MODULE EmitApalache ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\* MODELING-PIN-OVERRIDE: v0.8.3.41
 \*
 \* Apalache (SMT) cross-check of the Emit module (tla/Emit.tla), cross-check #A per
 \* docs/HANDOFF-CROSSCHECK.md Track A. A typed HAND-PORT of the §6.10 emit data layer — the

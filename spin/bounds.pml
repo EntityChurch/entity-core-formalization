@@ -1,5 +1,5 @@
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.39
+ * MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * bounds.pml — INDEPENDENT Promela re-encoding of V8 §5.9 Bounds Propagation and
  * §4.10(b) capability-chain depth. Cross-check #B for the TLA+ `Bounds` model

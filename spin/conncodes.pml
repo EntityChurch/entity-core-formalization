@@ -3,7 +3,7 @@
  * Cross-check #B for the TLA+ `ConnCodes` model.
  *
  * ══════════════════════════════════════════════════════════════════════════════════════
- * MODELING-PIN-OVERRIDE: v0.8.3.39
+ * MODELING-PIN-OVERRIDE: v0.8.3.41
  * ══════════════════════════════════════════════════════════════════════════════════════
  * ⛔ THIS FILE DOES NOT TRANSCRIBE THE TRACK PIN. `spec-data/MODELING-PIN` names `v0.8.2`;
  * this is a statement about `spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md` §4.11, which does not

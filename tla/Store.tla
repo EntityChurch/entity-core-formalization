@@ -1,5 +1,5 @@
 ---- MODULE Store ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\* MODELING-PIN-OVERRIDE: v0.8.3.41
 \*
 \* Phase 1 — increment 2: Store-safety / resilience / admission (§4.8, §4.9, §4.10),
 \* per PHASE1-SCOPE.md subsystem C. A single peer serving NReq concurrent per-request

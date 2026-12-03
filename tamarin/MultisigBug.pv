@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.3.39
+(* MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * NEGATIVE CONTROL for Multisig.pv -- THRESHOLD BYPASS: the verifier accepts the K-of-N root on
  * just ONE valid signature (threshold effectively 1). Differs from Multisig.pv only in the

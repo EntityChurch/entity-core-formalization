@@ -1,6 +1,6 @@
 theory Caveats
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.39
+ * MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * DELEGATION CAVEAT: no_delegation (§5.7) in Tamarin — lockstep cross-check of Caveats.pv.
  * Phase 2 / Inc 6; re-pinned 2026-11-28. Caveats.pv's header carries the full transcription,

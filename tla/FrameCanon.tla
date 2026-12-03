@@ -1,5 +1,5 @@
 ---- MODULE FrameCanon ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\* MODELING-PIN-OVERRIDE: v0.8.3.41
 \*
 \* §5.5a's granter-frame canonicalization on two of its four surfaces: (2) chain attenuation per
 \* link, and (4) a mint at a caller's request. Resource patterns only. Every input is an initial

@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.3.39
+(* MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * NEGATIVE CONTROL for Revoke.pv -- the verifier reads the markers of the LEAF and the ROOT and
  * skips every intermediate link (the shape planted on the keystone side). At depth 1 or 2 it is

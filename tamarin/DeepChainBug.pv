@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.3.39
+(* MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * NEGATIVE CONTROL for DeepChain.pv -- the §5.5a dispatch canonicalization uses the VERIFIER
  * frame (pk(skV)) instead of the LEAF granter frame (gA): the one-term difference is the

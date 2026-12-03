@@ -1,5 +1,5 @@
 ---- MODULE Emit ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\* MODELING-PIN-OVERRIDE: v0.8.3.41
 \*
 \* Phase 1 — increment 4: Emit pathway (§6.10), per PHASE1-SCOPE.md subsystem D.
 \* The emit primitive is the atomic state crossing of up to two steps — Store (write entity to

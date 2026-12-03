@@ -1,6 +1,6 @@
 theory PersistentRecheckBug
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.39
+ * MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * Phase 2 / Inc 12 -- NEGATIVE CONTROL for PersistentRecheck.spthy (§6.8 per-use re-check),
  * Tamarin. Re-pinned 2026-11-28 from v0.8.2.

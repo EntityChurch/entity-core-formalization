@@ -1,6 +1,6 @@
 theory DeepChainNBug
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.39
+ * MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * Phase 2 / Inc 9 -- NEGATIVE CONTROL for DeepChainN.spthy (§5.5a deep granter-frame), Tamarin.
  * The only change: Verify_StarLeaf binds the request to the VERIFIER frame (Eq(reqns, pkV))

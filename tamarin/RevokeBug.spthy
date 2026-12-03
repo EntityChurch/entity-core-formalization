@@ -1,6 +1,6 @@
 theory RevokeBug
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.39
+ * MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * NEGATIVE CONTROL for Revoke.spthy -- the verifier reads NO marker, the extreme case of "writes
  * the marker on `revoke` but does not read it at every link" (§5.1 Conformance). Differs from

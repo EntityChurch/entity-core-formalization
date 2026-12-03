@@ -1,6 +1,6 @@
 theory RevokeLeafRootBug
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.39
+ * MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * NEGATIVE CONTROL for Revoke.spthy -- the verifier reads the markers of the leaf and of the
  * root and skips every intermediate link (the shape planted on the keystone side). At depth 1

@@ -1,5 +1,5 @@
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.39
+ * MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * bootstrap.pml — INDEPENDENT Promela re-encoding of V8 §6.9 Bootstrap.
  * Re-transcribed 2026-11-28 to spec-data/v0.8.3.39/: "their grants exist ... — except a compiled

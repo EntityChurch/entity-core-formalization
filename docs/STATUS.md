@@ -2,6 +2,10 @@
 
 _Updated: 2026-09-22 · release line: 0.8.3 · modeling pin: `v0.8.2`_
 
+> **2026-11-29 — the live spec is 0.8.3.41 (B1, B3, B4 folded); `spec-data/v0.8.3.41/` is vendored, and 143 core model
+> files transcribe it via `model_pins`.** The other four sit at `v0.8.2.25`, and `MODELING-PIN` stays `v0.8.2`.
+> `token-replace` and `caveat-deny`, the two subjects the fold touches, hold at `.41` on both engines.
+>
 > **2026-11-28 — the live spec is 0.8.3.40 (the `once` fold); `spec-data/v0.8.3.39/` and `v0.8.3.40/` are vendored** (with the
 > channel-binding specs) for re-validation; it does not move the pin. `make specdrift` reports
 > **7 of 8 cited sections moved**. **Several moved sections now contradict a model**, by our reading of the text and not yet by a run: the connection mechanism `Conn`, the §4.7 half of `ConnCodes` and `BindingReplay` model was retired at 0.8.3.26, `ResolutionDiscard`'s at 0.8.3.27, and `Register`'s `NoUserAtSystem` has contradicted §6.2 since 0.8.2.13. Everything below this
@@ -45,7 +49,7 @@ separately.
 
 | Track | Subject | Status |
 |---|---|---|
-| `core` | Entity Core Protocol | **modeled** — 154 model files, 765 runs, pinned at `spec-data/v0.8.2` (4 of them at `v0.8.2.25`, 139 at `v0.8.3.39`, 4 at `v0.8.3.41`) |
+| `core` | Entity Core Protocol | **modeled** — 154 model files, 765 runs, pinned at `spec-data/v0.8.2` (4 of them at `v0.8.2.25`, 143 at `v0.8.3.41`) |
 | `attestation` | signed-edge substrate; four mandatory indexes; supersedes chain | **modeled** — 3 modules, 68 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-attestation-v1.3` |
 | `quorum` | K-of-N rosters; `quorum-update`/`quorum-publish`; `current_signer_set(as_of)` | **modeled** — 3 modules, 100 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-quorum-v1.2` |
 | `identity` | cert chains; rotation by handoff and by recovery; retirement | **modeled** — 3 modules, 139 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-identity-v3.10` |
@@ -224,7 +228,7 @@ this was the pass that gets the tree to a clean, quotable state.
   connection, which is `tla/Reentry.tla`'s subject exactly. **Fourth time an inherited blocker was
   already resolved in someone else's tree** — read the source before pressing an ask.
 - ✅ **THE RELEASE GATE IS GREEN ON ONE CLEAN, SERIAL RUN.** `make matrix` — all
-  **932** runs, re-run clean 2026-11-28 in one full matrix from a private copy of the tree, wave 4's light pass and fourteen new rows included (the 918 and the 794 before them had also run clean in one full matrix earlier the same day). Thirty of the 932 — the three `once` models — then left with §4.2b at 0.8.3.40, retired with the mechanism, not retracted, so the gate is now 902 — and the 902 also re-ran clean, the same day, in one full matrix after the `once` models were archived. **Then 1072**, after the second engines for eight subjects, T4 re-measured against §4.11 and the composed model re-pinned to 0.8.3.39: clean in one full matrix, the same day, with the completion line. The three toolchains ran serially and nothing else of this repo ran beside them; the host also carried other repositories' containers, each under its own cap, so this run is serial but not uncontended. The run — every property, every negative control, every non-vacuity witness — reports its
+  **932** runs, re-run clean 2026-11-28 in one full matrix from a private copy of the tree, wave 4's light pass and fourteen new rows included (the 918 and the 794 before them had also run clean in one full matrix earlier the same day). Thirty of the 932 — the three `once` models — then left with §4.2b at 0.8.3.40, retired with the mechanism, not retracted, so the gate is now 902 — and the 902 also re-ran clean, the same day, in one full matrix after the `once` models were archived. **Then 1072**, after the second engines for eight subjects, T4 re-measured against §4.11 and the composed model re-pinned to 0.8.3.39: clean in one full matrix, the same day, with the completion line. The three toolchains ran serially and nothing else of this repo ran beside them; the host also carried other repositories' containers, each under its own cap, so this run is serial but not uncontended. **Then 1072 again at 0.8.3.41**, 2026-11-29, after the remaining core models moved from 0.8.3.39 to 0.8.3.41: clean in one full matrix from a private copy of the tree, with the completion line and no failing row. The run — every property, every negative control, every non-vacuity witness — reports its
   **positive completion line**, *"FULL matrix complete — properties held, controls caught,
   witnesses fired"*, rather than merely exiting 0, which is the only form of this claim the repo
   accepts. The eight claim gates and `make driftclaim` are green beside it, **re-run after** the

@@ -1,5 +1,5 @@
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.39
+ * MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * emit.pml — INDEPENDENT Promela re-encoding of the §6.10 emit pathway. Cross-check #B
  * for the TLA+ `Emit` model (tla/Emit.tla).

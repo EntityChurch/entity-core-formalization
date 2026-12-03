@@ -1,6 +1,6 @@
 theory EcsSession
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.39
+ * MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * The session over `ecs` -- the hybrid Noise exchange of ENTITY-CHANNEL-ECS.md §2 and the
  * core's session proofs (ENTITY-CORE-PROTOCOL.md §4.6, §4.7) over its binding value h.

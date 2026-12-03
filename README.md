@@ -15,7 +15,7 @@ exactly one **track**, declared in [`TRACKS.toml`](TRACKS.toml) and gated by `ma
 
 | Track | Subject | Spec owner | Status |
 |---|---|---|---|
-| **core** | Entity Core Protocol — connection, store, revocation, dispatch, registration, reentry | `entity-core-protocol` | **modeled** — 154 model files, 765 runs, pinned at `spec-data/v0.8.2` (4 of them at `v0.8.2.25`, 139 at `v0.8.3.39`, 4 at `v0.8.3.41`) |
+| **core** | Entity Core Protocol — connection, store, revocation, dispatch, registration, reentry | `entity-core-protocol` | **modeled** — 154 model files, 765 runs, pinned at `spec-data/v0.8.2` (4 of them at `v0.8.2.25`, 143 at `v0.8.3.41`) |
 | **attestation** | The signed-edge substrate: `attesting → attested`, four mandatory indexes, the supersedes chain | `entity-system-architecture` | **modeled** — 3 modules (§5.7 index invariants; §4.3/§5.1–5.3 liveness and the chain walks; §4.3's revocation recursion), 68 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-attestation-v1.3` |
 | **quorum** | K-of-N signer rosters; `quorum-update` / `quorum-publish`; `current_signer_set(as_of)` | `entity-system-architecture` | **modeled** — 3 modules (§4.2 the signer-set resolver and its clock; §4.2/§4.2.1 the arrival-time trust model; §4.1 K-of-N), 100 runs, **TLC and Apalache on all three**, pinned at `spec-data/ext-quorum-v1.2` |
 | **identity** | Cert chains, rotation by handoff, rotation by recovery, retirement | `entity-system-architecture` | **modeled** — 3 modules (§6.3 the arrival convergence point; §9.4 compromise-recovery validation; §3.6 topology dispatch and §9.2 key confinement), 139 runs, **TLC and Apalache on all three** — no module on this track is left on a single engine, pinned at `spec-data/ext-identity-v3.10` |
@@ -91,13 +91,14 @@ available for a delegated-authority protocol:
 
 Full picture: **`docs/ASSURANCE-MAP.md`**.
 
-## Status: verified against protocol 0.8.2; live spec is 0.8.3.39
+## Status: verified against protocol 0.8.2; live spec is 0.8.3.41
 
 The models are pinned at `spec-data/v0.8.2/` and `make specdrift` reports **7 of 8 cited
 sections moved** — so results here are statements about **0.8.2**, and the pin is behind the
 live spec by the rest of the 0.8.2 line and the whole of 0.8.3 to date. That distance now
-matters: **several moved sections now contradict a model**, by our reading of the text and not yet by a run: the connection mechanism `Conn`, the §4.7 half of `ConnCodes` and `BindingReplay` model was retired at 0.8.3.26, `ResolutionDiscard`'s at 0.8.3.27, and `Register`'s `NoUserAtSystem` has contradicted §6.2 since 0.8.2.13. `spec-data/v0.8.3.39/` is vendored for the re-validation, and the pin
-moves only when every model has a verdict against it.
+matters: **several moved sections now contradict a model**, by our reading of the text and not yet by a run: the connection mechanism `Conn`, the §4.7 half of `ConnCodes` and `BindingReplay` model was retired at 0.8.3.26, `ResolutionDiscard`'s at 0.8.3.27, and `Register`'s `NoUserAtSystem` has contradicted §6.2 since 0.8.2.13. `spec-data/v0.8.3.41/` is vendored for the re-validation, and 143 of the core's model files
+now transcribe it (`TRACKS.toml` `model_pins`). The pin moves only when every model has a
+verdict against it.
 
 What that does and does not mean, measured rather than asserted
 (`docs/SPEC-DRIFT-ASSESSMENT.md`): **no section in the moved set contradicts a model** — the

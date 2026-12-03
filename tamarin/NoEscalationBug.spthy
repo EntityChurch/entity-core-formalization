@@ -1,6 +1,6 @@
 theory NoEscalationBug
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.39
+ * MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * NEGATIVE CONTROL for NoEscalation.spthy -- the §5.6 per-link attenuation check is REMOVED (one
  * Verify rule, child scope free). EXPECT: no_escalation FALSIFIED -- the attacker drives the

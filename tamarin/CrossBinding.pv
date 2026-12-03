@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.3.39
+(* MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * CROSS-BINDING TRANSFER (arch -27-h §4 item 1's last row). EcsSession.pv, plus responders that
  * speak `plain` (ENTITY-CHANNEL-PLAIN.md §3: each proof "names this binding as channel: plain")

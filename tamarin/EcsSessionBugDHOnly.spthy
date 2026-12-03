@@ -1,6 +1,6 @@
 theory EcsSessionBugDHOnly
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.39
+ * MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * NEGATIVE CONTROL for EcsSession.spthy. The transport key is derived from the X25519 secret alone; ML-KEM's ss does not enter it.
  * TARGET: initiator_key_secret (P-2: X25519 broken alone suffices).

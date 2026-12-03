@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.3.39
+(* MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * RESOLUTION INTEGRITY: the `included`-map indirection, with the ADDRESS in the adversary's
  * hands as well as the term. ProVerif. New theory 2026-09-16 at v0.8.2.25; re-pinned
@@ -81,8 +81,10 @@
  *   - SCOPE. The minted leaf's authority is "up to the parent's scope"; that the parent's
  *     scope is worth stealing is §5.6's subject and `NoEscalation.pv`'s. This theory proves
  *     the leaf is MINTABLE, not what it is worth. The two compose; neither states the other.
- *   - DEPTH. Two links, fixed. `DepthBound.pv` owns `max_depth` and `collect_authority_chain`'s
- *     loop; nothing here bounds a walk.
+ *   - DEPTH. Two links, fixed; nothing here bounds a walk. §4.10(b)'s chain-depth refusal is
+ *     `tla/Bounds.tla`'s and `spin/bounds.pml`'s; `DepthBound.pv` is the `max_delegation_depth`
+ *     caveat (§5.7) and disclaims the walker. `collect_authority_chain`'s loop itself is modeled
+ *     nowhere.
  *   - MULTI-SIG. §5.5's M3/M4/M6 arms (`granter is a multi-granter`) are not modeled;
  *     `Multisig.pv` / `MultisigKN.pv` own the threshold logic. THE MULTI-SIG ROOT ARM RESOLVES
  *     `included[candidate]` PER CONSTITUENT AND IS THEREFORE IN THIS DEFECT'S CLASS — it is

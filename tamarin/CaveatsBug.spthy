@@ -1,6 +1,6 @@
 theory CaveatsBug
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.39
+ * MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * NEGATIVE CONTROL for Caveats.spthy (§5.7 no_delegation), Tamarin — exactly one change:
  * Verify_Deleg binds the parent flag nd freely instead of pattern-matching 'okdeleg', so the

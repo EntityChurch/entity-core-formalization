@@ -1,5 +1,5 @@
 ---- MODULE RevokeChain ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\* MODELING-PIN-OVERRIDE: v0.8.3.41
 \*
 \* Revocation over EVERY link of a chain, through `minted_under`, and across a loss of state, at
 \* one peer. Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §5.1, not from any

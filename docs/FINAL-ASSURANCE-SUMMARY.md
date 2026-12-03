@@ -55,7 +55,7 @@ in §5 (Findings and residual risk).
 
 > **Which spec version this capstone certifies.** Everything here certifies models written
 > against the SHA-pinned `spec-data/v0.8.2/` — the protocol at spec version **0.8.2**. The
-> live spec is **0.8.3.39** and `make specdrift` reports **7 of 8 cited sections moved**, so
+> live spec is **0.8.3.41** and `make specdrift` reports **7 of 8 cited sections moved**, so
 > this capstone certifies 0.8.2 and nothing later. **Some results below no longer describe the
 > protocol:** **several moved sections now contradict a model**, by our reading of the text and not yet by a run: the connection mechanism `Conn`, the §4.7 half of `ConnCodes` and `BindingReplay` model was retired at 0.8.3.26, `ResolutionDiscard`'s at 0.8.3.27, and `Register`'s `NoUserAtSystem` has contradicted §6.2 since 0.8.2.13. Each stays a true statement about 0.8.2.
 > *(Until 2026-11-27 this read "no section in the moved set contradicts a model.")* ⛔ *This sentence read

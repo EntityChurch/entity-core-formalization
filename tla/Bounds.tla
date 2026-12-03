@@ -1,5 +1,5 @@
 ---- MODULE Bounds ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\* MODELING-PIN-OVERRIDE: v0.8.3.41
 \*
 \* NEW MODULE at 0.8.2 — V7 §5.9 Bounds Propagation and §4.10(b) capability-chain depth.
 \* Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §5.9 and §4.10.

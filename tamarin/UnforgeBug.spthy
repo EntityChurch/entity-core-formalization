@@ -1,6 +1,6 @@
 theory UnforgeBug
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.39
+ * MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * Spike B — NEGATIVE CONTROL in Tamarin (cross-check of UnforgeBug.pv). Re-pinned 2026-11-28
  * with Unforge.spthy: the omitted linkage check is byte-identical in spec-data/v0.8.3.39 §5.5.

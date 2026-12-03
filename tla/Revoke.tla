@@ -1,5 +1,5 @@
 ---- MODULE Revoke ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\* MODELING-PIN-OVERRIDE: v0.8.3.41
 \*
 \* Revocation as a convergent Layer-1 input, verdict determinism, and the declared propagation
 \* bound (§5.10), with §5.5's validity predicate as the temporal input. Phase 1 increment 5

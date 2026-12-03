@@ -1,6 +1,6 @@
 theory NoEscalation
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.39
+ * MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * Phase 1 / Lemma 1 -- NO-ESCALATION (attenuation) in Tamarin, lockstep cross-check of
  * NoEscalation.pv. Re-pinned 2026-11-28 from v0.8.2.

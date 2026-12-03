@@ -1,6 +1,6 @@
 theory BindingBug
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.39
+ * MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * NEGATIVE CONTROL for Binding.spthy (exactly one change): the §5.2 step-3 grantee-binding
  * check Eq(cg, author) is REMOVED. Expect `binding` to FALSIFY: an attacker authors its own

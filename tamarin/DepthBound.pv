@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.3.39
+(* MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * DELEGATION CAVEAT: max_delegation_depth (§5.7), ProVerif. Phase 2 / Inc 7; re-pinned
  * 2026-11-28.

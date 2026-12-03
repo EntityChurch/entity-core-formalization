@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.3.39
+(* MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * TEMPORAL VALIDITY of a capability at a single sampled `t`, with the verifier's declared
  * skew `S` (§5.5, §5.6, §5.10). Phase 2 / Inc 8; re-pinned 2026-11-28.

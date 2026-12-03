@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.3.39
+(* MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * Phase 1 / Lemma 4a -- REVOCATION over EVERY link of a depth-3 chain, ProVerif. Re-pinned
  * 2026-11-28 from v0.8.2's root-only rule to §5.1 as v0.8.3.39 states it.

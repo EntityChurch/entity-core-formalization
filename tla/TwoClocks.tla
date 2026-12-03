@@ -1,5 +1,5 @@
 ---- MODULE TwoClocks ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\* MODELING-PIN-OVERRIDE: v0.8.3.41
 \*
 \* Two clocks across one seam: a sender presents, on an outbound sub-dispatch, a credential the
 \* TARGET minted (§1.4, 0.8.3.37), and every check that reads a clock is the target's (0.8.3.39).
@@ -14,7 +14,7 @@
 \*           it, nor on any chain check that reads its clock (§1.4, 0.8.3.39)."
 \*   §5.5   Validity: valid iff "start < end and start - S <= now < end + S, with now the
 \*           verifier's clock and S its skew"; below start - S is capability_not_yet_valid.
-\*   §5.6   "A link whose created_at is later than now + S is 403 capability_not_yet_valid".
+\*   §5.7   "A link whose created_at is later than now + S is 403 capability_not_yet_valid".
 \*
 \* D11 -- NOT IN THE MODEL. The byte-fixed checks (signatures, linkage, attenuation, depth, a
 \* link's expires_at against its parent's, max_delegation_ttl as expires_at - created_at) are

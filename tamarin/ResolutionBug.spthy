@@ -1,6 +1,6 @@
 theory ResolutionBug
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.39
+ * MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * NEGATIVE CONTROL for Resolution.spthy — ONE UNBOUND `included` ENTRY. Tamarin, the
  * lockstep cross-check of ResolutionBug.pv. Re-pinned 2026-11-28 from v0.8.2.25 with its

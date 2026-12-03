@@ -1,5 +1,5 @@
 ---- MODULE RevokeApalache ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\* MODELING-PIN-OVERRIDE: v0.8.3.41
 \*
 \* Apalache (SMT) cross-check of the Revoke module (tla/Revoke.tla), cross-check #A per
 \* docs/HANDOFF-CROSSCHECK.md Track A. A typed HAND-PORT of Revoke's data layer (markerWritten,

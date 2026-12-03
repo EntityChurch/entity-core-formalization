@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.3.39
+(* MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * NEGATIVE CONTROL for Resolution.pv — ONE UNBOUND `included` ENTRY. ProVerif. Re-pinned
  * 2026-11-28 from v0.8.2.25 with its green twin. The defect it injects is non-conformant at

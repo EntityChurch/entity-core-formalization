@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.3.39
+(* MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * GRANTEE-BINDING — the wielder of a capability is its grantee (§5.2), ProVerif. Phase 1 /
  * Lemma 3; re-pinned 2026-11-28.
@@ -37,12 +37,13 @@
  * key can wield it. An attacker who intercepts a capability off the wire cannot author a
  * request as the grantee, so it cannot use it (no confused-deputy / capability theft).
  *
- * NO-REPLAY is NOT claimed here. The live text (core sec. 4.2a, "What a session carries")
- * says "The core keeps no record of requests that no author asked for." Replay on the author's
- * own secure session is the channel's to refuse, replay of any other request is bounded by its
- * `expires_at` and `audience`, and "at-most-once is the author's to ask for" (the `once`
- * flag, tla/Once.tla). `BindingReplay.pv` and `Binding.spthy`'s `no_replay` lemma are retired
- * separately.
+ * NO-REPLAY is NOT claimed here. The text (core sec. 4.2a, "What a session carries", at
+ * v0.8.3.41) says "The core keeps no record of requests." Replay on the author's own secure
+ * session is the channel's to refuse, and replay of any other request is bounded by its
+ * `expires_at` and `audience`. (At v0.8.3.39 the sentence read "... no record of requests that
+ * no author asked for", and at-most-once was "the author's to ask for" through the `once` flag.
+ * 0.8.3.40 removed `once` from the core.) `BindingReplay.pv` and `Binding.spthy`'s `no_replay`
+ * lemma are retired separately.
  *
  * D11 — NOT IN THE MODEL. Chain verification is abstracted to "cap signed by root P"
  * (Unforge / Resolution / the chain theories own the interior, sec. 5.5); content hashes are

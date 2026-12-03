@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.3.39
+(* MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * CANDIDATE REMEDY over `plain`, measured: PlainSession.pv with exactly one change -- the
  * initiator's proof names the peer it dialed, and the responder checks that it names itself.

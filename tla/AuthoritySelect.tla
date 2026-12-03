@@ -6,7 +6,7 @@
 \* the listing filter) and §6.7 (the execution context).
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\* MODELING-PIN-OVERRIDE: v0.8.3.41
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* ⛔ THIS MODULE DOES NOT TRANSCRIBE THE TRACK PIN, AND THE REASON IS NOT A PREFERENCE:
 \* THE RULE IT MODELS DOES NOT EXIST AT `spec-data/v0.8.2`. At the pin, §6.8 carries exactly

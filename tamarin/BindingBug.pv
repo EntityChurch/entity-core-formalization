@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.3.39
+(* MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * NEGATIVE CONTROL for Binding.pv (exactly one change): the §5.2 step-3 grantee-binding test
  *     if not hash_equals(capability.data.grantee, execute.data.author): return AUTHZ_DENY

@@ -1,6 +1,6 @@
 theory ExpiryNoSkew
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.39
+ * MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * TEMPORAL VALIDITY at S = 0 -- the companion of Expiry.pv with tm = tp = x2. Added at the
  * 2026-11-28 re-pin: it is the S = 0 case Expiry.pv's witness `Accepted(g, x0, x2)` depends on

@@ -1,6 +1,6 @@
 theory MultisigKNBug
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.39
+ * MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * Phase 2 / Inc 10 -- NEGATIVE CONTROL for MultisigKN.spthy (K=2/N=3 threshold), Tamarin.
  * The verifier accepts on a SINGLE signature (local peer S1), threshold not enforced (the M3/M4

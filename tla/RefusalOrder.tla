@@ -1,5 +1,5 @@
 ---- MODULE RefusalOrder ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\* MODELING-PIN-OVERRIDE: v0.8.3.41
 \*
 \* §4.7's refusal order on the connect path, read against the three other sections that say
 \* whether a refused frame is ANSWERED: §4.2 (before establishment), §4.11 (pre-admission) and

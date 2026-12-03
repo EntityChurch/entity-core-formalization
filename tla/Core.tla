@@ -18,7 +18,7 @@
 \* live in the standalone increments. Every element cites its V7 §ref.
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\* MODELING-PIN-OVERRIDE: v0.8.3.41
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* ⛔ THIS MODULE DOES NOT TRANSCRIBE THE TRACK PIN. `spec-data/MODELING-PIN` names `v0.8.2`;
 \* this is a statement about `spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md`. Declared in

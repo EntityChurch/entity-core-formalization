@@ -1,6 +1,6 @@
 theory PlainSession
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.39
+ * MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * The session over `plain`, Tamarin twin of PlainSession.pv: EcsSession.spthy with the
  * exchange swapped for ENTITY-CHANNEL-PLAIN.md §2, so the difference is the experiment.

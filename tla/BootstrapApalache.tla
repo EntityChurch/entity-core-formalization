@@ -1,5 +1,5 @@
 ---- MODULE BootstrapApalache ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\* MODELING-PIN-OVERRIDE: v0.8.3.41
 \* Re-transcribed 2026-11-28 with tla/Bootstrap.tla: a grantless bootstrap handler has no grant
 \* (§6.9, 0.8.3.27; §6.2 "No default grant"). Read that module's header for the quoted text.
 \* NEW at 0.8.2's second gate audit — Apalache (SMT) cross-check of tla/Bootstrap.tla

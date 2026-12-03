@@ -1,6 +1,6 @@
 theory ExpiryBug
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.39
+ * MODELING-PIN-OVERRIDE: v0.8.3.41
  *
  * NEGATIVE CONTROL for Expiry.pv (exactly one change): the verifier drops the upper bound
  * `t < end + S` (lt(tm, exp)) -- stale-cap admit. expiry_validity flips; everything else holds.
