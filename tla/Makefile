@@ -84,7 +84,7 @@ TLC_GREEN := Reentry Conn Store Revoke Emit Register Core Authority Bounds \
               AttestIndex AttestLive AttestRevoke \
               QuorumSignerSet QuorumTrust QuorumKofN \
               IdentityProcess IdentityRecovery IdentityCertChain \
-              Once TokenReplace RevokeChain TwoClocks HashGrant RefusalOrder RequestReach CaveatDeny FrameCanon PreAuthBytes
+              TokenReplace RevokeChain TwoClocks HashGrant RefusalOrder RequestReach CaveatDeny FrameCanon PreAuthBytes
 
 # NON-VACUITY WITNESSES (added 0.8.2). TLC has no ProVerif-style reachability query, so a
 # witness is an invariant asserted in order to be VIOLATED: the violation exhibits the
@@ -104,8 +104,6 @@ TLC_GREEN := Reentry Conn Store Revoke Emit Register Core Authority Bounds \
 # assignment. A "sequenced" model whose sequence is never reached is the same vacuity in new
 # source code; only a violated reachability assertion rules that out.
 TLC_WITNESS := \
-  "Once|OnceWitness|Invariant WitnessNeverExecuted is violated" \
-  "Once|OnceStepWithinRun|Invariant AtMostOnce is violated" \
   "TokenReplace|TokenReplaceWitness|Invariant WitnessNoReplacement is violated" \
   "RevokeChain|RevokeChainWitness|Invariant WitnessAncestorRevoked is violated" \
   "RevokeChain|RevokeChainHonoredWitness|Invariant WitnessSomethingHonored is violated" \
@@ -204,8 +202,6 @@ TLC_WITNESS := \
 # grader asserts, not because anything is broken. Its six MANUFACTURED siblings are in
 # TLC_GREEN_PAIRS, where a passing green is likewise the finding rather than the success.
 TLC_NEG := \
-  "Once|OnceNoQuietBug|Invariant NoWideningOnLoss is violated" \
-  "Once|OnceB2PastBound|Invariant NoWideningOnLoss is violated" \
   "TokenReplace|TokenReplaceNoRevokeBug|Invariant AtMostOneLive is violated" \
   "TokenReplace|TokenReplaceB1SplitStrands|Invariant NoStranding is violated" \
   "RevokeChain|RevokeChainRootOnlyBug|Invariant RevokedNeverHonored is violated" \
@@ -406,8 +402,6 @@ TLC_NEG := \
 # the property lost its teeth, which is TLC_NEG's meaning. Two constants, one of each kind,
 # and the retirement condition is what decides the table.
 TLC_FINDING := \
-  "Once|OnceRestartReset|Invariant NoWideningOnLoss is violated" \
-  "Once|OnceB2SecondRestart|Invariant NoWideningOnLoss is violated" \
   "RefusalOrder|RefusalOrderLiteral|Invariant OrderAgreesWithPreAuth is violated" \
   "RefusalOrder|RefusalOrderPipelined|Invariant PreAdmAgreesWithPreAuth is violated" \
   "RefusalOrder|RefusalOrderBeforeHello|Invariant NoByteBeforeHello is violated" \
@@ -418,7 +412,6 @@ TLC_FINDING := \
   "PreAuthBytes|PreAuthBytesPipelined|Invariant HonestFitNeverClosed is violated" \
   "CaveatDeny|CaveatDenyOpen|Invariant NoEscapeByUnknownKey is violated" \
   "CaveatDeny|CaveatDenyTtlAsLifetime|Invariant TtlAsLifetime is violated" \
-  "Once|OnceB2AbsoluteTwoS|Invariant NoWideningOnLoss is violated" \
   "RevokeChain|RevokeChainConfigRoot|Invariant RevokedNeverHonored is violated" \
   "RevokeChain|RevokeChainC2AsProposed|Invariant P12AsProposed is violated" \
   "TokenReplace|TokenReplaceConcurrent|Invariant AtMostOneLive is violated" \
@@ -489,9 +482,6 @@ tlc_asserts = grep -qE '^[[:space:]]*(INVARIANT|PROPERTY)' $(1).cfg || { \
 # carried by the composed model. Anyone reading the gate table should read them that way
 # round; each cfg says so in its own header.
 TLC_GREEN_PAIRS := \
-  "Once|OncePersistReset" \
-  "Once|OnceB2AtBound" \
-  "Once|OnceB2AbsoluteThreeS" \
   "TokenReplace|TokenReplaceRecorded" \
   "TokenReplace|TokenReplaceB1Three" \
   "TokenReplace|TokenReplaceB1Split" \
@@ -687,10 +677,6 @@ tlc-finding:
 #                              See `OnlyAcceptInvalidates` in APALACHE_NEG for the falsification
 #                              of the two-trigger form, which was green for two days.
 APALACHE_GREEN := \
-  "OnceApalache ConstInitOK NoWideningOnLoss IndInit" \
-  "OnceApalache ConstInitThreeS NoWideningOnLoss IndInit" \
-  "OnceCeilingApalache ConstInitOK NoWideningOnLoss IndInit" \
-  "OnceCeilingApalache ConstInitSlow NoWideningOnLoss IndInit" \
   "TwoClocksApalache ConstInitOK Inv IndInit" \
   "TwoClocksApalache ConstInitSenderClockSafe TargetJudgesOnItsClock IndInitSafe" \
   "HashGrantApalache ConstInitOK NothingLearnedByHash IndInit" \
@@ -828,10 +814,6 @@ APALACHE_GREEN := \
 # Format: MODULE CINIT IND. Each row checks IND /\ Next => IND', i.e. the strengthening is
 # preserved. Together with the base and step rows above, THIS is the inductive proof.
 APALACHE_CLOSURE := \
-  "OnceApalache ConstInitOK IndInit" \
-  "OnceApalache ConstInitThreeS IndInit" \
-  "OnceCeilingApalache ConstInitOK IndInit" \
-  "OnceCeilingApalache ConstInitSlow IndInit" \
   "TwoClocksApalache ConstInitOK IndInit" \
   "TwoClocksApalache ConstInitSenderClockSafe IndInitSafe" \
   "HashGrantApalache ConstInitOK IndInit" \
@@ -1213,11 +1195,6 @@ APALACHE_ENUM_FINDING := \
 #     sentence and same §8 mechanism as Q5, opposite direction, and it SURVIVES Q5's remedy —
 #     which is why it is routed as a strengthening of Q5 rather than as a new finding.
 APALACHE_FINDING := \
-  "OnceApalache ConstInitB2Relative NoWideningOnLoss Init 5" \
-  "OnceApalache ConstInitB2Absolute NoWideningOnLoss Init 4" \
-  "OnceCeilingApalache ConstInitFast    NoWideningOnLoss Init 4" \
-  "OnceCeilingApalache ConstInitFixed   NoWideningOnLoss Init 4" \
-  "OnceCeilingApalache ConstInitLastRun NoWideningOnLoss Init 4" \
   "TokenReplaceApalache ConstInitFindingDelivered AtMostOneLive Init 4" \
   "IdentityRecoveryApalache ConstInitFindingSeed   SeedFollowsArrival             Init 3" \
   "IdentityRecoveryApalache ConstInitFindingSeed   RecoveryAttainable             Init 5" \
@@ -1237,8 +1214,6 @@ APALACHE_FINDING := \
   "QuorumTrustApalache ConstInitFindingDelete   CacheMatchesValidated Init 5"
 
 APALACHE_NEG := \
-  "OnceApalache ConstInitBugShort NoWideningOnLoss Init 4" \
-  "OnceCeilingApalache ConstInitBugShort NoWideningOnLoss Init 4" \
   "TwoClocksApalache ConstInitBugSenderClock NoWithheldAuthority Init 2" \
   "HashGrantApalache ConstInitBugStore     NothingLearnedByHash Init 3" \
   "HashGrantApalache ConstInitBugFollowRef NothingLearnedByHash Init 3" \

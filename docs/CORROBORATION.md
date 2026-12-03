@@ -87,7 +87,7 @@ A subject may sit at one engine for a while; that is a scheduling decision, not 
 describe it as verified. The rule the gate enforces is that **the exemption is written down**.
 
 <!-- enginecount-site: docs/CORROBORATION.md :: Derived, not recalled -->
-**Derived, not recalled: 42 of 51 subjects carry a green on two or more engines.** On the three
+**Derived, not recalled: 41 of 50 subjects carry a green on two or more engines.** On the three
 extension tracks it is **9 of 9**. Both numbers are re-derived by `make enginecount` from the
 green tables on every run of `make check` and `make matrix`; every prose site that states them
 is checked against the derivation, because the "five of the nine" in `AGENTS.md` was written by
@@ -126,7 +126,6 @@ hand on 2026-09-08, was true that day, and was stale the next morning.
 | `resolution-discard` | core | `tamarin/ResolutionDiscard.pv` `tamarin/ResolutionDiscard.spthy` `tamarin/ResolutionDiscardBug.pv` `tamarin/ResolutionDiscardBug.spthy` | ProVerif · Tamarin | 2 |
 | `revoke` | core | `spin/revoke.pml` `tamarin/Revoke.pv` `tamarin/Revoke.spthy` `tamarin/RevokeBug.pv` `tamarin/RevokeBug.spthy` `tamarin/RevokeLeafOnlyBug.pv` `tamarin/RevokeLeafOnlyBug.spthy` `tamarin/RevokeLeafRootBug.pv` `tamarin/RevokeLeafRootBug.spthy` `tla/Revoke.tla` `tla/RevokeApalache.tla` | TLC · Apalache · Spin · ProVerif · Tamarin | 5 |
 | `ecs-session` | core | `tamarin/CrossBinding.pv` `tamarin/CrossBindingNoChannel.pv` `tamarin/EcsSession.pv` `tamarin/EcsSession.spthy` `tamarin/EcsSessionBothBroken.pv` `tamarin/EcsSessionBugDHOnly.pv` `tamarin/EcsSessionBugDHOnly.spthy` `tamarin/EcsSessionBugNoBinding.pv` `tamarin/EcsSessionBugNoPrologue.pv` `tamarin/EcsSessionBugNoPrologue.spthy` `tamarin/EcsSessionClearFrames.pv` `tamarin/EcsSessionDialedPeer.pv` | ProVerif · Tamarin | 2 |
-| `once` | core | `tla/Once.tla` `tla/OnceApalache.tla` `tla/OnceCeilingApalache.tla` | TLC · Apalache | 2 |
 | `revoke-chain` | core | `tla/RevokeChain.tla` | TLC | 1 |
 | `plain-session` | core | `tamarin/PlainSession.pv` `tamarin/PlainSessionDialedPeer.pv` | ProVerif | 1 |
 | `two-clocks` | core | `tla/TwoClocks.tla` `tla/TwoClocksApalache.tla` | TLC · Apalache | 2 |
@@ -141,6 +140,11 @@ hand on 2026-09-08, was true that day, and was stale the next morning.
 | `store` | core | `spin/store.pml` `tla/Store.tla` `tla/StoreApalache.tla` | TLC · Apalache · Spin | 3 |
 | `token-replace` | core | `tla/TokenReplace.tla` `tla/TokenReplaceApalache.tla` | TLC · Apalache | 2 |
 | `unforge` | core | `tamarin/Unforge.pv` `tamarin/Unforge.spthy` `tamarin/UnforgeBug.pv` `tamarin/UnforgeBug.spthy` | ProVerif · Tamarin | 2 |
+
+**`once` (§4.2b) is no longer a subject.** The mechanism was removed from the core at 0.8.3.40,
+and its three models (TLC · Apalache, as above until then) are archived with it. Their results
+are **retired with the mechanism, not retracted**: they were true of `0.8.3.39`, the text they
+transcribe, and are not a statement about any current text.
 
 ## attestation — the signed-edge substrate
 

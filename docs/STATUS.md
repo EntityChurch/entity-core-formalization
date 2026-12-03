@@ -2,9 +2,9 @@
 
 _Updated: 2026-09-22 · release line: 0.8.3 · modeling pin: `v0.8.2`_
 
-> **2026-11-27 — the live spec is 0.8.3.39, and `spec-data/v0.8.3.39/` is vendored** (with the
+> **2026-11-28 — the live spec is 0.8.3.40 (the `once` fold); `spec-data/v0.8.3.39/` and `v0.8.3.40/` are vendored** (with the
 > channel-binding specs) for re-validation; it does not move the pin. `make specdrift` reports
-> **22 of 26 cited sections moved**. **Several moved sections now contradict a model**, by our reading of the text and not yet by a run: the connection mechanism `Conn`, the §4.7 half of `ConnCodes` and `BindingReplay` model was retired at 0.8.3.26, `ResolutionDiscard`'s at 0.8.3.27, and `Register`'s `NoUserAtSystem` has contradicted §6.2 since 0.8.2.13. Everything below this
+> **12 of 15 cited sections moved**. **Several moved sections now contradict a model**, by our reading of the text and not yet by a run: the connection mechanism `Conn`, the §4.7 half of `ConnCodes` and `BindingReplay` model was retired at 0.8.3.26, `ResolutionDiscard`'s at 0.8.3.27, and `Register`'s `NoUserAtSystem` has contradicted §6.2 since 0.8.2.13. Everything below this
 > note is the state as of 2026-09-22, when the live spec was 0.8.2.32.
 >
 > **The models are pinned at 0.8.2.** Every model in this repo is
@@ -45,7 +45,7 @@ separately.
 
 | Track | Subject | Status |
 |---|---|---|
-| `core` | Entity Core Protocol | **modeled** — 148 model files, 625 runs, pinned at `spec-data/v0.8.2` (4 of them at `v0.8.2.25`, 132 at `v0.8.3.39`) |
+| `core` | Entity Core Protocol | **modeled** — 145 model files, 595 runs, pinned at `spec-data/v0.8.2` (4 of them at `v0.8.2.25`, 129 at `v0.8.3.39`) |
 | `attestation` | signed-edge substrate; four mandatory indexes; supersedes chain | **modeled** — 3 modules, 68 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-attestation-v1.3` |
 | `quorum` | K-of-N rosters; `quorum-update`/`quorum-publish`; `current_signer_set(as_of)` | **modeled** — 3 modules, 100 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-quorum-v1.2` |
 | `identity` | cert chains; rotation by handoff and by recovery; retirement | **modeled** — 3 modules, 139 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-identity-v3.10` |
@@ -494,7 +494,7 @@ one to read.
   `docs/CORROBORATION.md` is the per-subject ledger — subject → files → engines — and the gate
   derives the engine set from the **GREEN** gate tables, not from which files exist, then fails
   on a stale exemption, an undeclared subject, or a prose site whose pair has drifted. It is
-  **42 of 51** subjects overall and **9 of 9** on the extension tracks. The figure it replaces
+  **41 of 50** subjects overall and **9 of 9** on the extension tracks. The figure it replaces
   ("five of the nine") was written by hand on 2026-09-08 and was stale the next morning, which
   is the fourth artifact in this repo to fail that way. *(This line said 30 and 6 when it was
   written this morning and moved by lunchtime, when `identityrecovery` gained its second engine
@@ -701,7 +701,7 @@ normative surface 0.8.1/0.8.2 added was modeled, and `spec-data/MODELING-PIN` mo
   `entity-core-protocol`; the census has since been *measured* by `entity-core-keystone` rather
   than read, which upheld ours and corrected two things we published. Full statement, both
   corrections, and why our four-word remedy was incomplete: `docs/PROPERTIES.md` §D.1.
-- **The full matrix is 932 runs** and `make matrix` is the gate: **green** (does every
+- **The full matrix is 902 runs** and `make matrix` is the gate: **green** (does every
   property hold?) + **negative controls** (could it have failed?) + **witnesses** (does the
   model do anything?). Green alone answers only the first question, which is why `make
   check` now says so out loud. `make coverage` runs first and checks the coverage *claim*
@@ -744,24 +744,24 @@ normative surface 0.8.1/0.8.2 added was modeled, and `spec-data/MODELING-PIN` mo
 
 | slice | runs |
 |---|---|
-| TLC green (20 modules + Store liveness slice + `Reentry3` + `Core3` + `RevokeDeltaZero` + `CoreRefines` + 6 T4 classifier rows + `Once` + `TokenReplace` + `OncePersistReset` + `TokenReplaceRecorded` + `OnceB2AtBound` + `OnceB2AbsoluteThreeS` + `TokenReplaceB1Three` + `TokenReplaceB1Split` + `RevokeChain` + `RevokeChainDrop` + `TwoClocks` + `TwoClocksSenderClockSafe` + `HashGrant` + `RefusalOrder` + `RequestReach` + `RequestReachSkewed` + `CaveatDeny` + `FrameCanon` + `FrameCanonLocalSamePeer` + `BootstrapAllGrantless` + `RegisterAuthz` + `AuthoritySelectMaxScope` + `AuthoritySelectEmptyBound` + `RevokeEmptyInterval` + `PreAuthBytes` + `PreAuthBytesToAuth` + `RefusalOrder39C` + `RefusalOrder39CClassify` + `RevokeChainC2ConfigChain`) | 61 |
-| TLC negative controls | 109 |
-| TLC non-vacuity witnesses | 74 |
-| TLC findings (must be violated; `tla/Makefile:TLC_FINDING`, whose header states which rows weaken nothing, which read toward the spec, and which read toward an implementation because the spec is silent, and — new 2026-09-16 — which are COMPOSITIONS of a finding constant and a control constant) | 41 |
-| Apalache inductive (109 invariant rows × base+step) | 218 |
-| Apalache strengthening closure (`apalache-closure`) | 51 |
+| TLC green (20 modules + Store liveness slice + `Reentry3` + `Core3` + `RevokeDeltaZero` + `CoreRefines` + 6 T4 classifier rows + `TokenReplace` + `TokenReplaceRecorded` + `TokenReplaceB1Three` + `TokenReplaceB1Split` + `RevokeChain` + `RevokeChainDrop` + `TwoClocks` + `TwoClocksSenderClockSafe` + `HashGrant` + `RefusalOrder` + `RequestReach` + `RequestReachSkewed` + `CaveatDeny` + `FrameCanon` + `FrameCanonLocalSamePeer` + `BootstrapAllGrantless` + `RegisterAuthz` + `AuthoritySelectMaxScope` + `AuthoritySelectEmptyBound` + `RevokeEmptyInterval` + `PreAuthBytes` + `PreAuthBytesToAuth` + `RefusalOrder39C` + `RefusalOrder39CClassify` + `RevokeChainC2ConfigChain`) | 57 |
+| TLC negative controls | 107 |
+| TLC non-vacuity witnesses | 72 |
+| TLC findings (must be violated; `tla/Makefile:TLC_FINDING`, whose header states which rows weaken nothing, which read toward the spec, and which read toward an implementation because the spec is silent, and — new 2026-09-16 — which are COMPOSITIONS of a finding constant and a control constant) | 38 |
+| Apalache inductive (105 invariant rows × base+step) | 210 |
+| Apalache strengthening closure (`apalache-closure`) | 47 |
 | Apalache enumeration green (extension tracks) | 43 |
-| Apalache negative controls + witnesses | 92 |
+| Apalache negative controls + witnesses | 90 |
 | Apalache enumeration controls + witnesses | 31 |
 | Apalache finding rows, enumeration models (must be violated) | 21 |
-| Apalache finding rows, transition systems (must be violated; bounded from `Init`) | 22 |
+| Apalache finding rows, transition systems (must be violated; bounded from `Init`) | 17 |
 | Spin green (7 × safety+LTL, 4 safety-only, 5 × safety+LTL variant rows) | 28 |
 | Spin negative controls | 46 |
 | ProVerif (24 green + 29 controls) | 53 |
 | Tamarin (19 green + 23 controls) | 42 |
-| **total** | **932** |
+| **total** | **902** |
 
-Split by proof track, derived by `make runcount` rather than stated by hand: **625 runs** on
+Split by proof track, derived by `make runcount` rather than stated by hand: **595 runs** on
 `core`, **68** on `attestation`, **100** on `quorum` and **139** on `identity`. Attestation:
 `AttestIndex` — 1 green, 3 controls, 3 witnesses; `AttestLive` — 1 green, 2 controls,
 3 witnesses, 2 findings; `AttestRevoke` — 1 green, 2 controls, 3 witnesses, 2 findings; plus

@@ -270,7 +270,7 @@ denominator**, counted from each track's own pin rather than from our citations:
 
 | track | obligations in the pin | inside sections a model cites | inside sections none cites | of those, **UNEXAMINED** |
 |---|---|---|---|---|
-| `core` | 365 | 237 | 128 (34 sections) | **120 UNEXAMINED** |
+| `core` | 365 | 148 | 217 (49 sections) | **209 UNEXAMINED** |
 | `attestation` | 37 | 16 | 21 (5 sections) | 5 |
 | `identity` | 86 | 59 | 27 (14 sections) | 27 |
 | `quorum` | 60 | 23 | 37 (5 sections) | 11 |
@@ -344,9 +344,8 @@ reads as though the risk was handled.*
 | **5.2a** | **verdict-to-status enumeration** | **reason codes distinct** | ● | ● | ● | | |
 | **6.3** | **`check_path_permission` / the listing filter** | **the call the §6.8 rule is carried out by — its ONE `authority` argument, and the listing filter's single call** | ● | ● | | | |
 | **6.7** | **handler execution context** | **the context supplies BOTH the handler's own grant and the caller's verified capability, which is what makes row 1 implementable at all** | ● | ● | | | |
-| **1.12** | **threat model (v0.8.3.39)** | **P-12 "losing state never widens what a peer honors" against A6, read apart from P-11 and "Not provided" by a ghost record** | ● | ● | | | |
-| **3.2** | **EXECUTE `expires_at` (v0.8.3.39)** | **expired at or past `expires_at + S` — the one rule `Once` uses** | ● | | | | |
-| **4.2b** | **`once` (v0.8.3.39)** | **atomic check-and-insert; record until `expires_at + S`; restart: record survives or quiet period** | ● | ● | | | |
+| **1.12** | **threat model (v0.8.3.39)** | **the property rows the off-pin models are claimed against: P-12 for every-link revocation, P-7 for a request's reach, P-6 for a carried request, P-1 for the session** | ● | | | ● | ● |
+| **3.2** | **EXECUTE `audience`, `expires_at` (v0.8.3.39)** | **a request executes only at its `audience`, and is expired at or past `expires_at + S`** | ● | | | | |
 | **1.4** | **outbound sub-dispatch: a presented credential (v0.8.3.39)** | **the sender keeps the byte-fixed checks and never refuses on its own clock; the target judges every clock-reading check on arrival** | ● | | | | |
 | **4.2a** | **what a session carries (v0.8.3.39)** | **a carried request runs under its own capability, never the carrier's session grant; a response is accepted only from the peer asked, for the request sent (P-8)** | | | | ● | |
 | **4.0a** | **channel bindings (v0.8.3.39)** | **the session over `plain` (C-0 only): P-1 as written holds; agreement on peer ids does not** | | | | ● | |
@@ -367,6 +366,14 @@ reads as though the risk was handled.*
 | **7.3** | **signatures (v0.8.3.39)** | **signature verification (as crypto wall)** | | | | ● | ● |
 | **1.7** | **storage (v0.8.3.39)** | **no property: cited only where a model header withdraws its own earlier §1.7 citation** | | | | | |
 | **7.4** | **peer identity (v0.8.3.39)** | **no property: cited in one remark, that `peer_id_of` derives the peer id. Identity resolution is outside the theories** | | | | | |
+
+**§4.2b `once` has no row any more, and §1.12's and §3.2's rows changed with it.** The mechanism
+was removed from the core at 0.8.3.40, and the three `once` models were archived with it. Their
+results — §4.2b's restart branch re-admitting under a backward clock reset, the quiet period of
+the longest lifetime plus `3S` proved inductive, the ceiling and clock-rate proofs — are **retired
+with the mechanism, not retracted**: they were true of `0.8.3.39`, and are not a statement about
+any current text. §1.12's row read P-12 against A6 for `once`, and §3.2's row described the rule
+`once` used; both now describe only what the remaining models cite.
 
 ⭐ **Ten more rows left Matrix A on 2026-11-28 — §1.7, §3.3, §3.6, §5.4, §5.6, §5.7, §5.8, §5.9,
 §6.10 and §7.3 — and the pair fell from 24 to 14.** The `authority`, `bounds`, `emit`, `reentry`

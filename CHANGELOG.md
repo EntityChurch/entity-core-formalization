@@ -14,7 +14,7 @@ text a result is a statement *about* is named by a pin, never by the number on `
 Which spec text the models actually transcribe — and therefore what every result in this
 repository is a statement *about* — is named by `spec-data/MODELING-PIN`, which reads
 **`v0.8.2`**. The live protocol has since advanced to **0.8.3.39** and `make specdrift`
-reports **22 of 26 cited sections moved**. That gap is deliberate and visible rather than
+reports **12 of 15 cited sections moved**. That gap is deliberate and visible rather than
 hidden: the pin moves only as the last step of re-validating the models, never on a file
 copy, so between a spec release and a re-validation this repository is *behind on purpose*.
 `docs/SPEC-DRIFT-ASSESSMENT.md` measures the distance section by section.
@@ -164,7 +164,7 @@ negative controls rebuilt for what the text now says.
 
 ### Changed — the status prose is re-derived against `0.8.3.39`
 
-The drift banner now reads **22 of 26 cited sections moved** (25 of 29 until §6.1, §6.6 and §6.9 left the pin with the `Register` and `Bootstrap` re-transcriptions). The sentence *"none of the moved
+The drift banner now reads **12 of 15 cited sections moved** (25 of 29 until §6.1, §6.6 and §6.9 left the pin with the `Register` and `Bootstrap` re-transcriptions). The sentence *"none of the moved
 set contradicts a model"* is withdrawn: by reading, the connection-mechanism models (`Conn`, the
 §4.7 half of `ConnCodes`, `BindingReplay`) describe text retired at 0.8.3.26, `ResolutionDiscard`
 text retired at 0.8.3.27, and `Register`'s `NoUserAtSystem` has contradicted §6.2 since
@@ -191,6 +191,10 @@ drift is now stated, and their models are not being re-targeted.
   `PreHelloAuthIsInvalidNonce`, `AddressVerdictPhaseIndependent`). Their five configurations are
   deleted: `ConnCodesAddressOrderBug`, `ConnCodesCollapseBug`, `ConnCodesSeqReadingBug`,
   `ConnCodesStatusBug`, `RegisterSysGuardBug`.
+- **`tla/Once.tla`, `tla/OnceApalache.tla` and `tla/OnceCeilingApalache.tla` are archived, with
+  their configurations**, because `once` (§4.2b) was removed from the core at 0.8.3.40. Their
+  results, listed above, are **retired with the mechanism, not retracted**: they were true of
+  `0.8.3.39` and are not a statement about any current text. `make matrix` drops their 30 rows.
 
 ## [0.8.3] — 2026-09-22
 
@@ -674,7 +678,7 @@ to be carried by **at least two structurally different engines**, and a result c
 must say so by name. **`docs/CORROBORATION.md`** is the ledger — per modeled subject, which
 engines have a *green* result on it, and every subject that rests on a single engine listed
 individually with the reason — and **`make enginecount`** derives the whole thing from the gate
-tables and fails when any published figure disagrees. It is **42 of 51** subjects on two or more
+tables and fails when any published figure disagrees. It is **41 of 50** subjects on two or more
 engines, **9 of 9** on the three extension protocols.
 
 The ledger says in its own text what a second engine does **not** buy, because the number is

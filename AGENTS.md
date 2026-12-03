@@ -136,13 +136,14 @@ of them have gone stale here with every gate green, each in a different way; the
 are in `docs/agents/memory/GATES-AND-DERIVED-NUMBERS.md` and the disciplines they earned
 (D15, D20) are in `docs/DISCIPLINE-CHARTER.md`.
 
-**Status:** pinned at `v0.8.2`; the live spec is **0.8.3.39** and `make specdrift` reports
-**22 of 26 cited sections moved**. **Re-validation against `0.8.3.39` is under way, subject by subject:** most core
+**Status:** pinned at `v0.8.2`; the live spec is **0.8.3.40** and `make specdrift` reports
+**12 of 15 cited sections moved** (cited at the pin; most models now cite off-pin, so the denominator fell). **Re-validation against `0.8.3.39` is under way, subject by subject:** most core
 subjects are re-pinned there via `model_pins` and have run (`docs/status/SIGNOFF-0.8.3.39.md`
 is the per-model verdict list). **Still at the pin, retired by the live text and kept because
 they are true of `v0.8.2`:** `Conn` and `BindingReplay` (0.8.3.26), `ResolutionDiscard` (0.8.3.27,
-held at `v0.8.2.25`); they are archived when the pin moves, not before. **`once` (§4.2b) is
-leaving the core** by proposal: its three `Once*` modules stay until the removal folds. `spec-data/v0.8.3.39/` is
+held at `v0.8.2.25`); they are archived when the pin moves, not before. **`once` (§4.2b) left
+the core at 0.8.3.40**: its three `Once*` modules are archived with the retired models, their results
+**retired with the mechanism, not retracted** — true of `0.8.3.39`. `spec-data/v0.8.3.39/` is
 vendored (channels included) for re-validation; that does not move the pin.
 `docs/SPEC-DRIFT-ASSESSMENT.md` §1 is the per-section reading and
 `docs/agents/memory/SPEC-PIN-AND-DRIFT.md` is what the distance has cost; **`make
@@ -157,7 +158,7 @@ independent reasons — a new subject landing, or live advancing — and both ha
 
 Phase 0 spikes, Phase 1 (TLA+ all-Core concurrency +
 Tamarin/ProVerif active-attacker) and Phase 2 (prover surface-closure) are done. The full
-**932-run** `make matrix` is the gate: **11** concurrency/structural modules checked by all
+**902-run** `make matrix` is the gate: **11** concurrency/structural modules checked by all
 three of TLC + Apalache + Spin, **plus `AuthoritySelect` on TLC + Apalache only** (§6.8's
 authority-selection MUST, 2026-09-16, `model_pins`-targeted at `v0.8.3.39`), both provers
 running every attacker theory (**24 ProVerif / 19 Tamarin** green theories), and a control and

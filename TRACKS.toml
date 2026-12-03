@@ -92,7 +92,7 @@ cite_prefix  = "CORE"
 # meaning is unchanged by this file: it names the snapshot the core models transcribe, and
 # every published core result is a statement about it. One canonical home per fact.
 pin_file     = "spec-data/MODELING-PIN"
-vendored     = "v0.8.3.39"
+vendored     = "v0.8.3.40"
 
 # The denominator of core's coverage claim is counted from this file's numbered `§N.M`
 # headings, inside whatever snapshot pin_file names.
@@ -230,9 +230,6 @@ models = [
   "tla/RevokeApalache.tla",
   "tla/Store.tla",
   "tla/StoreApalache.tla",
-  "tla/Once.tla",
-  "tla/OnceApalache.tla",
-  "tla/OnceCeilingApalache.tla",
   "tla/TokenReplace.tla",
   "tla/TokenReplaceApalache.tla",
   "tla/RevokeChain.tla",
@@ -317,9 +314,6 @@ models = [
 "tamarin/ResolutionDiscardBug.spthy" = "v0.8.2.25"
 # 2026-11-27 -- the first models of 0.8.3.39 mechanisms with no v0.8.2 counterpart (§4.2b
 # `once`; §4.2's token replacement, 0.8.3.38). New subjects, so nothing is re-targeted.
-"tla/Once.tla"                       = "v0.8.3.39"
-"tla/OnceApalache.tla"               = "v0.8.3.39"
-"tla/OnceCeilingApalache.tla"        = "v0.8.3.39"
 "tla/TokenReplace.tla"               = "v0.8.3.39"
 "tla/TokenReplaceApalache.tla"       = "v0.8.3.39"
 "tla/RevokeChain.tla"                = "v0.8.3.39"

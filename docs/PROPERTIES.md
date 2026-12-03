@@ -280,14 +280,15 @@ Reproduce: `make -C tamarin green`; 17 ProVerif + 17 Tamarin bug controls each f
 3a. **Nine subjects rest on one engine or none, and they are named rather than inferred.**
    `docs/CORROBORATION.md` is the ledger and `make enginecount` is its gate (D16, added
    2026-09-09): per subject, which engines have a **green** on it, derived from the gate tables
-   rather than from which files exist. **42 of 51** subjects carry two or more; the nine that do
+   rather than from which files exist. **41 of 50** subjects carry two or more; the nine that do
    not are all on `core` — `revokemech` (zero — genuinely non-terminating, excluded from the
    matrix by design), `core-refinement` (TLC, T4's classifier, deliberately last), two added
    2026-11-27 against `spec-data/v0.8.3.39/` whose second engine is owed — `revoke-chain` (TLC)
    and `plain-session` (ProVerif) — and five on TLC added 2026-11-28, finite and decided by
    enumeration: `refusal-order`, `request-reach`, `caveat-deny`, `frame-canon` and
-   `pre-auth-bytes`. `once` and
-   `token-replace`, added 2026-11-27 on TLC alone, gained their Apalache ports the same day;
+   `pre-auth-bytes`. `token-replace`, added 2026-11-27 on TLC alone, gained its Apalache port
+   the same day, as did `once`, which is no longer a subject: §4.2b was removed from the core at
+   0.8.3.40 and its models archived, their results **retired with the mechanism, not retracted**;
    `two-clocks` and `hash-grant` gained theirs on 2026-11-28, and `carried-request` its Tamarin
    theory.
    **No extension subject is single-engine as of 2026-09-09.**
@@ -414,7 +415,7 @@ Reproduce: `make -C tamarin green`; 17 ProVerif + 17 Tamarin bug controls each f
      stopped matching.
 
      *The full grader inventory, so the class is closed rather than sampled* (docs/DISCIPLINE-CHARTER.md D14 —
-     the finding is what made that discipline necessary). Seventeen targets decide the 932 runs.
+     the finding is what made that discipline necessary). Seventeen targets decide the 902 runs.
 
      **This table carries no run counts, deliberately — corrected 2026-09-07.** It used to,
      and they were stale: `tlc-neg` sat at 40 against a real 45, `tlc-green` at 15 against 24,
