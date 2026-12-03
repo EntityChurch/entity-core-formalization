@@ -49,6 +49,61 @@ copy, so between a spec release and a re-validation this repository is *behind o
   plus `3S`, with the wall clock within `S` of true time, is proved for every lifetime, every
   `S` and any number of restarts.** One tick short of that bound is violated.
 
+### Added — the session over `ecs`, on both provers
+
+- **`tamarin/EcsSession.spthy` and `tamarin/EcsSession.pv`** model the hybrid Noise exchange of
+  `ENTITY-CHANNEL-ECS.md` and the core's session proofs over its binding value, as both stand at
+  `0.8.3.39`. The following hold on both provers: injective agreement at each end on role, identities,
+  binding value, declarations, offer and retry; secrecy of the transport key while either X25519 or
+  ML-KEM-768 holds; forward secrecy; and, in Tamarin, one session's keys exposing no other. Each claim
+  has a negative control that removes the mechanism and breaks it.
+- **Agreement on who dialed whom rests on the channel's transport protection; the identity property
+  as written does not.** A party that relays the exchange unchanged and then substitutes its own
+  session proof leaves the responder believing it was dialed by an initiator who dialed someone else.
+  Over `ecs` that is unreachable while either primitive holds. Over `plain` it is reachable, and the
+  model confirms what `ENTITY-CHANNEL-PLAIN.md` §3 says: each end is still the peer it proved to be.
+  A candidate change, in which the initiator's proof names the peer it dialed, makes the stronger
+  agreement hold over both, and is checked as separate models.
+- **`tamarin/PlainSession.pv`**, the same session over `plain`, and **`tamarin/CrossBinding.pv`**: a
+  session proof made over `plain` cannot be carried into an `ecs` session even if the two bindings'
+  values collide, because the proof names its binding. Without that field, it can.
+- **`tla/TwoClocks.tla`**: a sender presenting a credential its target minted never refuses it on
+  its own clock, under any skew; the target judges every clock-reading check on arrival. A sender
+  that reads its own clock costs availability, not safety.
+- Tamarin terminates on every lemma, run one at a time within the 2 GB cap. The gate runs this
+  theory lemma by lemma and refuses any lemma that is not declared.
+
+### Added — revocation over every link, and across a loss of state
+
+- **`tla/RevokeChain.tla`** transcribes §5.1 at `0.8.3.39`: a marker on any link of a chain refuses
+  it, revoking a token ends what was minted under it, a revoking operation writes its marker before
+  it removes any index, and a restart either keeps every marker or keeps no authority a marker could
+  end. The initial state ranges over **every delegation forest of four tokens**. All of it holds, on
+  both restart branches. Each requirement has a control that removes it and breaks the property,
+  among them a checker that reads only the presented token and the root: it is wrong only when an
+  intermediate link is revoked, and the model finds that case.
+- **One case the text permits is a counterexample to the threat model's wording.** Authority that a
+  peer re-derives from its configuration at every start may carry the same bytes each time. A
+  `revoke` of it is undone by a restart that keeps no markers, so after the restart the peer honors
+  what it refused before. The text says such a revocation belongs in the configuration; the property
+  it cites says, without qualification, that losing state never widens what a peer honors.
+
+### Added — a carried request and its response
+
+- **`tamarin/CarriedRequest.pv`**: a request carried to its audience by a party other than its
+  author runs under the author's own capability and never under the carrier's session grant, and
+  an author accepts a response only from the peer it asked and only for the request it sent. Both
+  hold against a carrier the attacker controls. Each has a control that removes the rule and
+  breaks the property.
+
+### Added — knowing a hash grants nothing
+
+- **`tla/HashGrant.tla`**: a principal that knows a secret entity's hash, and writes entities and
+  trie nodes that reference it, learns neither its bytes nor whether the peer holds it. It holds
+  through a handler whose own grant covers the secret, too. The rule's four clauses each have a
+  control: admitting what the store holds, following a reference inside an entity, a trie write
+  that does not check its child, and a handler following under its own grant. Each leaks.
+
 ### Fixed — two gates that would have reported clean on the wrong input
 
 - **The snapshot freeze and the drift measurement read only the top level of a snapshot.**
@@ -550,7 +605,7 @@ to be carried by **at least two structurally different engines**, and a result c
 must say so by name. **`docs/CORROBORATION.md`** is the ledger — per modeled subject, which
 engines have a *green* result on it, and every subject that rests on a single engine listed
 individually with the reason — and **`make enginecount`** derives the whole thing from the gate
-tables and fails when any published figure disagrees. It is **37 of 39** subjects on two or more
+tables and fails when any published figure disagrees. It is **38 of 45** subjects on two or more
 engines, **9 of 9** on the three extension protocols.
 
 The ledger says in its own text what a second engine does **not** buy, because the number is

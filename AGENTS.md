@@ -153,10 +153,10 @@ independent reasons — a new subject landing, or live advancing — and both ha
 
 Phase 0 spikes, Phase 1 (TLA+ all-Core concurrency +
 Tamarin/ProVerif active-attacker) and Phase 2 (prover surface-closure) are done. The full
-**724-run** `make matrix` is the gate: **11** concurrency/structural modules checked by all
+**762-run** `make matrix` is the gate: **11** concurrency/structural modules checked by all
 three of TLC + Apalache + Spin, **plus `AuthoritySelect` on TLC + Apalache only** (§6.8's
 authority-selection MUST, 2026-09-16, `model_pins`-targeted at `v0.8.2.25`), both provers
-running every attacker theory (**17 ProVerif / 16 Tamarin** green theories), and a control and
+running every attacker theory (**23 ProVerif / 17 Tamarin** green theories), and a control and
 witness set whose sizes `docs/STATUS.md`'s slice table states per target. No inductive
 invariant is deferred; no control is known-weak. *`make runcount` declares this paragraph a
 site and reads **the run total** and nothing else — the other three numbers in it are on

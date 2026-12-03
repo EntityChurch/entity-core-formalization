@@ -143,7 +143,9 @@ gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.
 gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.wildcardPattern_peer_agnostic|propext
 # [L3, pinned REJECTED] considered and discharges nothing here — see LEAN-SEAM.md §4.2.
 # Still required to be proved: a stale rejection misleads exactly as a stale citation does.
-gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.checkResourceScope_no_targets_deny|propext,Classical.choice,Quot.sound
+# RETIRED 2026-11-27: checkResourceScope_no_targets_deny no longer exists. Keystone RESTATED it on 2026-10-24
+# (76655f46) as checkResourceScope_no_targets_vacuous -- no targets is nothing to check, `= true` -- which is a
+# change of meaning, not a rename; docs/LEAN-SEAM.md L3 records it. The successor is gated below.
 # Helpers the peer gates; no ledger row cites them.
 gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.isAttenuated_refl|propext,Classical.choice,Quot.sound
 gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.allowed_chain_leaf_atten_root|propext,Classical.choice,Quot.sound
@@ -175,7 +177,8 @@ gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.
 # warnings; ours does. The warning is in the channel a grader that reads exit status does not
 # read — the same shape as a `sorry` reported as a warning and ProVerif exiting 0 on a false
 # query, which is the reason this section exists at all.
-warn|CapabilityProofs.lean:144:14: This simp argument is unused|keystone's, new at `fee2e422` in `matchesSegNM_trans`'s sentinel case. Cosmetic, not a hole — the declaration's axiom set is graded above and is standard. Routed 2026-09-15; DELETE THIS ROW when they land it.
+warn|CapabilityProofs.lean:301:14: This simp argument is unused|keystone's, first at `fee2e422` (line 144; line 301 at `b664f40c`) in `matchesSegNM_trans`'s sentinel case. Cosmetic, not a hole — the declaration's axiom set is graded above and is standard. Routed 2026-09-15; DELETE THIS ROW when they land it.
+warn|Identity.lean:59:9: unused variable `h`|keystone's, present at `b664f40c` (src/EntityCore/Identity.lean). Cosmetic, not a hole. Delete on their fix.
 
 # Other than that one, none are declared, and that is a state this file should be checked
 # against rather than assumed. One more was: `String.dropRight` deprecated, in keystone's shipping
@@ -192,3 +195,35 @@ warn|CapabilityProofs.lean:144:14: This simp argument is unused|keystone's, new 
 # about cause. They are outside the two files this ledger pins, so this gate cannot see them
 # — recorded here because "the gate is clean" and "the peer has no deprecations" are
 # different claims, and only the first is ours to make.
+
+# ── ADDED 2026-11-27, regenerated from a build of keystone at the seam pin (b664f40c) ──────────────────
+# 26 declarations whose `#print axioms` lines keystone added since this file was last generated: the K2
+# arm lemmas (ml_*, ms_*, matchesLit_*), attenuation/grants/expiry, and EntityCore.Boundary. Axiom sets are
+# AS MEASURED, each within {propext, Classical.choice, Quot.sound}. A row here grades a peer theorem's
+# axioms; it is not a claim that our ledger relies on it -- docs/LEAN-SEAM.md says which rows do.
+gate|proofs/EntityCoreProofs/BoundaryProofs.lean|EntityCore.Boundary.Proofs.boundaryCause_perm|propext,Quot.sound
+gate|proofs/EntityCoreProofs/BoundaryProofs.lean|EntityCore.Boundary.Proofs.authorSigned_perm|propext,Quot.sound
+gate|proofs/EntityCoreProofs/BoundaryProofs.lean|EntityCore.Boundary.Proofs.authorSigned_extra|propext
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.ml_trail|propext
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.ml_nil_cons|propext
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.ml_nil_left|propext
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.ml_cons|propext
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.ml_lit|propext
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.matchesLit_trans|propext
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.matchesLit_refl|propext
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.ms_lead|propext
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.ms_trail|propext
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.ms_not_lead|propext
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.ms_nil|propext
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.ms_lit|propext
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.matchesSeg_nil_cons|propext
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.matchesSeg_nil_left|propext
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.matchesLit_imp_matchesSeg|propext
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.attenuationSubset_iff|propext,Quot.sound
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.attenuationSubset_trans|propext,Quot.sound
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.attenuationSubset_refl|propext,Quot.sound
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.grantsCovered_trans|propext,Classical.choice,Quot.sound
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.expiryNotLater_trans|propext
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.expiryNotLater_absent_child_finite_parent|propext
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.grantsCovered_refl|propext,Classical.choice,Quot.sound
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.checkResourceScope_no_targets_vacuous|propext,Classical.choice,Quot.sound

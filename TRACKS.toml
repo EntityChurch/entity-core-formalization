@@ -224,6 +224,26 @@ models = [
   "tla/OnceApalache.tla",
   "tla/TokenReplace.tla",
   "tla/TokenReplaceApalache.tla",
+  "tla/RevokeChain.tla",
+  "tla/TwoClocks.tla",
+  "tla/HashGrant.tla",
+  "tamarin/PlainSession.pv",
+  "tamarin/PlainSessionDialedPeer.pv",
+  "tamarin/CrossBinding.pv",
+  "tamarin/CrossBindingNoChannel.pv",
+  "tamarin/CarriedRequest.pv",
+  "tamarin/CarriedRequestDeputyBug.pv",
+  "tamarin/CarriedRequestNoRequestBug.pv",
+  "tamarin/EcsSession.pv",
+  "tamarin/EcsSession.spthy",
+  "tamarin/EcsSessionBothBroken.pv",
+  "tamarin/EcsSessionBugDHOnly.pv",
+  "tamarin/EcsSessionBugDHOnly.spthy",
+  "tamarin/EcsSessionBugNoBinding.pv",
+  "tamarin/EcsSessionBugNoPrologue.pv",
+  "tamarin/EcsSessionBugNoPrologue.spthy",
+  "tamarin/EcsSessionClearFrames.pv",
+  "tamarin/EcsSessionDialedPeer.pv",
 ]
 
 # ── PER-MODEL PIN OVERRIDES ─────────────────────────────────────────────────────────────
@@ -277,6 +297,28 @@ models = [
 "tla/OnceApalache.tla"               = "v0.8.3.39"
 "tla/TokenReplace.tla"               = "v0.8.3.39"
 "tla/TokenReplaceApalache.tla"       = "v0.8.3.39"
+"tla/RevokeChain.tla"                = "v0.8.3.39"
+"tla/TwoClocks.tla"                  = "v0.8.3.39"
+"tla/HashGrant.tla"                  = "v0.8.3.39"
+"tamarin/PlainSession.pv"            = "v0.8.3.39"
+"tamarin/PlainSessionDialedPeer.pv"  = "v0.8.3.39"
+"tamarin/CrossBinding.pv"            = "v0.8.3.39"
+"tamarin/CrossBindingNoChannel.pv"   = "v0.8.3.39"
+"tamarin/CarriedRequest.pv"          = "v0.8.3.39"
+"tamarin/CarriedRequestDeputyBug.pv" = "v0.8.3.39"
+"tamarin/CarriedRequestNoRequestBug.pv"= "v0.8.3.39"
+# 2026-11-27 -- the session over `ecs` (ENTITY-CHANNEL-ECS.md, a channel spec first vendored at
+# 0.8.3.39) and core §4.6/§4.7 as they stand there. A new subject; nothing is re-targeted.
+"tamarin/EcsSession.pv"              = "v0.8.3.39"
+"tamarin/EcsSession.spthy"           = "v0.8.3.39"
+"tamarin/EcsSessionBothBroken.pv"    = "v0.8.3.39"
+"tamarin/EcsSessionBugDHOnly.pv"     = "v0.8.3.39"
+"tamarin/EcsSessionBugDHOnly.spthy"  = "v0.8.3.39"
+"tamarin/EcsSessionBugNoBinding.pv"  = "v0.8.3.39"
+"tamarin/EcsSessionBugNoPrologue.pv" = "v0.8.3.39"
+"tamarin/EcsSessionBugNoPrologue.spthy"= "v0.8.3.39"
+"tamarin/EcsSessionClearFrames.pv"   = "v0.8.3.39"
+"tamarin/EcsSessionDialedPeer.pv"    = "v0.8.3.39"
 
 # ════════════════════════════════════════════════════════════════════════════════════════
 # EXTENSION TRACKS — all three are modeled as of 2026-09-07. NONE is scoped, which is itself a

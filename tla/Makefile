@@ -84,7 +84,7 @@ TLC_GREEN := Reentry Conn Store Revoke Emit Register Core Authority Bounds \
               AttestIndex AttestLive AttestRevoke \
               QuorumSignerSet QuorumTrust QuorumKofN \
               IdentityProcess IdentityRecovery IdentityCertChain \
-              Once TokenReplace
+              Once TokenReplace RevokeChain TwoClocks HashGrant
 
 # NON-VACUITY WITNESSES (added 0.8.2). TLC has no ProVerif-style reachability query, so a
 # witness is an invariant asserted in order to be VIOLATED: the violation exhibits the
@@ -107,6 +107,10 @@ TLC_WITNESS := \
   "Once|OnceWitness|Invariant WitnessNeverExecuted is violated" \
   "Once|OnceStepWithinRun|Invariant AtMostOnce is violated" \
   "TokenReplace|TokenReplaceWitness|Invariant WitnessNoReplacement is violated" \
+  "RevokeChain|RevokeChainWitness|Invariant WitnessAncestorRevoked is violated" \
+  "RevokeChain|RevokeChainHonoredWitness|Invariant WitnessSomethingHonored is violated" \
+  "TwoClocks|TwoClocksWitness|Invariant WitnessSkewAccepted is violated" \
+  "HashGrant|HashGrantWitness|Invariant WitnessTrieHop is violated" \
   "IdentityProcess|IdentityProcessUnbindWitness|Invariant WitnessUnbindReached is violated" \
   "IdentityProcess|IdentityProcessPhase2Witness|Invariant WitnessPhase2Reached is violated" \
   "IdentityProcess|IdentityProcessEventWitness|Invariant WitnessFailureEvent is violated" \
@@ -183,6 +187,17 @@ TLC_NEG := \
   "Once|OnceB2PastBound|Invariant NoWideningOnLoss is violated" \
   "TokenReplace|TokenReplaceNoRevokeBug|Invariant AtMostOneLive is violated" \
   "TokenReplace|TokenReplaceB1SplitStrands|Invariant NoStranding is violated" \
+  "RevokeChain|RevokeChainRootOnlyBug|Invariant RevokedNeverHonored is violated" \
+  "RevokeChain|RevokeChainLeafOnlyBug|Invariant RevokedNeverHonored is violated" \
+  "RevokeChain|RevokeChainLeafRootBug|Invariant RevokedNeverHonored is violated" \
+  "RevokeChain|RevokeChainIndexFirstBug|Invariant HonoredIsNameable is violated" \
+  "RevokeChain|RevokeChainLoseMarkersBug|Invariant RevokedNeverHonored is violated" \
+  "RevokeChain|RevokeChainStaleRemintBug|Invariant RevokedNeverHonored is violated" \
+  "TwoClocks|TwoClocksSenderClockBug|Invariant SenderRefusesOnlyOnBytes is violated" \
+  "HashGrant|HashGrantStoreBug|Invariant NothingLearnedByHash is violated" \
+  "HashGrant|HashGrantFollowRefBug|Invariant NothingLearnedByHash is violated" \
+  "HashGrant|HashGrantTrieBug|Invariant NothingLearnedByHash is violated" \
+  "HashGrant|HashGrantHandlerBug|Invariant NothingLearnedByHash is violated" \
   "IdentityProcess|IdentityProcessScopeBug|Invariant LocalCreateNeverUnbinds is violated" \
   "IdentityProcess|IdentityProcessHandlerBug|Invariant UnbindOnlyOnRejection is violated" \
   "IdentityProcess|IdentityProcessNoEmitBug|Invariant FailureIsObservable is violated" \
@@ -356,6 +371,7 @@ TLC_FINDING := \
   "Once|OnceRestartReset|Invariant NoWideningOnLoss is violated" \
   "Once|OnceB2SecondRestart|Invariant NoWideningOnLoss is violated" \
   "Once|OnceB2AbsoluteTwoS|Invariant NoWideningOnLoss is violated" \
+  "RevokeChain|RevokeChainConfigRoot|Invariant RevokedNeverHonored is violated" \
   "TokenReplace|TokenReplaceConcurrent|Invariant AtMostOneLive is violated" \
   "AuthoritySelect|AuthoritySelectRow1Signature|Invariant Row1CeilingHolds is violated" \
   "AuthoritySelect|AuthoritySelectDeputy|Invariant NoDeputySubstitution is violated" \
@@ -432,6 +448,8 @@ TLC_GREEN_PAIRS := \
   "TokenReplace|TokenReplaceRecorded" \
   "TokenReplace|TokenReplaceB1Three" \
   "TokenReplace|TokenReplaceB1Split" \
+  "RevokeChain|RevokeChainDrop" \
+  "TwoClocks|TwoClocksSenderClockSafe" \
   "Reentry|Reentry3" \
   "Core|Core3" \
   "Revoke|RevokeDeltaZero" \

@@ -91,6 +91,9 @@ LEMMA_FILE = "StarFree.lean"
 # exact substring on purpose: if the proof changes, the control FAILS TO APPLY and says so
 # rather than silently mutating something else.
 #
+# RE-ANCHORED 2026-11-27: keystone's K2 restatement moved the induction from
+# `matchesSeg_starFree` into the new `matchesLit_starFree`, so the anchor is that proof now.
+#
 # It is the whole proof and not a fragment because the first draft anchored on two lines and
 # commented out the remainder of the file, which killed all four gates and both eval rows.
 # That variant "failed" -- and it failed for four reasons, none of them the one it exists to
@@ -100,20 +103,19 @@ _PROOF_ANCHOR = '''  intro path
   | nil =>
     intro pt _
     cases pt with
-    | nil => rfl
-    | cons b bs => rw [matchesSeg_nil_cons]; simp
+    | nil => simp [matchesLit]
+    | cons b bs => rw [ml_nil_cons]; simp
   | cons a as ih =>
     intro pt h
     cases pt with
-    -- `matchesSeg (a :: as) [] = false` (arm 3) and `(a :: as == []) = false`, definitionally.
-    | nil => rfl
+    | nil => simp [matchesLit]
     | cons b bs =>
       have h' : (b != "*") = true ∧ starFree bs = true := by
         simpa [starFree, List.all_cons, Bool.and_eq_true] using h
       have hb : b ≠ "*" := by simpa using h'.1
-      -- `ms_lit` is keystone's own arm characterization: with a non-`*` pattern head,
-      -- neither wildcard arm fires and the match is `head equality && recurse`.
-      rw [ms_lit hb, ih bs h'.2]
+      -- `ml_lit` is keystone's own arm characterization: with a non-`*` pattern head,
+      -- the `["*"]` arm cannot fire and the match is `head equality && recurse`.
+      rw [ml_lit hb, ih bs h'.2]
       simp'''
 
 # ── NEGATIVE CONTROLS, with the verdict each MUST produce ────────────────────────────────
@@ -134,7 +136,10 @@ CONTROLS: dict[str, dict] = {
             # THREE, and the identities are the outcome: the hole propagates from the one
             # theorem that was edited to both corollaries, because each rewrites with it.
             # MEASURED -- the first draft of this row guessed and the run said which.
-            "SORRY_AX": ["A31.matchesSeg_starFree ",
+            # FOUR since 2026-11-27 (measured): the edited lemma is now matchesLit_starFree,
+            # and matchesSeg_starFree rests on it as both corollaries rest on that.
+            "SORRY_AX": ["A31.matchesLit_starFree ",
+                         "A31.matchesSeg_starFree ",
                          "A31.starFree_matches_only_itself ",
                          "A31.matchesSeg_starFree_iff "],
         },
@@ -154,7 +159,11 @@ CONTROLS: dict[str, dict] = {
         # `pairs=1521 disagree=0 ... interior=0/0`. A sweep that narrowed its own input set
         # does not report an error; it reports SUCCESS about a smaller question.
         "expect": {
-            "EVAL_MISMATCH": ["A31 pairs=3276 disagree=108"],
+            # 2026-11-27: after keystone's K2 fix the green line itself reads disagree=0,
+            # so what this control now catches is the INPUT shrinking (3276 -> 1521 pairs,
+            # interior 624 -> 0), not disagreements vanishing. Still the same lesson: the
+            # pair count is gated, or a narrowed sweep passes.
+            "EVAL_MISMATCH": ["A31 pairs=3276 disagree=0"],
             "EVAL_UNDECLARED": ["A31 pairs=1521 disagree=0"],
         },
         "why": "a sweep whose input set narrowed reports clean; the numbers must be gated.",

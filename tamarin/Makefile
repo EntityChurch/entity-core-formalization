@@ -70,17 +70,35 @@ tamarin-interactive:
 # RECEIVER does not exist at the core pin, where §3.1 states only the envelope property.
 PV_GREEN := Binding BindingReplay Caveats ChainTopology DeepChain DeepChainN DepthBound \
             Expiry Malformed Multisig MultisigKN NoEscalation PersistentRecheck \
-            Resolution ResolutionDiscard Revoke Unforge
+            Resolution ResolutionDiscard Revoke Unforge EcsSession EcsSessionDialedPeer \
+            PlainSession PlainSessionDialedPeer CrossBinding CarriedRequest
 TM_GREEN := Binding Caveats ChainTopology DeepChain DeepChainN DepthBound \
             Expiry Malformed Multisig MultisigKN NoEscalation PersistentRecheck \
-            Resolution ResolutionDiscard Revoke Unforge
+            Resolution ResolutionDiscard Revoke Unforge EcsSession
+
+# GRADED ONE LEMMA AT A TIME (added 2026-11-27 with tamarin/EcsSession.spthy). Each lemma of
+# these theories closes inside CAP_MEM run alone; run together in one process, Tamarin keeps
+# every proof and exhausts it (exit 137). So the grader runs `--prove=<lemma>` once per
+# DECLARED lemma and keeps that lemma's verdict line, and it first refuses any lemma in the
+# file that is not declared -- an undeclared lemma would otherwise never run. These runs also
+# pass `--derivcheck-timeout=0`: at the default timeout the derivation checks do not FINISH on
+# these theories and report a wellformedness failure; with no timeout they complete and pass.
+# A check allowed to finish, not a check switched off.
+# A per-lemma run that yields NO verdict prints its exit status and last lines to stderr before
+# the grader fails on it: on 2026-11-27 one such run (EcsSessionBugDHOnly/responder_commit_unique,
+# a 12-step lemma) gave no verdict once in the full matrix and then verified 14 times of 14 on
+# re-run, and the log could not say why. No retry: a retry would hide the next one.
+TM_PERLEMMA := EcsSession EcsSessionBugNoPrologue EcsSessionBugDHOnly
 
 # NEGATIVE CONTROLS. Each is graded against its declared verdict table below (PV_NEG_EXPECT /
 # TM_NEG_EXPECT) — NOT against "did something fail", which is what the earlier criterion asked
 # and which the corresponding SECURE theory also satisfied. See the DECLARED VERDICTS header.
 PV_NEG := BindingBug BindingReplayBug CaveatsBug ChainTopologyBug DeepChainBug DeepChainNBug \
           DepthBoundBug ExpiryBug MalformedBug MultisigBug MultisigKNBug NoEscalationBug \
-          PersistentRecheckBug ResolutionBug ResolutionDiscardBug RevokeBug UnforgeBug
+          PersistentRecheckBug ResolutionBug ResolutionDiscardBug RevokeBug UnforgeBug \
+          EcsSessionBugNoBinding EcsSessionBugNoPrologue EcsSessionBugDHOnly \
+          EcsSessionClearFrames EcsSessionBothBroken CrossBindingNoChannel \
+          CarriedRequestDeputyBug CarriedRequestNoRequestBug
 # `BindingReplayBug` was on disk but in NO gate list until the second gate audit — so
 # `Binding.spthy`'s `no_replay` lemma, which the green slice counts and the reports quote, had
 # **no negative control running anywhere in the matrix**. Its control existed and worked; it
@@ -90,7 +108,11 @@ PV_NEG := BindingBug BindingReplayBug CaveatsBug ChainTopologyBug DeepChainBug D
 # "15 ProVerif / 14 Tamarin" split is that packaging difference, not a coverage gap.)
 TM_NEG := BindingBug BindingReplayBug CaveatsBug ChainTopologyBug DeepChainBug DeepChainNBug \
           DepthBoundBug ExpiryBug MalformedBug MultisigBug MultisigKNBug NoEscalationBug \
-          PersistentRecheckBug ResolutionBug ResolutionDiscardBug RevokeBug UnforgeBug
+          PersistentRecheckBug ResolutionBug ResolutionDiscardBug RevokeBug UnforgeBug \
+          EcsSessionBugNoPrologue EcsSessionBugDHOnly
+# EcsSessionBugNoBinding and EcsSessionClearFrames are ProVerif-only controls: in Tamarin their
+# target lemmas exhaust CAP_MEM searching for the attack (2026-11-27), and ProVerif finds it.
+# EcsSessionBothBroken is ProVerif-only by construction (its exists-trace form exhausts the cap).
 
 # ============================================================================================
 # DECLARED VERDICTS — the grading tables for both provers, both slices.
@@ -121,6 +143,10 @@ TM_NEG := BindingBug BindingReplayBug CaveatsBug ChainTopologyBug DeepChainBug D
 # Format: THEORY|ERE matching exactly one RESULT line|true or false
 # The ERE avoids ProVerif's generated variable suffixes (`g` vs `g_1`) so a re-run does not
 # need a table edit; it does NOT avoid the query shape, so an edited query does.
+# PlainSession's second row is declared FALSE inside a green theory, on purpose: it is agreement
+# on peer ids at the responder (who dialed whom), which `plain` does not give -- the measured
+# result of arch -27-h item 2. Its fourth row is PLAIN §3's own claim and is TRUE. A row that
+# flips either way is a change in what the text gives, not a regression to repair.
 PV_EXPECT := \
   "Binding|^RESULT event\(AcceptedExec|true" \
   "Binding|^RESULT not event\(AcceptedExec|false" \
@@ -161,7 +187,30 @@ PV_EXPECT := \
   "Revoke|Accept\(pk\(skGo\[\]\)\)|false" \
   "Unforge|^RESULT event\(AcceptedRoot|true" \
   "Unforge|^RESULT event\(AcceptedDeleg|true" \
-  "Unforge|^RESULT not event\(AcceptedDeleg|false"
+  "Unforge|^RESULT not event\(AcceptedDeleg|false" \
+  "EcsSession|^RESULT inj-event\(CommitI|true" \
+  "EcsSession|^RESULT inj-event\(CommitR|true" \
+  "EcsSession|^RESULT not attacker_p1\(s|true" \
+  "EcsSession|^RESULT not event\(CommitR|false" \
+  "EcsSessionDialedPeer|^RESULT inj-event\(CommitI|true" \
+  "EcsSessionDialedPeer|^RESULT inj-event\(CommitR|true" \
+  "EcsSessionDialedPeer|^RESULT not attacker_p1\(s|true" \
+  "EcsSessionDialedPeer|^RESULT not event\(CommitR|false" \
+  "PlainSession|^RESULT inj-event\(CommitI|true" \
+  "PlainSession|^RESULT inj-event\(CommitR\(pkR_[0-9]*,pkI_[0-9]*,b_[0-9]*,d\)\) ==> inj-event\(RunningI\(|false" \
+  "PlainSession|^RESULT \(even event\(CommitR|false" \
+  "PlainSession|^RESULT inj-event\(CommitR\(pkR_[0-9]*,pkI_[0-9]*,b_[0-9]*,d\)\) ==> inj-event\(RunningIAny|true" \
+  "PlainSession|^RESULT not event\(CommitR|false" \
+  "PlainSessionDialedPeer|^RESULT inj-event\(CommitI|true" \
+  "PlainSessionDialedPeer|^RESULT inj-event\(CommitR\(pkR_[0-9]*,pkI_[0-9]*,b_[0-9]*,d\)\) ==> inj-event\(RunningI\(|true" \
+  "PlainSessionDialedPeer|^RESULT inj-event\(CommitR\(pkR_[0-9]*,pkI_[0-9]*,b_[0-9]*,d\)\) ==> inj-event\(RunningIAny|true" \
+  "PlainSessionDialedPeer|^RESULT not event\(CommitR|false" \
+  "CrossBinding|^RESULT inj-event\(CommitI|true" \
+  "CrossBinding|^RESULT not event\(CommitR|false" \
+  "CarriedRequest|^RESULT event\(Executed\(pk\(skA|true" \
+  "CarriedRequest|Granted\(pk\(skT|true" \
+  "CarriedRequest|^RESULT inj-event\(AcceptedResponse|true" \
+  "CarriedRequest|^RESULT not event\(AcceptedResponse|false"
 
 # Negative controls. Same grader, different declared verdicts. Each control's TARGET security
 # query flips to `false`; everything else must hold steady, which is what distinguishes "the
@@ -208,7 +257,40 @@ PV_NEG_EXPECT := \
   "ResolutionDiscardBug|^RESULT not event\(AcceptedLeaf|false" \
   "RevokeBug|Accept\(pk\(skGr\[\]\)\)|false" \
   "RevokeBug|Accept\(pk\(skGo\[\]\)\)|false" \
-  "UnforgeBug|^RESULT event\(AcceptedDeleg|false"
+  "UnforgeBug|^RESULT event\(AcceptedDeleg|false" \
+  "EcsSessionBugNoPrologue|^RESULT inj-event\(CommitI|false" \
+  "EcsSessionBugNoPrologue|^RESULT \(even event\(CommitI|false" \
+  "EcsSessionBugNoPrologue|^RESULT inj-event\(CommitR|false" \
+  "EcsSessionBugNoPrologue|^RESULT \(even event\(CommitR|false" \
+  "EcsSessionBugNoPrologue|^RESULT not attacker_p1\(s|true" \
+  "EcsSessionBugNoPrologue|^RESULT not event\(CommitR|false" \
+  "EcsSessionClearFrames|^RESULT inj-event\(CommitI|true" \
+  "EcsSessionClearFrames|^RESULT inj-event\(CommitR|false" \
+  "EcsSessionClearFrames|^RESULT \(even event\(CommitR|false" \
+  "EcsSessionClearFrames|^RESULT not attacker_p1\(s|true" \
+  "EcsSessionClearFrames|^RESULT not event\(CommitR|false" \
+  "EcsSessionBothBroken|^RESULT inj-event\(CommitI|true" \
+  "EcsSessionBothBroken|^RESULT inj-event\(CommitR|false" \
+  "EcsSessionBothBroken|^RESULT \(even event\(CommitR|false" \
+  "EcsSessionBothBroken|^RESULT not attacker_p1\(s|false" \
+  "EcsSessionBothBroken|^RESULT not event\(CommitR|false" \
+  "EcsSessionBugNoBinding|^RESULT inj-event\(CommitI|false" \
+  "EcsSessionBugNoBinding|^RESULT \(even event\(CommitI|false" \
+  "EcsSessionBugNoBinding|^RESULT not event\(CommitR|false" \
+  "EcsSessionBugDHOnly|^RESULT not attacker_p1\(s|false" \
+  "EcsSessionBugDHOnly|^RESULT not event\(CommitR|false" \
+  "CrossBindingNoChannel|^RESULT inj-event\(CommitI|false" \
+  "CrossBindingNoChannel|^RESULT \(even event\(CommitI|false" \
+  "CrossBindingNoChannel|^RESULT not event\(CommitR|false" \
+  "CarriedRequestDeputyBug|^RESULT event\(Executed\(pk\(skA|true" \
+  "CarriedRequestDeputyBug|Granted\(pk\(skT|false" \
+  "CarriedRequestDeputyBug|^RESULT inj-event\(AcceptedResponse|true" \
+  "CarriedRequestDeputyBug|^RESULT not event\(AcceptedResponse|false" \
+  "CarriedRequestNoRequestBug|^RESULT event\(Executed\(pk\(skA|true" \
+  "CarriedRequestNoRequestBug|Granted\(pk\(skT|true" \
+  "CarriedRequestNoRequestBug|^RESULT inj-event\(AcceptedResponse|false" \
+  "CarriedRequestNoRequestBug|^RESULT \(even event\(AcceptedResponse|false" \
+  "CarriedRequestNoRequestBug|^RESULT not event\(AcceptedResponse|false"
 
 # The shared grader. $(1) = theory list, $(2) = expectation table, $(3) = slice label.
 # Fails if: ProVerif errors out; a declared query matches zero or several RESULT lines; a
@@ -338,7 +420,14 @@ TM_EXPECT := \
   "Revoke|accept_reachable|verified" \
   "Unforge|root_unforgeable|verified" \
   "Unforge|deleg_unforgeable|verified" \
-  "Unforge|accepted_reachable|verified"
+  "Unforge|accepted_reachable|verified" \
+  "EcsSession|initiator_agreement|verified" \
+  "EcsSession|responder_agreement|verified" \
+  "EcsSession|responder_commit_unique|verified" \
+  "EcsSession|initiator_key_secret|verified" \
+  "EcsSession|responder_key_secret|verified" \
+  "EcsSession|session_reachable|verified" \
+  "EcsSession|retry_reachable|verified"
 
 # `BindingBug` and `UnforgeBug` declare one lemma each: like their ProVerif twins they carry
 # only the lemma their defect targets, with no reachability lemma to hold steady.
@@ -379,7 +468,19 @@ TM_NEG_EXPECT := \
   "ResolutionDiscardBug|accepted_reachable|verified" \
   "RevokeBug|revoked_never_passes|falsified" \
   "RevokeBug|accept_reachable|verified" \
-  "UnforgeBug|deleg_unforgeable|falsified"
+  "UnforgeBug|deleg_unforgeable|falsified" \
+  "EcsSessionBugNoPrologue|initiator_agreement|falsified" \
+  "EcsSessionBugNoPrologue|responder_agreement|falsified" \
+  "EcsSessionBugNoPrologue|responder_commit_unique|verified" \
+  "EcsSessionBugNoPrologue|initiator_key_secret|verified" \
+  "EcsSessionBugNoPrologue|responder_key_secret|verified" \
+  "EcsSessionBugNoPrologue|session_reachable|verified" \
+  "EcsSessionBugNoPrologue|retry_reachable|verified" \
+  "EcsSessionBugDHOnly|initiator_agreement|verified" \
+  "EcsSessionBugDHOnly|responder_commit_unique|verified" \
+  "EcsSessionBugDHOnly|initiator_key_secret|falsified" \
+  "EcsSessionBugDHOnly|session_reachable|verified" \
+  "EcsSessionBugDHOnly|retry_reachable|verified"
 
 # The shared Tamarin grader. $(1) = theory list, $(2) = table, $(3) = label.
 # Wellformedness is gated on both slices — it matters MORE on the controls, because this
@@ -388,7 +489,26 @@ TM_NEG_EXPECT := \
 define TM_GRADE
 	@for t in $(1); do \
 	  echo "== Tamarin $(3) $$t =="; \
-	  out=$$($(TM_RUN) tamarin-prover --prove $$t.spthy 2>&1) || true; \
+	  if echo " $(TM_PERLEMMA) " | grep -q " $$t "; then \
+	    for l in $$(grep -oE '^lemma [A-Za-z0-9_]+' $$t.spthy | cut -d' ' -f2); do \
+	      found=0; for row in $(2); do case "$$row" in "$$t|$$l|"*) found=1;; esac; done; \
+	      [ "$$found" -eq 1 ] || { \
+	        echo "FAIL: $$t is graded per lemma and lemma '$$l' is in the file but not declared."; \
+	        echo "      Per-lemma grading runs only what is declared, so an undeclared lemma would"; \
+	        echo "      never run at all. Declare it, or remove it from the theory."; exit 1; }; \
+	    done; \
+	    out=$$(for row in $(2); do \
+	      th=$$(echo "$$row" | cut -d'|' -f1); [ "$$th" = "$$t" ] || continue; \
+	      lem=$$(echo "$$row" | cut -d'|' -f2); \
+	      o=$$($(TM_RUN) tamarin-prover --prove=$$lem --derivcheck-timeout=0 $$t.spthy 2>&1); orc=$$?; \
+	      echo "$$o" | grep -vE '^  [A-Za-z0-9_]+ \((all-traces|exists-trace)\):'; \
+	      echo "$$o" | grep -E "^  $$lem \(" || { \
+	        echo "   [per-lemma run of '$$lem' gave NO verdict, exit $$orc; its last lines:]" >&2; \
+	        echo "$$o" | tail -8 | sed 's/^/      | /' >&2; }; \
+	    done) || true; \
+	  else \
+	    out=$$($(TM_RUN) tamarin-prover --prove $$t.spthy 2>&1) || true; \
+	  fi; \
 	  if echo "$$out" | grep -qE "wellformedness check[s]? failed"; then \
 	    echo "FAIL: $$t — Tamarin reported a wellformedness failure: 'the analysis results"; \
 	    echo "      might be wrong'. Tamarin exits 0 in that state. Not a green. Fix the rule."; \

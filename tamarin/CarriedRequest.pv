@@ -1,0 +1,103 @@
+(* MODELING-PIN-OVERRIDE: v0.8.3.39
+ *
+ * A CARRIED request and its response (arch -27-h §4 item 6, first half): P-8, and §4.2a's
+ * confused-deputy rule. Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from
+ * any summary of it:
+ *
+ *   §4.2a  "A carried request runs under its own `capability` and nothing else. The carrying
+ *          session's grant, the floor and the policy entry for the session's peer never apply to
+ *          it ... A peer that resolved authority through the session would lend the carrier's
+ *          authority to the author -- the confused deputy."
+ *   §4.2a  "An EXECUTE_RESPONSE answers a request its receiver sent; one that fails §3.3's tests
+ *          -- no signature over its root by the peer asked, no `request`, or a `request` naming
+ *          nothing outstanding -- is discarded".
+ *   §1.12  P-6 "A request executes only under authority its author holds"; P-7 "only at its
+ *          `audience`"; P-8 "A caller accepts a response only from the peer it asked, and only
+ *          for the request it sent -- on every binding".
+ *   §5.2   verify_request: the author signed the request, the capability's leaf grantee is the
+ *          author, and the chain is rooted at the verifier (abstracted: one link, granter = the
+ *          target).
+ *
+ * D11 -- NOT IN THE MODEL. The session itself (wave 2a/2c's theories): every message here is on
+ * the open network, so the carrier is the attacker and every binding is `plain`'s worst case.
+ * One-link capabilities (chains are RevokeChain's and Lean's); expiry and replay within
+ * `expires_at` (P-7's time half, "Not provided" for a carried replay; Once.tla for `once`);
+ * revocation; `deliver_to`. Scope is a name, compared exactly.
+ *)
+
+set traceDisplay = long.
+
+type skey.
+type pkey.
+
+free net: channel.
+
+fun pk(skey): pkey.
+fun sign(bitstring, skey): bitstring.
+reduc forall m: bitstring, k: skey; checksign(sign(m, k), pk(k)) = m.
+fun H(bitstring): bitstring.
+
+const capTag, reqTag, respTag, resTag: bitstring [data].
+const scopeAuthor, scopeCarrier: bitstring [data].
+
+free skT, skA: skey [private].      (* the target and an honest author *)
+free skC: skey.                     (* the carrier: a peer the attacker controls *)
+
+event Authored(pkey, bitstring, bitstring).            (* author, request_id, operation *)
+event Granted(pkey, pkey, bitstring).                  (* granter, grantee, scope *)
+event Executed(pkey, bitstring, bitstring, bitstring). (* author, request_id, op, scope used *)
+event Responded(pkey, bitstring, bitstring).           (* target, H(request), result *)
+event AcceptedResponse(pkey, bitstring, bitstring).    (* author, H(request), result *)
+
+(* P-6 / P-7: the target executes only what the HONEST author signed. (Unscoped, this is false
+ * for the right reason: the carrier's key is public, so the attacker authors requests of its own,
+ * which is authority it holds -- measured 2026-11-27.) *)
+query n: bitstring, op: bitstring, sc: bitstring;
+  event(Executed(pk(skA), n, op, sc)) ==> event(Authored(pk(skA), n, op)).
+
+(* §4.2a: under authority granted to the AUTHOR, never the carrier's. *)
+query a: pkey, n: bitstring, op: bitstring, sc: bitstring;
+  event(Executed(a, n, op, sc)) ==> event(Granted(pk(skT), a, sc)).
+
+(* P-8: a response is accepted only from the peer asked, for the request sent, injectively. *)
+query a: pkey, hr: bitstring, res: bitstring;
+  inj-event(AcceptedResponse(a, hr, res)) ==> inj-event(Responded(pk(skT), hr, res)).
+
+(* NON-VACUITY: the author accepts a response. EXPECTED: is false. *)
+query a: pkey, hr: bitstring, res: bitstring; event(AcceptedResponse(a, hr, res)).
+
+(* The target mints the author's capability, and the carrier's session grant. *)
+let Mint(grantee: pkey, sc: bitstring) =
+  event Granted(pk(skT), grantee, sc);
+  out(net, sign((capTag, pk(skT), grantee, sc), skT)).
+
+let Author =
+  in(net, cap: bitstring);
+  let (=capTag, =pk(skT), =pk(skA), sc: bitstring) = checksign(cap, pk(skT)) in
+  new n: bitstring; new op: bitstring;
+  let req = (reqTag, pk(skA), cap, pk(skT), n, op) in
+  event Authored(pk(skA), n, op);
+  out(net, (req, sign(req, skA)));                       (* anyone may carry it *)
+  in(net, (resp: bitstring, rsig: bitstring));
+  let (=respTag, hr: bitstring, res: bitstring) = resp in
+  if hr = H(req) then                                    (* names the request it sent *)
+  if checksign(rsig, pk(skT)) = resp then                (* signed by the peer asked *)
+    event AcceptedResponse(pk(skA), hr, res).
+
+(* The target, serving a session whose peer is `peer`. A request is carried when its author is not
+ * the session's peer; either way it runs under its own capability (§4.2a). *)
+let Target =
+  in(net, (peer: pkey, sessionScope: bitstring));        (* the session and its grant *)
+  in(net, (req: bitstring, sig: bitstring));
+  let (=reqTag, a: pkey, cap: bitstring, =pk(skT), n: bitstring, op: bitstring) = req in
+  if checksign(sig, a) = req then                         (* §5.2: the author signed it *)
+  let (=capTag, =pk(skT), =a, sc: bitstring) = checksign(cap, pk(skT)) in   (* grantee = author *)
+  event Executed(a, n, op, sc);
+  let res = H((resTag, n, op)) in
+  event Responded(pk(skT), H(req), res);
+  let resp = (respTag, H(req), res) in
+  out(net, (resp, sign(resp, skT))).
+
+process
+  out(net, pk(skT)); out(net, pk(skA)); out(net, skC);
+  ( !Mint(pk(skA), scopeAuthor) | !Mint(pk(skC), scopeCarrier) | !Author | !Target )

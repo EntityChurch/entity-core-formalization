@@ -1,0 +1,170 @@
+(* MODELING-PIN-OVERRIDE: v0.8.3.39
+ *
+ * NEGATIVE CONTROL for CrossBinding.pv: the plain proof names the SAME channel as an ecs proof
+ * (exactly one change) -- a proof that does not say which binding its value came from.
+ * CROSS-BINDING TRANSFER (arch -27-h §4 item 1's last row). EcsSession.pv, plus responders that
+ * speak `plain` (ENTITY-CHANNEL-PLAIN.md §3: each proof "names this binding as channel: plain")
+ * and sign over a binding value THE ATTACKER CHOOSES -- the worst case, a plain value equal to
+ * an ecs h. Symbolically the two hashes never collide; choosing the value stands for the
+ * collision CORE §4.6 says `channel` makes harmless: "`channel` makes the signature name the
+ * protocol its binding value came from, so it does not rest on two bindings' values never
+ * colliding." Only the ecs initiator's agreement is asked (with non-vacuity);
+ * CrossBindingNoChannel.pv is the control, in which the plain proof names the ecs channel.
+ *
+ * The session over `ecs`, ProVerif twin of EcsSession.spthy. Same transcription, from
+ * spec-data/v0.8.3.39/ (ENTITY-CHANNEL-ECS.md §2, ENTITY-CORE-PROTOCOL.md §4.6, §4.7): read
+ * EcsSession.spthy's header for the quoted text and for the D11 list, which applies here
+ * unchanged. What differs:
+ *
+ *   - Compromise is by PHASE and by a per-exchange CHOICE. Honest identities A and B keep
+ *     their keys through phase 0 and give them up in phase 1 (forward secrecy); C's key is
+ *     public from the start (A3: any peer). In each exchange the attacker may break X25519
+ *     (learn x) OR ML-KEM-768 (learn dk), never both: that is "if either holds" (P-2), and
+ *     the secrecy query is about exactly that.
+ *   - P-5 (a revealed session key exposes no other) is NOT asked here; Tamarin carries it.
+ *   - `ct` is in the clear, as in EcsSession.spthy's D11 note.
+ *   - The first frames are transport messages under kT, and that is load-bearing:
+ *     EcsSessionClearFrames.pv (frames in the clear) and EcsSessionBothBroken.pv (kT known)
+ *     each falsify responder agreement by relaying the exchange and substituting the proof.
+ *     EcsSessionDialedPeer.pv restores it with the frames in the clear, by having the
+ *     initiator's proof name the peer it dialed.
+ *   - Breaking X25519 is modeled by the initiator's exponent only. Knowing either exponent of
+ *     one exchange yields its g^xy, so this is the same power with one less branch.
+ *
+ * EXPECTED VERDICTS (tamarin/Makefile PV_EXPECT): both inj-agreements true; the secrecy
+ * query true; the non-vacuity query `is false` (a reachable event falsifies `not event`).
+ *)
+
+set traceDisplay = long.
+
+type skey.
+type pkey.
+type exponent.
+type kdk.
+
+free net: channel.
+
+fun pk(skey): pkey.
+fun sign(bitstring, skey): bitstring.
+reduc forall m: bitstring, k: skey; checksign(sign(m, k), pk(k)) = m.
+
+const g: bitstring [data].
+fun exp(bitstring, exponent): bitstring.
+equation forall x: exponent, y: exponent; exp(exp(g, x), y) = exp(exp(g, y), x).
+
+fun kempk(kdk): bitstring.
+fun kemenc(bitstring, bitstring): bitstring.
+reduc forall ss: bitstring, dk: kdk; kemdec(kemenc(ss, kempk(dk)), dk) = ss.
+
+fun senc(bitstring, bitstring): bitstring.
+reduc forall m: bitstring, k: bitstring; sdec(senc(m, k), k) = m.
+
+fun H(bitstring): bitstring.
+
+const ecs1, m1r, retrytag, noretry, prologueTag, suite, k1tag, kTtag, tagtag,
+      hellotag, authtag, responderRole, initiatorRole, ecsName, plainName, brkdh, brkkem: bitstring [data].
+
+free skA, skB: skey [private].
+free skC: skey.                                (* a dishonest peer's key: public *)
+
+event RunningR(pkey, bitstring, bitstring, bitstring, bitstring).
+event CommitI(pkey, pkey, bitstring, bitstring, bitstring, bitstring).
+event RunningI(pkey, pkey, bitstring, bitstring, bitstring, bitstring).
+event CommitR(pkey, pkey, bitstring, bitstring, bitstring, bitstring).
+
+(* P-1 + P-4 at the initiator, for a dialed peer that is honest. *)
+query pkI: pkey, pkR: pkey, b: bitstring, d: bitstring, off: bitstring, k: bitstring;
+  inj-event(CommitI(pkI, pkR, b, d, off, k)) ==> inj-event(RunningR(pkR, b, d, off, k)).
+
+free s: bitstring [private].
+
+(* NON-VACUITY: a responder commits to an honest initiator. EXPECTED: is false. *)
+query pkR: pkey, pkI: pkey, b: bitstring, d: bitstring, off: bitstring, k: bitstring;
+  event(CommitR(pkR, pkI, b, d, off, k)).
+
+(* One primitive broken per exchange, fixed per replicated copy of the process. A per-session
+ * `in(net, mode)` choice is NOT used: ProVerif's Horn-clause abstraction lets one input be
+ * taken twice, which hands the attacker both x and dk of one exchange and reports a false
+ * "cannot be proved" -- measured 2026-11-27. *)
+let Break(brk: bitstring, x: exponent, dk: kdk) =
+  if brk = brkdh then out(net, x) else out(net, dk).
+
+let IFinish(skI: skey, pkR: pkey, offer: bitstring, k: bitstring, x: exponent, dk: kdk) =
+  let gx = exp(g, x) in
+  let ek = kempk(dk) in
+  in(net, (gy: bitstring, c: bitstring, tag: bitstring));
+  let P = (prologueTag, offer, k) in
+  let h1 = H((suite, P, gx, ek, gy)) in
+  let ss = kemdec(c, dk) in
+  let h2 = H((h1, c)) in
+  let kT = H((kTtag, exp(gy, x), ss, h2)) in
+  if tag = H((tagtag, kT, h2)) then                     (* all of M2, or abort *)
+  let b = H((h2, tag)) in
+  in(net, frameR: bitstring);
+  let (hello: bitstring, sigR: bitstring) = sdec(frameR, kT) in   (* a transport message *)
+  let (=hellotag, =pkR, dR: bitstring) = hello in       (* §4.7: the peer it dialed *)
+  if checksign(sigR, pkR) = (responderRole, pkR, b, ecsName, H(hello)) then
+  new dI: bitstring;
+  let pkI = pk(skI) in
+  let auth = (authtag, pkI, dI) in
+  let proofI = (initiatorRole, pkI, b, ecsName, H(auth)) in
+  event RunningI(pkI, pkR, b, H(auth), offer, k);
+  out(net, senc((auth, sign(proofI, skI)), kT));
+  if pkR = pk(skA) || pkR = pk(skB) then
+    event CommitI(pkI, pkR, b, H(hello), offer, k);
+    out(net, senc(s, kT)).
+
+let Initiator(skI: skey, brk: bitstring) =
+  in(net, (pkR: pkey, offer: bitstring));
+  new x: exponent; new dk: kdk;
+  out(net, (ecs1, offer, exp(g, x), kempk(dk)));
+  ( Break(brk, x, dk)
+  | in(net, r: bitstring);
+    if r = noretry then IFinish(skI, pkR, offer, noretry, x, dk)
+    else ( new x2: exponent; new dk2: kdk;
+           out(net, (m1r, exp(g, x2), kempk(dk2)));
+           ( Break(brk, x2, dk2) | IFinish(skI, pkR, offer, r, x2, dk2) ) ) ).
+
+let RRespond(skR: skey, offer: bitstring, k: bitstring, gx: bitstring, ek: bitstring) =
+  let pkR = pk(skR) in
+  new y: exponent; new ss: bitstring; new dR: bitstring;
+  let gy = exp(g, y) in
+  let P = (prologueTag, offer, k) in
+  let h1 = H((suite, P, gx, ek, gy)) in
+  let c = kemenc(ss, ek) in
+  let h2 = H((h1, c)) in
+  let kT = H((kTtag, exp(gx, y), ss, h2)) in
+  let tag = H((tagtag, kT, h2)) in
+  let b = H((h2, tag)) in
+  let hello = (hellotag, pkR, dR) in
+  event RunningR(pkR, b, H(hello), offer, k);
+  out(net, (gy, c, tag));
+  out(net, senc((hello, sign((responderRole, pkR, b, ecsName, H(hello)), skR)), kT));
+  in(net, frameI: bitstring);
+  let (auth: bitstring, sigI: bitstring) = sdec(frameI, kT) in
+  let (=authtag, pkI: pkey, dI: bitstring) = auth in
+  if checksign(sigI, pkI) = (initiatorRole, pkI, b, ecsName, H(auth)) then
+  if pkI = pk(skA) || pkI = pk(skB) then
+    event CommitR(pkR, pkI, b, H(auth), offer, k).
+
+(* A plain responder signing over whatever binding value it is given (the collision). *)
+let PlainResponder(skR: skey) =
+  let pkR = pk(skR) in
+  in(net, bp: bitstring);
+  new dR: bitstring;
+  let hello = (hellotag, pkR, dR) in
+  out(net, (hello, sign((responderRole, pkR, bp, ecsName, H(hello)), skR))).
+
+let Responder(skR: skey) =
+  in(net, (=ecs1, offer: bitstring, gx: bitstring, ek: bitstring));
+  in(net, r: bitstring);
+  if r = noretry then RRespond(skR, offer, noretry, gx, ek)
+  else ( out(net, (retrytag, r));
+         in(net, (=m1r, gx2: bitstring, ek2: bitstring));
+         RRespond(skR, offer, r, gx2, ek2) ).
+
+process
+  out(net, pk(skA)); out(net, pk(skB)); out(net, pk(skC));
+  ( !Initiator(skA, brkdh) | !Initiator(skA, brkkem) | !Initiator(skB, brkdh) | !Initiator(skB, brkkem)
+  | !Responder(skA) | !Responder(skB) | !PlainResponder(skA) | !PlainResponder(skB)
+  | phase 1; out(net, (skA, skB)) )

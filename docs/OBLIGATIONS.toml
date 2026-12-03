@@ -87,7 +87,13 @@ uncited_obligations  = 130
 section     = "1.4"
 obligations = 11
 disposition = "UNEXAMINED"
-note        = ""
+note        = """
+Cited, since 2026-11-27, only by tla/TwoClocks.tla, which transcribes spec-data/v0.8.3.39/ (a
+model_pins override), not the pin. What it covers there is one rule of the presented-credential
+block: the sender keeps the checks the credential's bytes fix and never refuses on a check that
+reads its own clock (0.8.3.39). Every other §1.4 obligation, at the pin or at .39 -- the PD-2
+outbound authorization, the root-granter and leaf-grantee checks, Dimension 1 -- is unexamined.
+"""
 
 [[track.core.uncited]]
 section     = "3.5"

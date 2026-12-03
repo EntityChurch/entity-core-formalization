@@ -457,6 +457,16 @@ what it says is proved without a hole. Neither says the correspondence is the ri
   ruling (K-4a), because which side is wrong is a spec question as much as a code one — but this
   row should be read as OPEN-in-effect until it is answered.** Routed:
   `docs/outbox/ROUTING-2026-09-09-KEYSTONE-SCOPE-SUBSET-TYPING.md` §10.
+- **2026-11-27 — the measured residue is GONE at the peer's current head.** Re-run against the
+  re-pinned seam: the same differential now reports **0 disagreements over 3276 pairs**, **0 of 624
+  interior-`*` pairs**, and `Chain.lean`'s real escalations fall from 147 to **0** (general) and
+  from 30 to **0** (peer-like). The peer's matcher now admits exactly what §5.4 admits on every
+  sampled chain. The two arm lemmas this file relied on were restated by the peer to recurse into
+  `matchesLit`, and `matchesSeg_starFree` was re-proved over them (via a new `matchesLit_starFree`)
+  with its statement unchanged. **This is a bounded measurement, not a proof of agreement**: the
+  sweep is still 1–3 segments over a small alphabet. Whether this row's verdict moves is
+  `make leanproof`'s question as well as this one's, so the verdict is not changed in this bullet.
+  The bullet below is the 2026-09-10 record and is kept as written.
 - **The divergence is now BOUNDED from both sides, 2026-09-10 — and the bound is where this row's
   own models live.** `make leanlemma` (`lean/lemmas/StarFree.lean`) proves
   `matchesSeg_starFree`: on a **star-free** pattern `matchesSeg` *is* list equality, at any

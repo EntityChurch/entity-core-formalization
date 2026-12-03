@@ -1,0 +1,260 @@
+theory EcsSessionBugNoPrologue
+/*
+ * MODELING-PIN-OVERRIDE: v0.8.3.39
+ *
+ * NEGATIVE CONTROL for EcsSession.spthy. The prologue omits the offer and the retry.
+ * TARGET: agreement on the offer and the retry (P-4).
+ * Everything below is EcsSession.spthy with exactly that change; the per-lemma verdicts are
+ * declared in tamarin/Makefile TM_NEG_EXPECT.
+ *
+ * The session over `ecs` -- the hybrid Noise exchange of ENTITY-CHANNEL-ECS.md §2 and the
+ * core's session proofs (ENTITY-CORE-PROTOCOL.md §4.6, §4.7) over its binding value h.
+ * Transcribed from spec-data/v0.8.3.39/ (ENTITY-CORE-PROTOCOL.md 910a8f14..., channels/
+ * ENTITY-CHANNEL-ECS.md 314fea30...), not from any summary of it:
+ *
+ *   ECS §2   "P = "entity-core-session/1" || offer (as sent); after a retry, P || k. The
+ *            prologue enters h" -- `P` below, in h1.
+ *   ECS §2   "-> e, e1   <- e, ee, ekem1" ; e1 sends ek in the clear into h; ekem1 sends
+ *            EncryptAndHash(ct) then MixKey(ss); "Every message ends with an empty payload
+ *            processed by EncryptAndHash" -- `c`, `tag`, the two secrets both in kT.
+ *   ECS §2   "The initiator processes all of M2 and aborts on any failure, aborts on a second
+ *            retry" -- I_Finish's tag check; I_Retry consumes only a 'none' state.
+ *   ECS §2   "the binding value, the final handshake hash h" -- `b`.
+ *   CORE §4.6  proof = { role, peer_id, binding, channel, declarations }, signed by the
+ *            peer's identity key; declarations = content_hash of the hello (responder) or
+ *            the authenticate params (initiator).
+ *   CORE §4.7  "The initiator authenticates the responder before it identifies itself":
+ *            the proof's peer_id is the peer it dialed, role "responder", binding its own,
+ *            channel the one it dialed, declarations the hash of the hello it arrived with.
+ *   CORE §4.6  authenticate steps 1-2: exactly the mirror at the responder.
+ *
+ * WHAT IS CLAIMED (CORE §1.12): P-1 (each end knows the other's identity key; the initiator
+ * knows it is the peer it dialed), as INJECTIVE agreement on (role, peer_ids, h, channel,
+ * declarations, offer, retry); P-4 (the offer and the retry are bound -- agreement on them);
+ * P-2 (secrecy of the transport key if EITHER X25519 or ML-KEM-768 holds); P-5 (one revealed
+ * session key exposes no other); forward secrecy (identity keys revealed after the session).
+ *
+ * D11 -- NOT IN THE MODEL. `ct` goes in the clear, not under the `ee` key: symbolically that
+ * encryption buys nothing (ss still needs dk, and ct enters h either way), and its DH-keyed
+ * decryption pattern is what exhausted the 2g cap at source saturation (2026-11-27). A
+ * stronger attacker on secrecy, and no change to what h binds. Noise's chaining is collapsed: h is a hash over the whole transcript
+ * and kT one KDF over both shared secrets and h. Each Noise MixHash/MixKey is a free function
+ * of every prior input, so symbolically nothing is lost; the byte layout is not checked. One
+ * suite, named by a constant: there is nothing to downgrade to (ECS §2), so P-4 is checked as
+ * agreement on the offer and retry, not as a downgrade. The ML-KEM encapsulation-key check
+ * and implicit rejection are pattern matches: an `ek` or `ct` not of the honest form never
+ * completes a session (it could not, since its tag would fail). The first frames (the
+ * responder's hello and proof, the initiator's authenticate) are transport messages under kT,
+ * one key for both directions. ⚠ THAT IS LOAD-BEARING, NOT A CONVENIENCE: with the frames in
+ * the clear, a party that RELAYS the exchange unchanged (so both ends hold one h) and then
+ * substitutes its own proof over that h -- h is computable from the wire, §4.6 -- leaves the
+ * responder believing it was dialed by an initiator who dialed someone else. Measured
+ * 2026-11-27 (ProVerif, responder agreement false); EcsSessionClearFrames is that control.
+ * So P-1 on this binding rests on C-1/C-2 as well as the C-0/C-3 its row cites.
+ * peer_id IS the public key (§4.6 step 3's derivation is the identity function here). The
+ * channel is the constant 'ecs'; cross-binding transfer needs a second binding and is the
+ * `plain` theory's experiment. Discovery dials (§4.7, trust on first use) are not modeled:
+ * every dial names its peer. No transport messages after the first frames (C-2, C-5).
+ */
+begin
+
+builtins: diffie-hellman, signing, hashing, symmetric-encryption
+
+functions: kempk/1, kemenc/2, kemdec/2
+equations: kemdec(kemenc(ss, kempk(dk)), dk) = ss
+
+restriction Equality:   "All x y #i. Eq(x, y) @ i ==> x = y"
+restriction Inequality: "All x #i. Neq(x, x) @ i ==> F"
+restriction OneKeyPerName:
+  "All A #i #j. Register(A) @ i & Register(A) @ j ==> #i = #j"
+
+rule Register:
+    [ Fr(~ltk) ]
+  --[ Register($A), KeyOf($A, pk(~ltk)) ]->
+    [ !Ltk($A, ~ltk), !Pk($A, pk(~ltk)), Out(pk(~ltk)) ]
+
+// A3/A2: an identity key revealed, at any time (before or after a session).
+rule Reveal_Ltk:
+    [ !Ltk(A, ltk) ] --[ RevLtk(A) ]-> [ Out(ltk) ]
+
+// A1's future quantum computer, per primitive and per exchange: X25519 broken for an
+// ephemeral, or ML-KEM-768 broken for an encapsulation key.
+rule Break_DH:
+    [ !EphDH(gx, x) ] --[ BrokeDH(gx) ]-> [ Out(x) ]
+rule Break_KEM:
+    [ !EphKEM(ek, dk) ] --[ BrokeKEM(ek) ]-> [ Out(dk) ]
+
+// A5: one session's keys.
+rule Reveal_SessionKey:
+    [ !SessKey(kT) ] --[ RevKey(kT) ]-> [ Out(kT) ]
+
+// ---- initiator flight 1: offer || M1 (-> e, e1) ----
+rule I_Offer:
+    let gx = 'g'^~x
+        ek = kempk(~dk)
+    in
+    [ Fr(~x), Fr(~dk), Fr(~tid), !Pk($I, pkI), !Pk($R, pkR) ]
+  --[ IOffer(~tid, $I, $R, $offer) ]->
+    [ I_Sent(~tid, $I, $R, $offer, 'none', ~x, ~dk),
+      Out(<'ECS1', $offer, gx, ek>), !EphDH(gx, ~x), !EphKEM(ek, ~dk) ]
+
+// ---- a retry: fresh ephemerals, prologue P || k. Only from 'none', so a second aborts ----
+rule I_Retry:
+    let gx = 'g'^~x2
+        ek = kempk(~dk2)
+    in
+    [ I_Sent(tid, I, R, offer, 'none', x, dk), In(<'RETRY', k>), Fr(~x2), Fr(~dk2) ]
+  --[ Neq(k, 'none'), IRetry(tid, k) ]->
+    [ I_Sent(tid, I, R, offer, k, ~x2, ~dk2),
+      Out(<'M1R', gx, ek>), !EphDH(gx, ~x2), !EphKEM(ek, ~dk2) ]
+
+// ---- responder: continue under offer[0] (k = 'none') ----
+rule R_Respond:
+    let P      = 'entity-core-session/1'
+        gy     = 'g'^~y
+        ct     = kemenc(~ss, ek)
+        h1     = h(<'Noise_NNhfs_25519+MLKEM768_ChaChaPoly_SHA256', P, gx, ek, gy>)
+        c      = ct
+        h2     = h(<h1, c>)
+        kT     = h(<'kT', gx^~y, ~ss, h2>)
+        tag    = h(<'tag', kT, h2>)
+        b      = h(<h2, tag>)
+        hello  = <'hello', pkR, ~dR>
+        proofR = <'responder', pkR, b, 'ecs', h(hello)>
+    in
+    [ In(<'ECS1', offer, gx, ek>), Fr(~y), Fr(~ss), Fr(~dR), !Ltk($R, ltkR), !Pk($R, pkR) ]
+  --[ RunningR($R, pkR, b, h(hello), offer, 'none') ]->
+    [ R_Wait($R, pkR, b, offer, 'none', kT, gx, gy, ek),
+      Out(<gy, c, tag>), Out(senc(<hello, proofR, sign(proofR, ltkR)>, kT)),
+      !EphDH(gy, ~y), !SessKey(kT) ]
+
+// ---- responder: answer a retry under offer[k] ----
+rule R_SendRetry:
+    [ In(<'ECS1', offer, gx, ek>), Fr(~rid) ]
+  --[ Neq($k, 'none') ]->
+    [ R_Retried(~rid, offer, $k), Out(<'RETRY', $k>) ]
+
+rule R_RespondRetry:
+    let P      = 'entity-core-session/1'
+        gy     = 'g'^~y
+        ct     = kemenc(~ss, ek)
+        h1     = h(<'Noise_NNhfs_25519+MLKEM768_ChaChaPoly_SHA256', P, gx, ek, gy>)
+        c      = ct
+        h2     = h(<h1, c>)
+        kT     = h(<'kT', gx^~y, ~ss, h2>)
+        tag    = h(<'tag', kT, h2>)
+        b      = h(<h2, tag>)
+        hello  = <'hello', pkR, ~dR>
+        proofR = <'responder', pkR, b, 'ecs', h(hello)>
+    in
+    [ R_Retried(rid, offer, k), In(<'M1R', gx, ek>), Fr(~y), Fr(~ss), Fr(~dR),
+      !Ltk($R, ltkR), !Pk($R, pkR) ]
+  --[ RunningR($R, pkR, b, h(hello), offer, k) ]->
+    [ R_Wait($R, pkR, b, offer, k, kT, gx, gy, ek),
+      Out(<gy, c, tag>), Out(senc(<hello, proofR, sign(proofR, ltkR)>, kT)),
+      !EphDH(gy, ~y), !SessKey(kT) ]
+
+// ---- initiator: all of M2, then authenticate the responder (§4.7), then authenticate ----
+rule I_Finish:
+    let gx     = 'g'^x
+        ek     = kempk(dk)
+        P      = 'entity-core-session/1'
+        h1     = h(<'Noise_NNhfs_25519+MLKEM768_ChaChaPoly_SHA256', P, gx, ek, gy>)
+        c      = kemenc(ss, ek)
+        h2     = h(<h1, c>)
+        kT     = h(<'kT', gy^x, ss, h2>)
+        b      = h(<h2, h(<'tag', kT, h2>)>)
+        hello  = <'hello', pkR, dR>
+        proofR = <'responder', pkR, b, 'ecs', h(hello)>
+        auth   = <'authenticate', pkI, ~dI>
+        proofI = <'initiator', pkI, b, 'ecs', h(auth)>
+    in
+    [ I_Sent(tid, $I, $R, offer, k, x, dk), !Pk($R, pkR), !Ltk($I, ltkI), !Pk($I, pkI),
+      In(<gy, c, h(<'tag', kT, h2>)>), In(senc(<hello, proofR, sigR>, kT)), Fr(~dI) ]
+  --[ Eq(verify(sigR, proofR, pkR), true),
+      CommitI($I, $R, pkI, pkR, b, h(hello), offer, k),
+      RunningI(pkI, pkR, b, h(auth), offer, k),
+      SecretI($I, $R, kT, gx, gy, ek) ]->
+    [ Out(senc(<auth, proofI, sign(proofI, ltkI)>, kT)), !SessKey(kT) ]
+
+// ---- responder: §4.6 authenticate steps 1-2 ----
+rule R_Finish:
+    let auth   = <'authenticate', pkI, dI>
+        proofI = <'initiator', pkI, b, 'ecs', h(auth)>
+    in
+    [ R_Wait(R, pkR, b, offer, k, kT, gx, gy, ek), In(senc(<auth, proofI, sigI>, kT)) ]
+  --[ Eq(verify(sigI, proofI, pkI), true),
+      CommitR(R, pkR, pkI, b, h(auth), offer, k),
+      SecretR(R, pkI, kT, gx, gy, ek) ]->
+    [ ]
+
+/* ---------------------------------- lemmas ---------------------------------- */
+
+// P-1 + P-4 at the initiator: it authenticated the peer it dialed, on its own h, with the
+// declarations, offer and retry that peer used -- injectively -- unless the dialed peer's
+// identity key was revealed before.
+lemma initiator_agreement:
+  "All I R pkI pkR b d off k #i.
+     CommitI(I, R, pkI, pkR, b, d, off, k) @ i
+     ==> (Ex #j. RunningR(R, pkR, b, d, off, k) @ j & #j < #i
+           & not (Ex I2 pkI2 #i2. CommitI(I2, R, pkI2, pkR, b, d, off, k) @ i2 & not (#i2 = #i)))
+       | (Ex #r. RevLtk(R) @ r & #r < #i)"
+
+// P-1 at the responder: the identity it recorded ran this exchange with it, on this h, with
+// these declarations, offer and retry, unless that identity's key leaked. Injectivity is the
+// next lemma: the two together are injective agreement. (Stated as one lemma, the injective
+// form exhausted the 2g cap on 2026-11-27; split, each closes.)
+// ⚠ ONLY WHILE ONE PRIMITIVE HOLDS FOR THIS EXCHANGE. With both broken the attacker holds kT,
+// and the relay-and-substitute trace of EcsSessionClearFrames runs inside the encryption:
+// measured by ProVerif (EcsSessionBothBroken.pv; the exists-trace form exhausts the 2g cap here). So the responder's half of P-1 rests on C-1,
+// on the same "either X25519 or ML-KEM-768" as P-2 -- not on C-0 and C-3 alone.
+lemma responder_agreement:
+  "All R pkR pkI b d off k A kT gx gy ek #i #a.
+     CommitR(R, pkR, pkI, b, d, off, k) @ i & SecretR(R, pkI, kT, gx, gy, ek) @ i
+     & KeyOf(A, pkI) @ a
+     & not (Ex #r. RevLtk(A) @ r & #r < #i)
+     & not ( ((Ex #x. BrokeDH(gx) @ x) | (Ex #x. BrokeDH(gy) @ x)) & (Ex #x. BrokeKEM(ek) @ x) )
+     & not (Ex #r. RevKey(kT) @ r)
+     ==> (Ex #j. RunningI(pkI, pkR, b, d, off, k) @ j & #j < #i)"
+
+// At most one responder commit per binding value: b carries the responder's fresh share.
+lemma responder_commit_unique:
+  "All R R2 pkR pkR2 pkI pkI2 b d d2 off off2 k k2 #i #i2.
+     CommitR(R, pkR, pkI, b, d, off, k) @ i & CommitR(R2, pkR2, pkI2, b, d2, off2, k2) @ i2
+     ==> #i = #i2"
+
+// P-2 + P-5 + forward secrecy at the initiator. The transport key is secret unless the peer
+// was impersonated (its key revealed BEFORE the session), this session's key was revealed
+// (A5), or BOTH primitives were broken for this exchange. Identity keys revealed AFTER are
+// allowed: that is forward secrecy.
+lemma initiator_key_secret:
+  "All I R kT gx gy ek #i #k.
+     SecretI(I, R, kT, gx, gy, ek) @ i & K(kT) @ k
+     ==> (Ex #r. RevLtk(R) @ r & #r < #i)
+       | (Ex #r. RevKey(kT) @ r)
+       | ( ((Ex #a. BrokeDH(gx) @ a) | (Ex #a. BrokeDH(gy) @ a))
+           & (Ex #b. BrokeKEM(ek) @ b) )"
+
+lemma responder_key_secret:
+  "All R pkI kT gx gy ek #i #k.
+     SecretR(R, pkI, kT, gx, gy, ek) @ i & K(kT) @ k
+     ==> (Ex A #a #r. KeyOf(A, pkI) @ a & RevLtk(A) @ r & #r < #i)
+       | (not (Ex A #a. KeyOf(A, pkI) @ a))
+       | (Ex #r. RevKey(kT) @ r)
+       | ( ((Ex #a. BrokeDH(gx) @ a) | (Ex #a. BrokeDH(gy) @ a))
+           & (Ex #b. BrokeKEM(ek) @ b) )"
+
+// Non-vacuity: a whole session completes, with and without a retry, and no reveal.
+lemma session_reachable:
+  exists-trace
+  "Ex I R pkI pkR b d1 d2 off #i #j.
+     CommitI(I, R, pkI, pkR, b, d1, off, 'none') @ i & CommitR(R, pkR, pkI, b, d2, off, 'none') @ j
+     & not (Ex A #r. RevLtk(A) @ r) & not (Ex x #r. BrokeDH(x) @ r) & not (Ex x #r. BrokeKEM(x) @ r)"
+
+lemma retry_reachable:
+  exists-trace
+  "Ex I R pkI pkR b d1 d2 off k #i #j.
+     CommitI(I, R, pkI, pkR, b, d1, off, k) @ i & CommitR(R, pkR, pkI, b, d2, off, k) @ j
+     & not (k = 'none') & not (Ex A #r. RevLtk(A) @ r)"
+
+end

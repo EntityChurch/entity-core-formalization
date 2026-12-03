@@ -96,17 +96,10 @@ CAP_PROOFS = "proofs/EntityCoreProofs/CapabilityProofs.lean"
 # the controls demonstrate. Matched as an exact substring: if keystone's text changes, the
 # control FAILS TO APPLY and says so, rather than silently mutating something else. (The
 # same text is digest-pinned by `make leanseam`, so a change is caught on both sides.)
-_ANCHOR = '''theorem matchesSeg_refl : ∀ x, matchesSeg x x = true := by
-  intro x
-  induction x with
-  | nil => rfl
-  | cons xh xt ih =>
-    by_cases h : xh = "*"
-    · subst h
-      cases xt with
-      | nil => rfl
-      | cons _ _ => rw [ms_lead]; exact ih
-    · rw [ms_lit h, Bool.and_eq_true]; exact ⟨beq_iff_eq.mpr rfl, ih⟩'''
+# RE-ANCHORED 2026-11-27: keystone's K2 restatement turned the induction into a one-liner
+# through `matchesLit_refl`; the anchor is that text now, and neg-broken mutates it too.
+_ANCHOR = '''theorem matchesSeg_refl : ∀ x, matchesSeg x x = true := fun x =>
+  matchesLit_imp_matchesSeg x x (matchesLit_refl x)'''
 
 # ── NEGATIVE CONTROLS, with the verdict each MUST produce ────────────────────────────────
 # Every control declares its expected reason codes AND, per code, the exact set of
@@ -138,8 +131,10 @@ CONTROLS: dict[str, dict] = {
             "SORRY_WARNING": ["CapabilityProofs.lean"],
             # THREE, and the identities matter: the hole propagates two hops from the one
             # theorem that was edited. Declared as 2 and measured as 3 on the first run.
+            # FOUR since 2026-11-27 (measured): grantsCovered_refl, newly gated at b664f40c,
+            # rests on matchesSeg_refl too.
             "SORRY_AX": ["Proofs.matchesSeg_refl ", "Proofs.isAttenuated_refl ",
-                         "Proofs.allowed_chain_leaf_atten_root "],
+                         "Proofs.allowed_chain_leaf_atten_root ", "Proofs.grantsCovered_refl "],
         },
         "why": "a `sorry` is a WARNING in Lean; lake exits 0. Exit status cannot see it.",
     },
@@ -155,7 +150,7 @@ CONTROLS: dict[str, dict] = {
         ),
         "expect": {
             "UNTRUSTED_AXIOM": ["Proofs.matchesSeg_refl ", "Proofs.isAttenuated_refl ",
-                                "Proofs.allowed_chain_leaf_atten_root "],
+                                "Proofs.allowed_chain_leaf_atten_root ", "Proofs.grantsCovered_refl "],
         },
         "why": "an `axiom` produces no warning and no error; only #print axioms shows it.",
     },
@@ -177,7 +172,7 @@ CONTROLS: dict[str, dict] = {
     # comparison is on the record rather than asserted.
     "neg-broken": {
         "file": CAP_PROOFS,
-        "old": "theorem matchesSeg_refl : ∀ x, matchesSeg x x = true := by\n  intro x\n",
+        "old": _ANCHOR,
         "new": (
             "theorem matchesSeg_refl : ∀ x, matchesSeg x x = true := by\n"
             "  intro x\n  exact absurd rfl (by intro h; exact h)\n"

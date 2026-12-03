@@ -74,28 +74,41 @@ because no pattern segment is `"*"`; arms 2–4 are the equality/length cases; a
 literal equality, and it is the only recursive one left. So the interior-wildcard arm that
 K2 is ABOUT is unreachable here, which is why the divergence with §5.4 vanishes on this
 class and only on this class. -/
-theorem matchesSeg_starFree :
-    ∀ (path pt : List String), starFree pt = true → matchesSeg path pt = (path == pt) := by
+theorem matchesLit_starFree :
+    ∀ (path pt : List String), starFree pt = true → matchesLit path pt = (path == pt) := by
   intro path
   induction path with
   | nil =>
     intro pt _
     cases pt with
-    | nil => rfl
-    | cons b bs => rw [matchesSeg_nil_cons]; simp
+    | nil => simp [matchesLit]
+    | cons b bs => rw [ml_nil_cons]; simp
   | cons a as ih =>
     intro pt h
     cases pt with
-    -- `matchesSeg (a :: as) [] = false` (arm 3) and `(a :: as == []) = false`, definitionally.
-    | nil => rfl
+    | nil => simp [matchesLit]
     | cons b bs =>
       have h' : (b != "*") = true ∧ starFree bs = true := by
         simpa [starFree, List.all_cons, Bool.and_eq_true] using h
       have hb : b ≠ "*" := by simpa using h'.1
-      -- `ms_lit` is keystone's own arm characterization: with a non-`*` pattern head,
-      -- neither wildcard arm fires and the match is `head equality && recurse`.
-      rw [ms_lit hb, ih bs h'.2]
+      -- `ml_lit` is keystone's own arm characterization: with a non-`*` pattern head,
+      -- the `["*"]` arm cannot fire and the match is `head equality && recurse`.
+      rw [ml_lit hb, ih bs h'.2]
       simp
+
+/-- The same, for `matchesSeg`. RE-PROVED 2026-11-27 against keystone's K2 restatement: the
+interior-wildcard arm now hands the remainder to `matchesLit` (`ms_lead`, `ms_lit`), so the
+induction lives in `matchesLit_starFree` above and this is one step: a star-free pattern is
+never `"*" :: _ :: _`, so `ms_not_lead` reduces `matchesSeg` to `matchesLit`. The statement is
+unchanged, so nothing downstream moves. -/
+theorem matchesSeg_starFree :
+    ∀ (path pt : List String), starFree pt = true → matchesSeg path pt = (path == pt) := by
+  intro path pt h
+  rw [ms_not_lead path pt ?_]
+  · exact matchesLit_starFree path pt h
+  · intro hd t he
+    subst he
+    simp [starFree] at h
 
 /-- **The sentinel corollary — what arch actually asked.** A star-free pattern matches
 exactly itself and nothing else. So if the sentinel is star-free and is not a constructible
@@ -114,6 +127,7 @@ theorem matchesSeg_starFree_iff (path pt : List String) (hsf : starFree pt = tru
   rw [matchesSeg_starFree path pt hsf]
   exact ⟨eq_of_beq, fun h => by simp [h]⟩
 
+#print axioms matchesLit_starFree
 #print axioms matchesSeg_starFree
 #print axioms starFree_matches_only_itself
 #print axioms matchesSeg_starFree_iff

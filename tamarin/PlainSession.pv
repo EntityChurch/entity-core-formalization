@@ -1,0 +1,104 @@
+(* MODELING-PIN-OVERRIDE: v0.8.3.39
+ *
+ * The session over `plain`: EcsSession.pv with the exchange swapped for ENTITY-CHANNEL-PLAIN.md
+ * §2, so the difference is the experiment (arch -27-h §4 item 2). Transcribed from
+ * spec-data/v0.8.3.39/channels/ENTITY-CHANNEL-PLAIN.md:
+ *
+ *   §2  initiator "ECP" 0x01 || r_i ; responder 0x00 || r_r ;
+ *       binding value = SHA-256("entity-core-plain/1" || r_i || r_r) ; T = len16 || type || body
+ *       -- no protection of a transport message, so every frame below is in the clear.
+ *   §3  "The binding value is C-0 and not C-3 ... a party on the path who relays both halves
+ *       unchanged leaves both proofs valid. That party gains a seat on the connection and no
+ *       identity -- either end is still the peer it proved to be."
+ *   §3  "Each peer's session proof signs this value as its binding, names this binding as
+ *       channel: "plain", and covers its declarations".
+ *
+ * The session proofs and their checks are EcsSession.pv's (CORE §4.6, §4.7) with channel
+ * "plain". P-2, P-3 and P-5 are not claimed over `plain` (CORE §4.0a), so there is no secrecy
+ * query. D11: EcsSession.spthy's list, less everything about the key exchange.
+ *
+ * THE QUESTION, in two queries. Initiator agreement asks whether the peer the initiator
+ * authenticated ran this binding value with it. Responder agreement asks whether the identity
+ * the responder recorded DIALED IT -- arch's phrasing of P-1, "agreement on peer_ids", which is
+ * stronger than PLAIN §3's "either end is still the peer it proved to be". Both are asked so
+ * that the verdict says which one fails.
+ *)
+
+set traceDisplay = long.
+
+type skey.
+type pkey.
+
+free net: channel.
+
+fun pk(skey): pkey.
+fun sign(bitstring, skey): bitstring.
+reduc forall m: bitstring, k: skey; checksign(sign(m, k), pk(k)) = m.
+
+fun H(bitstring): bitstring.
+
+const ecp1, plainTag, hellotag, authtag, responderRole, initiatorRole, plainName: bitstring [data].
+
+free skA, skB: skey [private].
+free skC: skey.                                (* a dishonest peer's key: public *)
+
+event RunningR(pkey, bitstring, bitstring).
+event CommitI(pkey, pkey, bitstring, bitstring).
+event RunningI(pkey, pkey, bitstring, bitstring).
+event CommitR(pkey, pkey, bitstring, bitstring).
+event RunningIAny(pkey, bitstring, bitstring).
+
+(* P-1 at the initiator: the dialed peer ran this binding value, with these declarations. *)
+query pkI: pkey, pkR: pkey, b: bitstring, d: bitstring;
+  inj-event(CommitI(pkI, pkR, b, d)) ==> inj-event(RunningR(pkR, b, d)).
+
+(* Agreement on peer_ids at the responder: the recorded initiator dialed THIS responder. *)
+query pkR: pkey, pkI: pkey, b: bitstring, d: bitstring;
+  inj-event(CommitR(pkR, pkI, b, d)) ==> inj-event(RunningI(pkI, pkR, b, d)).
+
+(* PLAIN §3's own claim, "either end is still the peer it proved to be": the initiator the
+ * responder recorded did sign a proof over THIS binding value -- whoever it dialed. *)
+query pkR: pkey, pkI: pkey, b: bitstring, d: bitstring;
+  inj-event(CommitR(pkR, pkI, b, d)) ==> inj-event(RunningIAny(pkI, b, d)).
+
+(* NON-VACUITY: a responder commits to an honest initiator. EXPECTED: is false. *)
+query pkR: pkey, pkI: pkey, b: bitstring, d: bitstring;
+  event(CommitR(pkR, pkI, b, d)).
+
+let Initiator(skI: skey) =
+  in(net, pkR: pkey);
+  new ri: bitstring;
+  out(net, (ecp1, ri));
+  in(net, rr: bitstring);
+  let b = H((plainTag, ri, rr)) in
+  in(net, (hello: bitstring, sigR: bitstring));
+  let (=hellotag, =pkR, dR: bitstring) = hello in        (* §4.7: the peer it dialed *)
+  if checksign(sigR, pkR) = (responderRole, pkR, b, plainName, H(hello)) then
+  new dI: bitstring;
+  let pkI = pk(skI) in
+  let auth = (authtag, pkI, dI) in
+  event RunningI(pkI, pkR, b, H(auth));
+  event RunningIAny(pkI, b, H(auth));
+  out(net, (auth, sign((initiatorRole, pkI, b, plainName, H(auth)), skI)));
+  if pkR = pk(skA) || pkR = pk(skB) then
+    event CommitI(pkI, pkR, b, H(hello)).
+
+let Responder(skR: skey) =
+  let pkR = pk(skR) in
+  in(net, (=ecp1, ri: bitstring));
+  new rr: bitstring;
+  out(net, rr);
+  let b = H((plainTag, ri, rr)) in
+  new dR: bitstring;
+  let hello = (hellotag, pkR, dR) in
+  event RunningR(pkR, b, H(hello));
+  out(net, (hello, sign((responderRole, pkR, b, plainName, H(hello)), skR)));
+  in(net, (auth: bitstring, sigI: bitstring));
+  let (=authtag, pkI: pkey, dI: bitstring) = auth in
+  if checksign(sigI, pkI) = (initiatorRole, pkI, b, plainName, H(auth)) then
+  if pkI = pk(skA) || pkI = pk(skB) then
+    event CommitR(pkR, pkI, b, H(auth)).
+
+process
+  out(net, pk(skA)); out(net, pk(skB)); out(net, pk(skC));
+  ( !Initiator(skA) | !Initiator(skB) | !Responder(skA) | !Responder(skB) )
