@@ -1,4 +1,12 @@
 ---- MODULE CoreApalache ----
+\* ══════════════════════════════════════════════════════════════════════════════════════
+\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\* ══════════════════════════════════════════════════════════════════════════════════════
+\* ⛔ THIS MODULE DOES NOT TRANSCRIBE THE TRACK PIN. It is a statement about
+\* `spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md`, moved TOGETHER with tla/Core.tla and
+\* spin/core.pml (subject `core`); the re-transcription is wording only and is recorded in
+\* tla/Core.tla's header. Declared in `TRACKS.toml` under `[track.core.model_pins]`.
+\* ══════════════════════════════════════════════════════════════════════════════════════
 \* NEW at 0.8.2 — Apalache (SMT) cross-check of the COMPOSED model (tla/Core.tla).
 \*
 \* THIS IS THE ITEM DEFERRED SINCE PHASE 1. It was carried as "the composed whole-protocol
@@ -9,6 +17,7 @@
 \*
 \*   1. "Each invariant is proven separately" is precisely what a COMPOSITION invariant is NOT.
 \*      Proving ResourceBounded inductive in Store and DispatchNeedsEstablished inductive in Conn
+\*      (Conn: v0.8.2, its mechanism retired at 0.8.3.26 — historical)
 \*      says nothing about whether they hold TOGETHER in a system that does both at once. The
 \*      conjunction is the claim; proving the conjuncts elsewhere is not proving it.
 \*   2. "The deadlock it would corroborate" was never the point — deadlock is LIVENESS, which
@@ -16,7 +25,8 @@
 \*   3. Core was, until this audit, the module with the WEAKEST tool coverage in the repo
 \*      (TLC only) despite being the one whose whole purpose is cross-subsystem interaction.
 \*
-\* So it is done. What it proves: the four composed safety invariants hold TOGETHER in every
+\* So it is done. What it proves: the composed safety invariants (four at 0.8.2, three since
+\* 2026-11-28 — see ComposedSafety) hold TOGETHER in every
 \* reachable state of the composition, for executions of any length — not just at the bound
 \* TLC enumerates.
 \*
@@ -87,7 +97,7 @@ Locks   == {"free", "client", "server"}
 \* @type: Int => Bool;
 Honored(p) == ~revoked
 
-\* ----- the four composed safety invariants (transcribed from Core.tla) -----
+\* ----- the composed safety invariants (transcribed from Core.tla; three asserted, see below) -----
 \* WAS FIVE. `StoreBounded` (Cardinality(store[p]) <= MaxKeys, MaxKeys == 1) was dropped from
 \* Core.tla as VACUOUS — each peer's server writes one literal key once, so the conjunct was
 \* true by construction and could not fail. Carrying it here made the composed conjunction
@@ -103,7 +113,7 @@ FramesNotInterleaved == ~interleaved
 
 \* THE COMPOSITION CLAIM. Four conjuncts at the 0.8.2 audit; three since 2026-11-28, when
 \* DispatchNeedsEstablished stopped being a claim: the initiator "MAY pipeline EXECUTEs behind"
-\* `authenticate` (section 4.0 at v0.8.3.39), so the client's wait on establishment is this model's
+\* `authenticate` (§4.1 Flow at v0.8.3.39), so the client's wait on establishment is this model's
 \* simplification, not a rule (tla/Core.tla's D11). It is still TRUE of the model, and EstabSound
 \* still carries it as part of the strengthening; it is no longer asserted as a property.
 ComposedSafety ==
@@ -170,7 +180,8 @@ Revoke ==
   /\ UNCHANGED << conn, mtx, midframe, interleaved, inReq, resp, store, cstate, sstate,
                   servedRevoked >>
 
-\* B §6.11(a′) request frame, chunk 1 — gated on establishment (§4.2).
+\* B §6.11(a′) request frame, chunk 1 — gated on establishment: the model's simplification of
+\* the client, not §4.2 (tla/Core.tla, the DispatchNeedsEstablished paragraph).
 CFrame1(p) ==
   /\ cstate[p] = "init"
   /\ (GateEstablished => conn[p] = "established")

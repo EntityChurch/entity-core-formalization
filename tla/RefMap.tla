@@ -1,4 +1,12 @@
 ---- MODULE RefMap ----
+\* ══════════════════════════════════════════════════════════════════════════════════════
+\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\* ══════════════════════════════════════════════════════════════════════════════════════
+\* ⛔ THIS MODULE DOES NOT TRANSCRIBE THE TRACK PIN. It maps Core onto tla/ConnCodes.tla and
+\* tla/Store.tla, both statements about spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, and moves
+\* TOGETHER with tla/CoreMapFree.tla (subject `core-refinement`) and the `core` subject.
+\* Declared in `TRACKS.toml` under `[track.core.model_pins]`, gated by `make trackcheck`.
+\* ══════════════════════════════════════════════════════════════════════════════════════
 \* T4 — THE REFINEMENT MAPPING from the composed `Core` model onto the component modules
 \* it is said to compose. `docs/LEAN-SEAM.md` Class T row T4, which was the ledger's one
 \* OPEN row until this module closed it — by REFUTING it:
@@ -13,9 +21,10 @@
 \* EXACTLY the same mapping text, and a mapping transcribed twice is a mapping that can
 \* disagree with itself:
 \*
-\*   1. `Core.tla` INSTANCEs the component modules through it, so the components' OWN
-\*      invariant definitions — not paraphrases of them — become invariants over Core's
-\*      reachable states. (CoreRefines.cfg, plus CoreRefinesGateBug.cfg as its control)
+\*   1. `Core.tla` INSTANCEd the component modules through it, so a CARRIED component
+\*      invariant's OWN definition — not a paraphrase — is asserted over Core's reachable
+\*      states. At v0.8.2 that was CoreRefines.cfg (+ CoreRefinesGateBug.cfg), on Conn; at
+\*      v0.8.3.39 nothing is carried, so nothing is asserted there (Core.tla §T4).
 \*   2. `CoreMapFree.tla` applies it to EVERY type-correct valuation instead of the
 \*      reachable ones, which is what separates a component invariant Core actually CARRIES
 \*      from one the mapping MANUFACTURES. (CoreMapFree*.cfg)
@@ -38,41 +47,46 @@
 EXTENDS Naturals, FiniteSets
 
 \* ============================================================================
-\* Core -> Conn (subsystem A, §4.1-4.7)
+\* Core -> ConnCodes (subsystem A at v0.8.3.39: §4.11's pre-admission refusals)
 \* ============================================================================
-\* Core collapses the §4.6 handshake to a single `conn[p] : "new" -> "established"` step
-\* (Core.tla process `link`). Conn runs the real two-phase machine, new -> hello_done ->
-\* established, driven by a nondeterministic frame stream. So the mapping must invent
-\* Conn's intermediate state, and everything it invents is a place a component invariant
-\* can become manufactured. Each line below says which it is; the runs decide, not the
-\* comments.
+\* AT v0.8.2 THIS SECTION MAPPED Core ONTO tla/Conn.tla, whose connection mechanism the text
+\* retired at 0.8.3.26. That half — Conn's DispatchedImpliesEstablished CARRIED, TokenBounded
+\* and NoEstablishWithoutNonce MANUFACTURED — is archived with its rows in
+\* docs/archive/models/t4-conn/: true of v0.8.2, retired with the mechanism, not retracted.
+\*
+\* WHAT REPLACES Conn, AND WHY IT IS ConnCodes. At v0.8.3.39 the connection subsystem's only
+\* state-machine component is tla/ConnCodes.tla: one inbound frame per step, described by the
+\* receiver's phase, the frame's kind, the causes it fails, whether it was consumed whole and
+\* whether an admitted request is in flight; the responder answers per §4.11.
+\*
+\* Core refuses NO frame pre-admission. Its `link` process establishes in one step, its servers
+\* wait for `conn = "established"` (ServeNeedsEstablished) and serve; §4.11's causes, codes and
+\* closes have no counterpart in it at all. So every field below except `phase` is INVENTED,
+\* and the invented values are the FAITHFUL ones — the frame Core's model exchanges is a frame
+\* that fails nothing.
 
-\* CARRIES CONTENT: Core's conn[p] is a real variable with both values reachable.
-MapPhase(c)        == IF c = "established" THEN "established" ELSE "new"
-MapEver(c)         == c = "established"
+\* CARRIES CONTENT: Core's conn[p] is a real variable with both values reachable. "new" is a
+\* session whose responder's first frame has been sent (Core has no preFirst state: its link
+\* step is the whole §4.0/§4.6 exchange) and is not established; "established" is "est".
+MapCCPhase(c)      == IF c = "established" THEN "est" ELSE "preEst"
 
-\* INVENTED: Core has no nonce. §4.6 step 1's echo check is Conn's and Tamarin's (T1);
-\* Core's `link` process establishes without one. Any value here is a choice, and this one
-\* is chosen to be the FAITHFUL one — an established Core connection is one whose handshake
-\* succeeded, which under Conn means the issued nonce was echoed.
-MapIssuedNonce(c)  == IF c = "established" THEN "N1" ELSE "none"
+\* INVENTED: before establishment the one frame Core's link step consumes is the
+\* `authenticate`; after it, a frame on the session. Core has no pipelined frame (Core.tla's
+\* header, the DispatchNeedsEstablished paragraph).
+MapCCKind(c)       == IF c = "established" THEN "other" ELSE "auth"
 
-\* INVENTED: Core does not model token issuance at all. Same faithful-choice reasoning:
-\* one established connection minted one token.
-MapTokens(c)       == IF c = "established" THEN 1 ELSE 0
+\* INVENTED, and the one choice that decides every verdict: Core's frame fails no §4.11 cause.
+MapCCFrame(c)      == [phase    |-> MapCCPhase(c),
+                       kind     |-> MapCCKind(c),
+                       fails    |-> {},
+                       whole    |-> TRUE,
+                       inFlight |-> FALSE]
 
-\* CARRIES CONTENT: Core's client lifecycle is a real variable, and "a non-connect EXECUTE
-\* was admitted to dispatch" is exactly what cstate leaving "init" means in Core.
-MapDispatched(cs)  == cs \in {"sent", "done"}
-
-\* Conn's remaining variables are its frame plumbing, which Core has no counterpart for at
-\* all. No invariant of Conn mentions them, so these exist only to satisfy INSTANCE's
-\* requirement that every variable be substituted.
-MapInbox           == << >>
-MapSubmitted       == 0
-MapAnswered        == 0
-MapRespHalted      == FALSE
-MapConnPc          == [x \in {"env", "resp"} |-> "Done"]
+\* CONSTANT — an admitted frame is answered under no cause, and Core never closes.
+MapCCPick          == "none"
+MapCCCloses        == FALSE
+\* ConnCodes' witness counter; no property reads it.
+MapCCSeen          == 0
 
 \* ============================================================================
 \* Core -> Store (subsystem C, §4.8-4.10)
@@ -103,6 +117,7 @@ MapWriters         == 0
 \* CONSTANT — Core has no refcount and no referrer set. §4.8's use-after-free predicate
 \* (`k \notin store /\ holders[k] # {}`) is therefore unstatable against Core's state.
 MapRc              == [k \in {"k1", "k2", "k3"} |-> 0]
+\* @type: Str -> Set(Int);   (Apalache annotation; a comment to TLC — the empty set needs a type)
 MapHolders         == [k \in {"k1", "k2", "k3"} |-> {}]
 
 \* CONSTANT — Core has no admission gate and no per-request state. Core's servers are not

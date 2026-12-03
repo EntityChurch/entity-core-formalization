@@ -17,9 +17,49 @@
 \* serialization defect (Serialized=TRUE) — the cross-subsystem deadlock; per-subsystem teeth
 \* live in the standalone increments. Every element cites its V7 §ref.
 \*
-\* 0.8.2 RE-TARGET (spec-data/v0.8.2/). Every §-citation in this module resolves unchanged
-\* against the 0.8.2 snapshot (no section was added, removed or renumbered — see
-\* docs/SPEC-DRIFT-ASSESSMENT.md), so the composition itself is unaffected by the version move.
+\* ══════════════════════════════════════════════════════════════════════════════════════
+\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\* ══════════════════════════════════════════════════════════════════════════════════════
+\* ⛔ THIS MODULE DOES NOT TRANSCRIBE THE TRACK PIN. `spec-data/MODELING-PIN` names `v0.8.2`;
+\* this is a statement about `spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md`. Declared in
+\* `TRACKS.toml` under `[track.core.model_pins]`, gated both directions by `make trackcheck`,
+\* and moved TOGETHER with tla/CoreApalache.tla and spin/core.pml (subject `core`) and with
+\* tla/CoreMapFree.tla and tla/RefMap.tla (subject `core-refinement`, the §T4 block).
+\* ══════════════════════════════════════════════════════════════════════════════════════
+\*
+\* THE v0.8.2 -> v0.8.3.39 RE-TRANSCRIPTION (light pass, 2026-11-28): WORDING ONLY. Every
+\* section this module cites exists under the same number at v0.8.3.39 (§4.6 is retitled
+\* "Session Proofs and Authenticate"); the new sections beside them — numbered 4.0, 4.0a,
+\* 4.2a, 4.2b and 4.11, written bare so that listing them is not citing them — take none. No action, guard or asserted invariant changes:
+\*   - §4.1 is rewritten (channel, the responder's first frame, session proofs, pipelining,
+\*     "The session is symmetric [MUST] … There is no third leg"). One established bit per
+\*     peer still abstracts it; symmetric reentry is now the text's, not only the model's.
+\*   - §4.2 + §6.5 now branch explicitly on an unestablished session: `authenticate`, or what
+\*     is pipelined behind it, goes to the connection handler; anything else ends the session.
+\*     ServeNeedsEstablished is BETTER supported than at the pin (where §4.2 said reject).
+\*   - §5.1/§5.2: the marker is the only revocation authority, every link is checked, step 4b
+\*     adds the issuance record. Under the opaque `Honored` gate this makes GateRevocation =
+\*     TRUE the only conformant setting, which is the green row's.
+\*   - §6.11(a′) adds "and each write to the channel is atomic and in the channel's order";
+\*     the two-chunk atomic frame already satisfies it. §6.11(a), §4.8, §4.9 byte-identical.
+\* Two in-algorithm comments are superseded here, not edited, so the PlusCal checksum stands:
+\*   - the define block's "(the 403 pre-auth gate …)" on DispatchNeedsEstablished — stale at
+\*     both pins (the text says 401/403), and the operator is not a rule (below);
+\*   - SFrame1's "§5.10 samples the verdict once per verdict" — a paraphrase: §5.10 samples the
+\*     TTL timestamp `t` once. The warrant for one atomic gate-and-write is §6.8, unchanged:
+\*     "Handlers are not required to add extra re-verification of already-checked
+\*     capabilities between writes within a single operation."
+\* D11 — NOT MODELED, newly stated against v0.8.3.39 (none is contradicted, all are absent):
+\* the refused-`authenticate` path (answered, drain, close; pipelined EXECUTEs never admitted)
+\* — `link` always succeeds; "Anything else ends the session with no frame"; §4.0's close,
+\* `503 session_closing` and CLOSE; §6.11(b) acceptance by `request`; §5.1's issuance record,
+\* marker-before-index and store-failure-is-500, all inside `Honored`. `conn[p]` is a
+\* per-endpoint view of establishment, and at N = 3 `mtx[p]` is shared by two sessions, which
+\* over-approximates contention.
+\* ENGINE DIVERGENCE, unobservable by any configured row: this module's SFrame1 waits for the
+\* lock unconditionally, tla/CoreApalache.tla and spin/core.pml only when AtomicFrame holds. No
+\* cfg or Apalache row combines Serialized = TRUE with AtomicFrame = FALSE, and with both FALSE
+\* the lock stays "free", so the three engines agree on every row they run.
 \*
 \* ⛔ `DispatchNeedsEstablished` IS A MODEL SIMPLIFICATION, NOT A TRANSCRIBED RULE (D11,
 \* re-labelled 2026-11-28). It says the CLIENT never dispatches before its connection is
@@ -28,8 +68,8 @@
 \*     without valid authentication MUST be rejected per [s]5.2a". Nothing in it binds the
 \*     initiator to wait. ([s] = a sigil elided: that section is not one of this file's
 \*     citations, and writing it would move core's coverage pair.)
-\*   - at spec-data/v0.8.3.39 the initiator is told the opposite, in the section numbered 4.0
-\*     there: it "sends `authenticate` (§4.6) and MAY pipeline EXECUTEs behind it. The session
+\*   - at spec-data/v0.8.3.39 the initiator is told the opposite, in §4.1 Flow there (and again
+\*     in §4.6): it "sends `authenticate` (§4.6) and MAY pipeline EXECUTEs behind it. The session
 \*     is established when the responder accepts `authenticate`." And §4.2 there: "Before
 \*     establishment the responder accepts only `authenticate` and what is pipelined behind
 \*     it (0.8.3.26). … A refused `authenticate` is answered, then the responder drains and
@@ -100,7 +140,7 @@
 \* about. Read §T4 before reading "the composed model is checked" as "the composition is
 \* verified" — blocking exactly that inference is why T4 was recorded, and it is now a
 \* measurement instead of a flag.
-EXTENDS Naturals, FiniteSets, RefMap
+EXTENDS Naturals, FiniteSets
 
 CONSTANTS Serialized,     \* FALSE = §6.11 fix (reader-demux: mutex spans the write only);
                           \* TRUE  = negative control: hold the per-connection mutex across send+recv
@@ -512,119 +552,38 @@ WitnessExchangeComplete == ~(\A p \in Peers : cstate[p] = "done")
 
 \* ===== §T4 — the composition, related to its components rather than asserted =====
 \*
-\* Ledger row T4 (docs/LEAN-SEAM.md Class T) recorded the assumption that "the composed
-\* verdict is the conjunction the component modules check separately", discharged by nothing.
-\* This block discharges as much of it as is true, and MEASURES the rest.
+\* Ledger row T4 (docs/LEAN-SEAM.md Class T) records the assumption that "the composed verdict
+\* is the conjunction the component modules check separately", discharged by nothing. This
+\* block's answer is a MEASUREMENT, run in tla/CoreMapFree.tla under tla/RefMap.tla, and at
+\* v0.8.3.39 it is: Core carries NONE of its components' invariants.
 \*
-\* WHAT WAS TRIED FIRST AND DOES NOT WORK: a standard refinement, `Core!Spec => Conn!Spec`
-\* under a mapping. It fails for a structural reason worth recording rather than working
-\* around. Core collapses the §4.6 handshake into ONE step — the `link` process assigns
-\* conn[p] := "established" directly — while Conn runs new -> hello_done -> established as
-\* two steps driven by a frame stream. A refinement mapping lets the abstract spec STUTTER
-\* while the concrete one moves; it does not let one concrete step perform two abstract ones.
-\* So no mapping of Core onto Conn's phase satisfies Conn's next-state relation, and the
-\* honest report is that **Core is not a refinement of Conn**. Same conclusion for Store, and
-\* more sharply: Core has no counterpart for Store's refcount, referrer set, write critical
-\* section or admission state at all. This is not a defect being disclosed — it is what
-\* "minimal composed essence" in this module's header MEANS, stated as a checkable fact.
+\* WHY NOT REFINEMENT. `Core!Spec => Component!Spec` under a mapping cannot hold: Core's
+\* `link` process performs the whole §4.1/§4.6 establishment in ONE step, and a refinement
+\* lets the abstract spec stutter while the concrete one moves, never take two steps in one.
+\* What is checked is invariant implication — the weaker claim, and the one to cite.
 \*
-\* WHAT IS CHECKED INSTEAD: invariant implication under an explicit mapping (tla/RefMap.tla).
-\* The component modules are INSTANCEd through it, so what is asserted below is each
-\* component's OWN invariant text — `CONN(p)!DispatchedImpliesEstablished`, not a
-\* transcription of it into this module's vocabulary. A transcription is a place the two can
-\* silently diverge, which is the failure mode this whole block exists to close.
+\* WHY THE CLASSIFIER. A mapping that sends a component variable to a constant makes that
+\* component's invariant a tautology, and TLC reports the same green for "Core enforces this"
+\* and "the mapping asserts it". CoreMapFree runs each mapped invariant over EVERY type-correct
+\* valuation: violated there = CARRIED (Core's reachability is what makes it true); held there
+\* = MANUFACTURED (a theorem about the mapping). Only a CARRIED invariant is worth asserting
+\* here, over Core's reachable states.
 \*
-\* THESE TWO ARE NOT THE SAME CLAIM AND MUST NOT BE BLURRED. Invariant implication says the
-\* composed model's reachable states satisfy the component's invariant under the mapping. It
-\* does NOT say the composition preserves the component's BEHAVIOUR. Anyone citing this
-\* result should cite it as the weaker one, because that is what was run.
+\* THE VERDICTS AT v0.8.3.39 (CoreMapFreeMfg*.cfg, one graded row each):
+\*   ConnCodes (§4.11)  0 carried / 10 manufactured — STRUCTURALLY: each holds for every frame
+\*                      under the conformant constants, and Core's frame fails no cause. The
+\*                      teeth row CoreMapFreeCCPhaseVaries shows the mapped phase does follow
+\*                      `conn`, so this is not a dead mapping.
+\*   Store (§4.8-4.10)  0 carried / 4 manufactured — Core has no refcount, referrer set, write
+\*                      section or admission state.
+\* So NOTHING is asserted here, and that absence is the result: no component invariant has
+\* content over this model. What Core itself carries about establishment is its OWN
+\* ServeNeedsEstablished (Core.cfg; control CoreEstabBug), which no component states.
 \*
-\* AND IT IS ONLY WORTH ANYTHING WITH THE CLASSIFIER. A mapping that sends a component
-\* variable to a constant turns that component's invariant into a tautology, and TLC reports
-\* the identical green for "Core enforces this" and "the mapping asserts it" — the
-\* `StoreBounded` vacuity one level up, inside the fix for it. tla/CoreMapFree.tla runs each
-\* of the seven against every type-correct valuation instead of the reachable ones. Measured
-\* verdicts, 2026-09-06:
-\*
-\*   CARRIED      1/7  Conn!DispatchedImpliesEstablished  (== this module's own
-\*                     DispatchNeedsEstablished, reached through Conn's text)
-\*   MANUFACTURED 6/7  Conn!TokenBounded, Conn!NoEstablishWithoutNonce,
-\*                     Store!StoreRaceFree, Store!NoUseAfterFree,
-\*                     Store!ResourceBounded, Store!CleanReject
-\*
-\* So the composed model genuinely carries ONE component property, and the §4.2 dispatch gate
-\* is the one it carries. Every other component invariant here is a statement about
-\* tla/RefMap.tla. That is a narrower claim than "the composition is verified" by a wide
-\* margin, and it is the claim the runs support.
-
-\* The mapping is per-connection because Conn models ONE responder's connection while Core
-\* runs N of them on a ring; quantifying over Peers checks the symmetry rather than assuming
-\* it, which is the mistake `Other(p)` made in this module's own history.
-CONN(p) == INSTANCE Conn WITH
-  MaxFrames       <- 1,
-  Enforce         <- TRUE,
-  DropFrame       <- FALSE,
-  pc              <- MapConnPc,
-  phase           <- MapPhase(conn[p]),
-  issuedNonce     <- MapIssuedNonce(conn[p]),
-  tokensIssued    <- MapTokens(conn[p]),
-  everEstablished <- MapEver(conn[p]),
-  dispatched      <- MapDispatched(cstate[p]),
-  inbox           <- MapInbox,
-  submitted       <- MapSubmitted,
-  answered        <- MapAnswered,
-  respHalted      <- MapRespHalted
-
-STORE(p) == INSTANCE Store WITH
-  NReq            <- 1,
-  MaxPending      <- 2,
-  MaxStore        <- 2,
-  Serialize       <- TRUE,
-  Admit           <- TRUE,
-  SilentDrop      <- FALSE,
-  SyncRefs        <- TRUE,
-  pc              <- MapStorePc,
-  store           <- MapStoreSet(store[p]),
-  rc              <- MapRc,
-  holders         <- MapHolders,
-  writers         <- MapWriters,
-  pending         <- MapPending,
-  rstate          <- MapRstate,
-  payload         <- MapPayload,
-  depth           <- MapDepth,
-  wrote           <- MapWrote,
-  tmp             <- 0
-
-\* THE ONE WITH CONTENT (classifier: CARRIED). Conn's own §4.2 pre-auth invariant, holding
-\* over Core's reachable states at every peer. Core states the same property for itself as
-\* DispatchNeedsEstablished; that these agree is the composition claim actually landing.
-RefinesConnDispatched == \A p \in Peers : CONN(p)!DispatchedImpliesEstablished
-
-\* AND THE OTHER SIX ARE DELIBERATELY NOT CHECKED HERE. The first draft of this block put all
-\* seven mapped invariants in CoreRefines.cfg. It went green — 331 distinct states, Core's
-\* count unchanged — and that green was worth almost nothing: six of the seven cannot fail
-\* over ANY Core behaviour, so the cfg would have added six conjuncts that could not fail to
-\* the largest model in the repo. That is `StoreBounded` exactly, in the fix for the gap
-\* `StoreBounded` is the cautionary tale for. Their content is the CLASSIFICATION, and the
-\* classification is run where it has teeth: tla/CoreMapFree.tla, one graded cfg each.
-\*
-\* They are not kept as drift detectors either, which was the other tempting reason. If
-\* Conn's or Store's invariant text moves, the CoreMapFree rows are the ones that notice —
-\* a manufactured row flipping to VIOLATED is a graded verdict change there. Keeping a
-\* second, weaker copy here would detect nothing the classifier misses.
-\*
-\* TLC SAW PART OF THIS BY ITSELF, AND THE PART IT MISSED IS THE INTERESTING ONE. Running
-\* the seven-invariant draft, TLC warned that `RefinesStoreRaceFree` and `RefinesStoreReject`
-\* are "constant-level formula[s] ... evaluate[d] to TRUE" — an independent confirmation of
-\* the manufactured verdict, in a channel the classifier does not read. But it flagged only
-\* **2 of the 6**. The other four (`TokenBounded`, `NoEstablishWithoutNonce`,
-\* `NoUseAfterFree`, `ResourceBounded`) all mention a Core variable through the mapping and
-\* are still tautologies over the whole type space — `NoUseAfterFree` reads `store` via
-\* MapStoreSet yet is unfalsifiable because MapHolders is constant. **A syntactic
-\* constant-level check catches vacuity that is visible in the formula; it does not catch
-\* vacuity manufactured by the mapping.** So "the tool would have told us" is false here, and
-\* that is the argument for CoreMapFree.tla existing at all rather than leaning on the
-\* warning. (It is also why those two warnings are not merely silenced: under D13 a tool
-\* warning is a build failure, and the way to clear these is to stop asserting formulas that
-\* assert nothing — which is what this note records doing.)
+\* AT v0.8.2 the connection half was tla/Conn.tla, and Core carried ONE of its invariants —
+\* DispatchedImpliesEstablished, asserted here as RefinesConnDispatched (CoreRefines.cfg, with
+\* CoreRefinesGateBug.cfg as its control). Conn's mechanism left the text at 0.8.3.26, and the
+\* client-side wait that invariant described is not a rule of v0.8.3.39 (this module's header,
+\* the DispatchNeedsEstablished paragraph). Archived in docs/archive/models/t4-conn/ — true of
+\* v0.8.2, RETIRED WITH THE MECHANISM, NOT RETRACTED.
 ====

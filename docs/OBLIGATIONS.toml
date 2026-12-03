@@ -80,8 +80,85 @@ note        = ""
 [track.core]
 spec                 = "spec-data/v0.8.2/ENTITY-CORE-PROTOCOL.md"
 total                = 365
-cited_obligations    = 148
-uncited_obligations  = 217
+cited_obligations    = 91
+uncited_obligations  = 274
+
+[[track.core.uncited]]
+section     = "4.10"
+obligations = 10
+disposition = "UNEXAMINED"
+note        = """
+Uncited at the pin since 2026-11-28, when the `core` subject (tla/Core.tla, tla/CoreApalache.tla,
+spin/core.pml) and `core-refinement` were re-pinned to spec-data/v0.8.3.39/ (model_pins). Every
+model citing this section now transcribes a newer snapshot, so nothing here verifies the pin's
+text of it -- the same exclusion `make coverage` makes. At v0.8.3.39 it is OFF-PIN MODELED.
+"""
+
+[[track.core.uncited]]
+section     = "6.11"
+obligations = 10
+disposition = "UNEXAMINED"
+note        = """
+Uncited at the pin since 2026-11-28, when the `core` subject (tla/Core.tla, tla/CoreApalache.tla,
+spin/core.pml) and `core-refinement` were re-pinned to spec-data/v0.8.3.39/ (model_pins). Every
+model citing this section now transcribes a newer snapshot, so nothing here verifies the pin's
+text of it -- the same exclusion `make coverage` makes. At v0.8.3.39 it is OFF-PIN MODELED.
+"""
+
+[[track.core.uncited]]
+section     = "6.8"
+obligations = 10
+disposition = "UNEXAMINED"
+note        = """
+Uncited at the pin since 2026-11-28, when the `core` subject (tla/Core.tla, tla/CoreApalache.tla,
+spin/core.pml) and `core-refinement` were re-pinned to spec-data/v0.8.3.39/ (model_pins). Every
+model citing this section now transcribes a newer snapshot, so nothing here verifies the pin's
+text of it -- the same exclusion `make coverage` makes. At v0.8.3.39 it is OFF-PIN MODELED.
+"""
+
+[[track.core.uncited]]
+section     = "5.10"
+obligations = 9
+disposition = "UNEXAMINED"
+note        = """
+Uncited at the pin since 2026-11-28, when the `core` subject (tla/Core.tla, tla/CoreApalache.tla,
+spin/core.pml) and `core-refinement` were re-pinned to spec-data/v0.8.3.39/ (model_pins). Every
+model citing this section now transcribes a newer snapshot, so nothing here verifies the pin's
+text of it -- the same exclusion `make coverage` makes. At v0.8.3.39 it is OFF-PIN MODELED.
+"""
+
+[[track.core.uncited]]
+section     = "4.9"
+obligations = 8
+disposition = "UNEXAMINED"
+note        = """
+Uncited at the pin since 2026-11-28, when the `core` subject (tla/Core.tla, tla/CoreApalache.tla,
+spin/core.pml) and `core-refinement` were re-pinned to spec-data/v0.8.3.39/ (model_pins). Every
+model citing this section now transcribes a newer snapshot, so nothing here verifies the pin's
+text of it -- the same exclusion `make coverage` makes. At v0.8.3.39 it is OFF-PIN MODELED.
+"""
+
+[[track.core.uncited]]
+section     = "4.8"
+obligations = 5
+disposition = "UNEXAMINED"
+note        = """
+Uncited at the pin since 2026-11-28, when the `core` subject (tla/Core.tla, tla/CoreApalache.tla,
+spin/core.pml) and `core-refinement` were re-pinned to spec-data/v0.8.3.39/ (model_pins). Every
+model citing this section now transcribes a newer snapshot, so nothing here verifies the pin's
+text of it -- the same exclusion `make coverage` makes. At v0.8.3.39 it is OFF-PIN MODELED.
+"""
+
+[[track.core.uncited]]
+section     = "6.5"
+obligations = 5
+disposition = "UNEXAMINED"
+note        = """
+Uncited at the pin since 2026-11-28, when the `core` subject (tla/Core.tla, tla/CoreApalache.tla,
+spin/core.pml) and `core-refinement` were re-pinned to spec-data/v0.8.3.39/ (model_pins). Every
+model citing this section now transcribes a newer snapshot, so nothing here verifies the pin's
+text of it -- the same exclusion `make coverage` makes. At v0.8.3.39 it is OFF-PIN MODELED.
+"""
 
 [[track.core.uncited]]
 section     = "1.4"

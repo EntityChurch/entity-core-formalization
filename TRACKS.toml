@@ -219,6 +219,7 @@ models = [
   "tla/Core.tla",
   "tla/CoreApalache.tla",
   "tla/CoreMapFree.tla",
+  "tla/CoreMapFreeApalache.tla",
   "tla/Emit.tla",
   "tla/EmitApalache.tla",
   "tla/Reentry.tla",
@@ -233,17 +234,25 @@ models = [
   "tla/TokenReplace.tla",
   "tla/TokenReplaceApalache.tla",
   "tla/RevokeChain.tla",
+  "tla/RevokeChainApalache.tla",
   "tla/TwoClocks.tla",
   "tla/TwoClocksApalache.tla",
   "tla/HashGrant.tla",
   "tla/HashGrantApalache.tla",
   "tla/PreAuthBytes.tla",
+  "tla/PreAuthBytesApalache.tla",
   "tla/RefusalOrder.tla",
+  "tla/RefusalOrderApalache.tla",
   "tla/RequestReach.tla",
+  "tla/RequestReachApalache.tla",
   "tla/CaveatDeny.tla",
+  "tla/CaveatDenyApalache.tla",
   "tla/FrameCanon.tla",
+  "tla/FrameCanonApalache.tla",
   "tamarin/PlainSession.pv",
   "tamarin/PlainSessionDialedPeer.pv",
+  "tamarin/PlainSession.spthy",
+  "tamarin/PlainSessionDialedPeer.spthy",
   "tamarin/CrossBinding.pv",
   "tamarin/CrossBindingNoChannel.pv",
   "tamarin/CarriedRequest.pv",
@@ -299,6 +308,20 @@ models = [
 # tla/RefusalOrder.tla's); authority-select takes §6.8's serve bound and armed principals, and its
 # two v0.8.2.25 findings are adopted text, so they are now controls.
 [track.core.model_pins]
+"tla/RequestReachApalache.tla"       = "v0.8.3.39"
+"tla/RefusalOrderApalache.tla"       = "v0.8.3.39"
+"tla/CaveatDenyApalache.tla"         = "v0.8.3.39"
+"tla/FrameCanonApalache.tla"         = "v0.8.3.39"
+"tla/PreAuthBytesApalache.tla"       = "v0.8.3.39"
+"tla/RevokeChainApalache.tla"        = "v0.8.3.39"
+"tamarin/PlainSession.spthy"         = "v0.8.3.39"
+"tamarin/PlainSessionDialedPeer.spthy"= "v0.8.3.39"
+"tla/Core.tla"                       = "v0.8.3.39"
+"tla/CoreApalache.tla"               = "v0.8.3.39"
+"spin/core.pml"                      = "v0.8.3.39"
+"tla/CoreMapFree.tla"                = "v0.8.3.39"
+"tla/CoreMapFreeApalache.tla"        = "v0.8.3.39"
+"tla/RefMap.tla"                     = "v0.8.3.39"
 "tla/AuthoritySelect.tla"            = "v0.8.3.39"
 "tla/AuthoritySelectApalache.tla"    = "v0.8.3.39"
 "tla/ConnCodes.tla"                  = "v0.8.3.39"

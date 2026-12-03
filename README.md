@@ -15,7 +15,7 @@ exactly one **track**, declared in [`TRACKS.toml`](TRACKS.toml) and gated by `ma
 
 | Track | Subject | Spec owner | Status |
 |---|---|---|---|
-| **core** | Entity Core Protocol — connection, store, revocation, dispatch, registration, reentry | `entity-core-protocol` | **modeled** — 145 model files, 595 runs, pinned at `spec-data/v0.8.2` (4 of them at `v0.8.2.25`, 129 at `v0.8.3.39`) |
+| **core** | Entity Core Protocol — connection, store, revocation, dispatch, registration, reentry | `entity-core-protocol` | **modeled** — 154 model files, 765 runs, pinned at `spec-data/v0.8.2` (4 of them at `v0.8.2.25`, 143 at `v0.8.3.39`) |
 | **attestation** | The signed-edge substrate: `attesting → attested`, four mandatory indexes, the supersedes chain | `entity-system-architecture` | **modeled** — 3 modules (§5.7 index invariants; §4.3/§5.1–5.3 liveness and the chain walks; §4.3's revocation recursion), 68 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-attestation-v1.3` |
 | **quorum** | K-of-N signer rosters; `quorum-update` / `quorum-publish`; `current_signer_set(as_of)` | `entity-system-architecture` | **modeled** — 3 modules (§4.2 the signer-set resolver and its clock; §4.2/§4.2.1 the arrival-time trust model; §4.1 K-of-N), 100 runs, **TLC and Apalache on all three**, pinned at `spec-data/ext-quorum-v1.2` |
 | **identity** | Cert chains, rotation by handoff, rotation by recovery, retirement | `entity-system-architecture` | **modeled** — 3 modules (§6.3 the arrival convergence point; §9.4 compromise-recovery validation; §3.6 topology dispatch and §9.2 key confinement), 139 runs, **TLC and Apalache on all three** — no module on this track is left on a single engine, pinned at `spec-data/ext-identity-v3.10` |
@@ -54,7 +54,7 @@ frozen snapshots, and each names its own `MODELING-PIN-*` separately from that s
 > is how a repo ends up publishing three different answers to one question.
 >
 > Today `spec-data/MODELING-PIN` reads `v0.8.2` — spec version **0.8.2**. The live spec has
-> since advanced to **0.8.3.40**, and `make specdrift` reports **12 of 15 cited sections moved**.
+> since advanced to **0.8.3.40**, and `make specdrift` reports **7 of 8 cited sections moved**.
 > Results here are reproducible statements about **0.8.2**, not about the protocol as it
 > stands today. The pin moves only as the last step of re-validating the models against a new
 > snapshot, never on a file copy — so a repo in this state is one doing the honest thing
@@ -93,7 +93,7 @@ Full picture: **`docs/ASSURANCE-MAP.md`**.
 
 ## Status: verified against protocol 0.8.2; live spec is 0.8.3.39
 
-The models are pinned at `spec-data/v0.8.2/` and `make specdrift` reports **12 of 15 cited
+The models are pinned at `spec-data/v0.8.2/` and `make specdrift` reports **7 of 8 cited
 sections moved** — so results here are statements about **0.8.2**, and the pin is behind the
 live spec by the rest of the 0.8.2 line and the whole of 0.8.3 to date. That distance now
 matters: **several moved sections now contradict a model**, by our reading of the text and not yet by a run: the connection mechanism `Conn`, the §4.7 half of `ConnCodes` and `BindingReplay` model was retired at 0.8.3.26, `ResolutionDiscard`'s at 0.8.3.27, and `Register`'s `NoUserAtSystem` has contradicted §6.2 since 0.8.2.13. `spec-data/v0.8.3.39/` is vendored for the re-validation, and the pin
@@ -152,7 +152,7 @@ Both are now genuinely modeled; `docs/COVERAGE-MATRIX.md` §3a-b has the story a
 |---|:---:|:---:|
 | 14 lemmas — unforgeability, no-escalation, binding/no-replay, caveats, depth-bound, deep-chain integrity, expiry, malformed-temporal ingest, third-party chain topology, K-of-N multisig, revocation, persistent re-check | ● *(+`BindingReplay`)* | ● |
 
-**Coverage: 14 of 91 numbered spec sections (15%)** — by area, the **§4 · §5 · §6** surfaces
+**Coverage: 7 of 91 numbered spec sections (8%)** at the pin (the rest of what is modeled is verified against a newer snapshot — `docs/COVERAGE-MATRIX.md` §3f) — by area, the **§4 · §5 · §6** surfaces
 this repo owns. The near-zero coverage of §2, §3, §7–§9 is deliberate scope (type system,
 encoding, trusted crypto, conformance profiles belong to other layers), not neglect. That
 figure is **derived from the models' own `§`-citations and checked by `make coverage`**,
@@ -195,7 +195,7 @@ ProVerif toolchain) runs everything; the model checkers are all containerized.
 ```
 make build    # build all 5 toolchain images (the only step that needs network)
 make smoke    # prove every containerized toolchain runs end-to-end
-make matrix   # THE GATE: green + negative controls + non-vacuity witnesses (902 runs)
+make matrix   # THE GATE: green + negative controls + non-vacuity witnesses (1072 runs)
 make check    # the green-only slice — does NOT show the properties could have failed
 make specdrift # has the spec moved out from under the pin? Compares the pinned snapshot
                # against the LIVE spec, which lives in the repo that owns it — so this one
@@ -232,7 +232,7 @@ AGENTS.md                 ← repo-specific agent guidance (build/test, layout, 
 docs/
   PROPERTIES.md           ← PROVEN-vs-MODELED scorecard (the honesty surface)
   COVERAGE-MATRIX.md      ← section x engine, the limits, what is NOT covered (start here)
-  FINAL-ASSURANCE-SUMMARY.md ← capstone: what was proved + the 902-run matrix
+  FINAL-ASSURANCE-SUMMARY.md ← capstone: what was proved + the 1072-run matrix
   STATUS.md               ← rolling status: where it is, what is next
   SPEC-DRIFT-ASSESSMENT.md ← how far the pin has aged behind the live spec
   ASSURANCE-MAP.md        ← the complete formal-assurance map + the limits walls

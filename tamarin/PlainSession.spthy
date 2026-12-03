@@ -1,0 +1,219 @@
+theory PlainSession
+/*
+ * MODELING-PIN-OVERRIDE: v0.8.3.39
+ *
+ * The session over `plain`, Tamarin twin of PlainSession.pv: EcsSession.spthy with the
+ * exchange swapped for ENTITY-CHANNEL-PLAIN.md §2, so the difference is the experiment.
+ * Transcribed from spec-data/v0.8.3.39/ (channels/ENTITY-CHANNEL-PLAIN.md 03412723...,
+ * ENTITY-CORE-PROTOCOL.md 910a8f14...), not from any summary of it:
+ *
+ *   PLAIN §2  "initiator:  "ECP" 0x01 ‖ r_i          r_i = 32 random bytes
+ *              responder:  0x00 ‖ r_r                r_r = 32 random bytes
+ *              binding value = SHA-256("entity-core-plain/1" ‖ r_i ‖ r_r)"
+ *             -- `b` below. PLAIN §1: "Protection of a transport message | None", so every
+ *             frame below goes in the clear.
+ *   PLAIN §3  "The binding value is C-0 and not C-3. Each end's random value makes the other's
+ *             proof fresh, so no recorded proof is ever valid on a later connection. It is not
+ *             exclusive: a party on the path who relays both halves unchanged leaves both
+ *             proofs valid. That party gains a seat on the connection and no identity --
+ *             either end is still the peer it proved to be."
+ *   PLAIN §3  "Each peer's session proof signs this value as its `binding`, names this binding
+ *             as `channel: "plain"`, and covers its declarations"
+ *   CORE §4.6  "proof = Entity { type: "system/protocol/connect/session-proof",
+ *              data: { role, peer_id, binding, channel, declarations } }" ; declarations =
+ *              "content_hash of the declaration the proof is sent with: the responder's
+ *              hello, or the initiator's authenticate params".
+ *   CORE §4.6  authenticate step 1: "its `role` is "initiator", its `peer_id` is
+ *              `authenticate.peer_id`, its `binding` is the responder's own binding value, its
+ *              `channel` names the binding this session runs on, and its `declarations` is the
+ *              content hash of the `authenticate` entity"; step 2: a signature over the proof
+ *              "which verifies against `authenticate.public_key`".
+ *   CORE §4.7  "The initiator authenticates the responder before it identifies itself": "the
+ *              proof's `peer_id` is the peer it dialed"; "the proof's `role` is "responder",
+ *              its `binding` is the initiator's own binding value, its `channel` names the
+ *              binding the initiator dialed, and its `declarations` is the content hash of
+ *              the `hello` it arrived with"; "the hello's `peer_id` equals the proof's".
+ *   CORE §1.12 P-1: "Each end of a session knows the other's identity key, and the initiator
+ *              knows it is the peer it dialed | A2, A3 | §4.0 (C-0; C-3 on a secure binding)".
+ *   CORE §4.0a "Over `plain`, §1.12's P-2, P-3 and P-5 do not hold ... Each end's identity, the
+ *              declarations, authority and responses do not rest on the channel and hold
+ *              unchanged." So there is NO secrecy lemma here, as there is no secrecy query in
+ *              the ProVerif twin.
+ *
+ * THE QUESTION -- the ProVerif twin's, lemma for query:
+ *   initiator_agreement        <- inj CommitI ==> inj RunningR         EXPECTED verified
+ *   responder_agreement        <- inj CommitR ==> inj RunningI(pkI, pkR, ...)
+ *                                 (agreement on peer ids: the recorded initiator DIALED this
+ *                                 responder -- arch's phrasing of P-1, stronger than PLAIN §3)
+ *                                                                      EXPECTED falsified
+ *   responder_proved_identity  <- inj CommitR ==> inj RunningIAny(pkI, b, d)
+ *                                 (PLAIN §3's own claim: the recorded initiator signed a proof
+ *                                 over THIS binding value, whoever it dialed) EXPECTED verified
+ *   responder_commit_unique    -- the injective half of both responder lemmas, split off as
+ *                                 EcsSession.spthy splits it                EXPECTED verified
+ *   session_reachable          <- the non-vacuity `not event(CommitR ...)` (is false)
+ *                                                                      EXPECTED verified
+ *   relay_substitute_reachable -- the attack ProVerif reports against responder_agreement, as
+ *                                 an exists-trace witness: a responder commits to an honest
+ *                                 initiator who dialed someone else, on one binding value and
+ *                                 one declaration, with neither honest key revealed. Verified
+ *                                 here; FALSIFIED in PlainSessionDialedPeer.spthy, so a remedy
+ *                                 that stops closing the attack is caught by this engine too.
+ *                                                                      EXPECTED verified
+ * A row that flips either way is a change in what the text gives, not a regression to repair.
+ *
+ * D11 -- IN THE MODEL. Both openings with fresh r_i and r_r; the binding value as one hash
+ * over the label and both randoms; each proof's role, peer_id, binding, channel ('plain') and
+ * declarations, signed by the identity key and checked by the receiver as the two quoted
+ * check lists say; the hello naming its peer_id and the initiator requiring it to be the peer
+ * it dialed; an active Dolev-Yao network that reads, drops, reorders, injects and RELAYS every
+ * frame; any number of identities, any of which may have its key revealed at any time.
+ *
+ * D11 -- NOT IN THE MODEL (ABSTRACTED AWAY).
+ *   - CHANNEL ASSUMPTIONS. `plain` gives C-0 and C-5 only (PLAIN §1). C-0 is modeled: r_i and
+ *     r_r are fresh names. C-5 (whole messages, in order) is the symbolic model's own grain:
+ *     a message is a term, never split, so framing and len16 are absent and a truncation is
+ *     a dropped message. C-1, C-2 and C-3 are ASSUMED ABSENT, which is the point: the frames
+ *     travel in the clear, the network may replay or reorder them, and b is computable by
+ *     anyone who saw both openings. No outer TLS (PLAIN §6) is assumed; it would only remove
+ *     attacker power.
+ *   - SHA-256 is a free hash; the known-answer vector and every byte layout are unchecked.
+ *   - Declarations are a hello `<'hello', pkR, ~dR>` and an authenticate
+ *     `<'authenticate', pkI, ~dI>`: a fresh name stands for every other member, so "covers
+ *     its declarations" is agreement on h(declaration), not on any member's meaning. Step 0
+ *     (negotiation), step 3 (peer_id derivation: peer_id IS the public key here), the
+ *     exactly-one-proof rule and the candidate rule of CORE §4.7 (one proof and one key per
+ *     frame by construction) are absent.
+ *   - One binding. The channel is the constant 'plain'; a proof carried to another binding is
+ *     CrossBinding.pv's experiment. The address/dial rules of PLAIN §4 (named, never a
+ *     fallback, accepted by configuration) are configuration and have no term here.
+ *   - Every dial names its peer (a registered name); discovery dials are absent.
+ *   - Compromise differs in form from the ProVerif twin, as in EcsSession.spthy: there, A and
+ *     B keep their keys forever and C's is public; here any identity's key may be revealed at
+ *     any time, and each lemma exempts only a reveal BEFORE the commit. Attacker-held
+ *     identities exist by Register then Reveal_Ltk.
+ *   - Nothing after `authenticate`: no grant, no EXECUTE, no CLOSE. What a seat on the
+ *     connection lets a relaying party do with later frames is CORE §4.2a's subject, not this
+ *     theory's.
+ */
+begin
+
+builtins: signing, hashing
+
+restriction Equality:   "All x y #i. Eq(x, y) @ i ==> x = y"
+restriction OneKeyPerName:
+  "All A #i #j. Register(A) @ i & Register(A) @ j ==> #i = #j"
+
+rule Register:
+    [ Fr(~ltk) ]
+  --[ Register($A), KeyOf($A, pk(~ltk)) ]->
+    [ !Ltk($A, ~ltk), !Pk($A, pk(~ltk)), Out(pk(~ltk)) ]
+
+// A2/A3: an identity key revealed, at any time (before or after a session).
+rule Reveal_Ltk:
+    [ !Ltk(A, ltk) ] --[ RevLtk(A) ]-> [ Out(ltk) ]
+
+// ---- initiator opening: "ECP" 0x01 || r_i, to the peer it dialed ----
+rule I_Open:
+    [ Fr(~ri), !Ltk($I, ltkI), !Pk($R, pkR) ]
+  --[ IOpen($I, $R, ~ri) ]->
+    [ I_Sent($I, $R, pkR, ~ri), Out(<'ECP1', ~ri>) ]
+
+// ---- responder: 0x00 || r_r, then its first frame (hello + responder proof) ----
+// No input separates the two outputs, so one rule carries both (the ProVerif twin's process
+// has no input between `out(net, rr)` and the hello either).
+rule R_Respond:
+    let pkR    = pk(ltkR)
+        b      = h(<'entity-core-plain/1', ri, ~rr>)
+        hello  = <'hello', pkR, ~dR>
+        proofR = <'responder', pkR, b, 'plain', h(hello)>
+    in
+    [ In(<'ECP1', ri>), Fr(~rr), Fr(~dR), !Ltk($R, ltkR) ]
+  --[ RunningR($R, pkR, b, h(hello)) ]->
+    [ R_Wait($R, pkR, b),
+      Out(<'0x00', ~rr>), Out(<hello, proofR, sign(proofR, ltkR)>) ]
+
+// ---- initiator: authenticate the responder (CORE §4.7), then send authenticate ----
+rule I_Finish:
+    let pkI    = pk(ltkI)
+        b      = h(<'entity-core-plain/1', ri, rr>)
+        hello  = <'hello', pkR, dR>
+        proofR = <'responder', pkR, b, 'plain', h(hello)>
+        auth   = <'authenticate', pkI, ~dI>
+        proofI = <'initiator', pkI, b, 'plain', h(auth)>
+    in
+    [ I_Sent($I, $R, pkR, ri), !Ltk($I, ltkI),
+      In(<'0x00', rr>), In(<hello, proofR, sigR>), Fr(~dI) ]
+  --[ Eq(verify(sigR, proofR, pkR), true),
+      CommitI($I, $R, pkI, pkR, b, h(hello)),
+      RunningI(pkI, pkR, b, h(auth)),
+      RunningIAny(pkI, b, h(auth)) ]->
+    [ Out(<auth, proofI, sign(proofI, ltkI)>) ]
+
+// ---- responder: CORE §4.6 authenticate steps 1-2 ----
+rule R_Finish:
+    let auth   = <'authenticate', pkI, dI>
+        proofI = <'initiator', pkI, b, 'plain', h(auth)>
+    in
+    [ R_Wait(R, pkR, b), In(<auth, proofI, sigI>) ]
+  --[ Eq(verify(sigI, proofI, pkI), true),
+      CommitR(R, pkR, pkI, b, h(auth)) ]->
+    [ ]
+
+/* ---------------------------------- lemmas ---------------------------------- */
+
+// P-1 at the initiator: it authenticated the peer it dialed, on its own binding value, with
+// the declarations that peer used -- injectively -- unless the dialed peer's identity key was
+// revealed before. (The ProVerif twin's first query.)
+lemma initiator_agreement:
+  "All I R pkI pkR b d #i.
+     CommitI(I, R, pkI, pkR, b, d) @ i
+     ==> (Ex #j. RunningR(R, pkR, b, d) @ j & #j < #i
+           & not (Ex I2 pkI2 #i2. CommitI(I2, R, pkI2, pkR, b, d) @ i2 & not (#i2 = #i)))
+       | (Ex #r. RevLtk(R) @ r & #r < #i)"
+
+// Agreement on peer ids at the responder: the identity it recorded ran this binding value
+// with these declarations AND DIALED THIS RESPONDER. EXPECTED FALSIFIED over `plain`: the
+// initiator's proof does not name the peer it dialed, and on a binding that is not exclusive
+// (C-0, not C-3) a party that relays both openings unchanged and substitutes its own
+// responder proof leaves the responder holding a proof by an initiator who dialed the relay.
+// The injective half is responder_commit_unique.
+lemma responder_agreement:
+  "All R pkR pkI b d A #i #a.
+     CommitR(R, pkR, pkI, b, d) @ i & KeyOf(A, pkI) @ a
+     & not (Ex #r. RevLtk(A) @ r & #r < #i)
+     ==> (Ex #j. RunningI(pkI, pkR, b, d) @ j & #j < #i)"
+
+// PLAIN §3's own claim, "either end is still the peer it proved to be": the initiator the
+// responder recorded signed a proof over THIS binding value with these declarations, whoever
+// it dialed. The injective half is responder_commit_unique.
+lemma responder_proved_identity:
+  "All R pkR pkI b d A #i #a.
+     CommitR(R, pkR, pkI, b, d) @ i & KeyOf(A, pkI) @ a
+     & not (Ex #r. RevLtk(A) @ r & #r < #i)
+     ==> (Ex #j. RunningIAny(pkI, b, d) @ j & #j < #i)"
+
+// At most one responder commit per binding value: b carries the responder's fresh r_r.
+lemma responder_commit_unique:
+  "All R R2 pkR pkR2 pkI pkI2 b d d2 #i #i2.
+     CommitR(R, pkR, pkI, b, d) @ i & CommitR(R2, pkR2, pkI2, b, d2) @ i2
+     ==> #i = #i2"
+
+// Non-vacuity: a whole session completes at both ends, with no key revealed.
+lemma session_reachable:
+  exists-trace
+  "Ex I R pkI pkR b d1 d2 #i #j.
+     CommitI(I, R, pkI, pkR, b, d1) @ i & CommitR(R, pkR, pkI, b, d2) @ j
+     & not (Ex A #r. RevLtk(A) @ r)"
+
+// The relay-and-substitute trace, as a witness: the responder R commits to an honest
+// initiator A on (b, d), and A ran that very (b, d) having dialed someone other than R.
+// Neither A's key nor R's is ever revealed; only the relay's identity is attacker-held.
+lemma relay_substitute_reachable:
+  exists-trace
+  "Ex R pkR pkI pkR2 b d A #i #j #a.
+     CommitR(R, pkR, pkI, b, d) @ i & RunningI(pkI, pkR2, b, d) @ j & KeyOf(A, pkI) @ a
+     & not (pkR2 = pkR)
+     & not (Ex #r. RevLtk(A) @ r) & not (Ex #r. RevLtk(R) @ r)"
+
+end

@@ -1,4 +1,12 @@
 ---- MODULE CoreMapFree ----
+\* ══════════════════════════════════════════════════════════════════════════════════════
+\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\* ══════════════════════════════════════════════════════════════════════════════════════
+\* ⛔ THIS MODULE DOES NOT TRANSCRIBE THE TRACK PIN. It classifies tla/ConnCodes.tla's and
+\* tla/Store.tla's invariants — statements about spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md —
+\* under tla/RefMap.tla, with which it moves (subject `core-refinement`). Declared in
+\* `TRACKS.toml` under `[track.core.model_pins]`, gated by `make trackcheck`.
+\* ══════════════════════════════════════════════════════════════════════════════════════
 \* T4, HALF TWO — the classifier. This module answers the only question that makes the
 \* refinement result worth anything: for each component invariant that holds under the
 \* mapping, is it true BECAUSE OF CORE, or true because the mapping made it true?
@@ -67,24 +75,25 @@ TypeOK ==
 \* ============================================================================
 \* RefPeer is which peer's projection is under test. The mapping is per-connection because
 \* Conn models ONE responder's connection; Core runs N of them on a ring. Checking peer 1 is
-\* sufficient and the models are symmetric in it, which the CoreRefines rows in Core.tla
-\* check across ALL peers rather than assuming.
+\* sufficient and the models are symmetric in it. (At v0.8.2 the CoreRefines rows in Core.tla
+\* checked the one carried invariant across ALL peers; at v0.8.3.39 nothing is carried.)
 CONSTANT RefPeer
 
-CONN == INSTANCE Conn WITH
-  MaxFrames       <- 1,
-  Enforce         <- TRUE,
-  DropFrame       <- FALSE,
-  pc              <- MapConnPc,
-  phase           <- MapPhase(conn[RefPeer]),
-  issuedNonce     <- MapIssuedNonce(conn[RefPeer]),
-  tokensIssued    <- MapTokens(conn[RefPeer]),
-  everEstablished <- MapEver(conn[RefPeer]),
-  dispatched      <- MapDispatched(cstate[RefPeer]),
-  inbox           <- MapInbox,
-  submitted       <- MapSubmitted,
-  answered        <- MapAnswered,
-  respHalted      <- MapRespHalted
+CONNCODES == INSTANCE ConnCodes WITH
+  \* The conformant responder: every ConnCodes control constant at its CORRECT value, as in
+  \* tla/ConnCodes.cfg. A control value here would classify a defect, not the mapping.
+  RefusalMode        <- "coded",
+  EcfOnFraming       <- FALSE,
+  CodedBeforeFirst   <- FALSE,
+  AnswerResponseRoot <- FALSE,
+  MapOrder           <- FALSE,
+  RequestOnBoundary  <- FALSE,
+  CloseInFlight      <- FALSE,
+  MaxFails           <- 2,
+  frm                <- MapCCFrame(conn[RefPeer]),
+  pick               <- MapCCPick,
+  closes             <- MapCCCloses,
+  seen               <- MapCCSeen
 
 STORE == INSTANCE Store WITH
   NReq            <- 1,
@@ -111,24 +120,43 @@ STORE == INSTANCE Store WITH
 \* ============================================================================
 \* The classification obligations — one cfg each, each with a DECLARED verdict
 \* ============================================================================
-\* Conn (§4.1-4.7). Expected: 1 carried, 2 manufactured.
+\* ConnCodes (§4.11, v0.8.3.39). Expected: 0 carried, 10 manufactured — and the reason is
+\* STRUCTURAL, so it is stated before the runs and then checked by them. ConnCodes' state is one
+\* inbound frame and its invariants hold for EVERY well-formed frame under the conformant
+\* constants (its own HONESTY note: "The code assignment is a function of the constants").
+\* No responder history enters any of them, so no mapping of ANY composed model can make one
+\* carried — and under this mapping, where Core's frame fails nothing, each one's premise
+\* (`Refused(frm)` or `Coded(frm)`) is false besides.
+\*
+\* At v0.8.2 this block classified Conn instead: DispatchedImpliesEstablished CARRIED,
+\* TokenBounded and NoEstablishWithoutNonce MANUFACTURED. Archived with its cfgs in
+\* docs/archive/models/t4-conn/ — retired with the mechanism (0.8.3.26), not retracted.
 
-\* EXPECT VIOLATED -> CARRIED. A type-correct valuation with cstate[RefPeer] = "sent" and
-\* conn[RefPeer] = "new" falsifies it, so the mapping does NOT force it. Core's green on
-\* this invariant is therefore a statement about Core's §4.2 gate, and it is the SAME
-\* predicate Core states for itself as DispatchNeedsEstablished — reached here through
-\* Conn's own text rather than a transcription of it.
-FreeConnDispatched  == CONN!DispatchedImpliesEstablished
+\* EXPECT HELD — but NOT a classification. The mapping lands inside ConnCodes' own type: every
+\* mapped frame is in ConnCodes' `Frames` (WellFormed). If this failed, every verdict below
+\* would be about frames ConnCodes never admits, so it is the precondition of reading them.
+FreeCCTypeOK       == CONNCODES!TypeOK
 
-\* EXPECT HELD -> MANUFACTURED. MapTokens has range {0,1}, so `tokensIssued <= 1` is true of
-\* the mapping and not of Core. Core models no token issuance whatever; §4.2's
-\* no-reissue-on-reconnect rule is Conn's result alone.
-FreeConnTokens      == CONN!TokenBounded
+\* EXPECT VIOLATED — TEETH, NOT A CLASSIFICATION. The one mapped field with content really
+\* varies with Core's state: a type-correct valuation with conn[RefPeer] = "new" has the mapped
+\* frame in "preEst". Without this row, a mapping that sent `frm` to one constant frame would
+\* produce the identical ten MANUFACTURED greens for a worse reason.
+\* (SANY does not export an INSTANCE's substituted VARIABLE as `CONNCODES!frm`, so the row reads
+\* the expression `frm` is bound to.)
+FreeCCPhaseVaries  == MapCCFrame(conn[RefPeer]).phase = "est"
 
-\* EXPECT HELD -> MANUFACTURED. MapIssuedNonce returns "N1" on exactly the states where
-\* MapPhase returns "established", so the implication is true by construction of the
-\* mapping. Core has no nonce; §4.6 step 1 is Conn's and Tamarin's (ledger row T1).
-FreeConnNonce       == CONN!NoEstablishWithoutNonce
+\* EXPECT HELD -> MANUFACTURED, all ten. Premise false under the mapping (fails = {}), and
+\* true of every frame in any case (the structural note above).
+FreeCCCoded        == CONNCODES!PreAdmissionRefusalIsCoded
+FreeCCNoDrop       == CONNCODES!NoSilentDrop
+FreeCCNoBareClose  == CONNCODES!NoBareCloseOnly
+FreeCCOutOfScope   == CONNCODES!OutOfScopeIsNoByte
+FreeCCRespRoot     == CONNCODES!ResponseRootIsDiscarded
+FreeCCCodeMatches  == CONNCODES!RefusalCodeMatchesCause
+FreeCCCauseMajor   == CONNCODES!CauseMajorOrder
+FreeCCFramingNotEcf == CONNCODES!FramingIsNotEcf
+FreeCCCarriage     == CONNCODES!RequestCarriage
+FreeCCNoCloseInFlight == CONNCODES!NoCloseWithAdmittedInFlight
 
 \* Store (§4.8-4.10). Expected: 0 carried, 3 manufactured — every one of Store's invariants
 \* rests on state Core does not have. Core's own header already names these as structural

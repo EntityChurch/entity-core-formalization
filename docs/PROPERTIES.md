@@ -280,13 +280,12 @@ Reproduce: `make -C tamarin green`; 17 ProVerif + 17 Tamarin bug controls each f
 3a. **Nine subjects rest on one engine or none, and they are named rather than inferred.**
    `docs/CORROBORATION.md` is the ledger and `make enginecount` is its gate (D16, added
    2026-09-09): per subject, which engines have a **green** on it, derived from the gate tables
-   rather than from which files exist. **41 of 50** subjects carry two or more; the nine that do
-   not are all on `core` — `revokemech` (zero — genuinely non-terminating, excluded from the
-   matrix by design), `core-refinement` (TLC, T4's classifier, deliberately last), two added
-   2026-11-27 against `spec-data/v0.8.3.39/` whose second engine is owed — `revoke-chain` (TLC)
-   and `plain-session` (ProVerif) — and five on TLC added 2026-11-28, finite and decided by
-   enumeration: `refusal-order`, `request-reach`, `caveat-deny`, `frame-canon` and
-   `pre-auth-bytes`. `token-replace`, added 2026-11-27 on TLC alone, gained its Apalache port
+   rather than from which files exist. **49 of 50** subjects carry two or more; the one that does
+   not is `revokemech` on `core` (zero — genuinely non-terminating, excluded from the matrix by
+   design). Eight gained their second engine on 2026-11-28, all against `spec-data/v0.8.3.39/`:
+   Apalache for `revoke-chain`, `pre-auth-bytes` (both inductive), `request-reach`,
+   `caveat-deny`, `frame-canon`, `refusal-order` and `core-refinement` (T4's classifier), and
+   Tamarin for `plain-session` — what each adds is in `docs/CORROBORATION.md`. `token-replace`, added 2026-11-27 on TLC alone, gained its Apalache port
    the same day, as did `once`, which is no longer a subject: §4.2b was removed from the core at
    0.8.3.40 and its models archived, their results **retired with the mechanism, not retracted**;
    `two-clocks` and `hash-grant` gained theirs on 2026-11-28, and `carried-request` its Tamarin
@@ -415,7 +414,7 @@ Reproduce: `make -C tamarin green`; 17 ProVerif + 17 Tamarin bug controls each f
      stopped matching.
 
      *The full grader inventory, so the class is closed rather than sampled* (docs/DISCIPLINE-CHARTER.md D14 —
-     the finding is what made that discipline necessary). Seventeen targets decide the 902 runs.
+     the finding is what made that discipline necessary). Seventeen targets decide the 1072 runs.
 
      **This table carries no run counts, deliberately — corrected 2026-09-07.** It used to,
      and they were stale: `tlc-neg` sat at 40 against a real 45, `tlc-green` at 15 against 24,
@@ -549,20 +548,23 @@ Reproduce: `make -C tamarin green`; 17 ProVerif + 17 Tamarin bug controls each f
    gate. `make coverage` and `make runcount` check the section set and the run total; **no
    gate reads a prose sentence about a bound**, and this is what that hole looks like.)*
 
-10. **The composition is checked, and it carries one component property.** `Core` is the
-    composed whole-protocol model; `Conn`, `Store`, `Reentry`, `Revoke` are the components.
-    Until 2026-09-06 nothing related them and the ledger recorded that as row T4. It is now
-    related by an explicit mapping (`tla/RefMap.tla`), and the measured answer is narrow:
-    **`Core` is not a refinement of `Conn` or `Store`** — it performs §4.6's two-step
-    handshake in one step, and it has no counterpart for `Store`'s refcount, referrer set,
-    write critical section or admission state — and of the six component invariants checked
-    under the mapping, **one is carried and five are manufactured by the mapping itself**
-    (`tla/CoreMapFree.tla`, one graded run per verdict). The one carried is §4.2's
-    dispatch gate.
+10. **The composition is checked, and it carries no component property.** `Core` is the
+    composed whole-protocol model; its components are the subsystem modules. Until 2026-09-06
+    nothing related them and the ledger recorded that as row T4. They are related by an explicit
+    mapping (`tla/RefMap.tla`), and the measured answer is narrow: **`Core` is not a refinement
+    of any component** — it performs the whole §4.1/§4.6 establishment in one step, and it has
+    no counterpart for the store's refcount, referrer set, write critical section or admission
+    state. Re-measured at `v0.8.3.39` (2026-11-28) against §4.11's model, **none of the fourteen
+    component invariants checked under the mapping is carried; every one is manufactured by
+    the mapping itself** (`tla/CoreMapFree.tla` and its Apalache port, one graded run per
+    verdict). At `v0.8.2` one was carried — the client-side dispatch wait of the since-retired
+    `Conn` model, which is not a rule of `v0.8.3.39` — and that result is retired with the
+    mechanism, not retracted.
 
     So: "the composed model is checked and the components are checked" does **not** mean the
     composition is verified, and this is the wall that says by how much. `Core`'s own
-    invariants are unaffected — they hold, with controls and a witness, exactly as before.
+    invariants are unaffected — they hold, with controls and a witness, exactly as before, and
+    the one it carries about establishment, `ServeNeedsEstablished`, is its own.
     Full statement and the per-invariant table: `docs/LEAN-SEAM.md` row T4.
 
 ---
@@ -747,7 +749,7 @@ trusted-forever fail-open, at the modeled bound.
 > as terms, so there is no address to forge (`content_hash` occurs **0** times across the 60
 > files in `tamarin/`). That is not a limit that was disclosed and accepted; it was undisclosed
 > until this date. It is booked as `docs/LEAN-SEAM.md` **O23**, measured as part of
-> **209 of 365 core obligations are UNEXAMINED** (`make obligations`), and audited in
+> **266 of 365 core obligations are UNEXAMINED** (`make obligations`), and audited in
 > `docs/status/AUDIT-2026-09-14-THE-DENOMINATOR-WAS-OUR-OWN-CITATIONS.md`.
 >
 > **Read every "admits no X" in this document as "no model here exhibits X", and read the

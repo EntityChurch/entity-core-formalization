@@ -137,7 +137,7 @@ are in `docs/agents/memory/GATES-AND-DERIVED-NUMBERS.md` and the disciplines the
 (D15, D20) are in `docs/DISCIPLINE-CHARTER.md`.
 
 **Status:** pinned at `v0.8.2`; the live spec is **0.8.3.40** and `make specdrift` reports
-**12 of 15 cited sections moved** (cited at the pin; most models now cite off-pin, so the denominator fell). **Re-validation against `0.8.3.39` is under way, subject by subject:** most core
+**7 of 8 cited sections moved** (cited at the pin; most models now cite off-pin, so the denominator fell). **Re-validation against `0.8.3.39` is under way, subject by subject:** most core
 subjects are re-pinned there via `model_pins` and have run (`docs/status/SIGNOFF-0.8.3.39.md`
 is the per-model verdict list). **Still at the pin, retired by the live text and kept because
 they are true of `v0.8.2`:** `Conn` and `BindingReplay` (0.8.3.26), `ResolutionDiscard` (0.8.3.27,
@@ -158,10 +158,10 @@ independent reasons — a new subject landing, or live advancing — and both ha
 
 Phase 0 spikes, Phase 1 (TLA+ all-Core concurrency +
 Tamarin/ProVerif active-attacker) and Phase 2 (prover surface-closure) are done. The full
-**902-run** `make matrix` is the gate: **11** concurrency/structural modules checked by all
+**1072-run** `make matrix` is the gate: **11** concurrency/structural modules checked by all
 three of TLC + Apalache + Spin, **plus `AuthoritySelect` on TLC + Apalache only** (§6.8's
 authority-selection MUST, 2026-09-16, `model_pins`-targeted at `v0.8.3.39`), both provers
-running every attacker theory (**24 ProVerif / 19 Tamarin** green theories), and a control and
+running every attacker theory (**24 ProVerif / 21 Tamarin** green theories), and a control and
 witness set whose sizes `docs/STATUS.md`'s slice table states per target. No inductive
 invariant is deferred; no control is known-weak. *`make runcount` declares this paragraph a
 site and reads **the run total** and nothing else — the other three numbers in it are on

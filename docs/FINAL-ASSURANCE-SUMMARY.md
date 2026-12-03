@@ -55,7 +55,7 @@ in §5 (Findings and residual risk).
 
 > **Which spec version this capstone certifies.** Everything here certifies models written
 > against the SHA-pinned `spec-data/v0.8.2/` — the protocol at spec version **0.8.2**. The
-> live spec is **0.8.3.39** and `make specdrift` reports **12 of 15 cited sections moved**, so
+> live spec is **0.8.3.39** and `make specdrift` reports **7 of 8 cited sections moved**, so
 > this capstone certifies 0.8.2 and nothing later. **Some results below no longer describe the
 > protocol:** **several moved sections now contradict a model**, by our reading of the text and not yet by a run: the connection mechanism `Conn`, the §4.7 half of `ConnCodes` and `BindingReplay` model was retired at 0.8.3.26, `ResolutionDiscard`'s at 0.8.3.27, and `Register`'s `NoUserAtSystem` has contradicted §6.2 since 0.8.2.13. Each stays a true statement about 0.8.2.
 > *(Until 2026-11-27 this read "no section in the moved set contradicts a model.")* ⛔ *This sentence read
@@ -183,7 +183,7 @@ The Spin/Apalache cross-check (details in `docs/CROSSCHECK-RESULTS.md`) is the
 corroboration the TLA+ track had been missing — an independent re-encoding (Spin) *and* an
 unbounded proof (Apalache) for every modeled subsystem, not a re-run of an existing result.
 
-**902 runs in one `make matrix`.** All 932 rows as they stood on 2026-11-28 — the fourteen added that day included — ran clean in one full matrix with zero failures; thirty of them, every row of the three `once` models, have since left the matrix, because `once` (§4.2b) was removed from the core at 0.8.3.40 — their results are **retired with the mechanism, not retracted** (they were true of `0.8.3.39`, and the models are kept in the repository's archive of retired models), so the other 902 are full-run results — and the 902 then re-ran clean on its own, in one full matrix, the same day — among them the fourteen added that day: six for §4.10 (g)'s pre-establishment byte bound (`tla/PreAuthBytes.tla`), six for the refusal order and two for every-link revocation as a draft protocol proposal after 0.8.3.39 would change them. The seventeen rows for `tla/TokenReplace.tla` and its Apalache port, against `spec-data/v0.8.3.39/`, include two finding rows whose violation is the result. The ten for the session over `ecs` (`tamarin/EcsSession.*` and its controls) are the first prover theories of a 0.8.3.39 mechanism, and the eleven for `tla/RevokeChain.tla` sweep every-link revocation over every delegation forest of four tokens; eight more carry the two-clock rule, the session over `plain`, and the transfer of a proof between bindings, three a carried request and its response, and six the rule that a named hash grants nothing.
+**1072 runs in one `make matrix`.** Of those, the 902 that stood after the `once` archive ran clean as one full matrix on 2026-11-28; the 170 added later that day — the second engines for eight subjects, T4 re-measured against §4.11, and the composed model re-pinned to 0.8.3.39 — each ran clean in targeted sweeps, and then all 1072 ran clean together, in one full matrix, the same day. Before that, all 932 rows as they stood on 2026-11-28 — the fourteen added that day included — ran clean in one full matrix with zero failures; thirty of them, every row of the three `once` models, have since left the matrix, because `once` (§4.2b) was removed from the core at 0.8.3.40 — their results are **retired with the mechanism, not retracted** (they were true of `0.8.3.39`, and the models are kept in the repository's archive of retired models), so the other 902 are full-run results — and the 902 then re-ran clean on its own, in one full matrix, the same day — among them the fourteen added that day: six for §4.10 (g)'s pre-establishment byte bound (`tla/PreAuthBytes.tla`), six for the refusal order and two for every-link revocation as a draft protocol proposal after 0.8.3.39 would change them. The seventeen rows for `tla/TokenReplace.tla` and its Apalache port, against `spec-data/v0.8.3.39/`, include two finding rows whose violation is the result. The ten for the session over `ecs` (`tamarin/EcsSession.*` and its controls) are the first prover theories of a 0.8.3.39 mechanism, and the eleven for `tla/RevokeChain.tla` sweep every-link revocation over every delegation forest of four tokens; eight more carry the two-clock rule, the session over `plain`, and the transfer of a proof between bindings, three a carried request and its response, and six the rule that a named hash grants nothing.
 (The v0.8.0 line was 76 model runs + 50 cross-check runs. The growth is the 0.8.2 normative
 surface, the non-vacuity witnesses, the Apalache ports and Spin re-encodings the coverage
 audit added, controls for all of it, and — in the second gate audit — `BindingReplayBug`, a
@@ -296,7 +296,7 @@ bound.
 > The claim as written is true. It is kept, unedited, with this box beside it, because the
 > failure is not a wrong sentence — it is a **true sentence whose scope nobody could check**.
 > `docs/LEAN-SEAM.md` **O23** names the abstraction; `make obligations` measures the class
-> (**209 of 365 core obligations are UNEXAMINED**);
+> (**266 of 365 core obligations are UNEXAMINED**);
 > `docs/status/AUDIT-2026-09-14-THE-DENOMINATOR-WAS-OUR-OWN-CITATIONS.md` is the audit.
 
 **Residual risk, ranked (carried verbatim from the reports — not papered over):**
@@ -358,12 +358,13 @@ bound.
    stale claim made this repo look **weaker** than it was, which is the direction nobody
    re-reads a document to catch, and no gate here reads a prose sentence about a bound.)*
 
-6a. **The composition is checked and carries one component property.** `Core` is not a
-   refinement of `Conn` or `Store`; under an explicit mapping, **1 of 6** component
-   invariants is carried and 5 are manufactured by the mapping (`tla/RefMap.tla`,
-   `tla/CoreMapFree.tla`, ledger row T4). "The composed model is checked and the components
-   are checked" does not mean the composition is verified. `Core`'s own invariants are
-   unaffected.
+6a. **The composition is checked and carries no component property.** `Core` is not a
+   refinement of any component; under an explicit mapping, re-measured at `v0.8.3.39`, **0 of 14**
+   component invariants are carried and all 14 are manufactured by the mapping (`tla/RefMap.tla`,
+   `tla/CoreMapFree.tla` and its Apalache port, ledger row T4). At `v0.8.2` it was 1 of 7, on a
+   connection model whose mechanism the text has since retired — retired with it, not retracted.
+   "The composed model is checked and the components are checked" does not mean the composition
+   is verified. `Core`'s own invariants are unaffected.
 7. **The Lean↔model seam is written down, the Lean side is now gated, and the
    correspondence itself is still a human reading.**
    `docs/ASSURANCE-MAP.md` divides labour: Lean owns the authority-logic interior, TLA+ and

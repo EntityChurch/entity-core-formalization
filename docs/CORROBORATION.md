@@ -87,7 +87,7 @@ A subject may sit at one engine for a while; that is a scheduling decision, not 
 describe it as verified. The rule the gate enforces is that **the exemption is written down**.
 
 <!-- enginecount-site: docs/CORROBORATION.md :: Derived, not recalled -->
-**Derived, not recalled: 41 of 50 subjects carry a green on two or more engines.** On the three
+**Derived, not recalled: 49 of 50 subjects carry a green on two or more engines.** On the three
 extension tracks it is **9 of 9**. Both numbers are re-derived by `make enginecount` from the
 green tables on every run of `make check` and `make matrix`; every prose site that states them
 is checked against the derivation, because the "five of the nine" in `AGENTS.md` was written by
@@ -109,7 +109,7 @@ hand on 2026-09-08, was true that day, and was stale the next morning.
 | `conn` | core | `spin/conn.pml` `tla/Conn.tla` `tla/ConnApalache.tla` | TLC · Apalache · Spin | 3 |
 | `conncodes` | core | `spin/conncodes.pml` `tla/ConnCodes.tla` `tla/ConnCodesApalache.tla` | TLC · Apalache · Spin | 3 |
 | `core` | core | `spin/core.pml` `tla/Core.tla` `tla/CoreApalache.tla` | TLC · Apalache · Spin | 3 |
-| `core-refinement` | core | `tla/CoreMapFree.tla` `tla/RefMap.tla` | TLC | 1 |
+| `core-refinement` | core | `tla/CoreMapFree.tla` `tla/CoreMapFreeApalache.tla` `tla/RefMap.tla` | TLC · Apalache | 2 |
 | `deepchain` | core | `tamarin/DeepChain.pv` `tamarin/DeepChain.spthy` `tamarin/DeepChainBug.pv` `tamarin/DeepChainBug.spthy` | ProVerif · Tamarin | 2 |
 | `deepchainn` | core | `tamarin/DeepChainN.pv` `tamarin/DeepChainN.spthy` `tamarin/DeepChainNBug.pv` `tamarin/DeepChainNBug.spthy` | ProVerif · Tamarin | 2 |
 | `depthbound` | core | `tamarin/DepthBound.pv` `tamarin/DepthBound.spthy` `tamarin/DepthBoundBug.pv` `tamarin/DepthBoundBug.spthy` | ProVerif · Tamarin | 2 |
@@ -126,15 +126,15 @@ hand on 2026-09-08, was true that day, and was stale the next morning.
 | `resolution-discard` | core | `tamarin/ResolutionDiscard.pv` `tamarin/ResolutionDiscard.spthy` `tamarin/ResolutionDiscardBug.pv` `tamarin/ResolutionDiscardBug.spthy` | ProVerif · Tamarin | 2 |
 | `revoke` | core | `spin/revoke.pml` `tamarin/Revoke.pv` `tamarin/Revoke.spthy` `tamarin/RevokeBug.pv` `tamarin/RevokeBug.spthy` `tamarin/RevokeLeafOnlyBug.pv` `tamarin/RevokeLeafOnlyBug.spthy` `tamarin/RevokeLeafRootBug.pv` `tamarin/RevokeLeafRootBug.spthy` `tla/Revoke.tla` `tla/RevokeApalache.tla` | TLC · Apalache · Spin · ProVerif · Tamarin | 5 |
 | `ecs-session` | core | `tamarin/CrossBinding.pv` `tamarin/CrossBindingNoChannel.pv` `tamarin/EcsSession.pv` `tamarin/EcsSession.spthy` `tamarin/EcsSessionBothBroken.pv` `tamarin/EcsSessionBugDHOnly.pv` `tamarin/EcsSessionBugDHOnly.spthy` `tamarin/EcsSessionBugNoBinding.pv` `tamarin/EcsSessionBugNoPrologue.pv` `tamarin/EcsSessionBugNoPrologue.spthy` `tamarin/EcsSessionClearFrames.pv` `tamarin/EcsSessionDialedPeer.pv` | ProVerif · Tamarin | 2 |
-| `revoke-chain` | core | `tla/RevokeChain.tla` | TLC | 1 |
-| `plain-session` | core | `tamarin/PlainSession.pv` `tamarin/PlainSessionDialedPeer.pv` | ProVerif | 1 |
+| `revoke-chain` | core | `tla/RevokeChain.tla` `tla/RevokeChainApalache.tla` | TLC · Apalache | 2 |
+| `plain-session` | core | `tamarin/PlainSession.pv` `tamarin/PlainSession.spthy` `tamarin/PlainSessionDialedPeer.pv` `tamarin/PlainSessionDialedPeer.spthy` | ProVerif · Tamarin | 2 |
 | `two-clocks` | core | `tla/TwoClocks.tla` `tla/TwoClocksApalache.tla` | TLC · Apalache | 2 |
 | `hash-grant` | core | `tla/HashGrant.tla` `tla/HashGrantApalache.tla` | TLC · Apalache | 2 |
-| `refusal-order` | core | `tla/RefusalOrder.tla` | TLC | 1 |
-| `request-reach` | core | `tla/RequestReach.tla` | TLC | 1 |
-| `pre-auth-bytes` | core | `tla/PreAuthBytes.tla` | TLC | 1 |
-| `caveat-deny` | core | `tla/CaveatDeny.tla` | TLC | 1 |
-| `frame-canon` | core | `tla/FrameCanon.tla` | TLC | 1 |
+| `refusal-order` | core | `tla/RefusalOrder.tla` `tla/RefusalOrderApalache.tla` | TLC · Apalache | 2 |
+| `request-reach` | core | `tla/RequestReach.tla` `tla/RequestReachApalache.tla` | TLC · Apalache | 2 |
+| `pre-auth-bytes` | core | `tla/PreAuthBytes.tla` `tla/PreAuthBytesApalache.tla` | TLC · Apalache | 2 |
+| `caveat-deny` | core | `tla/CaveatDeny.tla` `tla/CaveatDenyApalache.tla` | TLC · Apalache | 2 |
+| `frame-canon` | core | `tla/FrameCanon.tla` `tla/FrameCanonApalache.tla` | TLC · Apalache | 2 |
 | `carried-request` | core | `tamarin/CarriedRequest.pv` `tamarin/CarriedRequest.spthy` `tamarin/CarriedRequestDeputyBug.pv` `tamarin/CarriedRequestNoRequestBug.pv` | ProVerif · Tamarin | 2 |
 | `revokemech` | core | `tamarin/RevokeMech.spthy` |  | 0 |
 | `store` | core | `spin/store.pml` `tla/Store.tla` `tla/StoreApalache.tla` | TLC · Apalache · Spin | 3 |
@@ -180,14 +180,18 @@ that loses one and is not added here goes unnoticed, which is the failure this s
 to prevent.
 
 - **`revokemech`** — ZERO engines, and the only such row. `tamarin/RevokeMech.spthy` is genuinely non-terminating: it is excluded from `make matrix` by design, run standalone or skipped (`AGENTS.md` §Build). Nothing about the revocation *mechanism* theory is machine-checked, and the revocation *property* it was written beside is carried five ways by `revoke`. Naming it here is the disclosure; the alternative — leaving a file out of the ledger — is how a model nobody runs reads as a model that passes.
-- **`revoke-chain`** — TLC only, against `spec-data/v0.8.3.39/` (a `model_pins` override). §5.1's every-link revocation, `minted_under`, and the two restart branches, swept over every delegation forest of four tokens; written 2026-11-27. Its one finding is text-permitted (configuration-derived roots re-issued with the same bytes after branch 2). An Apalache port, and the Tamarin chain theory the subject was scoped with, are owed before it is relied on.
-- **`plain-session`** — ProVerif only, against `spec-data/v0.8.3.39/` (a `model_pins` override). The session over `plain`, written 2026-11-27 as the one-rule swap from `ecs-session`; one of its declared rows is FALSE by design (agreement on peer ids, which `plain` does not give). A Tamarin twin is owed; `ecs-session`'s Tamarin theory is the shape it would take.
-- **`pre-auth-bytes`** — TLC only, against `spec-data/v0.8.3.39/`. §4.10 (g)'s bound on bytes before establishment, read against §4.6's pipelining behind `authenticate`, over every schedule of the responder's reads and its decision; written 2026-11-28. Finite and exhaustive at the sizes it checks; a second engine would add the unbounded sizes, which the finding does not need.
-- **`refusal-order`** — TLC only, against `spec-data/v0.8.3.39/`. §4.7's refusal order on the connect path, transcribed beside §4.2 and §4.11, with each section's answered-or-not rule checked against the others over every input; written 2026-11-28. Finite and exhaustive: every input is an initial state, so an unbounded engine adds nothing the enumeration does not already decide. A second engine is owed only for the ledger's rule, not for coverage.
-- **`request-reach`** — TLC only, against `spec-data/v0.8.3.39/`. §1.12 P-7: a request executes only at its `audience`, and an unprotected one only within its deadline; written 2026-11-28. Finite and exhaustive over every presentation (peer, session, binding, deadline, clock reading). A second engine is owed only for the ledger's rule.
-- **`caveat-deny`** — TLC only, against `spec-data/v0.8.3.39/`. §5.7's caveat check as `-39-B` B3 leaves it (an unknown key denies) with §5.5's validity predicate, over every caveat set, child link, depth and verifier reading; written 2026-11-28. Finite and exhaustive. The v0.8.2 `caveats` subject (ProVerif · Tamarin) is a different pin and stays separate until it is re-pinned whole.
-- **`frame-canon`** — TLC only, against `spec-data/v0.8.3.39/`. §5.5a's granter-frame canonicalization on surfaces 2 (per-link attenuation, three links, any granters) and 4 (a mint at a caller's request); written 2026-11-28. Finite set arithmetic, decided by enumeration.
-- **`core-refinement`** — TLC only. `tla/CoreMapFree.tla` is T4's classifier and `tla/RefMap.tla` is the refinement mapping it and `Core|CoreRefines` share; six of its seven rows are greens whose green IS a finding (a component invariant manufactured by the mapping rather than carried by the composition). Porting a *classifier* to a second engine would corroborate the classification, not the protocol, so this one is deliberately last in the queue rather than merely undone.
+### What the second engines of 2026-11-28 add, and what they do not
+
+Eight subjects left this list on 2026-11-28, each with a second engine carrying the first one's names, controls and findings, against the same `spec-data/v0.8.3.39/` text. **One author and one reading, so each is a second METHOD, not a second reader.** What each adds:
+
+- **`revoke-chain`**: Apalache, inductive (base, step, closure) for runs of any length at four tokens, with the recursive `Chain`/`RootOf` unrolled into a ladder of state variables whose depth, existence and uniqueness are rows of their own. The configuration-root finding and `-39-C`'s two C2 readings are carried.
+- **`plain-session`**: Tamarin, twinning both ProVerif theories lemma for lemma, plus a witness of the relay attack itself: reachable over `plain`, unreachable once the proof names the dialed peer. Key compromise follows `ecs-session`'s Tamarin shape, not ProVerif's fixed honest pair.
+- **`pre-auth-bytes`**: Apalache, inductive, for every size of every frame: a frame that fits is never closed under the `"toAuth"` count. The `"text"` reading's closure is exhibited at a symbolic instance and at TLC's own. The ruling's second clause (decide `authenticate` before any later byte) is not imposed, which makes the green the stronger statement.
+- **`request-reach`**: Apalache, length 0, with `S`, the skew and every deadline symbolic: P-7's bound holds for every natural, not at TLC's instance.
+- **`caveat-deny`**: Apalache, length 0, over every time, cap, depth and skew, beside TLC's exact domain. Both engines check §5.7 **as `-39-B` B3 leaves it**: at v0.8.3.39 the open-typing sentence is still present beside the unknown-key-denies rule, and the `Open` finding is that text's own contradiction. Neither green is ".39 as written".
+- **`frame-canon`**: Apalache, length 0, at TLC's three peers and at eight. That eight peers cover every peer universe up to renaming is an argument written in the module's header, not a check.
+- **`refusal-order`**: Apalache, length 0. The input space is finite and TLC already decides all of it: an independent method, no added coverage.
+- **`core-refinement`**: Apalache, length 0, the T4 classifier. Its ten §4.11 rows read `tla/ConnCodesApalache.tla`'s invariants (the `conncodes` subject's Apalache port, whose agreement with `tla/ConnCodes.tla` is that subject's cross-engine claim, not re-established here), because `tla/ConnCodes.tla` and `tla/Store.tla` do not type-check under Apalache. Two of its four Store rows inline `tla/Store.tla`'s text verbatim, and **nothing gates that the copies stay identical.** It corroborates the classification, not the protocol.
 
 ## The declared prose sites
 

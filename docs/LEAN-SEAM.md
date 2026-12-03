@@ -842,14 +842,15 @@ sound only if a prover result covers the abstracted part, and nothing else says 
 | T1 | `tla/Conn.tla`, `spin/conn.pml` — §4.6 signatures / PoP abstracted; the nonce-echo check modeled as state | An attacker cannot produce a valid signed handshake response binding a nonce it did not receive | `tamarin/Binding.{pv,spthy}` (channel binding), `tamarin/BindingReplay.{pv,spthy}` (replay) | **CLOSED** |
 | T2 | `tla/Register.tla`, `spin/register.pml` — grant-signature crypto abstracted | A handler grant cannot be forged | `tamarin/Unforge.{pv,spthy}` | **CLOSED** |
 | T3 | `tla/Store.tla`, `spin/store.pml` — crypto abstracted; payload size / chain depth symbolic over/under-limit | The over/under-limit distinction is what the §4.9/§4.10 rules turn on, not the magnitudes | — (modelling choice, declared in the module header; no proposition to discharge) | **N/A — device** |
-| T4 | `tla/Core.tla` — `Honored` = the composed verdict | The composed verdict is the conjunction the component modules check separately | `tla/RefMap.tla` (the mapping), `CoreRefines.cfg` (implication), `CoreMapFree*.cfg` (the classifier) — **and the runs refute the assumption**: 1 of 6 component invariants is carried, 5 are manufactured by the mapping | **CLOSED — ASSUMPTION FALSE** |
+| T4 | `tla/Core.tla` — `Honored` = the composed verdict | The composed verdict is the conjunction the component modules check separately | `tla/RefMap.tla` (the mapping), `CoreMapFree*.cfg` and `tla/CoreMapFreeApalache.tla` (the classifier, TLC · Apalache) — **and the runs refute the assumption**: at `v0.8.3.39` **0 of 14** component invariants are carried (10 of §4.11's, 4 of the store's), every one manufactured by the mapping; at `v0.8.2` it was 1 of 7 | **CLOSED — ASSUMPTION FALSE** |
 | T5 | `tla/Authority.tla` — `Covers` two-point scope, deliberately **disjoint** | Nothing about the protocol. Disjointness is a modelling device that makes consulting the wrong authority observable | — | **N/A — device** |
 
 **T4 was the one that mattered, and it closed on 2026-09-06 by being refuted.** It was
 recorded here because "the composed model is checked and the components are checked" reads,
 wrongly, as "the composition is verified." That inference is now measured, and it is worse
-than the row feared: the composed model carries **one** of the six component invariants of
-`Conn` and `Store`.
+than the row feared. At `v0.8.2` the composed model carried **one** of the seven component
+invariants of `Conn` and `Store`; re-measured at `v0.8.3.39` against §4.11's model, it carries
+**none** of fourteen.
 
 ### T4 — what was run, and why the answer is a refutation rather than a proof
 
@@ -876,6 +877,25 @@ this"* and *"the mapping asserts it"* — `StoreBounded`'s vacuity reproduced in
 for the composition gap. `tla/CoreMapFree.tla` therefore runs each mapped invariant against
 **every type-correct valuation** rather than the reachable ones, one graded cfg each:
 
+**At `v0.8.3.39` (the live result, 2026-11-28).** `Conn`'s connection mechanism left the text at
+0.8.3.26, so the connection half now maps `Core` onto `tla/ConnCodes.tla` (§4.11's pre-admission
+refusals), the only state machine the connection subsystem has at that text. `Core` refuses no
+frame before admission, so the mapping sends the frame's causes to `{}` and every field but the
+phase to a constant, and the phase follows `Core`'s `conn`. The verdicts:
+
+| component invariant | § | verdict | why |
+|---|---|---|---|
+| `ConnCodes`' ten — `PreAdmissionRefusalIsCoded`, `NoSilentDrop`, `NoBareCloseOnly`, `OutOfScopeIsNoByte`, `ResponseRootIsDiscarded`, `RefusalCodeMatchesCause`, `CauseMajorOrder`, `FramingIsNotEcf`, `RequestCarriage`, `NoCloseWithAdmittedInFlight` | §4.11 | MANUFACTURED, all ten | **structurally:** each holds for every well-formed frame under the conformant constants — the model's state is one input frame, and no responder history enters any of them — so no mapping of any composed model could carry one. Under this mapping their premises are false besides |
+| `Store`'s four | §4.8–§4.10 | MANUFACTURED | unchanged from `v0.8.2`, below |
+
+Two rows beside them are not classifications: the mapped frame lands inside `ConnCodes`' own type
+(must hold — the precondition of reading the ten), and the mapped phase is not constant (must be
+violated — without it, a mapping held at one frame would give the same ten greens for a worse
+reason). Both engines agree on all sixteen. **What `Core` does carry about establishment is its
+own `ServeNeedsEstablished`**, which no component states.
+
+**At `v0.8.2` — retired with the mechanism, not retracted** (archived beside the retired models):
+
 | component invariant | § | verdict | why |
 |---|---|---|---|
 | `Conn!DispatchedImpliesEstablished` | §4.2 | **CARRIED** | a type-correct valuation violates it, so the mapping does not force it — `Core`'s green is a fact about its dispatch gate |
@@ -894,7 +914,9 @@ mention a `Core` variable through the mapping and are still unfalsifiable;
 syntactic constant-level check catches vacuity visible in the formula, not vacuity
 manufactured by the mapping.** "The tool would have told us" is false here.
 
-**Scope, stated rather than left to be assumed.** This is a **TLA+-only** result; `spin/core.pml`
+**Scope, stated rather than left to be assumed.** This is a **TLA+-only** result (TLC, and since
+2026-11-28 Apalache, whose ten §4.11 rows read `ConnCodes`' Apalache port because the TLC
+module does not type-check under it); `spin/core.pml`
 is dropped from the row because Spin has no instantiation mechanism to state it with, so the
 composition claim is unexamined on that track. The mapping covers `Conn` and `Store` — the
 two the scoping named as the clean candidates. `Reentry` and `Revoke` are **not** mapped:

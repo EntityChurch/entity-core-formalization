@@ -2,8 +2,17 @@
  * core.pml — INDEPENDENT Promela re-encoding of the COMPOSED multi-peer Core model.
  * Cross-check #B for the TLA+ `Core` model (tla/Core.tla).
  *
- * DISCIPLINE (docs/CROSSCHECK-RESULTS.md, Track B): written FROM the composed design — two
- * peers running connection lifecycle (§4.1-4.7), reentrant cross-peer dispatch (§6.5/§6.11
+ * ══════════════════════════════════════════════════════════════════════════════════════
+ * MODELING-PIN-OVERRIDE: v0.8.3.39
+ * ══════════════════════════════════════════════════════════════════════════════════════
+ * ⛔ THIS FILE DOES NOT TRANSCRIBE THE TRACK PIN. It is a statement about
+ * `spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md`, moved TOGETHER with tla/Core.tla and
+ * tla/CoreApalache.tla (subject `core`); the re-transcription is wording only and is recorded
+ * in tla/Core.tla's header. Declared in `TRACKS.toml` under `[track.core.model_pins]`.
+ * ══════════════════════════════════════════════════════════════════════════════════════
+ *
+ * DISCIPLINE (docs/CROSSCHECK-RESULTS.md, Track B): written FROM the composed design — NPEERS
+ * peers on a ring running connection lifecycle (§4.1-4.7), reentrant cross-peer dispatch (§6.5/§6.11
  * incl. (a′) frame-write atomicity), bounded store writes from handlers (§4.8/§4.9) and a
  * revocation/verdict gate (§5.1/§5.10/§6.5) CONCURRENTLY and bidirectionally — NOT by
  * translating the .tla.

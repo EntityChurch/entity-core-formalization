@@ -118,7 +118,7 @@ Derived from the `§`-citations the `core` models themselves carry, not from pro
 with `make specdrift` (which reads the same citations) or by grepping `§` in the files
 `TRACKS.toml` assigns to `core`.
 
-**Coverage: 14 of 91 numbered `§N.M` sections (15%).** Read by area, not as one number —
+**Coverage: 7 of 91 numbered `§N.M` sections (8%).** Read by area, not as one number —
 see §5 for why the zeros are zeros. **This is a statement about the `core` track**; there is
 no repo-wide coverage number and there deliberately will not be one, because averaging a
 verified protocol with three unmodeled ones produces a figure that is true of nothing.
@@ -128,17 +128,10 @@ verified protocol with three unmodeled ones produces a figure that is true of no
 | 4.1 | connection establishment | handshake ordering | ● | ● | ● | | |
 | 4.2 | pre-auth gate | no dispatch pre-establishment | ● | ● | ● | | |
 | 4.6 | nonce handshake | no establish without issued nonce | ● | ● | ● | | |
-| **4.8** | **store safety + refcount** | **data race; use-after-free** | ● | ● | ● | | |
-| 4.9 | resilience under load | responsive; deliver-or-signal; recover | ● | ● | ● | | |
-| 4.10 | resource bounds / admission | clean reject; bounded in-flight; chain depth | ● | ● | ● | | |
 | 5.1 | revocation | revoked never passes | ● | ● | ● | ● | ● |
 | **5.2** | **verification + dispatch authority** | **three-valued authority; resource binding** | ● | ● | ● | ● | ● |
 | 5.5 | chain verification | linkage; unforgeability; caveats | ● | | ● | ● | ● |
-| 5.10 | verdict determinism | Layer-1 determinism; propagation bound | ● | ● | ● | ● | ● |
 | 6.2 | system handlers | system-namespace guard | ● | ● | ● | ● | ● |
-| 6.5 | dispatch chain | no handler entry pre-gate | ● | ● | ● | | |
-| 6.8 | handler grant | confused deputy; persistent re-check | ● | ● | ● | ● | ● |
-| **6.11** | **transport reentry** | **Class-G deadlock; frame-write atomicity** | ● | ● | ● | | |
 
 **Bold** rows are the surface added or sharpened at 0.8.1/0.8.2.
 
@@ -281,8 +274,8 @@ originated findings on, which is the argument against reading a productive track
 one. The gate requires a written disposition for every uncited obligation-bearing section from
 a closed vocabulary (`modeled-elsewhere` / `out-of-scope` with a reason / `UNEXAMINED`), and it
 prints the **UNEXAMINED** total as its headline so the number a reader sees is the size of the
-hole rather than the fact that someone wrote it down. On `core`, **217 of 365 core obligations
-sit in sections no model cites**. Of those, **209 of 365 core obligations are UNEXAMINED**; the
+hole rather than the fact that someone wrote it down. On `core`, **274 of 365 core obligations
+sit in sections no model cites**. Of those, **266 of 365 core obligations are UNEXAMINED**; the
 remaining 8 are §9.1, an index that restates obligations stated normatively elsewhere.
 
 **What it still does not assert, stated here because that is the whole lesson of this
@@ -366,6 +359,20 @@ reads as though the risk was handled.*
 | **7.3** | **signatures (v0.8.3.39)** | **signature verification (as crypto wall)** | | | | ● | ● |
 | **1.7** | **storage (v0.8.3.39)** | **no property: cited only where a model header withdraws its own earlier §1.7 citation** | | | | | |
 | **7.4** | **peer identity (v0.8.3.39)** | **no property: cited in one remark, that `peer_id_of` derives the peer id. Identity resolution is outside the theories** | | | | | |
+| **4.8** | **store safety + refcount (v0.8.3.39)** | **data race; use-after-free** | ● | ● | ● | | |
+| **4.9** | **resilience under load (v0.8.3.39)** | **responsive; deliver-or-signal; recover** | ● | ● | ● | | |
+| **4.10** | **resource bounds / admission (v0.8.3.39)** | **clean reject; bounded in-flight; chain depth** | ● | ● | ● | | |
+| **5.10** | **verdict determinism (v0.8.3.39)** | **Layer-1 determinism; propagation bound** | ● | ● | ● | ● | ● |
+| **6.5** | **dispatch chain (v0.8.3.39)** | **no handler entry pre-gate** | ● | ● | ● | | |
+| **6.8** | **handler grant (v0.8.3.39)** | **confused deputy; persistent re-check** | ● | ● | ● | ● | ● |
+| **6.11** | **transport reentry (v0.8.3.39)** | **Class-G deadlock; frame-write atomicity** | ● | ● | ● | | |
+
+**Seven rows left Matrix A on 2026-11-28, and the pair fell from 14 to 7.** §4.8, §4.9, §4.10,
+§5.10, §6.5, §6.8 and §6.11 were cited at the pin only by the composed model (`tla/Core.tla`,
+its Apalache port and `spin/core.pml`) and by models already off the pin. When the composed model
+was re-pinned to `v0.8.3.39` — wording only, every invariant unchanged — those citations moved
+with it, so **nothing in this repository now verifies those seven sections as the PIN states
+them.** They are verified as `v0.8.3.39` states them, in the rows above.
 
 **§4.2b `once` has no row any more, and §1.12's and §3.2's rows changed with it.** The mechanism
 was removed from the core at 0.8.3.40, and the three `once` models were archived with it. Their
@@ -941,7 +948,7 @@ refers to `Revoke.pv`'s private-channel token — there is no `RevokeMech.pv`.
 
 ## 5. What is NOT covered — three different kinds of "no"
 
-Conflating these is how a coverage number becomes dishonest. **77 of 91 sections are not
+Conflating these is how a coverage number becomes dishonest. **84 of 91 sections are not
 cited by any model.** They fall into three groups and only the third is a backlog.
 
 ### (a) Out of scope by design — another layer owns it

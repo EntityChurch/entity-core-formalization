@@ -22,7 +22,7 @@ one tool, on the layer it can actually reach.
 
 > **Pinned at spec 0.8.2; the live spec is 0.8.3.40.** Rows 4 and 5 below — the two this
 > repo owns — are answered against the SHA-pinned `spec-data/v0.8.2/` snapshot, and
-> `make specdrift` reports **12 of 15 cited sections moved**. **Several moved sections now contradict a model**, by our reading of the text and not yet by a run: the connection mechanism `Conn`, the §4.7 half of `ConnCodes` and `BindingReplay` model was retired at 0.8.3.26, `ResolutionDiscard`'s at 0.8.3.27, and `Register`'s `NoUserAtSystem` has contradicted §6.2 since 0.8.2.13. At 0.8.2.32, until 2026-11-27, this read: "None of the moved set
+> `make specdrift` reports **7 of 8 cited sections moved**. **Several moved sections now contradict a model**, by our reading of the text and not yet by a run: the connection mechanism `Conn`, the §4.7 half of `ConnCodes` and `BindingReplay` model was retired at 0.8.3.26, `ResolutionDiscard`'s at 0.8.3.27, and `Register`'s `NoUserAtSystem` has contradicted §6.2 since 0.8.2.13. At 0.8.2.32, until 2026-11-27, this read: "None of the moved set
 > contradicts a model" — one of them, §5.8, is a **single backtick** removed
 > from a cross-reference row. ⛔ *This clause read "fifteen of the sixteen contradict no model …
 > §4.7 is the one that contradicts a model constant" until 2026-09-17. §4.7 stopped being the

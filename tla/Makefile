@@ -193,14 +193,14 @@ TLC_WITNESS := \
 # defect its own header names, "a half-built handler is dispatch-visible without its grant".
 # The old verdict was an incidental side effect of the collapsed-write shape.
 #
-# ONE ROW HERE IS NOT A DEFECT CONTROL. `CoreMapFree|CoreMapFreeCarried` is T4's classifier
-# (tla/CoreMapFree.tla): it asserts a component invariant, under the Core->component mapping,
-# over every TYPE-CORRECT valuation. Its required violation is GOOD NEWS — it exhibits a
-# valuation the mapping does not force, which is what proves the composed model's green on
-# the same formula (CoreRefines) is a fact about Core rather than about the mapping. It lives
-# in this table because "must be violated, on this named formula" is exactly what this
-# grader asserts, not because anything is broken. Its six MANUFACTURED siblings are in
-# TLC_GREEN_PAIRS, where a passing green is likewise the finding rather than the success.
+# ONE ROW HERE IS NOT A DEFECT CONTROL. `CoreMapFree|CoreMapFreeCCPhaseVaries` is T4's
+# classifier TEETH (tla/CoreMapFree.tla): it asserts, over every TYPE-CORRECT Core valuation,
+# that the mapped ConnCodes frame is always established. Its required violation is GOOD NEWS —
+# the one mapped field with content really follows Core's `conn`, so the MANUFACTURED greens
+# in TLC_GREEN_PAIRS are not the product of a mapping held constant. It lives in this table
+# because "must be violated, on this named formula" is exactly what this grader asserts, not
+# because anything is broken. (At v0.8.2 this slot held CoreMapFreeCarried and
+# CoreRefinesGateBug, on tla/Conn.tla — archived in docs/archive/models/t4-conn/.)
 TLC_NEG := \
   "TokenReplace|TokenReplaceNoRevokeBug|Invariant AtMostOneLive is violated" \
   "TokenReplace|TokenReplaceB1SplitStrands|Invariant NoStranding is violated" \
@@ -307,8 +307,7 @@ TLC_NEG := \
   "Bootstrap|BootstrapGateBug|Invariant NoRegistrationBeforeBootstrap is violated" \
   "Bootstrap|BootstrapConnectBug|Invariant ConnectPreAuthorized is violated" \
   "Bootstrap|BootstrapDefaultGrantBug|Invariant NoGrantForGrantless is violated" \
-  "Core|CoreRefinesGateBug|Invariant RefinesConnDispatched is violated" \
-  "CoreMapFree|CoreMapFreeCarried|Invariant FreeConnDispatched is violated"
+  "CoreMapFree|CoreMapFreeCCPhaseVaries|Invariant FreeCCPhaseVaries is violated"
 
 # FINDINGS. Rows that MUST be violated, on a model in which NOTHING IS BROKEN: every constant
 # is the constant the green sweep runs. A negative control weakens the model on purpose and
@@ -322,7 +321,7 @@ TLC_NEG := \
 # teeth", and that sentence is FALSE of these rows: a green here would mean the spec defect
 # had been FIXED upstream, which is the outcome we want and would need the row retired rather
 # than repaired. Two opposite meanings behind one exit code is the D13 shape exactly, and
-# TLC_NEG already carries one such exception (CoreMapFreeCarried) explained in a paragraph.
+# TLC_NEG already carries one such exception (CoreMapFreeCCPhaseVaries) explained in a paragraph.
 # A second exception is a table.
 #
 # Retirement condition, stated so nobody has to reconstruct it: when the owning repo amends
@@ -477,9 +476,10 @@ tlc_asserts = grep -qE '^[[:space:]]*(INVARIANT|PROPERTY)' $(1).cfg || { \
 # the Core->component refinement mapping, over EVERY type-correct valuation rather than the
 # reachable ones. Holding there means the invariant is a tautology of the MAPPING and says
 # nothing about Core — "MANUFACTURED". A violation would be the interesting outcome and
-# would move the row to CARRIED (which is CoreMapFreeCarried, in TLC_NEG for that reason).
-# So these six sit in the green sweep while asserting that six component properties are NOT
-# carried by the composed model. Anyone reading the gate table should read them that way
+# would move the row to CARRIED. At v0.8.3.39 NONE is carried (tla/Core.tla §T4), so these
+# fourteen sit in the green sweep while asserting that fourteen component properties are NOT
+# carried by the composed model. CoreMapFreeCCTypeOK is a fifteenth green with a different
+# meaning: the PRECONDITION that every mapped frame is in ConnCodes' type. Anyone reading the gate table should read them that way
 # round; each cfg says so in its own header.
 TLC_GREEN_PAIRS := \
   "TokenReplace|TokenReplaceRecorded" \
@@ -501,9 +501,17 @@ TLC_GREEN_PAIRS := \
   "Core|Core3" \
   "Revoke|RevokeDeltaZero" \
   "Revoke|RevokeEmptyInterval" \
-  "Core|CoreRefines" \
-  "CoreMapFree|CoreMapFreeMfgConnTokens" \
-  "CoreMapFree|CoreMapFreeMfgConnNonce" \
+  "CoreMapFree|CoreMapFreeCCTypeOK" \
+  "CoreMapFree|CoreMapFreeMfgCCCoded" \
+  "CoreMapFree|CoreMapFreeMfgCCNoDrop" \
+  "CoreMapFree|CoreMapFreeMfgCCNoBareClose" \
+  "CoreMapFree|CoreMapFreeMfgCCOutOfScope" \
+  "CoreMapFree|CoreMapFreeMfgCCRespRoot" \
+  "CoreMapFree|CoreMapFreeMfgCCCodeMatches" \
+  "CoreMapFree|CoreMapFreeMfgCCCauseMajor" \
+  "CoreMapFree|CoreMapFreeMfgCCFramingNotEcf" \
+  "CoreMapFree|CoreMapFreeMfgCCCarriage" \
+  "CoreMapFree|CoreMapFreeMfgCCNoCloseInFlight" \
   "CoreMapFree|CoreMapFreeMfgStoreRace" \
   "CoreMapFree|CoreMapFreeMfgStoreUAF" \
   "CoreMapFree|CoreMapFreeMfgStoreBounded" \
@@ -677,6 +685,22 @@ tlc-finding:
 #                              See `OnlyAcceptInvalidates` in APALACHE_NEG for the falsification
 #                              of the two-trigger form, which was green for two days.
 APALACHE_GREEN := \
+  "PreAuthBytesApalache ConstInitToAuth HonestFitNeverClosed IndInit" \
+  "PreAuthBytesApalache ConstInitTextFits HonestFitNeverClosed IndInit" \
+  "RevokeChainApalache ConstInitOK IndInit IndInit" \
+  "RevokeChainApalache ConstInitOK UnrollDeep IndInit" \
+  "RevokeChainApalache ConstInitOK LadderIsFixedPoint IndInit" \
+  "RevokeChainApalache ConstInitOK FixedPointUniqueChain IndInit" \
+  "RevokeChainApalache ConstInitOK FixedPointUniqueRoot IndInit" \
+  "RevokeChainApalache ConstInitOK RevokedNeverHonored IndInit" \
+  "RevokeChainApalache ConstInitOK MintedUnderFollows IndInit" \
+  "RevokeChainApalache ConstInitOK HonoredIsNameable IndInit" \
+  "RevokeChainApalache ConstInitDrop IndInit IndInit" \
+  "RevokeChainApalache ConstInitDrop RevokedNeverHonored IndInit" \
+  "RevokeChainApalache ConstInitDrop MintedUnderFollows IndInit" \
+  "RevokeChainApalache ConstInitDrop HonoredIsNameable IndInit" \
+  "RevokeChainApalache ConstInitC2ConfigChain IndInitC2 IndInitC2" \
+  "RevokeChainApalache ConstInitC2ConfigChain P12ConfigChain IndInitC2" \
   "TwoClocksApalache ConstInitOK Inv IndInit" \
   "TwoClocksApalache ConstInitSenderClockSafe TargetJudgesOnItsClock IndInitSafe" \
   "HashGrantApalache ConstInitOK NothingLearnedByHash IndInit" \
@@ -814,6 +838,11 @@ APALACHE_GREEN := \
 # Format: MODULE CINIT IND. Each row checks IND /\ Next => IND', i.e. the strengthening is
 # preserved. Together with the base and step rows above, THIS is the inductive proof.
 APALACHE_CLOSURE := \
+  "PreAuthBytesApalache ConstInitToAuth IndInit" \
+  "PreAuthBytesApalache ConstInitTextFits IndInit" \
+  "RevokeChainApalache ConstInitOK IndInit" \
+  "RevokeChainApalache ConstInitDrop IndInit" \
+  "RevokeChainApalache ConstInitC2ConfigChain IndInitC2" \
   "TwoClocksApalache ConstInitOK IndInit" \
   "TwoClocksApalache ConstInitSenderClockSafe IndInitSafe" \
   "HashGrantApalache ConstInitOK IndInit" \
@@ -863,7 +892,7 @@ APALACHE_CLOSURE := \
   "QuorumTrustApalache ConstInitTLCDomain IndInitRules"
 
 # ----------------------------------------------------------------------------------
-# EXTENSION-TRACK ENUMERATION MODELS — a second engine for models with no transitions.
+# ENUMERATION MODELS (extension and core tracks) — a second engine for models with no transitions.
 #
 # AttestLiveApalache is not a transition system: `Next` is `UNCHANGED vars` and the state space
 # IS the graph space, so every claim is settled at --length=0 and the base/inductive-step shape
@@ -902,6 +931,73 @@ APALACHE_CLOSURE := \
 # actually load-bearing: acyclicity, not the index order. Deleting them as redundant would
 # delete the result.
 APALACHE_ENUM_GREEN := \
+  "CoreMapFreeApalache ConstInitOK FreeCCTypeOK" \
+  "CoreMapFreeApalache ConstInitOK FreeCCCoded" \
+  "CoreMapFreeApalache ConstInitOK FreeCCNoDrop" \
+  "CoreMapFreeApalache ConstInitOK FreeCCNoBareClose" \
+  "CoreMapFreeApalache ConstInitOK FreeCCOutOfScope" \
+  "CoreMapFreeApalache ConstInitOK FreeCCRespRoot" \
+  "CoreMapFreeApalache ConstInitOK FreeCCCodeMatches" \
+  "CoreMapFreeApalache ConstInitOK FreeCCCauseMajor" \
+  "CoreMapFreeApalache ConstInitOK FreeCCFramingNotEcf" \
+  "CoreMapFreeApalache ConstInitOK FreeCCCarriage" \
+  "CoreMapFreeApalache ConstInitOK FreeCCNoCloseInFlight" \
+  "CoreMapFreeApalache ConstInitOK FreeStoreRaceFree" \
+  "CoreMapFreeApalache ConstInitOK FreeStoreUAF" \
+  "CoreMapFreeApalache ConstInitOK FreeStoreBounded" \
+  "CoreMapFreeApalache ConstInitOK FreeStoreReject" \
+  "RequestReachApalache ConstInitOK TypeOK" \
+  "RequestReachApalache ConstInitOK OnlyAtAudience" \
+  "RequestReachApalache ConstInitOK UnprotectedNeedsDeadline" \
+  "RequestReachApalache ConstInitOK OnlyBeforeExpiresAtPlusS" \
+  "RequestReachApalache ConstInitSkewed TypeOK" \
+  "RequestReachApalache ConstInitSkewed OnlyAtAudience" \
+  "RequestReachApalache ConstInitSkewed UnprotectedNeedsDeadline" \
+  "RequestReachApalache ConstInitSkewed OnlyBeforeExpiresAtPlusS" \
+  "RefusalOrderApalache ConstInitOK TypeOK" \
+  "RefusalOrderApalache ConstInitOK OrderAgreesWithPreAuth" \
+  "RefusalOrderApalache ConstInitOK StillThe501And409" \
+  "RefusalOrderApalache ConstInitOK SingleDimensionGetsItsRow" \
+  "RefusalOrderApalache ConstInitOK PreAdmAgreesWithOrderAfterHello" \
+  "RefusalOrderApalache ConstInit39C TypeOK" \
+  "RefusalOrderApalache ConstInit39C OrderAgreesWithPreAuth" \
+  "RefusalOrderApalache ConstInit39C PreAdmAgreesWithPreAuth" \
+  "RefusalOrderApalache ConstInit39C PreAdmAgreesWithOrderUnlessDiscarded" \
+  "RefusalOrderApalache ConstInit39C NoByteBeforeHello" \
+  "RefusalOrderApalache ConstInit39C StillThe501And409" \
+  "RefusalOrderApalache ConstInit39C SingleDimensionGetsItsRow" \
+  "RefusalOrderApalache ConstInit39CClassify TypeOK" \
+  "RefusalOrderApalache ConstInit39CClassify OrderAgreesWithPreAuth" \
+  "RefusalOrderApalache ConstInit39CClassify PreAdmAgreesWithPreAuth" \
+  "RefusalOrderApalache ConstInit39CClassify PreAdmAgreesWithOrderUnlessDiscarded" \
+  "RefusalOrderApalache ConstInit39CClassify NoByteBeforeHello" \
+  "RefusalOrderApalache ConstInit39CClassify StillThe501And409" \
+  "RefusalOrderApalache ConstInit39CClassify SingleDimensionGetsItsRow" \
+  "RefusalOrderApalache ConstInitLiteral TypeOK" \
+  "RefusalOrderApalache ConstInitBugStructFirst TypeOK" \
+  "RefusalOrderApalache ConstInit39CBugStructFirst TypeOK" \
+  "CaveatDenyApalache ConstInitOK TypeOK" \
+  "CaveatDenyApalache ConstInitOK NoEscapeByUnknownKey" \
+  "CaveatDenyApalache ConstInitOK UnknownKeyDenies" \
+  "CaveatDenyApalache ConstInitOK DepthHolds" \
+  "CaveatDenyApalache ConstInitOK TtlWindow" \
+  "CaveatDenyApalache ConstInitTLCDomain TypeOK" \
+  "CaveatDenyApalache ConstInitTLCDomain NoEscapeByUnknownKey" \
+  "CaveatDenyApalache ConstInitTLCDomain UnknownKeyDenies" \
+  "CaveatDenyApalache ConstInitTLCDomain DepthHolds" \
+  "CaveatDenyApalache ConstInitTLCDomain TtlWindow" \
+  "FrameCanonApalache ConstInitOK TypeOK" \
+  "FrameCanonApalache ConstInitOK ChainAttenuates" \
+  "FrameCanonApalache ConstInitOK MintWithinPresented" \
+  "FrameCanonApalache ConstInitOK MintNotSpuriouslyRefused" \
+  "FrameCanonApalache ConstInitWide TypeOK" \
+  "FrameCanonApalache ConstInitWide ChainAttenuates" \
+  "FrameCanonApalache ConstInitWide MintWithinPresented" \
+  "FrameCanonApalache ConstInitWide MintNotSpuriouslyRefused" \
+  "FrameCanonApalache ConstInitLocal TypeOK" \
+  "FrameCanonApalache ConstInitLocal SamePeerIndistinguishable" \
+  "FrameCanonApalache ConstInitLocalWide TypeOK" \
+  "FrameCanonApalache ConstInitLocalWide SamePeerIndistinguishable" \
   "AttestLiveApalache ConstInitOK UnrollDeep" \
   "AttestLiveApalache ConstInitOK MaxOfExact" \
   "AttestLiveApalache ConstInitOK NoLiveAncestorOfLive" \
@@ -972,6 +1068,35 @@ APALACHE_ENUM_GREEN := \
 # listed under ConstInitOK here — a witness row means "must be violated", and this one must not.
 # Format: MODULE CINIT INV.
 APALACHE_ENUM_NEG := \
+  "CoreMapFreeApalache ConstInitOK FreeCCPhaseVaries" \
+  "RequestReachApalache ConstInitBugNoAudience OnlyAtAudience" \
+  "RequestReachApalache ConstInitBugNoStructure UnprotectedNeedsDeadline" \
+  "RequestReachApalache ConstInitOK WitnessCarriedExecutes" \
+  "RequestReachApalache ConstInitOK WitnessProtectedNoDeadline" \
+  "RequestReachApalache ConstInitSkewed WitnessCarriedExecutes" \
+  "RefusalOrderApalache ConstInitBugStructFirst StillThe501And409" \
+  "RefusalOrderApalache ConstInit39CBugStructFirst StillThe501And409" \
+  "RefusalOrderApalache ConstInitOK WitnessNo501" \
+  "RefusalOrderApalache ConstInitOK WitnessNoKeyRow" \
+  "RefusalOrderApalache ConstInitOK WitnessNoPipelinedPreAdm" \
+  "RefusalOrderApalache ConstInitOK WitnessNoRenewPastRate" \
+  "RefusalOrderApalache ConstInit39C WitnessNoPipelinedPreAdm" \
+  "RefusalOrderApalache ConstInit39CClassify WitnessNo501" \
+  "CaveatDenyApalache ConstInitBugNoTtl TtlWindow" \
+  "CaveatDenyApalache ConstInitOK WitnessTtlAccepted" \
+  "CaveatDenyApalache ConstInitOK WitnessDepthAccepted" \
+  "CaveatDenyApalache ConstInitTLCDomain WitnessTtlAccepted" \
+  "CaveatDenyApalache ConstInitTLCDomain WitnessDepthAccepted" \
+  "FrameCanonApalache ConstInitBugLocal ChainAttenuates" \
+  "FrameCanonApalache ConstInitBugShortCircuit ChainAttenuates" \
+  "FrameCanonApalache ConstInitBugBothLocal MintWithinPresented" \
+  "FrameCanonApalache ConstInitBugBothLocal MintNotSpuriouslyRefused" \
+  "FrameCanonApalache ConstInitBugBothCaller MintWithinPresented" \
+  "FrameCanonApalache ConstInitOK WitnessForeignBareStarChain" \
+  "FrameCanonApalache ConstInitOK WitnessCrossPeerMint" \
+  "FrameCanonApalache ConstInitWide WitnessForeignBareStarChain" \
+  "FrameCanonApalache ConstInitWide WitnessCrossPeerMint" \
+  "FrameCanonApalache ConstInitLocalWide WitnessForeignBareStarChain" \
   "AttestLiveApalache ConstInitBugDirect NoLiveAncestorOfLive" \
   "AttestLiveApalache ConstInitBugDagFilter DagHeadIsLive" \
   "AttestLiveApalache ConstInitOK WitnessThreeChain" \
@@ -1041,6 +1166,15 @@ APALACHE_ENUM_NEG := \
 # an artifact of the degenerate case.
 # Format: MODULE CINIT INV.
 APALACHE_ENUM_FINDING := \
+  "RequestReachApalache ConstInitOK OnlyBeforeExpiresAt" \
+  "RefusalOrderApalache ConstInitLiteral OrderAgreesWithPreAuth" \
+  "RefusalOrderApalache ConstInitOK PreAdmAgreesWithPreAuth" \
+  "RefusalOrderApalache ConstInitOK NoByteBeforeHello" \
+  "RefusalOrderApalache ConstInitOK RenewRateAgreesWithOrder" \
+  "RefusalOrderApalache ConstInit39C RenewRateAgreesWithOrder" \
+  "RefusalOrderApalache ConstInit39C PreAdmAgreesWithOrder" \
+  "CaveatDenyApalache ConstInitFindingOpen NoEscapeByUnknownKey" \
+  "CaveatDenyApalache ConstInitFinding TtlAsLifetime" \
   "AttestLiveApalache ConstInitFinding SpecHeadFindsLiveHead" \
   "AttestRevokeApalache ConstInitFinding SelfRevReadingsAgree" \
   "AttestRevokeApalache ConstInitFinding LiveReadingsAgree" \
@@ -1195,6 +1329,10 @@ APALACHE_ENUM_FINDING := \
 #     sentence and same §8 mechanism as Q5, opposite direction, and it SURVIVES Q5's remedy —
 #     which is why it is routed as a strengthening of Q5 rather than as a new finding.
 APALACHE_FINDING := \
+  "PreAuthBytesApalache ConstInitFindingPipelined HonestFitNeverClosed Init 4" \
+  "PreAuthBytesApalache ConstInitFindingPipelinedTLC HonestFitNeverClosed Init 8" \
+  "RevokeChainApalache ConstInitConfigRoot RevokedNeverHonored Init 4" \
+  "RevokeChainApalache ConstInitC2AsProposed P12AsProposed Init 4" \
   "TokenReplaceApalache ConstInitFindingDelivered AtMostOneLive Init 4" \
   "IdentityRecoveryApalache ConstInitFindingSeed   SeedFollowsArrival             Init 3" \
   "IdentityRecoveryApalache ConstInitFindingSeed   RecoveryAttainable             Init 5" \
@@ -1214,6 +1352,21 @@ APALACHE_FINDING := \
   "QuorumTrustApalache ConstInitFindingDelete   CacheMatchesValidated Init 5"
 
 APALACHE_NEG := \
+  "PreAuthBytesApalache ConstInitFindingPipelinedTLC WitnessNeverEstablished Init 6" \
+  "PreAuthBytesApalache ConstInitOverWitness WitnessNeverClosed Init 3" \
+  "PreAuthBytesApalache ConstInitToAuthOverWitness WitnessNeverClosed Init 3" \
+  "PreAuthBytesApalache ConstInitToAuth WitnessNeverEstablished Init 4" \
+  "PreAuthBytesApalache ConstInitTextFits WitnessNeverEstablished Init 4" \
+  "RevokeChainApalache ConstInitBugRootOnly RevokedNeverHonored Init 3" \
+  "RevokeChainApalache ConstInitBugLeafOnly RevokedNeverHonored Init 3" \
+  "RevokeChainApalache ConstInitBugLeafRoot RevokedNeverHonored Init 3" \
+  "RevokeChainApalache ConstInitBugIndexFirst HonoredIsNameable Init 3" \
+  "RevokeChainApalache ConstInitBugLoseMarkers RevokedNeverHonored Init 4" \
+  "RevokeChainApalache ConstInitBugStaleRemint RevokedNeverHonored Init 5" \
+  "RevokeChainApalache ConstInitOK WitnessAncestorRevoked Init 3" \
+  "RevokeChainApalache ConstInitOK WitnessSomethingHonored Init 1" \
+  "RevokeChainApalache ConstInitLadderShort UnrollDeep Init 0" \
+  "RevokeChainApalache ConstInitLadderShort LadderIsFixedPoint Init 0" \
   "TwoClocksApalache ConstInitBugSenderClock NoWithheldAuthority Init 2" \
   "HashGrantApalache ConstInitBugStore     NothingLearnedByHash Init 3" \
   "HashGrantApalache ConstInitBugFollowRef NothingLearnedByHash Init 3" \

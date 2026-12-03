@@ -74,7 +74,8 @@ PV_GREEN := Binding BindingReplay Caveats ChainTopology DeepChain DeepChainN Dep
             PlainSession PlainSessionDialedPeer CrossBinding CarriedRequest
 TM_GREEN := Binding Caveats ChainTopology DeepChain DeepChainN DepthBound \
             Expiry ExpiryNoSkew Malformed Multisig MultisigKN NoEscalation PersistentRecheck \
-            Resolution ResolutionDiscard Revoke Unforge EcsSession CarriedRequest
+            Resolution ResolutionDiscard Revoke Unforge EcsSession CarriedRequest \
+            PlainSession PlainSessionDialedPeer
 
 # GRADED ONE LEMMA AT A TIME (added 2026-11-27 with tamarin/EcsSession.spthy). Each lemma of
 # these theories closes inside CAP_MEM run alone; run together in one process, Tamarin keeps
@@ -88,7 +89,7 @@ TM_GREEN := Binding Caveats ChainTopology DeepChain DeepChainN DepthBound \
 # the grader fails on it: on 2026-11-27 one such run (EcsSessionBugDHOnly/responder_commit_unique,
 # a 12-step lemma) gave no verdict once in the full matrix and then verified 14 times of 14 on
 # re-run, and the log could not say why. No retry: a retry would hide the next one.
-TM_PERLEMMA := EcsSession EcsSessionBugNoPrologue EcsSessionBugDHOnly
+TM_PERLEMMA := EcsSession EcsSessionBugNoPrologue EcsSessionBugDHOnly PlainSession PlainSessionDialedPeer
 
 # NEGATIVE CONTROLS. Each is graded against its declared verdict table below (PV_NEG_EXPECT /
 # TM_NEG_EXPECT) — NOT against "did something fail", which is what the earlier criterion asked
@@ -422,6 +423,18 @@ proverif-neg:
 # lemma `verified` and falsify their TARGET ALONE — the escalation is exhibited ALONGSIDE
 # normal operation rather than instead of it. The rows below carry the new verdicts.
 TM_EXPECT := \
+  "PlainSession|initiator_agreement|verified" \
+  "PlainSession|responder_agreement|falsified" \
+  "PlainSession|responder_proved_identity|verified" \
+  "PlainSession|responder_commit_unique|verified" \
+  "PlainSession|session_reachable|verified" \
+  "PlainSession|relay_substitute_reachable|verified" \
+  "PlainSessionDialedPeer|initiator_agreement|verified" \
+  "PlainSessionDialedPeer|responder_agreement|verified" \
+  "PlainSessionDialedPeer|responder_proved_identity|verified" \
+  "PlainSessionDialedPeer|responder_commit_unique|verified" \
+  "PlainSessionDialedPeer|session_reachable|verified" \
+  "PlainSessionDialedPeer|relay_substitute_reachable|falsified" \
   "Binding|binding|verified" \
   "Binding|no_replay|verified" \
   "Binding|accepted_reachable|verified" \
