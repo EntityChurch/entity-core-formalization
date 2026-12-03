@@ -1788,12 +1788,13 @@ inductive invariants, `P-9`/`P-10`.
      *(This bullet read **"21 of 23 rows are CLOSED and the two open ones (L1, L7) are both
      §5.5a granter-framing"** until 2026-09-06. Every number in it was wrong and so was the
      attribution. Derived now, **by `make ledgercount` rather than by hand**: the ledger is
-     **43 rows** — 13 Class L, 5 Class T, 25 Class O — of which **14 CLOSED**, 3 CLOSED —
+     **43 rows** — 13 Class L, 5 Class T, 25 Class O — of which **15 CLOSED**, 3 CLOSED —
      ASSUMPTION FALSE (T4; O21 and O22, 2026-09-09), 2 CLOSED — ASSUMPTION ISOLATED (O6; O20,
      2026-09-09), 1 CLOSED — ASSUMPTION ISOLATED AND CORRECTED (O10, 2026-09-08),
-     **2 CLOSED-MODULO-H (L1; L5, 2026-09-15 — T5a became conditional on an undischarged
-     `IdPatternTrans` when keystone adopted our own `K-6`/`K-7` packet, so this figure moved
-     with NO commit here and no model touched)**,
+     **1 CLOSED-MODULO-H (L1)**. L5 was the second from 2026-09-15, when T5a became conditional
+     on an undischarged `IdPatternTrans` after keystone adopted our own `K-6`/`K-7` packet. It
+     returned to CLOSED on 2026-11-29, when keystone's K-10 proved `IdPatternTrans`. Both moves
+     came from a counterpart's commit, with no model touched here,
      2 N/A-device, 3 BY-DESIGN, and **16 OPEN** (O5, O7–O9 from the attestation track,
      O11–O15 from quorum, O16–O19 from identity — all added 2026-09-07 with
      those tracks' first nine modules). **O20 was added 2026-09-08 by a rule rather than by a

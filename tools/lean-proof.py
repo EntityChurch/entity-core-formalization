@@ -132,9 +132,12 @@ CONTROLS: dict[str, dict] = {
             # THREE, and the identities matter: the hole propagates two hops from the one
             # theorem that was edited. Declared as 2 and measured as 3 on the first run.
             # FOUR since 2026-11-27 (measured): grantsCovered_refl, newly gated at b664f40c,
-            # rests on matchesSeg_refl too.
+            # rests on matchesSeg_refl too. FIVE since 2026-11-29 (measured, keystone f3f0cea0):
+            # K-10's allowed_chain_leaf_atten_root_of_matchable is the capstone applied, so the
+            # hole reaches it. The trailing spaces keep the two capstone names apart.
             "SORRY_AX": ["Proofs.matchesSeg_refl ", "Proofs.isAttenuated_refl ",
-                         "Proofs.allowed_chain_leaf_atten_root ", "Proofs.grantsCovered_refl "],
+                         "Proofs.allowed_chain_leaf_atten_root ", "Proofs.grantsCovered_refl ",
+                         "Proofs.allowed_chain_leaf_atten_root_of_matchable "],
         },
         "why": "a `sorry` is a WARNING in Lean; lake exits 0. Exit status cannot see it.",
     },
@@ -150,7 +153,8 @@ CONTROLS: dict[str, dict] = {
         ),
         "expect": {
             "UNTRUSTED_AXIOM": ["Proofs.matchesSeg_refl ", "Proofs.isAttenuated_refl ",
-                                "Proofs.allowed_chain_leaf_atten_root ", "Proofs.grantsCovered_refl "],
+                                "Proofs.allowed_chain_leaf_atten_root ", "Proofs.grantsCovered_refl ",
+                                "Proofs.allowed_chain_leaf_atten_root_of_matchable "],
         },
         "why": "an `axiom` produces no warning and no error; only #print axioms shows it.",
     },

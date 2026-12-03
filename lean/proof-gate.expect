@@ -27,7 +27,7 @@
 # Re-deriving this file to make a red run go green defeats it entirely — the failing run is
 # telling you a proof changed, and the ledger rows that cite it need re-reading first.
 #
-# 41 gates. 27 of them are cited by `docs/LEAN-SEAM.md` (26 discharging + 1 pinned as a
+# 41 gates when first written (76 measured 2026-11-29). 27 of them were cited by `docs/LEAN-SEAM.md` (26 discharging + 1 pinned as a
 # rejected correspondence); `tools/lean-proof.py` checks that tie separately and reports
 # LEDGER_UNCOVERED if a pinned theorem is not among the gates that reported. The other 14
 # are the proof track's own — the CBOR float-encoding and canonical-sort proofs, and four
@@ -177,10 +177,12 @@ gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.
 # warnings; ours does. The warning is in the channel a grader that reads exit status does not
 # read — the same shape as a `sorry` reported as a warning and ProVerif exiting 0 on a false
 # query, which is the reason this section exists at all.
-warn|CapabilityProofs.lean:301:14: This simp argument is unused|keystone's, first at `fee2e422` (line 144; line 301 at `b664f40c`) in `matchesSegNM_trans`'s sentinel case. Cosmetic, not a hole — the declaration's axiom set is graded above and is standard. Routed 2026-09-15; DELETE THIS ROW when they land it.
-warn|Identity.lean:59:9: unused variable `h`|keystone's, present at `b664f40c` (src/EntityCore/Identity.lean). Cosmetic, not a hole. Delete on their fix.
 
-# Other than that one, none are declared, and that is a state this file should be checked
+# ⭐ BOTH ROWS RETIRED 2026-11-29, on their own conditions: at keystone `f3f0cea0` the redundant `simp`
+# argument is gone from `matchesSegNM_trans` (their A-27j-4 commit `db49d397`) and `Identity.lean`'s unused
+# `h` is gone, and `make leanproof` reports a warning-free build. Kept above as prose, not as rows.
+#
+# Other than those, none are declared, and that is a state this file should be checked
 # against rather than assumed. One more was: `String.dropRight` deprecated, in keystone's shipping
 # `src/EntityCore/Capability.lean`, routed 2026-08-30 with the instruction "delete this row
 # when they land it." They landed it 2026-09-06 (`dropRight` → `dropEnd`), so the row is gone
@@ -227,3 +229,21 @@ gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.
 gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.expiryNotLater_absent_child_finite_parent|propext
 gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.grantsCovered_refl|propext,Classical.choice,Quot.sound
 gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.checkResourceScope_no_targets_vacuous|propext,Classical.choice,Quot.sound
+
+# ── ADDED 2026-11-29, from a build of keystone at the seam pin (f3f0cea0) ─────────────────────────────
+# 10 declarations keystone gated since b664f40c, read against docs/LEAN-SEAM.md before declaring (the
+# re-read note beside the pin block). Axiom sets AS MEASURED, each the standard three; no existing row moved.
+# [L3] the generalization formalization asked for (-27-a): deny-by-default at every `declaredKeys`.
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.checkPermission_no_grants_deny_keys|propext,Classical.choice,Quot.sound
+# [L5] K-10: `IdPatternTrans` and `IdPatternRefl` discharged, mathlib-free, and the capstone with both supplied.
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.idPatternTrans_holds|propext,Classical.choice,Quot.sound
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.idPatternRefl_holds|propext,Classical.choice,Quot.sound
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.allowed_chain_leaf_atten_root_of_matchable|propext,Classical.choice,Quot.sound
+# K-10's byte-level helpers. `idp_bytes_star` is proved by `decide` and prints "does not depend on any
+# axioms", a line this gate's parser does not read as a gate row, so it is ungraded and cannot be declared.
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.idp_ba_prefix|propext,Classical.choice,Quot.sound
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.idp_startsWith_bytes|propext,Classical.choice,Quot.sound
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.idp_endsWith_slashstar|propext,Classical.choice,Quot.sound
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.idp_dropEnd_one_split|propext,Classical.choice,Quot.sound
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.idp_last_byte_first|propext,Classical.choice,Quot.sound
+gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.idp_wild_bytes|propext,Classical.choice,Quot.sound

@@ -6,7 +6,7 @@ Thirteen rows of `docs/LEAN-SEAM.md` say that an abstraction in one of our model
 capability-chain verdict as an opaque predicate in TLA+, `narrow` as a free function symbol
 in Tamarin — is sound because the **Lean authority proof in the `entity-core-keystone`
 peer** discharges the proposition the model assumes. **Twelve of the thirteen cite a named
-theorem** (twelve rows CLOSED, one CLOSED-MODULO-H; the thirteenth, L2, is closed by
+theorem** (eleven rows CLOSED, one CLOSED-MODULO-H, L1; the thirteenth, L2, is closed by
 construction — Lean's termination checker, no theorem to run). Those rows are what make the
 division of labour between this repo and the Lean proof more than prose.
 

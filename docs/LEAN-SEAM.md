@@ -56,10 +56,10 @@ Files pinned by this ledger, at the revision the correspondences below were deri
 
 | File | sha256 |
 |---|---|
-| `protocol-generator/lean/proofs/EntityCoreProofs/CapabilityProofs.lean` | `5306f2f79fc887770d31b326ef55078964db48f9d84f632e8ab90d4ee0fd8e41` |
-| `protocol-generator/lean/src/EntityCore/Capability.lean` | `a1d9ad156e9a9252d7afdc6dd44a2f39b900975259346a9ac1c833bdaf13f0d9` |
+| `protocol-generator/lean/proofs/EntityCoreProofs/CapabilityProofs.lean` | `35fa4d69e88863e29f29a14d95c679b4560d9c8b53ee0e883ca66c736407b523` |
+| `protocol-generator/lean/src/EntityCore/Capability.lean` | `eaad6a50e6f9c229716eb9b1933124f5963b23c951bce4ca06c2a34cb0804898` |
 
-*(Re-pinned 2026-11-27, after the re-read recorded beside the pin block in §5. The superseded
+*(Re-pinned 2026-11-29, after the re-read recorded beside the pin block in §5. The superseded
 pair is not restated here, deliberately — §5 step 5 refuses a digest the pin block does not
 declare, and the previous values are in git history.)*
 
@@ -209,6 +209,9 @@ what it says is proved without a hole. Neither says the correspondence is the ri
   `termination_by` or `decreasing_by` appears in `Capability.lean`. The wrappers added since
   (`walkUntimed`, `classifyChain`, `verifyChainRootedAt`, `provenanceVerdict`) are structural
   or non-recursive. Unchanged.
+- *Re-read 2026-11-29:* `classifyChain` gained a third conjunct, `chainTtlClampedOk`, which is
+  structural recursion on the link list. `ttlCaveatClampedOk` is non-recursive. Both change only
+  which refusal code a denied chain gets, not `verifyChain`'s verdict. Unchanged.
 
 ### L3 · An authority holding no grants covers nothing
 
@@ -229,7 +232,13 @@ what it says is proved without a hole. Neither says the correspondence is the ri
   holds for every value: the decision is `(grantsOfToken token).any grantOk`, and an `.any` over
   `[]` is `false` whatever `grantOk` is. **But that step is ours, not a Lean theorem.** It
   is a one-line generalization worth asking keystone for: quantify `declaredKeys`.
-- **Verdict: CLOSED**, unchanged, with the reach note above.
+- **Re-read 2026-11-29: the generalization landed, and the reach note above is discharged.**
+  `checkPermission_no_grants_deny_keys` (keystone `f3f0cea0`) proves the same deny for every
+  `keys : List String`, so the step that was ours is now a Lean theorem. The dispatch call site in
+  `Peer.lean` still passes the handler's `declared` keys. It was read by eye at `f3f0cea0`, because
+  `make leanseam` does not pin that file. The `once` removal deleted the step before the handler
+  match and left this call unchanged.
+- **Verdict: CLOSED**, unchanged, now on a statement that reaches the call that runs.
 
 > **Not a row: `checkResourceScope_no_targets_deny`.** An earlier survey paired this theorem
 > with `Authority.tla`'s resource gate. It does not discharge anything here. Lean's theorem
@@ -349,7 +358,7 @@ what it says is proved without a hole. Neither says the correspondence is the ri
   Routed back in
   `docs/outbox/ROUTING-2026-09-15-b-entity-core-keystone-t5a-is-conditional-the-capstone-carries-three-hypotheses-and-we-are-not-picking-the-discharge-for-you.md`;
   the row stays CLOSED-MODULO-H until one of the three lands.
-- **Verdict: CLOSED-MODULO-H.** **H = `IdPatternTrans`** — transitivity of §3.6's id-scope
+- *Verdict 2026-09-15 to 2026-11-29: CLOSED-MODULO-H.* **H = `IdPatternTrans`** — transitivity of §3.6's id-scope
   literal matcher, undischarged in either tree. Scope of H, because it is narrow and the row
   should not read as weaker than it is: **`resources` is the dimension the nine `tamarin/`
   theories at this row's model site actually frame, it is path-scope, and it composes
@@ -423,6 +432,27 @@ what it says is proved without a hole. Neither says the correspondence is the ri
   - **What did not move:** `scopeSubset_trans` and `grantSubset_trans` have their 2026-09-15
     statements, and `IdPatternTrans` is the same `abbrev`. Our `K-10`, the patch we owe for it, is
     untouched, as keystone's packet §8 says.
+- **Re-read 2026-11-29, against keystone `f3f0cea0`: H is DISCHARGED, and the row is CLOSED.**
+  - **`idPatternTrans_holds : IdPatternTrans`** and **`idPatternRefl_holds : IdPatternRefl`** are
+    theorems, mathlib-free, on Lean's three standard axioms (`make leanproof`). Both `abbrev`s and
+    `matchesIdPattern` are byte-unchanged, so each theorem's type is the hypothesis this row named.
+    Keystone proved it at the byte level, not with a theory of characters. `startsWith` and
+    `endsWith` are prefix and suffix tests on UTF-8 bytes (`memcmpSlice_eq_true_iff`). The one
+    decoding fact used is that `*` is a UTF-8 first byte, so it can only end a one-byte encoding.
+    The case split is the one recorded in this row in 2026-09-15.
+  - **So `isAttenuated_trans` composes unconditionally on all four dimensions**, once
+    `idPatternTrans_holds` is supplied. Its statement still takes `hid`, and nothing in it changed.
+  - **The END-TO-END form:** **`allowed_chain_leaf_atten_root_of_matchable`** is the capstone
+    with both id hypotheses supplied, so its only condition is `entityMatchable`. The two
+    weakenings recorded on 2026-11-27 are **unchanged, and they are residuals of the capstone, not
+    of this row**. The conclusion is still `grantsCovered`, so no Lean statement folds expiry end to
+    end. `entityMatchable`'s readability half still excludes chains that §3.6 keeps valid.
+  - **Also re-read:** `matchesSegNM_trans` has the same statement, and its proof lost one
+    redundant `simp` argument (our retired warning row in `lean/proof-gate.expect`).
+  - Tamarin's `no_escalation` condition is now discharged on all four dimensions, not only on the
+    `resources` dimension its theories frame.
+- **Verdict: CLOSED** (2026-11-29). There is no residual hypothesis. The capstone's two residuals
+  are stated above and do not enter this row's verdict.
 
 ### L6 · The path matcher is reflexive and transitive; excludes override includes
 
@@ -714,7 +744,7 @@ what it says is proved without a hole. Neither says the correspondence is the ri
   because both of our pins sit outside that window.
 - **This row did NOT move with L5 on 2026-09-15, and that is worth one line rather than
   silence.** `isAttenuated_trans` became conditional on `IdPatternTrans` at keystone's
-  2026-09-14 sweep, and L5 is CLOSED-MODULO-H because of it. **The expiry conjunct is explicitly
+  2026-09-14 sweep, and L5 was CLOSED-MODULO-H because of it until K-10 discharged it on 2026-11-29. **The expiry conjunct is explicitly
   unconditional** — keystone's own note says so (*"the expiry half is unconditional"*) and the
   proof is the `≤` step in the finite-or-∞ lattice, which touches no matcher. A reader who saw
   L5's verdict move and assumed the whole theorem weakened would be wrong about this row.
@@ -933,11 +963,15 @@ checking it also checks the components. It checks §4.2's dispatch gate and noth
 own.
 
 **Ledger state — derived, and now gated.** As of 2026-09-16, the ledger is **43 rows**
-(13 Class L, 5 Class T, 25 Class O): **14 CLOSED**, 3 CLOSED — ASSUMPTION FALSE (L7's row, O21
+(13 Class L, 5 Class T, 25 Class O): **15 CLOSED**, 3 CLOSED — ASSUMPTION FALSE (L7's row, O21
 and O22), 2 CLOSED — ASSUMPTION ISOLATED (O6, O20), 1 CLOSED — ASSUMPTION ISOLATED AND CORRECTED
-(O10), **2 CLOSED-MODULO-H (L1, and L5 as of 2026-09-15)**, 2 N/A — device, 3 BY-DESIGN, and
+(O10), **1 CLOSED-MODULO-H (L1)**, 2 N/A — device, 3 BY-DESIGN, and
 **16 OPEN**.
 
+> **2026-11-29: 14 → 15, and it is L5 again.** Keystone's K-10 proved `IdPatternTrans`
+> (`idPatternTrans_holds`), so L5 is CLOSED once more. The note below explains the earlier move,
+> and it too came from a counterpart's commit.
+>
 > **The 15 → 14 is L5, and it moved because a COUNTERPART COMMITTED, not because anything here
 > changed.** Keystone adopted this repo's `K-6`/`K-7` packet; the adoption typed `scope_subset`
 > and left `isAttenuated_trans` — T5a, the theorem `L5` discharges Tamarin's `no_escalation`
@@ -1442,14 +1476,37 @@ above; every prose citation must have a line here.
 >   because the base case now runs through the new, gated `…grantsCovered_refl`. That is our
 >   reading of the dependency graph, and it has not been measured.
 
+> ⛔ **RE-PINNED 2026-11-29 AGAINST KEYSTONE `dev` @ `f3f0cea0`, AND THIS IS THE RE-READ THAT
+> LICENSES IT.** The three notes above are left as they were. The digests being replaced were
+> keystone's files at `b664f40c`, the 2026-11-27 pin. `git diff b664f40c f3f0cea0` on both files is
+> +284/−10. Only two commits touch them: A-27j-4 (`db49d397`) and K-10 (`6649e465`). Keystone's
+> `0.8.3.41` build (`f3f0cea0`, `once` removed) touched neither file. The re-pin waited for their
+> catch-up commit on purpose (our `-28-g`), so `make leanseam` was red by decision from
+> 2026-11-28 until now.
+>
+> - **No cited statement changed, and no cited definition changed under one.**
+>   `Capability.lean` changed only in `classifyChain` (a refusal-code classifier, read in L2) and
+>   two new definitions that no row cites. `matchesSegNM_trans` lost one redundant `simp` argument.
+> - **Verdict moved: L5 CLOSED-MODULO-H → CLOSED.** `idPatternTrans_holds` discharges H. The
+>   capstone's two 2026-11-27 weakenings stand, as residuals of the capstone (L5's bullet).
+> - **L3:** `checkPermission_no_grants_deny_keys` is the quantified form we asked for, now pinned
+>   beside the original. The `Peer.lean` call site was read by eye, since this gate does not pin
+>   that file.
+> - **Newly pinned:** that theorem, `idPatternTrans_holds`, `idPatternRefl_holds` and
+>   `allowed_chain_leaf_atten_root_of_matchable`.
+> - **Measured, not taken from keystone's packet:** `make leanproof` built their tree at
+>   `f3f0cea0` warning-free. The ten new gates report the standard three axioms and are declared
+>   in `lean/proof-gate.expect`. Both declared-warning rows were retired on their own conditions.
+
 ```leanseam-pins
-file  proofs/EntityCoreProofs/CapabilityProofs.lean  5306f2f79fc887770d31b326ef55078964db48f9d84f632e8ab90d4ee0fd8e41
-file  src/EntityCore/Capability.lean                 a1d9ad156e9a9252d7afdc6dd44a2f39b900975259346a9ac1c833bdaf13f0d9
+file  proofs/EntityCoreProofs/CapabilityProofs.lean  35fa4d69e88863e29f29a14d95c679b4560d9c8b53ee0e883ca66c736407b523
+file  src/EntityCore/Capability.lean                 eaad6a50e6f9c229716eb9b1933124f5963b23c951bce4ca06c2a34cb0804898
 
 theorem  verifyChain_time_stable          proofs/EntityCoreProofs/CapabilityProofs.lean  L1
 theorem  verifyChain_time_independent     proofs/EntityCoreProofs/CapabilityProofs.lean  L1
 theorem  verifyChain_foreign_root         proofs/EntityCoreProofs/CapabilityProofs.lean  L1,L9
 theorem  checkPermission_no_grants_deny   proofs/EntityCoreProofs/CapabilityProofs.lean  L3
+theorem  checkPermission_no_grants_deny_keys proofs/EntityCoreProofs/CapabilityProofs.lean  L3
 theorem  chainExceedsDepth_iff            proofs/EntityCoreProofs/CapabilityProofs.lean  L4
 theorem  isAttenuated_trans               proofs/EntityCoreProofs/CapabilityProofs.lean  L5
 theorem  grantsCovered_trans              proofs/EntityCoreProofs/CapabilityProofs.lean  L5
@@ -1458,6 +1515,8 @@ theorem  expiryNotLater_trans             proofs/EntityCoreProofs/CapabilityProo
 theorem  expiryNotLater_absent_child_finite_parent proofs/EntityCoreProofs/CapabilityProofs.lean  L10
 theorem  grantSubset_trans                proofs/EntityCoreProofs/CapabilityProofs.lean  L5
 theorem  scopeSubset_trans                proofs/EntityCoreProofs/CapabilityProofs.lean  L5
+theorem  idPatternTrans_holds             proofs/EntityCoreProofs/CapabilityProofs.lean  L5
+theorem  idPatternRefl_holds              proofs/EntityCoreProofs/CapabilityProofs.lean  L5
 theorem  matchesSeg_trans                 proofs/EntityCoreProofs/CapabilityProofs.lean  L5,L6
 theorem  matchesSegNM_trans               proofs/EntityCoreProofs/CapabilityProofs.lean  L5,L6
 theorem  matchesSeg_refl                  proofs/EntityCoreProofs/CapabilityProofs.lean  L6
@@ -1476,6 +1535,7 @@ theorem  walk_allow_link_facts            proofs/EntityCoreProofs/CapabilityProo
 theorem  edgeOk_atten                     proofs/EntityCoreProofs/CapabilityProofs.lean  L11
 theorem  edgeOk_caveats                   proofs/EntityCoreProofs/CapabilityProofs.lean  L11
 theorem  allowed_chain_leaf_atten_root    proofs/EntityCoreProofs/CapabilityProofs.lean  L5,L11
+theorem  allowed_chain_leaf_atten_root_of_matchable proofs/EntityCoreProofs/CapabilityProofs.lean  L5
 
 # A `rejected` pin is a correspondence that was CONSIDERED AND DOES NOT HOLD — a Lean
 # theorem that discharges nothing here. Pinning it is deliberate: it is what lets the
