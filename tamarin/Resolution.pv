@@ -1,15 +1,38 @@
-(* NEW THEORY — RESOLUTION INTEGRITY: the `included`-map indirection, with the ADDRESS in
- * the adversary's hands as well as the term. ProVerif.
+(* MODELING-PIN-OVERRIDE: v0.8.3.39
  *
- * MODELING-PIN-OVERRIDE: v0.8.2.25
- *   The property this theory is about does not exist at the core pin. `spec-data/v0.8.2`
- *   §3.1 states "The content_hash MUST match the map key" as a property of the ENVELOPE and
- *   names no operation on the receiver; the obligation on the RECEIVER — and the two
- *   mechanisms that discharge it — arrived at 0.8.2.23 and is §1.8 item 1 at this snapshot.
- *   Transcribing a repair against a snapshot that does not contain it is not possible, so
- *   this file and its three siblings are declared in `TRACKS.toml` [track.core.model_pins]
- *   and measured against `spec-data/v0.8.2.25` by `make specdrift`. The whole SUBJECT moves,
- *   never one file (`AGENTS.md`, "RETARGET A WHOLE SUBJECT").
+ * RESOLUTION INTEGRITY: the `included`-map indirection, with the ADDRESS in the adversary's
+ * hands as well as the term. ProVerif. New theory 2026-09-16 at v0.8.2.25; re-pinned
+ * 2026-11-28 from v0.8.2.25 to v0.8.3.39.
+ *
+ *   The property does not exist at the core pin: `spec-data/v0.8.2` §3.1 states "The
+ *   content_hash MUST match the map key" as a property of the ENVELOPE (still verbatim at
+ *   0.8.3.39) and names no operation on the receiver. The obligation on the RECEIVER arrived at
+ *   0.8.2.23 as §1.8 item 1, which is why this subject was off-pin from the start. The whole
+ *   SUBJECT moves, never one file (`AGENTS.md`, "RETARGET A WHOLE SUBJECT"); with
+ *   ResolutionDiscard* retired (below), the subject is this file, Resolution.spthy and the two
+ *   ResolutionBug files.
+ *
+ * WHAT MOVED from v0.8.2.25, transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md:
+ *   §1.8 item 1 (0.8.3.27): "**The mechanism is one `[MUST]` (0.8.3.27): bind every key at the
+ *   receive boundary.** On accepting a received `included` map, the peer refuses the frame if
+ *   any entry's key is not `content_hash({type, data})` of the entity under it — **referenced
+ *   or not** — **`400 hash_mismatch`**, a pre-admission refusal ... **Discarding wire-supplied
+ *   keys and addressing by a validated `content_hash` instead is not conformant**". At
+ *   v0.8.2.25 there were two mechanisms, "(a) bind the key ... *(RECOMMENDED ...)*; or (b)
+ *   discard the key", and an implementation "MUST implement at least one". So this file's
+ *   mechanism (a) is now THE mechanism and is strengthened: every entry, referenced or not,
+ *   bound before anything resolves. The five lookups this verifier performs are a subset of
+ *   "every key", so the five equations below are implied by the live check. Lemma (1) is
+ *   UNCHANGED in meaning; the mechanism is reworded and strengthened. Mechanism (b),
+ *   ResolutionDiscard.pv and its control, is retired by the sentence above.
+ *   §5.5, root check: the pin read `root_granter.data.peer_id`; the live pseudocode reads
+ *   "peer_id_of(root_granter) != local_peer_id", with the comment that a `system/peer` "carries
+ *   no peer_id field ... it is DERIVED". The reading this header used to declare as a decision
+ *   is now the text (see ROOT TRUST below).
+ *   §5.5, per-level signature: the pin's `find_signature` + signer comparison + `verify_signature`
+ *   became "signature_verifies(current.content_hash, current.data.granter, granter, included)",
+ *   any candidate with that target and signer that verifies (0.8.3.29). The adversary presents
+ *   the one candidate it likes, so the two forms admit the same chains here.
  *
  * WHY THIS THEORY EXISTS, AND WHY IT IS LATE.
  * Every other theory in this directory takes capabilities, signatures and identities as
@@ -32,11 +55,12 @@
  * `verify_signature(sig, granter)` runs against your key. `docs/LEAN-SEAM.md` O23 books that
  * abstraction; this file is the first model in the repo that does not make it.
  *
- * THE FOUR THEORIES AND WHAT EACH ONE IS FOR.
- *   Resolution.pv           mechanism (a) BIND THE KEY   — §1.8 item 1, the RECOMMENDED arm
- *   ResolutionBug.pv        no binding at all            — the pre-0.8.2.23 algorithm
- *   ResolutionDiscard.pv    mechanism (b) DISCARD THE KEY — §1.8 item 1's second arm
- *   ResolutionDiscardBug.pv mechanism (b) WITHOUT item 1 — the ⚠ the section states in words
+ * THE THEORIES AND WHAT EACH ONE IS FOR.
+ *   Resolution.pv           BIND EVERY KEY — §1.8 item 1, the one mechanism at 0.8.3.39
+ *   ResolutionBug.pv        one entry unbound            — less than the pre-0.8.2.23 algorithm,
+ *                                                          which bound none
+ *   (ResolutionDiscard.pv / ResolutionDiscardBug.pv modelled v0.8.2.25's mechanism (b), which
+ *    0.8.3.27 made non-conformant; they are retired separately and are not part of this re-pin.)
  *
  * `ResolutionBug` is an ORDINARY NEGATIVE CONTROL and not a finding row, for the reason
  * `tla/Makefile:TLC_FINDING` gives: its defect is FIXED UPSTREAM. Modeling the pin's reading
@@ -49,7 +73,8 @@
  *   - the address-level checks §5.5 actually makes: `sig.data.signer == current.data.granter`,
  *     `parent.data.grantee == current.data.granter`, parent resolution by `data.parent`;
  *   - §5.5 root trust, and PR-3 grantee resolution;
- *   - §1.8 item 1 mechanism (a), the whole subject of this file.
+ *   - §1.8 item 1's key binding, the whole subject of this file, at the entries this verifier
+ *     resolves through.
  *
  * WHAT IS ABSTRACTED AWAY (D11 — an unstated abstraction is how a green proof coexists with
  * a live attack, which is the lesson this theory exists because of):
@@ -64,20 +89,33 @@
  *     out of THIS file's scope, not out of the class, and `docs/LEAN-SEAM.md` O23 says so.
  *   - REVOCATION and TEMPORAL validity — `Revoke.pv`, `Expiry.pv`.
  *   - THE §5.4 MATCHER — Lean's, as everywhere here.
+ *   - UNREFERENCED `included` entries, and the frame-level `400 hash_mismatch` refusal. The
+ *     live check binds every key "referenced or not" and refuses the whole frame; here the map
+ *     IS the five answers the verifier asks for, so nothing unreferenced exists to bind, and a
+ *     refusal is a verifier that does not reach AcceptedLeaf. An unreferenced entry cannot
+ *     change what lemma (1) is about, since nothing resolves through it. That it must still
+ *     be refused is core sec. 3.3's subject (a response names its request by the hashes the envelope
+ *     carries), not this file's.
+ *   - The ISSUANCE RECORD of the root (§5.5 Root trust, 0.8.3.34) and `minted_under`
+ *     (0.8.3.27), which are new DENYs at 0.8.3.39: assumed to pass. The presented-authority arm
+ *     that calls verify_capability_chain with root trust relaxed (§5.5's precondition comment)
+ *     is not modelled; only the locally-rooted call is.
  *   - The local CONTENT STORE arm of `check_creator_authority`'s resolver. §5.5 says the two
  *     arms "differ in trust ... the content store is content-addressed locally, so its address
  *     is verified by construction". Only the `included` arm is modeled, which is the arm that
  *     is not.
  *
- * THE ROOT-TRUST READING IS A DECISION AND IT IS DECLARED HERE (D12 — never paraphrase a spec
- * claim from a summary into a modelling assumption). §5.5 writes the root check as
- * `root_granter.data.peer_id != local_peer_id`. At v7.65 `system/peer` HAS NO `peer_id` FIELD
- * — §3.5 declares `{public_key, key_type}` and says outright "peer_id MUST NOT appear in the
- * system/peer entity's hashable basis". The transcription here is the only reading that has a
- * referent: the RESOLVED ENTITY is the local peer's identity entity. That reading is what puts
- * the root check in this defect's class at all; an address comparison
- * (`hash_equals(root.data.granter, local_peer_hash)`) would be immune to entity substitution
- * and is a DIFFERENT algorithm. Both readings satisfy the sentence. See the routing note.
+ * ROOT TRUST — the reading this file took at v0.8.2.25 is now the text. §5.5 at the pin wrote
+ * `root_granter.data.peer_id != local_peer_id`, which had no referent: §3.5 declares
+ * `system/peer` as `{public_key, key_type}`, and its hashable basis excludes peer_id (still so
+ * at 0.8.3.39). The file therefore declared a reading: the RESOLVED ENTITY is the local
+ * peer's identity entity. 0.8.3.39's pseudocode is
+ *     if root_granter is null or peer_id_of(root_granter) != local_peer_id: return DENY
+ * with peer_id derived from the resolved entity's key, so the check is on the RESOLVED entity,
+ * as here, and an address comparison (`hash_equals(root.data.granter, local_peer_hash)`) is not
+ * what the text says. `rGranterR = localPeerE` equals `peer_id_of(rGranterR) =
+ * peer_id_of(localPeerE)` given that peer_id_of is injective on the key (the hash wall,
+ * ASSUMED). That is what puts the root check in this defect's class at all.
  *)
 
 set traceDisplay = long.
@@ -126,7 +164,7 @@ event AcceptedLeaf(bitstring, bitstring).   (* the verifier ALLOWed a chain whos
  * issued. This is the property 0.8.2.23 restored: it is FALSE of the pre-repair algorithm,
  * with the honest addresses and honest signature-signer fields untouched, because the only
  * thing the attacker changes is WHICH ENTITY THE MAP ANSWERS WITH.
- * EXPECTED VERDICT: `is true`. Falsified by ResolutionBug.pv and ResolutionDiscardBug.pv. *)
+ * EXPECTED VERDICT: `is true`. Falsified by ResolutionBug.pv. *)
 query ga: bitstring, gb: bitstring;
   event(AcceptedLeaf(ga, gb)) ==> event(IssuedLeaf(ga, gb)).
 
@@ -157,7 +195,7 @@ let Adeleg(addrA: bitstring) =
   event IssuedLeaf(addrA, gb);
   out(net, (leaf, sigE(h(leaf), addrA, sign(h(leaf), skA)))).
 
-(* ---- THE VERIFIER (§5.2 step 3 -> §5.5), MECHANISM (a) ----
+(* ---- THE VERIFIER (§5.2 step 3 -> §5.5), KEYS BOUND (§1.8 item 1) ----
  *
  * `localPeerE` is the verifier's OWN identity entity. It is a parameter and not read off the
  * wire, which is the one thing a verifier genuinely knows.
@@ -176,9 +214,9 @@ let VerifierBindKey(localPeerE: bitstring) =
             rGranteeR: bitstring ));   (* included[root.data.grantee]       — §5.5 PR-3 *)
   let capE(gaL, gbL, pL) = leaf in
 
-  (* ===== §1.8 item 1, MECHANISM (a): BIND THE KEY =====
-   * "on accepting a received `included` map, reject any entry whose key is not
-   *  content_hash({type, data}) of the entity under it".
+  (* ===== §1.8 item 1 (0.8.3.27): BIND EVERY KEY =====
+   * "On accepting a received `included` map, the peer refuses the frame if any entry's key
+   *  is not `content_hash({type, data})` of the entity under it — referenced or not".
    * Five entries, five keys, one equation each. This is the whole repair. *)
   if pL = h(rParent) then
   if gaL = h(rGranterL) then
@@ -193,11 +231,14 @@ let VerifierBindKey(localPeerE: bitstring) =
    * See the header for why this is the reading, and what the other one would be. *)
   if rGranterR = localPeerE then
 
-  (* Per-level validation, root link. find_signature by target (§5.2 find_signature), then
-   * the NORMATIVE signer check (§3.5: "MUST compare `signer` against the expected identity
-   * hash ... Implementations MUST NOT skip this check"), then verify against the RESOLVED
-   * granter identity. Note the order: the signer check is address-vs-address and passes on
-   * the forged envelope; it is the LAST line that the substitution reaches. *)
+  (* Per-level validation, root link: signature_verifies(root.content_hash, root.data.granter,
+   * root_granter, included) (§5.5, 0.8.3.29). The candidate is located by target and signer,
+   * and §3.5 (0.8.3.31): "`target` and `signer` locate candidates in `included` ...; once a
+   * candidate is located, they never decide whether it is the expected signer's signature:
+   * it is that signer's signature exactly when its bytes verify under the expected key over
+   * the asked hash." The expected key is the RESOLVED granter's. Note the order: locating by
+   * signer is address-vs-address and passes on the forged envelope; the key check is the
+   * LAST line that the substitution reaches. *)
   let sigE(=h(rParent), =gaR, sbR) = rootSig in
   let peerE(kR) = rGranterR in
   let (=h(rParent)) = checksign(sbR, kR) in

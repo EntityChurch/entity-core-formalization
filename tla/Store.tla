@@ -1,9 +1,35 @@
 ---- MODULE Store ----
-\* Phase 1 — increment 2: Store-safety / resilience / admission (V7 §4.8, §4.9, §4.10),
+\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\*
+\* Phase 1 — increment 2: Store-safety / resilience / admission (§4.8, §4.9, §4.10),
 \* per PHASE1-SCOPE.md subsystem C. A single peer serving NReq concurrent per-request
 \* dispatch activities against a shared content store / tree index, with an admission gate.
 \*
-\* 0.8.2 RE-TARGET. Transcribed from spec-data/v0.8.2/. Two changes over the v0.8.0 model:
+\* RE-TRANSCRIBED 2026-11-28 from spec-data/v0.8.2 to spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md,
+\* with tla/StoreApalache.tla and spin/store.pml (one subject, one snapshot). §4.8 and §4.9 are
+\* byte-identical between the two snapshots — including the refcount sentence and (a)-(e) — and
+\* §4.10(b) is unchanged. One modeled rule's TEXT changed and the model already had its new
+\* meaning:
+\*
+\*   §4.10(a) v0.8.2: "the peer SHOULD emit a `413` EXECUTE_RESPONSE correlated by `request_id`
+\*            when the id is available, and otherwise MAY close the connection after a
+\*            best-effort coded frame"
+\*   §4.10(a) v0.8.3.39: "this is a **pre-admission refusal** and **§4.11 governs it `[MUST]`
+\*            (0.8.2.25)** — the peer MUST emit a signed `413` EXECUTE_RESPONSE, which carries
+\*            no `request` because the frame was never decoded [ref elided], as a
+\*            **best-effort coded frame**; whether it closes afterwards is its own choice."
+\*
+\* `rej413` was always "refused with the coded 413" — the model never had a silent or uncoded
+\* refusal — so the SHOULD-to-MUST strengthening moves the text onto the model, not the model.
+\* What 0.8.3.39 newly gives the model is a textual basis for an ORDER it already asserted:
+\* CleanReject's "payload-too-large precedes chain-depth" was a model choice at v0.8.2. §4.11 now
+\* fixes that size is judged first — "size → framing → nesting depth → non-canonical ECF → ..."
+\* — and §6.5's dispatch chain judges the capability chain (and so its depth) only after every
+\* receive-boundary arm. Nothing in this module changed except its comments; see D11 (i)-(iv)
+\* for what the new text adds that it does not carry.
+\*
+\* HISTORY — the 0.8.2 re-target, which transcribed spec-data/v0.8.2/. Two changes over the
+\* v0.8.0 model:
 \*
 \*   (1) §4.8 "Store-safety under concurrent dispatch" gained a normative sentence naming
 \*       the content-store LIFETIME REFERENCE COUNT as in-scope (0.8.1, RT-13a): "on a
@@ -40,7 +66,31 @@
 \* `k \notin store /\ holders[k] # {}` is the use-after-free predicate, not a simulation
 \* of the corrupted read that follows it.
 \*
-\* Every state element cites the V7 §ref it transcribes from spec-data/v0.8.2/.
+\* D11 — WHAT 0.8.3.39 HAS THAT THIS MODEL DOES NOT CARRY, OR NOT AS THE TEXT HAS IT:
+\*   (i)   NEW BOUNDS, NOT MODELED. §4.10(d) "Maximum received nesting depth (MUST) (0.8.3.24)"
+\*         (refused "**`400 invalid_request`**") and §4.10(e)-(h) "Pre-authentication bounds
+\*         (MUST, each finite and declared; past each, close with no byte) (0.8.3.26)". A
+\*         request here is over or under exactly two limits, size and chain depth.
+\*   (ii)  THE REFUSAL FRAME IS AN OUTCOME, NOT A FRAME. Each `rej*` / `ref503` state is "the
+\*         coded refusal was put on the wire". That it is signed, carries no `request`, and is
+\*         best-effort are not modeled.
+\*   (iii) NO CLOSE IS MODELED. §4.11: "where **any admitted request is in flight on that
+\*         connection** ... the peer **MUST NOT** close and MUST continue after emitting the
+\*         coded frame." This model has no connection and no close action, so a refusal can
+\*         never cost an admitted request its response: `Responsive` holds over refusals
+\*         interleaved with admitted work, but §4.11's multiplexed arm holds BY CONSTRUCTION and
+\*         no control exercises it.
+\*   (iv)  DEPTH BEFORE BACK-PRESSURE IS THE MODEL'S CHOICE. CleanReject's third conjunct makes
+\*         an over-depth request "rej400" and never "ref503". The text does not order a §4.9
+\*         load-shed ("refuse with a coded error before admitting") against chain verification
+\*         — "The mechanism is impl-defined and unconstrained" — so a peer that sheds before
+\*         verifying is conformant and this conjunct is stronger than the text. It is kept
+\*         (public property, unchanged meaning); it is a discipline of this model, not a
+\*         transcription. The back-pressure refusal is §4.9's shed-load mechanism; the
+\*         "§4.10(c)" beside `ref503` in the algorithm below is §4.10's connection-admission
+\*         clause and is the nearest section, not the one that states it.
+\*
+\* Every state element cites the §ref it transcribes from spec-data/v0.8.3.39/.
 EXTENDS Naturals, FiniteSets
 
 CONSTANTS NReq,        \* number of concurrent per-request dispatch activities (keep small for TLC)

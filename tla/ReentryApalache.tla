@@ -1,4 +1,15 @@
 ---- MODULE ReentryApalache ----
+\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\*
+\* RE-TRANSCRIBED 2026-11-28 to spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, with tla/Reentry.tla
+\* and spin/reentry.pml (one subject, one snapshot). §6.11(a) is byte-identical; §6.11(a′) adds
+\* "and each write to the channel is atomic and in the channel's order", which is what one chunk
+\* below already is, so `FramesNotInterleaved` and its strengthening are unchanged. D11: as in
+\* tla/Reentry.tla's header items (1)-(3) — §6.11(b)'s new acceptance "only by `request`" (and the
+\* discard of a response that fails it), §6.11(c)'s post-`connection_broken` rule and the
+\* rewritten request-id paragraph are not in this port, which has no `request_id`, one genuine
+\* response per client, and no broken connection.
+\*
 \* NEW at 0.8.2 — Apalache (SMT) cross-check of the Reentry module (tla/Reentry.tla).
 \*
 \* WHY THIS EXISTS. `Reentry` carries the marquee result of this repo (the Class-G deadlock)

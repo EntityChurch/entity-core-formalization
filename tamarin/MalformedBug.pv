@@ -1,4 +1,7 @@
-(* NEGATIVE CONTROL for Malformed.pv — §5.6 CAP-6a FAIL-OPEN. ProVerif.
+(* MODELING-PIN-OVERRIDE: v0.8.3.39
+ *
+ * NEGATIVE CONTROL for Malformed.pv — §5.6 CAP-6a FAIL-OPEN. ProVerif. Expected verdicts:
+ * tamarin/Makefile PV_NEG_EXPECT.
  *
  * This is the defect CAP-6a names, encoded literally: the verifier drops the ingest
  * representability gate and treats an unrepresentable temporal field AS ABSENT. Since
@@ -7,7 +10,7 @@
  * same bytes."
  *
  * EXPECTED VERDICT: query (1) FALSIFIED (AcceptedNoExpiry(g, tbad) becomes reachable) while
- * the §5.5 temporal check (query 3) still passes — which is the point of the control. The
+ * the §5.5 Validity end bound (query 3) still holds — which is the point of the control. The
  * fail-open is invisible to every property the v0.8.0 model checked: the expiry logic is
  * untouched and still correct. The token simply never reaches it.
  *
@@ -16,7 +19,9 @@
  * §5.6 CAP-6a: an unrepresentable temporal field makes the token
  * MALFORMED, and the verifier MUST NOT read it as absent.
  *
- * Transcribed from spec-data/v0.8.2/ENTITY-CORE-PROTOCOL.md §5.6, verbatim:
+ * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from any summary of it:
+ *
+ * §5.6, verbatim and byte-identical to v0.8.2:
  *
  *     "Ingest: an unrepresentable temporal field makes the token malformed (normative —
  *      0.8.1, CAP-6a). The rules above bind the MINTER; this one binds the READER, which is
@@ -30,6 +35,25 @@
  *      cross-peer determinism split on a security field: one peer refuses the token and
  *      another honors it forever, from the same bytes."
  *
+ * §5.5 Validity [MUST] (0.8.3.26), the temporal check this theory composes with: valid iff
+ * "`start < end` and `start − S ≤ now < end + S`" ... "`end = expires_at` (absent: no end)";
+ * pseudocode "if end is not null and t >= end + S: return DENY ; 403 capability_expired".
+ * §5.6 CAP-6 (0.8.3.26): "A capability is expired at or past `expires_at + S` (§5.5 Validity)."
+ * §5.10 Layer 1 still lists "TTL evaluated against a single evaluation timestamp `t` sampled
+ * once per verdict".
+ *
+ * WHAT MOVED from v0.8.2. CAP-6a: nothing. The TIMED branch did. The pin's check was
+ * "expires_at < t -> DENY" (no skew), encoded as le(t1, exp). Under the live text a cap whose
+ * expires_at is just below t is still valid until expires_at + S, so the pin's encoding would
+ * expire caps the text admits. That is harmless to the security queries and false to the text.
+ * The timed branch is now the live end bound, with S folded into the order exactly as
+ * Expiry.pv does: t − S < expires_at, written lt(tm, exp), over
+ *     t0 < tm < t1 < t2      t1 = t (sampled once), tm = t − S for one S > 0.
+ * t0 (below t − S) is EXPIRED under the live predicate as it was under the pin's, so query (3)
+ * keeps its meaning. tm itself (expires_at = t − S, i.e. t = end + S) is expired, the boundary.
+ * t2 is live. Query names, constants t0/t1/t2/tabsent/tbad and the verdict table are
+ * unchanged. Verdict: CAP-6a UNCHANGED; the composition re-transcribed to §5.5 Validity.
+ * *
  * WHY THIS IS A SEPARATE THEORY from Expiry.pv. Expiry.pv proves the §5.5 per-link temporal
  * check — that an EXPIRED cap is rejected at the sampled t. That is a property of a
  * well-formed token. CAP-6a is about a token that never gets as far as being comparable: the
@@ -48,8 +72,14 @@
  * ABSTRACTION BOUNDARY (D11): CBOR decoding is NOT modeled. `tbad` is an opaque constant
  * standing for "the decoder produced a temporal value outside primitive/uint" — bignum,
  * negative, or out of range are one case here, because §5.6 gives all three the same
- * disposition. The `capability_denied` vs decode-layer-drop distinction §5.6 draws is a
- * status-code question, not a reachability one, and is out of this model's scope.
+ * disposition. Only `expires_at` carries a malformed value: an unrepresentable `not_before` or
+ * `created_at` is the same CAP-6a sentence and is NOT modelled, and under §5.5's live `start =
+ * not_before if present else created_at` its fail-open shape is different (a not_before read as
+ * absent falls back to created_at: an EARLY-valid cap, not an immortal one). `start` is not
+ * modelled at all: the theory assumes `start < end` and `start − S ≤ t` hold, so the end bound
+ * is the only temporal DENY in play (Expiry.pv owns the other two). One S, one sampled t; S's
+ * 300 s ceiling is not modelled. The `capability_denied` vs decode-layer-drop distinction §5.6
+ * draws is a status-code question, not a reachability one, and is out of this model's scope.
  *)
 
 set traceDisplay = long.
@@ -60,15 +90,16 @@ type tstamp.
 
 free net: channel.
 
-(* ---- symbolic signatures (V7 §7.3) — the crypto wall ---- *)
+(* ---- symbolic signatures (§7.3) — the crypto wall ---- *)
 fun pk(skey): pkey.
 fun sign(bitstring, skey): bitstring.
 reduc forall m: bitstring, k: skey; checksign(sign(m, k), pk(k)) = m.
 
 (* ---- the temporal domain ---- *)
-const t0: tstamp [data].       (* a past expiry — expired at the sampled t *)
+const t0: tstamp [data].       (* a past expiry below t − S — expired at the sampled t *)
+const tm: tstamp [data].       (* t − S: an expiry here is at the boundary t = end + S, expired *)
 const t1: tstamp [data].       (* the sampled evaluation timestamp t (§5.10: sampled once) *)
-const t2: tstamp [data].       (* a future expiry — still live at t *)
+const t2: tstamp [data].       (* an expiry above t − S — still live at t *)
 const tabsent: tstamp [data].  (* the ABSENT/null spelling. §5.6: "absent means no expiry" *)
 const tbad: tstamp [data].     (* UNREPRESENTABLE: bignum / negative / outside primitive/uint *)
 const wit: bitstring [data].
@@ -79,21 +110,23 @@ const wit: bitstring [data].
  * field is a term that cannot be reduced, hence cannot be compared or defaulted. *)
 fun repr(tstamp): bitstring
 reduc    repr(t0) = wit
+otherwise repr(tm) = wit
 otherwise repr(t1) = wit
 otherwise repr(t2) = wit
 otherwise repr(tabsent) = wit.
 (* NOTE: deliberately no `repr(tbad)` rule. That absence IS the property. *)
 
-(* ---- finite tstamp order (§5.5 temporal): le(a,b) reduces iff a <= b ----
- * tabsent and tbad participate in NO order relation: "no expiry" is not a late expiry,
- * and an unrepresentable value is not comparable at all. *)
-fun le(tstamp, tstamp): bitstring
-reduc    le(t0, t0) = wit
-otherwise le(t0, t1) = wit
-otherwise le(t0, t2) = wit
-otherwise le(t1, t1) = wit
-otherwise le(t1, t2) = wit
-otherwise le(t2, t2) = wit.
+(* ---- finite tstamp order (§5.5 Validity): lt(a,b) reduces iff a < b ----
+ * t0 < tm < t1 < t2, with t1 = t and tm = t − S (S > 0). The live end bound "t < end + S"
+ * is "t − S < end", i.e. lt(tm, exp). tabsent and tbad participate in NO order relation:
+ * "no expiry" is not a late expiry, and an unrepresentable value is not comparable at all. *)
+fun lt(tstamp, tstamp): bitstring
+reduc    lt(t0, tm) = wit
+otherwise lt(t0, t1) = wit
+otherwise lt(t0, t2) = wit
+otherwise lt(tm, t1) = wit
+otherwise lt(tm, t2) = wit
+otherwise lt(t1, t2) = wit.
 
 free skP: skey [private].   (* honest root authority P (verifier's own peer, §5.5) *)
 
@@ -117,7 +150,7 @@ query g: pkey; event(AcceptedNoExpiry(g, tbad)).
 query g: pkey; event(Accepted(g, tbad)).
    (* still not reachable: the defect routes tbad down the no-expiry path, not the timed one. *)
 
-(* (3) COMPOSITION with §5.5 — a genuinely expired cap is still rejected. This theory must
+(* (3) COMPOSITION with §5.5 Validity — a genuinely expired cap (t0 < t − S) is still rejected. This theory must
  * not accidentally weaken the temporal check while adding the representability gate. *)
 query g: pkey; event(Accepted(g, t0)).
    (* expect: NOT reachable (false). *)
@@ -156,8 +189,9 @@ let Verifier(gA: pkey) =
      * value now holds a capability the verifier will honor forever. *)
     event AcceptedNoExpiry(gA, exp)
   else
-    (* §5.5 temporal check at the single sampled t = t1: DENY iff expires_at < t. *)
-    let okv = le(t1, exp) in
+    (* §5.5 Validity, end bound, at the single sampled t = t1: DENY iff t >= expires_at + S,
+     * i.e. accept iff t − S < expires_at. *)
+    let okv = lt(tm, exp) in
     event Accepted(gA, exp).
 
 process

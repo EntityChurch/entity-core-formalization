@@ -1,16 +1,27 @@
 theory Caveats
 /*
- * Phase 2 / Inc 6 — DELEGATION CAVEAT: no_delegation (§5.7) in Tamarin (lockstep
- * cross-check of Caveats.pv).
+ * MODELING-PIN-OVERRIDE: v0.8.3.39
  *
- * V7 §5.7 check_delegation_caveats, no_delegation branch: a cap minted with
- * no_delegation MUST NOT have an accepted delegated child. Enforced per-link in the
- * §5.5 chain walk; nothing constrains the delegator at sign time, so the verifier's
- * caveat consult is the sole defense (CaveatsBug.spthy removes it).
+ * DELEGATION CAVEAT: no_delegation (§5.7) in Tamarin — lockstep cross-check of Caveats.pv.
+ * Phase 2 / Inc 6; re-pinned 2026-11-28. Caveats.pv's header carries the full transcription,
+ * the §5.7 self-contradiction and the D11 boundary.
  *
- * Flags are public constants: 'nodeleg' (no_delegation==true) / 'okdeleg' (unset).
- * The attacker knows both and may request either from the honest minter P. Symbolic
- * sign/verify is the §7.3 crypto wall; `scope` opaque (NoEscalation owns the order).
+ * spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §5.7 check_delegation_caveats:
+ *     if caveats has a key other than the three below:
+ *       return false               ; unknown caveat denies [...]
+ *     if caveats.no_delegation == true:
+ *       return false
+ * enforced per link in the §5.5 walk ("if not check_delegation_caveats(parent, current, i):
+ * return DENY"). Nothing constrains the delegator at sign time, so the verifier's caveat
+ * consult is the sole defense (CaveatsBug.spthy removes it). Verdict for no_delegation:
+ * UNCHANGED from v0.8.2.
+ *
+ * Flags are public constants: 'nodeleg' (no_delegation==true) / 'okdeleg' (block absent or
+ * only defined keys, no_delegation unset). The attacker knows both and may ask the honest
+ * minter P for any flag term. Verify_Deleg matches 'okdeleg' only, so every other flag (an
+ * unknown key included) is denied: the sec. 2.10 fail-closed reading, which this file takes over
+ * §5.7's last-paragraph "not enforced" sentence. Symbolic sign/verify is the §7.3 crypto
+ * wall; `scope` opaque (NoEscalation owns the order).
  */
 begin
 

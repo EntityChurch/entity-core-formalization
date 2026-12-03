@@ -1,22 +1,51 @@
-(* Phase 2 / Inc 7 — DELEGATION CAVEAT: max_delegation_depth (§5.7), ProVerif.
+(* MODELING-PIN-OVERRIDE: v0.8.3.39
  *
- * Models V7 §5.7 `check_delegation_caveats`, the max_delegation_depth branch:
+ * DELEGATION CAVEAT: max_delegation_depth (§5.7), ProVerif. Phase 2 / Inc 7; re-pinned
+ * 2026-11-28.
  *
+ * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from any summary of it:
+ *
+ * §5.7 `check_delegation_caveats(parent, child, depth)`:
+ *     if caveats has a key other than the three below:
+ *       return false               ; unknown caveat denies [...]
+ *     ...
  *     if caveats.max_delegation_depth is not null:
  *       if depth >= caveats.max_delegation_depth: return false
+ * §5.5, the call site: `chain` is "[cap, parent, grandparent, ..., root]", and
+ *     for i in 0 .. len(chain) - 1:
+ *       current = chain[i]
+ *       ...
+ *       if i < len(chain) - 1:
+ *         parent = chain[i + 1]
+ *         if not check_delegation_caveats(parent, current, i): return DENY
+ * §5.7's worked example: "With `max_delegation_depth: 1`, exactly one delegation is allowed"
+ * (`root → child (max_delegation_depth: 1) → grandchild`: "depth=0: 0 >= 1? No → ALLOW";
+ * one link deeper: "check at depth=1: 1 >= 1? Yes → DENY").
  *
- * `depth` is the verifier-computed number of hops BELOW the cap that set the caveat
- * (positional — read off the chain it is given, NOT trusted from the child caps, so a
- * malicious mid-chain delegator cannot reset it). The bound lives in the honest root
- * cap. The check is per-link in the §5.5 walk.
+ * WHAT MOVED from v0.8.2. The depth branch and its call site are byte-identical. New before it
+ * is the unknown-key denial (0.8.3.26), which can only add a DENY. Verdict: UNCHANGED.
  *
- * Modeled at the spec's own worked instance: max_delegation_depth = 1 ("exactly one
- * delegation is allowed" — §5.7). depth/bound are successor terms (d0=0, ds=+1); the
- * destructor `belowok(depth, bound)` computes depth < bound by structural recursion, so
- * the arithmetic is real, not enumerated. Larger bounds are a structural generalization
- * (cf. Multisig's fixed K). Chain: P -> A (bound=1) -> B -> C; A->B is depth 0 (allowed,
- * 0<1), B->C is depth 1 (denied, 1>=1). The verifier's per-link depth guard is the sole
- * defense — DepthBoundBug.pv removes the B->C-link guard.
+ * RE-TRANSCRIBED ON THIS PASS (D12). `depth` is `i`, the CHILD's index counted from the LEAF,
+ * and a parent's caveats are checked only against its direct child. The v0.8.2 file instead
+ * read depth as hops below the caveat-setting cap and checked that cap's bound on every link
+ * under it (A->B at 0, B->C at 1). That gives the same verdict at every chain length. It is
+ * not the algorithm, and it credited the deep chain's DENY to the wrong link. Now: the bound
+ * lives in the root cap R = P->A, its direct child is L1 = A->B, and the one check of R's bound
+ * is `belowok(i, bound)` at L1's index. That is i = 0 when L1 is the leaf (VerifyShallow, ALLOW
+ * at bound 1) and i = 1 when L2 = B->C hangs below it (VerifyDeep, DENY at bound 1, the §5.7
+ * example). L1 carries no caveats, so L1-vs-L2 is `caveats is null: return true`.
+ * DepthBoundBug.pv removes the one guard.
+ *
+ * depth/bound are successor terms (d0 = 0, ds = +1). ProVerif destructors cannot recurse, so
+ * `belowok` is the relation AT the worked instance bound = 1: depth 0 passes, depth 1 fails.
+ *
+ * D11 — NOT IN THE MODEL. Bounds other than 1 (a structural generalization, cf. Multisig's
+ * fixed K); chains longer than three links; caveats on any link but the root; `no_delegation`
+ * (Caveats), `max_delegation_ttl` and the 0.8.3.26 lifetime rule (tla/CaveatDeny.tla); the
+ * unknown-key denial (tla/CaveatDeny.tla); `collect_authority_chain`'s `max_depth` = 64 and
+ * `400 chain_depth_exceeded` (sec. 4.10 (b)), which are a different bound; attenuation, validity,
+ * revocation, the issuance record and `minted_under`, all of which pass; the 403 code. Symbolic
+ * sign/verify is the §7.3 crypto wall.
  *)
 
 set traceDisplay = long.
@@ -26,7 +55,7 @@ type pkey.
 
 free net: channel.
 
-(* ---- symbolic signatures (V7 §7.3) — the crypto wall ---- *)
+(* ---- symbolic signatures (§7.3) — the crypto wall ---- *)
 fun pk(skey): pkey.
 fun sign(bitstring, skey): bitstring.
 reduc forall m: bitstring, k: skey; checksign(sign(m, k), pk(k)) = m.
@@ -53,7 +82,7 @@ const one: bitstring [data].   (* leaf reached by 1 delegation (within bound) *)
 const two: bitstring [data].   (* leaf reached by 2 delegations (over bound=1) *)
 
 (* ---- events ---- *)
-event IssuedRoot(pkey, dpt).        (* P signed a root cap to A with max_delegation_depth=bound *)
+event IssuedRoot(pkey, dpt).        (* P signed a root cap R to A with max_delegation_depth=bound *)
 event Delegated(pkey, pkey).        (* a delegation link *)
 event AcceptedLeaf(pkey, bitstring).(* verifier accepted a leaf reached by N delegations *)
 
@@ -83,24 +112,26 @@ let Delegator(skA: skey) =
   event Delegated(pk(skA), gB);
   out(net, sign((gB, pk(skA)), skA)).   (* link: (grantee, parent-granter) *)
 
-(* Verifier, within-bound leaf (P -> A -> B): one delegation, depth 0. *)
+(* Verifier, within-bound leaf (P -> A -> B): chain = [L1, R]. At i = 0, current = L1,
+ * parent = R: check_delegation_caveats(R, L1, 0). *)
 let VerifyShallow(gA: pkey) =
   in(net, (rc: bitstring, l1: bitstring));
-  let (=gA, bnd: dpt) = checksign(rc, pk(skP)) in   (* root: P->A, bound bnd *)
-  let (gB: pkey, =gA) = checksign(l1, gA) in         (* link A->B *)
-  let ok0 = belowok(d0, bnd) in                     (* §5.7: depth 0 < bound *)
+  let (=gA, bnd: dpt) = checksign(rc, pk(skP)) in   (* root R: P->A, bound bnd *)
+  let (gB: pkey, =gA) = checksign(l1, gA) in         (* L1: A->B *)
+  let ok0 = belowok(d0, bnd) in                     (* §5.7 on (R, L1, i=0): 0 < bound *)
   event AcceptedLeaf(gB, one).
 
-(* Verifier, over-bound leaf (P -> A -> B -> C): two delegations, depths 0 then 1. The
- * B->C link is signed by gB's key (attacker-controlled if it chose gB). Each link's depth
- * is checked against A's bound. *)
+(* Verifier, over-bound leaf (P -> A -> B -> C): chain = [L2, L1, R]. The B->C link L2 is
+ * signed by gB's key (attacker-controlled if it chose gB). At i = 0, current = L2, parent = L1:
+ * L1 carries no caveats, so the check returns true. At i = 1, current = L1, parent = R:
+ * check_delegation_caveats(R, L1, 1), and 1 >= 1 denies at bound 1. That is the only test of
+ * R's bound on this chain. *)
 let VerifyDeep(gA: pkey) =
   in(net, (rc: bitstring, l1: bitstring, l2: bitstring));
-  let (=gA, bnd: dpt) = checksign(rc, pk(skP)) in    (* root: P->A, bound bnd *)
-  let (gB: pkey, =gA) = checksign(l1, gA) in          (* link A->B, depth 0 *)
-  let ok0 = belowok(d0, bnd) in                      (* §5.7: depth 0 < bound *)
-  let (gC: pkey, =gB) = checksign(l2, gB) in          (* link B->C, depth 1 *)
-  let ok1 = belowok(ds(d0), bnd) in                  (* §5.7: depth 1 < bound *)
+  let (=gA, bnd: dpt) = checksign(rc, pk(skP)) in    (* root R: P->A, bound bnd *)
+  let (gB: pkey, =gA) = checksign(l1, gA) in          (* L1: A->B, index 1 *)
+  let (gC: pkey, =gB) = checksign(l2, gB) in          (* L2: B->C, index 0 (leaf) *)
+  let ok1 = belowok(ds(d0), bnd) in                  (* §5.7 on (R, L1, i=1): 1 < bound *)
   event AcceptedLeaf(gC, two).
 
 process

@@ -1,13 +1,16 @@
-(* Spike B — NEGATIVE CONTROL: unforgeability with the §5.5 chain-linkage check OMITTED.
+(* MODELING-PIN-OVERRIDE: v0.8.3.39
+ *
+ * NEGATIVE CONTROL for Unforge.pv: unforgeability with the §5.5 chain-linkage check OMITTED.
  *
  * Identical to Unforge.pv EXCEPT the verifier's 2-link branch does NOT enforce
- * parent.grantee == child.granter (V7 §5.5 linkage / §5.5a granter-frame). This is a
- * faithful model of the bug class the v7.73 cohort cycle caught (Go/Rust/Python all
- * initially mis-framed the per-link check). Expectation: the delegation-unforgeability
- * lemma FAILS — the attacker, with its own key, appends a self-signed child onto the
- * public P->A root cap and the verifier accepts it. ProVerif should report `false` and
- * a concrete attack trace. This is Spike B's analog of Spike A's "Deadlock reached":
- * the model rediscovers a real V7 bug class when the check is removed.
+ *     if not hash_equals(parent.data.grantee, current.data.granter): return DENY
+ * (§5.5, byte-identical at spec-data/v0.8.3.39), and verifies the child under the granter the
+ * child itself claims. This is a faithful model of the bug class the v7.73 cohort cycle caught
+ * (Go/Rust/Python all initially mis-framed the per-link check). Expectation: the
+ * delegation-unforgeability lemma FAILS — the attacker, with its own key, appends a
+ * self-signed child onto the public P->A root cap and the verifier accepts it. Expected
+ * verdicts: tamarin/Makefile PV_NEG_EXPECT. Unforge.pv's header carries the transcription
+ * and the D11 boundary.
  *)
 
 set traceDisplay = long.

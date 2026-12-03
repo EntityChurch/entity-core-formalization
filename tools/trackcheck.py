@@ -109,6 +109,19 @@ PROSE_SITES = [
      r"\*\*(\d+) proof tracks?\*\*.*?(\d+) modeled.*?(\d+) scoped"),
 ]
 
+# The core track's model-file count and its per-snapshot split, as the proof-tracks row states
+# it: "N model files, R runs, pinned at `spec-data/<pin>` (A of them at `<snap>`, B at `<snap>`)".
+# Ungated until 2026-11-28; it read 129 for 131 and then 133 for 147, both caught by grep. The
+# runs figure in the same row is `runcount`'s; only the files and the split are read here.
+CORE_COUNT_SITES = [
+    ("README.md", "the proof-tracks table, core row"),
+    ("docs/STATUS.md", "the track inventory, core row"),
+]
+CORE_COUNT_RE = (
+    r"\| (?:\*\*core\*\*|`core`) \|[^\n]*?\*\*modeled\*\* \S+ (\d+) model files, \d+ runs, "
+    r"pinned at `spec-data/(v[\d.]+)` \(([^)]*)\)"
+)
+
 
 def normalize(text: str) -> str:
     """Blockquote markers off, whitespace collapsed -- so an anchor survives re-wrapping.
@@ -444,6 +457,44 @@ def main() -> int:
             print(f"  STALE       {site:28s} {got} != {(total, modeled, scoped)}")
         else:
             print(f"  ok          {site:28s} {what}")
+
+    # ---- D2. the core track's file count and per-snapshot split ---------------
+    print("\n== D2. the core track's model files as published ==")
+    core = tracks.get("core", {})
+    core_models = set(core.get("models", []))
+    core_pin = (pin_dir(root, core.get("pin_file", "")) or "").removeprefix("spec-data/")
+    split: dict[str, int] = {}
+    for f, snap in (core.get("model_pins", {}) or {}).items():
+        if f in core_models:
+            split[snap] = split.get(snap, 0) + 1
+    for site, what in CORE_COUNT_SITES:
+        path = os.path.join(root, site)
+        if not os.path.isfile(path):
+            problems.append(f"{site}: declared prose site does not exist")
+            print(f"  MISSING     {site}")
+            continue
+        text = read(path)
+        m = re.search(CORE_COUNT_RE, text)
+        if not m:
+            problems.append(
+                f"{site}: {what} no longer states the core model-file count."
+                "\n      -> restore the claim, or drop the row from CORE_COUNT_SITES deliberately."
+            )
+            print(f"  SILENT      {site:28s} {what}")
+            continue
+        got_split = {snap: int(n) for n, snap in re.findall(r"(\d+)(?: of them)? at `(v[\d.]+)`", m.group(3))}
+        bad = []
+        if int(m.group(1)) != len(core_models):
+            bad.append(f"{m.group(1)} model files, TRACKS.toml has {len(core_models)}")
+        if m.group(2) != core_pin:
+            bad.append(f"pinned at {m.group(2)}, MODELING-PIN says {core_pin}")
+        if got_split != split:
+            bad.append(f"split {got_split}, model_pins has {split}")
+        if bad:
+            problems.append(f"{site}: {what}: " + "; ".join(bad))
+            print(f"  STALE       {site:28s} " + "; ".join(bad))
+        else:
+            print(f"  ok          {site:28s} {len(core_models)} files, {split}")
 
     print()
     if problems:

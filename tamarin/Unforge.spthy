@@ -1,10 +1,18 @@
 theory Unforge
 /*
- * Spike B — capability-chain UNFORGEABILITY in Tamarin (cross-check of Unforge.pv).
- * Same fragment as the ProVerif model: V7 §5.5 chain verify + linkage + §7.3 signatures,
- * built-in Dolev-Yao adversary. P issues a root cap to the honest delegator A ONLY; A may
- * delegate to a grantee; the verifier enforces the §5.5 linkage parent.grantee==child.granter
- * (modeled by reusing the variable gA in both the root tuple and the child tuple).
+ * MODELING-PIN-OVERRIDE: v0.8.3.39
+ *
+ * Capability-chain UNFORGEABILITY in Tamarin (cross-check of Unforge.pv). Spike B; re-pinned
+ * 2026-11-28. Unforge.pv's header carries the full transcription, what moved and the D11
+ * boundary.
+ *
+ * Same fragment as the ProVerif model, transcribed from spec-data/v0.8.3.39/
+ * ENTITY-CORE-PROTOCOL.md §5.5: the root check "peer_id_of(root_granter) != local_peer_id ->
+ * DENY" (P is the only root authority), per-link `signature_verifies` under the granter's key
+ * ("any verifying one (0.8.3.29)"), and the linkage "if not hash_equals(parent.data.grantee,
+ * current.data.granter): return DENY" (byte-identical to v0.8.2), modeled by reusing the
+ * variable gA in both the root tuple and the child tuple. P issues a root cap to the honest
+ * delegator A ONLY; A may delegate to a grantee. Built-in Dolev-Yao adversary.
  *
  * Goal of the cross-check: confirm Tamarin AGREES with ProVerif (lemma holds) and that the
  * model is non-vacuous (exists-trace). Symbolic sign/verify is our §7.3 crypto trust wall.
@@ -17,7 +25,7 @@ restriction Equality:  "All x y #i. Eq(x,y) @ i ==> x = y"
 restriction OneP:      "All #i #j. OnlyP() @ i & OnlyP() @ j ==> #i = #j"
 restriction OneA:      "All #i #j. OnlyA() @ i & OnlyA() @ j ==> #i = #j"
 
-// Honest root authority P (the verifier's own root, §5.5 root-granter-local)
+// Honest root authority P (the verifier's own root, §5.5 Root trust)
 rule Setup_P:
     [ Fr(~skP) ]
   --[ OnlyP() ]->

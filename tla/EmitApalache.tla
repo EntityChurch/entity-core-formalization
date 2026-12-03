@@ -1,4 +1,6 @@
 ---- MODULE EmitApalache ----
+\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\*
 \* Apalache (SMT) cross-check of the Emit module (tla/Emit.tla), cross-check #A per
 \* docs/HANDOFF-CROSSCHECK.md Track A. A typed HAND-PORT of the §6.10 emit data layer — the
 \* content store, the tree binding, and the per-step emit-decision ghosts (sEvt / tEvt / etype /
@@ -10,6 +12,15 @@
 \* reachable state. Each emit step re-establishes the ghosts consistently by construction, so
 \* TypeOK is the only strengthening needed. The neg controls (Fire=FALSE / MarkerDeletes=TRUE) are
 \* caught symbolically exactly where TLC's EmitFireBug / EmitMarkerBug are.
+\*
+\* RE-TRANSCRIBED 2026-11-28 to spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, with tla/Emit.tla
+\* and spin/emit.pml (one subject, one snapshot). The §6.10 sentences this port transcribes —
+\* the Store/Bind firing rule, the created/deleted/modified derivation and "**Bind to a
+\* `system/deletion-marker` entity fires `"modified"`, NOT `"deleted"`.**" — are byte-identical
+\* at 0.8.3.39, so no invariant or ConstInit moved. D11: the same boundary as tla/Emit.tla's
+\* header items (a)-(e) — core-only (no consumers, so the 0.8.3.34 consumer halt and its 207
+\* are not modeled), each op one atomic step, and `DerivedType`'s deleted-first precedence is
+\* the model's, unobservable because the both-null case fires no event.
 EXTENDS Naturals
 
 CONSTANTS

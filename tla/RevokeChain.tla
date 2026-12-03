@@ -57,9 +57,10 @@ CONSTANTS
                  \* re-issues the SAME bytes under a new record
 
 Tok == 1..N
-VARIABLES parent, markers, records, entries, indexed, revokedEver, pc, target, restarts
+VARIABLES parent, markers, records, entries, indexed, revokedEver, pc, target, restarts,
+          revokedRun     \* revoked since the last start (for -39-C C2's "until the peer next starts")
 
-vars == <<parent, markers, records, entries, indexed, revokedEver, pc, target, restarts>>
+vars == <<parent, markers, records, entries, indexed, revokedEver, pc, target, restarts, revokedRun>>
 
 RECURSIVE Chain(_)
 Chain(t) == IF parent[t] = 0 THEN {t} ELSE {t} \cup Chain(parent[t])
@@ -94,6 +95,7 @@ Init ==
   /\ entries = Tok                  \* an entry minted under each token (the worst case)
   /\ indexed = Tok
   /\ revokedEver = {}
+  /\ revokedRun = {}
   /\ pc = "idle" /\ target = 0
   /\ restarts = 0
 
@@ -101,13 +103,14 @@ Init ==
 RevokeStart(t) ==
   /\ pc = "idle" /\ t \in indexed
   /\ pc' = "first" /\ target' = t
-  /\ UNCHANGED <<parent, markers, records, entries, indexed, revokedEver, restarts>>
+  /\ UNCHANGED <<parent, markers, records, entries, indexed, revokedEver, restarts, revokedRun>>
 
 WriteMarker == /\ markers' = markers \cup {target}
                /\ revokedEver' = revokedEver \cup {target}
+               /\ revokedRun' = revokedRun \cup {target}
                /\ UNCHANGED indexed
 RemoveIndex == /\ indexed' = indexed \ {target}
-               /\ UNCHANGED <<markers, revokedEver>>
+               /\ UNCHANGED <<markers, revokedEver, revokedRun>>
 
 RevokeStep ==
   /\ pc \in {"first", "second"}
@@ -119,11 +122,12 @@ RevokeStep ==
 DropRecord(r) ==
   /\ r \in records
   /\ records' = records \ {r}
-  /\ UNCHANGED <<parent, markers, entries, indexed, revokedEver, pc, target, restarts>>
+  /\ UNCHANGED <<parent, markers, entries, indexed, revokedEver, pc, target, restarts, revokedRun>>
 
 Restart ==
   /\ restarts < MaxRestarts
   /\ restarts' = restarts + 1
+  /\ revokedRun' = {}
   /\ pc' = "idle" /\ target' = 0
   /\ CASE Branch = "persist"      -> UNCHANGED <<markers, records, entries>>
        [] Branch = "drop"         -> /\ markers' = {} /\ entries' = {}
@@ -137,7 +141,7 @@ Restart ==
 Remint(r) ==
   /\ ~FreshRemint /\ restarts > 0 /\ r \in Roots /\ r \notin records
   /\ records' = records \cup {r}
-  /\ UNCHANGED <<parent, markers, entries, indexed, revokedEver, pc, target, restarts>>
+  /\ UNCHANGED <<parent, markers, entries, indexed, revokedEver, pc, target, restarts, revokedRun>>
 
 Next ==
   \/ \E t \in Tok : RevokeStart(t)
@@ -150,7 +154,7 @@ Spec == Init /\ [][Next]_vars
 
 TypeOK ==
   /\ markers \subseteq Tok /\ records \subseteq Tok /\ entries \subseteq Tok
-  /\ indexed \subseteq Tok /\ revokedEver \subseteq Tok
+  /\ indexed \subseteq Tok /\ revokedEver \subseteq Tok /\ revokedRun \subseteq revokedEver
   /\ pc \in {"idle", "first", "second"} /\ target \in 0..N /\ restarts \in 0..MaxRestarts
 
 \* P-6 + P-12: a token any link of whose chain was ever revoked is never honored again -- not
@@ -161,6 +165,23 @@ RevokedNeverHonored ==
 \* §6.2 rule 3: revoking the caller's token (or any link above it) revokes what it minted.
 MintedUnderFollows ==
   \A u \in Tok : (\E l \in Chain(u) : l \in revokedEver) => ~EntryHonored(u)
+
+\* -39-C C2 (DRAFT 1, protocol `48f15b9`), P-12 as proposed: "honors at most what it honored
+\* before, except authority its configuration issues again at start, which is issued anew and
+\* whose revocation across a restart is the configuration's (§5.1)", with §5.1's added sentence
+\* "On the second branch, a revocation of such authority holds until the peer next starts, and no
+\* longer." Read literally: the exempt revocation is one OF the configuration authority (token 1)
+\* and it is exempt only after a start. Every other revocation is still never undone, and a
+\* revocation of token 1 holds within its run.
+ConfigAuth(l) == ConfigRoot /\ l = 1
+P12AsProposed ==
+  /\ \A t \in Tok : (\E l \in Chain(t) : l \in revokedRun) => ~Honored(t)
+  /\ \A t \in Tok : (\E l \in Chain(t) : l \in revokedEver /\ ~ConfigAuth(l)) => ~Honored(t)
+\* The same, with the exception widened to what is delegated from the configuration authority:
+\* a revocation of ANY link of a chain rooted at token 1 lapses at the next start.
+P12ConfigChain ==
+  /\ \A t \in Tok : (\E l \in Chain(t) : l \in revokedRun) => ~Honored(t)
+  /\ \A t \in Tok : (\E l \in Chain(t) : l \in revokedEver /\ ~(ConfigRoot /\ RootOf(l) = 1)) => ~Honored(t)
 
 \* Withdrawal can always name what it must end: a token still honored is still indexed.
 HonoredIsNameable == \A t \in Tok : Honored(t) => t \in indexed

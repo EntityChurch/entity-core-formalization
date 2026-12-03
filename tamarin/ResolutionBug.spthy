@@ -1,9 +1,11 @@
 theory ResolutionBug
 /*
- * NEGATIVE CONTROL for Resolution.spthy — ONE UNBOUND `included` ENTRY. Tamarin, the
- * lockstep cross-check of ResolutionBug.pv.
+ * MODELING-PIN-OVERRIDE: v0.8.3.39
  *
- * MODELING-PIN-OVERRIDE: v0.8.2.25
+ * NEGATIVE CONTROL for Resolution.spthy — ONE UNBOUND `included` ENTRY. Tamarin, the
+ * lockstep cross-check of ResolutionBug.pv. Re-pinned 2026-11-28 from v0.8.2.25 with its
+ * green twin (§1.8 item 1 at 0.8.3.39 binds every key; the defect is non-conformant at both).
+ * Expected verdicts: tamarin/Makefile TM_NEG_EXPECT.
  *
  * Read `ResolutionBug.pv`'s header for what is injected, why it is SMALLER than the defect
  * 0.8.2.23 actually closed, why it is an ordinary control rather than a finding row, and the
@@ -76,7 +78,7 @@ rule Adeleg:
   --[ IssuedLeaf(addrA, gb) ]->
     [ Out(<leaf, <'sig', h(leaf), addrA, sign(h(leaf), ~skA)>>) ]
 
-/* ---- THE VERIFIER (§5.2 step 3 -> §5.5), MECHANISM (a) ---- */
+/* ---- THE VERIFIER (§5.2 step 3 -> §5.5), KEYS BOUND (§1.8 item 1) EXCEPT ONE ---- */
 rule VerifyOneUnbound:
     let leaf      = <'cap', gaL, gbL, pL>
         rParent   = <'cap', gaR, gbR, 'noparent'>
@@ -85,7 +87,7 @@ rule VerifyOneUnbound:
     in
     [ !PkP(pkP),
       In(< leaf,
-           <'sig', h(leaf),    gaL, sbL>,   // find_signature by target + §3.5 signer check, leaf
+           <'sig', h(leaf),    gaL, sbL>,   // signature_verifies: located by target + signer, leaf
            <'sig', h(rParent), gaR, sbR>,   // ... and root link
            rParent,                      // included[leaf.data.parent]  — §5.5 collect
            rGranterL,                    // included[leaf.data.granter] — §5.5 per-level
@@ -101,11 +103,11 @@ rule VerifyOneUnbound:
       Eq(gbL, h(rGranteeL)),
       Eq(gaR, h(rGranterR)),
       Eq(gbR, h(rGranteeR)),
-      // Root trust (§5.5): the RESOLVED granter entity is the local peer's identity entity.
+      // Root trust (§5.5): peer_id_of(root_granter) == local_peer_id, on the RESOLVED entity.
       // Written at the entity level rather than as Eq(kR, pkP) because that is the check —
-      // see the ProVerif header on why this reading, and what the other one would be.
+      // see the ProVerif header (ROOT TRUST).
       Eq(rGranterR, <'peer', pkP>),
-      // Per-level signature verification against the RESOLVED identity (§5.5).
+      // Per-level signature_verifies under the RESOLVED (expected) identity's key (§5.5, §3.5).
       Eq(verify(sbR, h(rParent), kR), true),
       Eq(verify(sbL, h(leaf),    kL), true),
       // Delegation linkage (§5.5): parent.data.grantee == current.data.granter.

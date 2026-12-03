@@ -1,14 +1,51 @@
 theory MultisigKN
 /*
- * Phase 2 / Inc 10 — MULTI-SIG ROOT, parametric K=2 of N=3, in Tamarin (lockstep
- * cross-check of MultisigKN.pv).
+ * MODELING-PIN-OVERRIDE: v0.8.3.39
  *
- * Generalizes Phase-1 Multisig.spthy from K=2/N=2 to K=2 of N=3 (closes the report's
- * "fixed K/N" boundary). V7 §3.6 + §5.5 M3-M7: threshold=2 DISTINCT members of {S1,S2,S3}
- * must sign, local peer S1 included (M6). With N=3 > K=2, acceptance is any distinct pair
- * including S1: {S1,S2} or {S1,S3}. Threshold property: S1 signed AND (S2 or S3 signed) —
- * >= 2 distinct signers, one local. Single-signature acceptance is the MultisigKNBug
- * bypass. Symbolic sign/verify = §7.3 wall; root content abstracted to 'rootC'.
+ * Phase 2 / Inc 10 -- MULTI-SIG ROOT, K=2 of N=3, in Tamarin, lockstep cross-check of
+ * MultisigKN.pv. Re-pinned 2026-11-28 from v0.8.2.
+ *
+ * Threshold=2 DISTINCT members of {S1,S2,S3} must sign, local peer S1 included (M6); acceptance is
+ * any distinct pair including S1, {S1,S2} or {S1,S3}. Threshold property: S1 signed AND (S2 or
+ * S3 signed). Single-signature acceptance is the MultisigKNBug bypass.
+ *
+ * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from any summary of it:
+ *
+ *   §3.6  M3: "A capability whose `granter` is a multi-granter MUST have `parent: null` —
+ *         multi-sig caps are root-only. ... A multi-granter MUST satisfy: `len(signers) ≥ 2`
+ *         ..., no duplicate `signers` entries, and `threshold` ∈ [2, len(signers)]".
+ *   §5.5  M6 root check: "Multi-sig root: the local peer MUST be in the signer set AND have
+ *         signed." -- `if signature_verifies(root.content_hash, candidate, candidate_identity,
+ *         included): local_in_validated_signers = true ; any verifying one (0.8.3.29)`.
+ *   §5.5  M4 per link: "Multi-sig path: K valid signatures from the constituent signer set." --
+ *         `if candidate in seen: continue ; defensive dedupe` ... `valid += 1` ...
+ *         `if valid < multi.threshold: return DENY`.
+ *   §5.2  "A check by a named signer is `signature_verifies` `[MUST]` (0.8.3.30). ... it holds
+ *         when ANY candidate with that target and that signer verifies."
+ *   §5.5  Root trust: "For a multi-sig root ... the local peer MUST be in the cap's `signers` set
+ *         AND MUST have signed (M6 above)."
+ *
+ * WHAT MOVED from v0.8.2, and why the model does not. The pin located ONE signature per signer
+ * (`sig = find_signature_by_signer(...)`, `if sig is null: continue`, then
+ * `verify_signature(sig, candidate_identity)`); the live text counts a signer if ANY candidate by
+ * it over the target verifies. Here the network supplies the signature in each slot, so the
+ * adversary already chooses which candidate is judged: both rules admit the same accepting
+ * traces, and the threshold query means what it meant. What the change buys -- an adversary who
+ * adds a non-verifying signature to `included` can no longer deny an honest root -- is
+ * availability, which no query here states. §3.6 M3 and the M3/M6/M4 control flow are otherwise
+ * unchanged (`peer_id_of`, §7.4, now derives the peer id rather than reading a field).
+ *
+ * D11 -- NOT IN THE MODEL. The issuance record (§5.1, 0.8.3.34: a root "whose multi-granter
+ * includes the local peer as a signer that signed ... is recorded", read at root trust as its own
+ * step, §5.2 step 4b; "a multi-sig co-signature ... is recorded by the act that signs it ... until
+ * then it is refused here") -- it only narrows acceptance, so the threshold query is unaffected
+ * and the non-vacuity witness needs no record; "A K-of-N root has a root peer per signer"
+ * (§5.1), revocation and per-signer markers; M3's guards beyond the fixed instance (signer set,
+ * threshold and grantee are abstracted to one signed constant and the verifier hard-codes the
+ * set, so a root that lies about its own set is not representable); M7 (`check_creator_authority`'s
+ * writer test); identity resolution (`included[candidate]`, `peer_id_of`); any chain below the
+ * root; the root's resource frame (§5.5a: "A multi-sig root's frame is the evaluating peer's").
+ * Crypto = the symbolic §7.3 wall: sign / checksign, deterministic, one key per signer.
  */
 begin
 

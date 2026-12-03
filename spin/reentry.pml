@@ -1,19 +1,31 @@
 /*
- * reentry.pml — INDEPENDENT Promela re-encoding of the V7 §6.11 Transport Reentry
+ * MODELING-PIN-OVERRIDE: v0.8.3.39
+ *
+ * reentry.pml — INDEPENDENT Promela re-encoding of the §6.11 Transport Reentry
  * Contract (Class-G deadlock surface, plus §6.11(a′) frame-write atomicity).
  * Cross-check #B for the TLA+ `Reentry`/`Core` models (tla/Reentry.tla).
  *
- * DISCIPLINE (docs/HANDOFF-CROSSCHECK.md, Track B): this is written FROM the V7 §6.11
+ * DISCIPLINE (docs/HANDOFF-CROSSCHECK.md, Track B): this is written FROM the §6.11
  * design — two peers sharing a pooled connection, each running a client AND a server
  * activity, the per-connection write lock held across send+recv in the defect — NOT by
  * translating the .tla. The point is an independent paradigm (Promela channels/atomics
  * vs PlusCal) reaching the SAME verdict, so a shared transcription error is unlikely.
  *
- * 0.8.2 RE-TARGET (spec-data/v0.8.2/). §6.11 gained sub-clause (a′) FRAME-WRITE ATOMICITY
- * (0.8.1, RT-13b): "each wire frame MUST be written to the connection atomically with
- * respect to other frames — the bytes of two distinct frames MUST NOT interleave... This
- * does not reintroduce the (a) prohibition — the write serialization is held only for the
- * duration of one frame's bytes, never across the await."
+ * RE-TRANSCRIBED 2026-11-28 from spec-data/v0.8.2 to spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md,
+ * with tla/Reentry.tla and tla/ReentryApalache.tla (one subject, one snapshot). §6.11(a) is
+ * byte-identical. §6.11(a′) (0.8.1, RT-13b; 0.8.3.26) now reads, cross-references elided:
+ * "each wire frame MUST be written to the connection atomically with respect to other frames,
+ * and each write to the channel is atomic and in the channel's order — the bytes of two
+ * distinct frames MUST NOT interleave on the connection... the write serialization is held
+ * only for the duration of one frame's bytes, never across the await." The added clause is
+ * what one chunk here already is (one atomic, in-order write), so no assertion or variant
+ * moved.
+ *
+ * D11 — NOT here (newly uncovered at 0.8.3.39, as in tla/Reentry.tla's items (1)-(3)):
+ * §6.11(b)'s acceptance "only by `request`" and the discard of a response that fails it (each
+ * client has one outstanding request and only the genuine response arrives); §6.11(c)'s
+ * "After `connection_broken` the outcome is unknown" (no connection breaks, no deadline
+ * fires); the rewritten request-id paragraph (no request_id is modeled).
  *
  * (a) and (a′) pull in opposite directions, so there is ONE lock here and the variants
  * select its HOLD DURATION. The default build must satisfy BOTH properties at once — that

@@ -84,7 +84,7 @@ TLC_GREEN := Reentry Conn Store Revoke Emit Register Core Authority Bounds \
               AttestIndex AttestLive AttestRevoke \
               QuorumSignerSet QuorumTrust QuorumKofN \
               IdentityProcess IdentityRecovery IdentityCertChain \
-              Once TokenReplace RevokeChain TwoClocks HashGrant RefusalOrder RequestReach CaveatDeny FrameCanon
+              Once TokenReplace RevokeChain TwoClocks HashGrant RefusalOrder RequestReach CaveatDeny FrameCanon PreAuthBytes
 
 # NON-VACUITY WITNESSES (added 0.8.2). TLC has no ProVerif-style reachability query, so a
 # witness is an invariant asserted in order to be VIOLATED: the violation exhibits the
@@ -116,6 +116,10 @@ TLC_WITNESS := \
   "RequestReach|RequestReachCarriedWitness|Invariant WitnessCarriedExecutes is violated" \
   "RequestReach|RequestReachProtectedWitness|Invariant WitnessProtectedNoDeadline is violated" \
   "RefusalOrder|RefusalOrderRateWitness|Invariant WitnessNoRenewPastRate is violated" \
+  "RefusalOrder|RefusalOrder39CPipeWitness|Invariant WitnessNoPipelinedPreAdm is violated" \
+  "PreAuthBytes|PreAuthBytesPipelinedWitness|Invariant WitnessNeverEstablished is violated" \
+  "PreAuthBytes|PreAuthBytesOverWitness|Invariant WitnessNeverClosed is violated" \
+  "PreAuthBytes|PreAuthBytesToAuthOverWitness|Invariant WitnessNeverClosed is violated" \
   "CaveatDeny|CaveatDenyTtlWitness|Invariant WitnessTtlAccepted is violated" \
   "CaveatDeny|CaveatDenyDepthWitness|Invariant WitnessDepthAccepted is violated" \
   "FrameCanon|FrameCanonChainWitness|Invariant WitnessForeignBareStarChain is violated" \
@@ -212,6 +216,7 @@ TLC_NEG := \
   "RevokeChain|RevokeChainStaleRemintBug|Invariant RevokedNeverHonored is violated" \
   "TwoClocks|TwoClocksSenderClockBug|Invariant SenderRefusesOnlyOnBytes is violated" \
   "RefusalOrder|RefusalOrderStructFirstBug|Invariant StillThe501And409 is violated" \
+  "RefusalOrder|RefusalOrder39CStructFirstBug|Invariant StillThe501And409 is violated" \
   "RequestReach|RequestReachNoAudienceBug|Invariant OnlyAtAudience is violated" \
   "RequestReach|RequestReachNoStructureBug|Invariant UnprotectedNeedsDeadline is violated" \
   "CaveatDeny|CaveatDenyNoTtlBug|Invariant TtlWindow is violated" \
@@ -408,10 +413,14 @@ TLC_FINDING := \
   "RefusalOrder|RefusalOrderBeforeHello|Invariant NoByteBeforeHello is violated" \
   "RequestReach|RequestReachRowAsWorded|Invariant OnlyBeforeExpiresAt is violated" \
   "RefusalOrder|RefusalOrderRenewRate|Invariant RenewRateAgreesWithOrder is violated" \
+  "RefusalOrder|RefusalOrder39CRenewRate|Invariant RenewRateAgreesWithOrder is violated" \
+  "RefusalOrder|RefusalOrder39CDiscarded|Invariant PreAdmAgreesWithOrder is violated" \
+  "PreAuthBytes|PreAuthBytesPipelined|Invariant HonestFitNeverClosed is violated" \
   "CaveatDeny|CaveatDenyOpen|Invariant NoEscapeByUnknownKey is violated" \
   "CaveatDeny|CaveatDenyTtlAsLifetime|Invariant TtlAsLifetime is violated" \
   "Once|OnceB2AbsoluteTwoS|Invariant NoWideningOnLoss is violated" \
   "RevokeChain|RevokeChainConfigRoot|Invariant RevokedNeverHonored is violated" \
+  "RevokeChain|RevokeChainC2AsProposed|Invariant P12AsProposed is violated" \
   "TokenReplace|TokenReplaceConcurrent|Invariant AtMostOneLive is violated" \
   "IdentityProcess|IdentityProcessSeedRow|Invariant SeedRowReachable is violated" \
   "IdentityProcess|IdentityProcessRevocation|Invariant RevocationSurvivesArrival is violated" \
@@ -487,6 +496,10 @@ TLC_GREEN_PAIRS := \
   "TokenReplace|TokenReplaceB1Three" \
   "TokenReplace|TokenReplaceB1Split" \
   "RevokeChain|RevokeChainDrop" \
+  "RevokeChain|RevokeChainC2ConfigChain" \
+  "RefusalOrder|RefusalOrder39C" \
+  "RefusalOrder|RefusalOrder39CClassify" \
+  "PreAuthBytes|PreAuthBytesToAuth" \
   "TwoClocks|TwoClocksSenderClockSafe" \
   "RequestReach|RequestReachSkewed" \
   "FrameCanon|FrameCanonLocalSamePeer" \

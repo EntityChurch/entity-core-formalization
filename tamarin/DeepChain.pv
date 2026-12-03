@@ -1,22 +1,55 @@
-(* Phase 1 / Lemma 2 — DEEP CHAIN + GRANTER-FRAME canonicalization, ProVerif.
+(* MODELING-PIN-OVERRIDE: v0.8.3.39
  *
- * Models V7 §5.5a Amendment 1: a capability's peer-relative resource pattern
- * canonicalizes against ITS OWN GRANTER's peer frame — NOT the verifier's. A bare `*`
- * means `/{granter}/*` (the granter's namespace), never a universal cross-peer wildcard
- * and never the verifier's namespace. The bug class (AUTHZ-ATTENUATION-FOREIGN-GRANTER-*,
- * captok_form_dispatch_minted_pl_presented_xpeer) is canonicalizing a foreign-granted
- * bare `*` against the verifier frame, silently widening it into the verifier's namespace.
+ * Phase 1 / Lemma 2 -- DEEP CHAIN + GRANTER-FRAME canonicalization, ProVerif. Re-pinned
+ * 2026-11-28 from v0.8.2.
  *
- * Structure: a V-rooted chain V -> A -> B. The LEAF is granted by the foreign peer A
- * (granter frame A != verifier V). The §5.5 linkage + root-granter-local + §7.3
- * signatures are carried (Spike B). The new content is the dispatch-time coverage check:
- * canonicalize the leaf's resource against the LEAF's granter frame (A), then test it
- * covers the request's target resource. The §5.4 path-segment matcher is Lean's /
- * abstracted; we model the FRAME the canonicalization uses — the §5.5a load-bearing bit.
+ * §5.5a: a capability's peer-relative resource pattern canonicalizes against ITS OWN GRANTER's
+ * peer frame -- NOT the verifier's. The bug class (AUTHZ-ATTENUATION-FOREIGN-GRANTER-*,
+ * captok_form_dispatch_minted_pl_presented_xpeer) canonicalizes a foreign-granted bare `*`
+ * against the verifier frame, silently widening it into the verifier's namespace.
  *
- * Boundary: root grants the open `/*/*` so per-link attenuation trivially holds (Lemma 1
- * covers the order check); all security weight here is on the granter-frame of the
- * coverage canonicalization — exactly the §5.5a surface.
+ * Structure: a V-rooted chain V -> A -> B. The LEAF is granted by the foreign peer A (granter
+ * frame A != verifier V). §5.5 linkage, root-granter-local and signatures are carried (Unforge).
+ * The content is the dispatch-time coverage check, §5.5a surface 1: canonicalize the leaf's
+ * resource against the LEAF's granter frame (A), then test that it covers the request's target.
+ * A also delegates the ABSOLUTE form (awild(A)), which canon leaves alone in every frame: it
+ * keeps A's namespace reachable under DeepChainBug's defect, so that control falsifies its
+ * security query alone (0.8.2 second gate audit).
+ *
+ * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from any summary of it:
+ *
+ *   §5.5a "**No leading `/` (peer-relative form):** the pattern is local-peer-namespace-only. A
+ *         bare `*` means `/{granter_peer_id}/` + `*` -- the granter's own namespace, NOT a
+ *         universal cross-peer wildcard."  (the pattern is printed split, as the comment syntax
+ *         requires)                                              [byte-identical at v0.8.2]
+ *   §5.5a "**Leading `/` (absolute / universal form):** ... The peer position MUST be either
+ *         `{specific_peer_id}` (a named peer) or `*` (all peers)."               [byte-identical]
+ *   §5.5a surface 1: "**Dispatch boundary** — when `verify_request` checks whether a presented
+ *         capability covers an incoming request's target path."                 [byte-identical]
+ *   §5.5a "canonicalizing cap resources against the verifier's `local_peer_id` rather than the
+ *         granter's `peer_id` leaves the bug latent — the two are byte-identical for same-peer
+ *         capabilities, so only the foreign-granter case ... exposes it."      [byte-identical]
+ *   §5.2  `check_permission` (0.8.3.32): "The resources dimension is read in the presented
+ *         capability's granter's frame (§5.5a surface 1)" -- `frame = frame_of(capability,
+ *         local_peer_id, ctx)`, `if frame is null: return DENY`, then
+ *         `check_resource_scope(resource_target, grant.resources, local_peer_id, frame)`.
+ *
+ * WHAT MOVED from v0.8.2: the PSEUDOCODE, toward this model. At the pin the §5.5a prose above was
+ * already normative, but §5.2's `check_resource_scope(resource_target, grant.resources,
+ * local_peer_id)` read every grant pattern in the verifier's frame -- the defect the Bug control
+ * injects (tracked here as P-6, routed 2026-09-16). 0.8.3.32 puts the granter's frame into the
+ * algorithm (`frame_of`, `pattern_frame`). The model transcribes the prose, which did not move,
+ * so no rule or query changes; at 0.8.3.39 it also agrees with the pseudocode.
+ *
+ * D11 -- NOT IN THE MODEL. The §5.4 matcher (`canon` / `covok` model the FRAME and nothing else);
+ * grant and caller excludes; per-link attenuation -- the first link grants the open cross-peer
+ * wildcard, so the order is trivial (NoEscalation's subject) -- and with it §5.5a surface 2, and
+ * surfaces 3 and 4 (surfaces 2 and 4 are tla/FrameCanon.tla, TLC only); an unresolvable granter
+ * (`if frame is null: return DENY`, and "none falls back to the local frame", §5.6
+ * `granter_peer_id`) -- every granter resolves here; handlers, operations and the `peers`
+ * dimension; the request URI, §6.5's address gate and resource admission; the root's issuance
+ * record (§5.1, 0.8.3.34 -- V's root is always honoured), revocation of every link, validity and
+ * caveats. Crypto = the symbolic §7.3 wall.
  *)
 
 set traceDisplay = long.

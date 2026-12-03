@@ -1,17 +1,29 @@
 ---- MODULE Reentry ----
-\* Spike A — V7 §6.11 Transport Reentry Contract, modeled as a small message-passing
+\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\*
+\* Spike A — §6.11 Transport Reentry Contract, modeled as a small message-passing
 \* state machine over 2 peers sharing pooled connections. See DESIGN-REENTRY-MODEL.md.
 \*
-\* 0.8.2 RE-TARGET (spec-data/v0.8.2/). §6.11 gained sub-clause (a′) FRAME-WRITE ATOMICITY
-\* (0.8.1, RT-13b) — the one structural addition in the whole 0.8.0 -> 0.8.2 delta:
+\* RE-TRANSCRIBED 2026-11-28 from spec-data/v0.8.2 to spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md,
+\* with tla/ReentryApalache.tla and spin/reentry.pml (one subject, one snapshot). §6.11(a), the
+\* clause the Class-G result is about, is byte-identical. §6.11(a′) — the clause this model was
+\* re-targeted for at 0.8.2 — now reads (0.8.1, RT-13b; 0.8.3.26; cross-references elided):
 \*
 \*   "While outbound dispatch on a shared/pooled connection proceeds concurrently (a), each
-\*    wire frame (§3.3) MUST be written to the connection atomically with respect to other
-\*    frames — the bytes of two distinct frames MUST NOT interleave on the connection.
+\*    wire frame [ref elided] MUST be written to the connection atomically with respect to
+\*    other frames, and each write to the channel is atomic and in the channel's order
+\*    [refs elided] — the bytes of two distinct frames MUST NOT interleave on the connection.
 \*    Concurrency lives at the dispatch/await layer; the byte-level write of a single frame
 \*    is serialized... This does not reintroduce the (a) prohibition on holding serialization
 \*    across the send+recv cycle — the write serialization is held only for the duration of
 \*    one frame's bytes, never across the await."
+\*
+\* The added clause ("each write to the channel is atomic and in the channel's order") is
+\* REWORDED-SAME-MEANING for this model: it is what a CHUNK below already is — one atomic
+\* write, landing in order — and the channel contract's C-5, that a frame "MAY span transport
+\* messages" is the textual basis the two-chunk abstraction lacked at v0.8.2. The property
+\* stays "the bytes of two distinct frames MUST NOT interleave", which is unchanged. So no
+\* constant, property or control moved; what moved is in the D11 items (1)-(3) below.
 \*
 \* THE THEOREM THIS MODEL EXISTS TO CHECK is that last sentence. (a) and (a′) pull in
 \* opposite directions — (a) forbids holding the connection lock, (a′) requires holding it —
@@ -35,15 +47,33 @@
 \* the receiver's decode" — this model proves the writes do not interleave; it does not
 \* model the decoder that would then fail.
 \*
-\* Every state element cites the V7 §ref it transcribes from spec-data/v0.8.2/.
+\* D11 — WHAT 0.8.3.39 ADDS TO §6.11 THAT THIS MODEL DOES NOT CARRY (newly uncovered):
+\*   (1) RESPONSE ACCEPTANCE. §6.11(b) now adds that responses are "**accepted only by
+\*       `request`** — the name of the envelope answered, under the responder's signature", and
+\*       "a response that fails [the response tests] is discarded and the request stays
+\*       outstanding." Here each client has ONE outstanding request and the only response that
+\*       can arrive is the genuine one, so there is no `request_id` collision, no forged or
+\*       mis-named response, and no discard. `EventuallyResolved` is a statement about a
+\*       system whose responses all pass acceptance.
+\*   (2) AFTER `connection_broken`. §6.11(c) now adds "After `connection_broken` the outcome is
+\*       unknown" and the `once` resend rule. No connection breaks here and no deadline fires;
+\*       the per-request-deadline clause itself is not modeled (it never was).
+\*   (3) REQUEST-ID SCOPE. The informative "Request-id scope" paragraph was rewritten (a
+\*       collision "never matches a response to the wrong request"; a per-connection counter
+\*       does not meet the `once` rule). This model has no `request_id` and makes no claim
+\*       about it.
+\*
+\* Every state element cites the §ref it transcribes from spec-data/v0.8.3.39/ — every other
+\* section cited (§6.5's gate-before-handler, §4.8, §4.9(a)) is byte-identical or unchanged in
+\* meaning between the two snapshots for the sentences used.
 EXTENDS Naturals, FiniteSets
 
 CONSTANT Serialized   \* TRUE  = pre-F-WB28 defect: hold the per-connection write lock
-                      \*         across the send+recv cycle (V7 §6.11(a) VIOLATED).
+                      \*         across the send+recv cycle (§6.11(a) VIOLATED).
                       \* FALSE = fix: reader-task demux by request_id; the lock spans the
-                      \*         write only, recv does not hold it (V7 §6.11(a)+(b)).
+                      \*         write only, recv does not hold it (§6.11(a)+(b)).
 
-CONSTANT AtomicFrame  \* TRUE  = V7 §6.11(a′): the per-connection write lock is held for the
+CONSTANT AtomicFrame  \* TRUE  = §6.11(a′): the per-connection write lock is held for the
                       \*         duration of ONE FRAME's bytes, so frames serialize against
                       \*         each other at the byte level.
                       \* FALSE = negative control: a yielding write primitive with no
@@ -57,7 +87,7 @@ Peers       == 1..N
 \* server is serving a request that arrived from Pred(p) and must respond THERE.
 Succ(p)     == IF p = N THEN 1 ELSE p + 1
 Pred(p)     == IF p = 1 THEN N ELSE p - 1
-MaxLiveKeys == 2      \* V7 §4.8/§4.9(b): store bounded by live keys
+MaxLiveKeys == 2      \* §4.8/§4.9(b): store bounded by live keys
 
 \* ===================================================================================
 \* THE PEER BOUND (docs/archive/status/SCOPING-2026-08-30-PEERS-BOUND.md)
@@ -113,7 +143,7 @@ MaxLiveKeys == 2      \* V7 §4.8/§4.9(b): store bounded by live keys
 Servers     == (N+1)..(2*N)
 Pof(s)      == s - N                           \* server-id -> its peer
 
-\* Abstract dispatch gate (V7 §6.5). The real verdict (§5.2/§5.5/§5.6) is Lean's and is
+\* Abstract dispatch gate (§6.5). The real verdict (§5.2/§5.5/§5.6) is Lean's and is
 \* deliberately NOT modeled; here it is an opaque predicate that gates handler entry, so
 \* NoDispatchWithoutGate is a real structural check (a handler never runs pre-gate).
 \*
@@ -362,15 +392,15 @@ Termination == <>(\A self \in ProcSet: pc[self] = "Done")
 \* The `store` variable stays: the handler's write is the observable that §6.5's dispatch gate
 \* protects, which is what NoDispatchWithoutGate below is about. Only the bound is gone.
 
-\* SAFETY — V7 §6.5: a handler is only ever invoked after its dispatch gate held.
+\* SAFETY — §6.5: a handler is only ever invoked after its dispatch gate held.
 NoDispatchWithoutGate == \A p \in Peers : (sstate[p] # "idle") => Gate(p)
 
-\* SAFETY — V7 §6.11(a′) (NEW at 0.8.2, 0.8.1 RT-13b): the bytes of two distinct frames never
+\* SAFETY — §6.11(a′) (NEW at 0.8.2, 0.8.1 RT-13b): the bytes of two distinct frames never
 \* interleave on a shared/pooled connection. Holds in the green config SIMULTANEOUSLY with
 \* EventuallyResolved below, which is the joint-satisfiability claim §6.11(a′) makes.
 FramesNotInterleaved == ~interleaved
 
-\* LIVENESS — V7 §4.9(a): every admitted (sent) request eventually resolves (responded →
+\* LIVENESS — §4.9(a): every admitted (sent) request eventually resolves (responded →
 \* cstate "done"); no deadlock, no livelock. THE property nothing else proves. Needs the
 \* weak fairness supplied by `fair process`.
 EventuallyResolved == \A p \in Peers : (cstate[p] = "sent") ~> (cstate[p] = "done")

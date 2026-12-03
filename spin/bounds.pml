@@ -1,4 +1,6 @@
 /*
+ * MODELING-PIN-OVERRIDE: v0.8.3.39
+ *
  * bounds.pml — INDEPENDENT Promela re-encoding of V8 §5.9 Bounds Propagation and
  * §4.10(b) capability-chain depth. Cross-check #B for the TLA+ `Bounds` model
  * (tla/Bounds.tla).
@@ -8,7 +10,18 @@
  * what each says — NOT by translating the .tla. Added at 0.8.2 because `Bounds` shipped with
  * TLC coverage only, which the audit flagged.
  *
- * THE THREE RULES UNDER TEST, verbatim from the spec:
+ * RE-TRANSCRIBED 2026-11-28 to spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, together with
+ * tla/Bounds.tla and tla/BoundsApalache.tla (one subject, one snapshot). What moved: nothing
+ * this model re-encodes. §4.10(b) is byte-identical; §5.9 dropped only the provenance clause
+ * after "**Recommended default ratio: 8×** (seed **512** at the recommended ceiling 64)".
+ * Every quotation below is verbatim at 0.8.3.39; no assertion, variant or -D flag changed.
+ *
+ * D11 — same boundary as tla/Bounds.tla's header, items (a)-(d): §4.10's new nesting-depth
+ * and pre-authentication bounds, the second 429 code (`rate_limited`), where the capability
+ * chain's refusal sits in the per-dispatch refusal order, and budget / visited / cycle
+ * detection are not modeled.
+ *
+ * THE THREE RULES UNDER TEST, verbatim from the spec (v0.8.3.39):
  *   §5.9  "the depth brake, not TTL, is what terminates a runaway chain, and equal magnitudes
  *          (both were 64) violate it by letting TTL mask the deterministic brake"
  *   §5.9  Ruling 1 — TTL is "decremented ONCE PER DISPATCH... NEVER DOUBLE-COUNTED"

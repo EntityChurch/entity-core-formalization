@@ -118,16 +118,13 @@ Derived from the `§`-citations the `core` models themselves carry, not from pro
 with `make specdrift` (which reads the same citations) or by grepping `§` in the files
 `TRACKS.toml` assigns to `core`.
 
-**Coverage: 24 of 91 numbered `§N.M` sections (26%).** Read by area, not as one number —
+**Coverage: 14 of 91 numbered `§N.M` sections (15%).** Read by area, not as one number —
 see §5 for why the zeros are zeros. **This is a statement about the `core` track**; there is
 no repo-wide coverage number and there deliberately will not be one, because averaging a
 verified protocol with three unmodeled ones produces a figure that is true of nothing.
 
 | § | Topic | Property class verified | TLC | Apalache | Spin | ProVerif | Tamarin |
 |---|---|---|---|---|---|---|---|
-| 1.7 | peer identity | identity binding under attacker | | | | ● | ● |
-| 3.3 | wire frame | frame structure (as (a′) subject) | ● | | | | |
-| 3.6 | multi-granter threshold | K-of-N cannot be bypassed | | | | ● | ● |
 | 4.1 | connection establishment | handshake ordering | ● | ● | ● | | |
 | 4.2 | pre-auth gate | no dispatch pre-establishment | ● | ● | ● | | |
 | 4.6 | nonce handshake | no establish without issued nonce | ● | ● | ● | | |
@@ -136,33 +133,30 @@ verified protocol with three unmodeled ones produces a figure that is true of no
 | 4.10 | resource bounds / admission | clean reject; bounded in-flight; chain depth | ● | ● | ● | | |
 | 5.1 | revocation | revoked never passes | ● | ● | ● | ● | ● |
 | **5.2** | **verification + dispatch authority** | **three-valued authority; resource binding** | ● | ● | ● | ● | ● |
-| 5.4 | pattern matching | **abstracted — cited only as a declared boundary (§3a)** | | | | | |
 | 5.5 | chain verification | linkage; unforgeability; caveats | ● | | ● | ● | ● |
-| **5.6** | **attenuation + temporal ingest** | **expiry; malformed-field fail-open** | ● | | ● | ● | ● |
-| 5.7 | delegation caveats | caveat enforcement | ● | | | ● | ● |
-| **5.8** | **chain inclusion + topology** | **cross-peer provenance at a 3rd-party verifier** | | | | ● | ● |
-| **5.9** | **bounds propagation** | **depth brake before TTL; single decrement** | ● | ● | ● | | |
 | 5.10 | verdict determinism | Layer-1 determinism; propagation bound | ● | ● | ● | ● | ● |
 | 6.2 | system handlers | system-namespace guard | ● | ● | ● | ● | ● |
 | 6.5 | dispatch chain | no handler entry pre-gate | ● | ● | ● | | |
 | 6.8 | handler grant | confused deputy; persistent re-check | ● | ● | ● | ● | ● |
-| 6.10 | event emission | event iff real work; correct type | ● | ● | ● | | |
 | **6.11** | **transport reentry** | **Class-G deadlock; frame-write atomicity** | ● | ● | ● | | |
-| 7.3 | signatures | signature verification (as crypto wall) | | | | ● | ● |
 
 **Bold** rows are the surface added or sharpened at 0.8.1/0.8.2.
 
 
 ### 3a. One row is single-engine, one is ZERO-engine — and two others were never covered at all
 
+**Since 2026-11-28 neither row this subsection is about is in Matrix A.** §3.3 and §5.4 moved
+to Matrix A-OFFPIN (§3f) when the models citing them were re-transcribed against
+`spec-data/v0.8.3.39/`; what follows records why each read as it did while it was here.
+
 The "every module is checked by all three engines of its family" claim in §1 and §4 is about
-**modules**, and it holds. At **section** granularity one row still rests on one engine:
+**modules**, and it holds. At **section** granularity one row rested on one engine: §3.3, on
+TLC (`Reentry.tla`). §3.3 was not modeled *as* a wire-frame property. It appeared only as the
+**subject** of §6.11(a′) — "these bytes are what must not interleave". The frame's own structure
+is the CBOR spec's and the conformance vectors', per §5(a). Not a gap in this repo's surface; a
+row that looked thinner than the claim behind it.
 
-| § | Only engine | What that means |
-|---|---|---|
-| 3.3 | TLC (`Reentry.tla`) | §3.3 is not modeled *as* a wire-frame property. It appears only as the **subject** of §6.11(a′) — "these bytes are what must not interleave". The frame's own structure is the CBOR spec's and the conformance vectors', per §5(a). Not a gap in this repo's surface; a row that looks thinner than the claim behind it. |
-
-**And one row now carries no engine at all — §5.4, corrected 2026-09-12.** It read
+**And one row carried no engine at all — §5.4, corrected 2026-09-12.** It read
 `| 5.4 | pattern matching | no escalation via attenuation | | | | ● | ● |`, crediting ProVerif
 and Tamarin. **All nine model files citing §5.4 cite it as an abstraction boundary**, in those
 words — *"the §5.4 path matcher stays abstract (the Canon/Cov fact tables)"* (`ChainTopology.*`),
@@ -287,8 +281,8 @@ originated findings on, which is the argument against reading a productive track
 one. The gate requires a written disposition for every uncited obligation-bearing section from
 a closed vocabulary (`modeled-elsewhere` / `out-of-scope` with a reason / `UNEXAMINED`), and it
 prints the **UNEXAMINED** total as its headline so the number a reader sees is the size of the
-hole rather than the fact that someone wrote it down. On `core`, **144 of 365 core obligations
-sit in sections no model cites**. Of those, **136 of 365 core obligations are UNEXAMINED**; the
+hole rather than the fact that someone wrote it down. On `core`, **217 of 365 core obligations
+sit in sections no model cites**. Of those, **209 of 365 core obligations are UNEXAMINED**; the
 remaining 8 are §9.1, an index that restates obligations stated normatively elsewhere.
 
 **What it still does not assert, stated here because that is the whole lesson of this
@@ -306,19 +300,16 @@ Audit: `docs/status/AUDIT-2026-09-14-THE-DENOMINATOR-WAS-OUR-OWN-CITATIONS.md`.
 ## 3f. Matrix A-OFFPIN — sections modeled against a NEWER snapshot than the core pin
 
 ⛔ **These rows are NOT part of the coverage pair above, and the pair went DOWN because of
-them.** **Thirteen** model files transcribe **`spec-data/v0.8.2.25`** rather than the core pin
-`v0.8.2` — `tla/ConnCodes.tla`, `tla/ConnCodesApalache.tla` and `spin/conncodes.pml` (the
-`conncodes` subject, 2026-09-15), the eight `tamarin/Resolution*` files (the `resolution`
-subject, 2026-09-16) and `tla/AuthoritySelect.tla` + `tla/AuthoritySelectApalache.tla` (the
-`authority-select` subject, 2026-09-16). Each is declared in `TRACKS.toml` under
-`[track.core.model_pins]`, marked in the file itself, and gated by `make trackcheck` §E in both
-directions. `make coverage` holds their citations out of Matrix A and requires them here
-instead; `make specdrift` measures them against `.25`.
+them.** Some model files transcribe a snapshot newer than the core pin `v0.8.2`: first
+`spec-data/v0.8.2.25` (the `conncodes`, `resolution` and `authority-select` subjects), and since
+the `0.8.3.39` re-validation began, `spec-data/v0.8.3.39`, which every re-transcribed subject now
+targets. Each such file is declared in `TRACKS.toml` under `[track.core.model_pins]`, marked in
+the file itself, and gated by `make trackcheck` §E in both directions; §D2 checks the published
+per-snapshot split. `make coverage` holds their citations out of Matrix A and requires them here
+instead; `make specdrift` measures each against its own snapshot.
 
-⛔ **Do not read a count off this paragraph that you did not derive.** It said `Eleven` for one
-day, because a third subject retargeted. The live figure is
-`python3 -c "import tomllib;print(len(tomllib.load(open('TRACKS.toml','rb'))['track']['core']['model_pins']))"`,
-and `make trackcheck` §E is what asserts the set — not this sentence.
+⛔ **This paragraph carries no count, on purpose.** It said *Eleven*, then *Thirteen*, and was
+stale both times. `make trackcheck` derives the set and its split from `TRACKS.toml`.
 
 **Why they moved off the pin — and the three subjects moved for THREE different reasons.** For
 `conncodes` a section MOVED: §4.11 does not exist at `v0.8.2`, and §4.7's out-of-order row
@@ -364,6 +355,37 @@ reads as though the risk was handled.*
 | **6.6** | **the dispatch index (v0.8.3.39)** | **the index is a cache of the tree: a handler is in it only when every facet it needs exists. Longest-prefix resolution is NOT modeled** | ● | ● | ● | | |
 | **6.9** | **bootstrap (v0.8.3.39)** | **pre-loaded handler safety; registration and connection preconditions; a grantless handler is complete without a grant** | ● | ● | ● | | |
 | **2.10** | **a restriction is fail-closed (v0.8.3.39)** | **an unknown key in `delegation_caveats` denies, as §5.7 applies it. The open-type rules are NOT modeled** | ● | | | | |
+| **3.3** | **wire frame (v0.8.3.39)** | **the test that names a frame: a pre-admission refusal names the envelope by `request` only where it establishes the name; a response that fails it is discarded with nothing written back** | ● | ● | ● | ● | ● |
+| **3.6** | **multi-granter threshold (v0.8.3.39)** | **K-of-N cannot be bypassed, at M3's multi-granter shape** | | | | ● | ● |
+| **3.8** | **`hello` (v0.8.3.39)** | **cited for one fact only: `hello` declares no pre-authentication bound, so an initiator cannot learn §4.10 (g)'s. An assumption of `PreAuthBytes`, not a result** | | | | | |
+| **5.4** | **pattern matching (v0.8.3.39)** | **abstracted — cited only as a declared boundary (§3a)** | | | | | |
+| **5.6** | **attenuation + temporal ingest (v0.8.3.39)** | **expiry; malformed-field fail-open** | ● | | ● | ● | ● |
+| **5.7** | **delegation caveats (v0.8.3.39)** | **caveat enforcement: `no_delegation`, `max_delegation_depth`, an unknown key denies** | ● | | | ● | ● |
+| **5.8** | **chain inclusion + topology (v0.8.3.39)** | **cross-peer provenance at a 3rd-party verifier** | | | | ● | ● |
+| **5.9** | **bounds propagation (v0.8.3.39)** | **depth brake before TTL; single decrement** | ● | ● | ● | | |
+| **6.10** | **event emission (v0.8.3.39)** | **event iff real work; correct type. The consumer halt is NOT modeled** | ● | ● | ● | | |
+| **7.3** | **signatures (v0.8.3.39)** | **signature verification (as crypto wall)** | | | | ● | ● |
+| **1.7** | **storage (v0.8.3.39)** | **no property: cited only where a model header withdraws its own earlier §1.7 citation** | | | | | |
+| **7.4** | **peer identity (v0.8.3.39)** | **no property: cited in one remark, that `peer_id_of` derives the peer id. Identity resolution is outside the theories** | | | | | |
+
+⭐ **Ten more rows left Matrix A on 2026-11-28 — §1.7, §3.3, §3.6, §5.4, §5.6, §5.7, §5.8, §5.9,
+§6.10 and §7.3 — and the pair fell from 24 to 14.** The `authority`, `bounds`, `emit`, `reentry`
+and `store` subjects (TLC, Apalache, Spin) and the `binding`, `caveats`, `depth-bound`,
+`malformed`, `unforge`, `resolution`, `multisig`, `multisig-kn`, `no-escalation`, `deep-chain`,
+`deep-chain-n`, `chain-topology` and `persistent-recheck` theories (ProVerif, Tamarin) were
+re-transcribed against `spec-data/v0.8.3.39/`, each subject whole. Their headers record the
+rules they use as unchanged in meaning, or changed toward the model, between the two texts; that
+is a reading, and it does not make them evidence about the pin. No pin-targeting model cites
+these ten sections now. `resolution-discard` stays at `spec-data/v0.8.2.25/` and also cites §3.6
+(entity shape only) and §7.3 (the crypto wall). `tla/RevokeChain.tla` cites §3.6 only for the
+nonce field, which is why the §3.6 row credits no TLC. **Two rows do not carry over as they
+were.** §3.3's Matrix A row credited TLC for `Reentry.tla`'s use of §3.3 as the subject of frame-
+write atomicity; after its re-pin `Reentry.tla` no longer cites §3.3, and the row now describes
+`ConnCodes` and `CarriedRequest`, which cite it for a different reason. §1.7's row credited
+ProVerif and Tamarin for *"identity binding under attacker"*, but its only citing theories,
+`PersistentRecheck*`, now say that their v0.8.2 §1.7 citation was a mistake: §1.7 is storage.
+The row is kept with no engine because the citation is still there, as §5.4's is.
+`§3.8` and `§7.4` are new here, and neither carries a dot.
 
 ⭐ **§6.1, §6.6 and §6.9 left Matrix A on 2026-11-28, for the same reason §4.7 and §5.2a did.**
 `Register`, `Bootstrap` and their Apalache and Spin encodings were re-transcribed against
@@ -912,7 +934,7 @@ refers to `Revoke.pv`'s private-channel token — there is no `RevokeMech.pv`.
 
 ## 5. What is NOT covered — three different kinds of "no"
 
-Conflating these is how a coverage number becomes dishonest. **67 of 91 sections are not
+Conflating these is how a coverage number becomes dishonest. **77 of 91 sections are not
 cited by any model.** They fall into three groups and only the third is a backlog.
 
 ### (a) Out of scope by design — another layer owns it

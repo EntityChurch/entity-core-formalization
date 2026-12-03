@@ -1,18 +1,51 @@
 ---- MODULE Emit ----
-\* Phase 1 — increment 4: Emit pathway (V7 §6.10), per PHASE1-SCOPE.md subsystem D.
+\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\*
+\* Phase 1 — increment 4: Emit pathway (§6.10), per PHASE1-SCOPE.md subsystem D.
 \* The emit primitive is the atomic state crossing of up to two steps — Store (write entity to
 \* the content store) and Bind (update the tree binding at a path) — each firing an event ONLY
 \* when it does real work. This module checks the event-iff-real-work contract and the
 \* event_type derivation (including the v7.74 B2 deletion-marker carve-out).
 \*
+\* RE-TRANSCRIBED 2026-11-28 from spec-data/v0.8.2 to spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md,
+\* with tla/EmitApalache.tla and spin/emit.pml (one subject, one snapshot). Every sentence this
+\* model transcribes is byte-identical between the two snapshots:
+\*   §6.10  "The Store step fires a **content-store event** (carrying `(hash, entity)`) when the
+\*           entity is new to the store; no event fires on re-put of an existing hash. The Bind
+\*           step fires a **tree-change event** when the binding at the path changes; no event
+\*           fires on re-bind to the current hash."
+\*   §6.10  "`"created"` if `previous_hash` is null/absent." / "`"deleted"` if `new_hash` is
+\*           null/absent" / "`"modified"` otherwise."
+\*   §6.10  "**Bind to a `system/deletion-marker` entity fires `"modified"`, NOT `"deleted"`.**"
+\* So no property, constant or control moved. ONE paragraph is new in §6.10 at 0.8.3.39, and it
+\* is OUTSIDE this model — see D11 (b).
+\*
 \* Fidelity (5th wall, ../docs/ASSURANCE-MAP.md): entity content / hashing / CBOR are
 \* abstracted to opaque hash tokens (type system + conformance own them). Modeled: the
 \* store-membership and binding *state transitions* and the event-firing *decisions* they
-\* drive. Core-only scope (§6.10 final para): a core peer's emit pathway has NO consumers, so
-\* consumer cascade / async delivery / convergence (SYSTEM-COMPOSITION) is deferred to Phase 2.
-\* Bind/store-write atomicity (§6.10 "atomic at the binding level") is the §4.8 single-writer
-\* property already checked in increment 2 (Store.tla) — not re-modeled here. Every element
-\* cites its V7 §ref.
+\* drive. Every element cites its §ref.
+\*
+\* D11 — NOT IN THE MODEL, OR NOT AS THE TEXT HAS IT:
+\*   (a) CORE-ONLY SCOPE. §6.10: "A peer implementing only the core protocol (no system
+\*       extensions) has a trivial emit pathway: tree writes produce events with no consumers."
+\*       Consumer cascade, ordering, async delivery and convergence (SYSTEM-COMPOSITION) are not
+\*       modeled.
+\*   (b) THE CONSUMER HALT IS NOT MODELED (new at 0.8.3.34). §6.10: "**A registered Phase 1
+\*       consumer can signal a halt `[MUST]` (0.8.3.34).** ... The write then answers `207`
+\*       [ref elided] with the binding present. A consumer's failure after the commit is a halt, never
+\*       a refusal of the write." There are no consumers here, so no halt, no 207 and no
+\*       "binding present after a halt" claim; that sentence is uncovered by this repo. (The
+\*       quotation's cross-reference is elided: this model makes no claim about that section.)
+\*   (c) BINDING-LEVEL ATOMICITY IS NOT RE-MODELED. §6.10 "tree.put is atomic at the binding
+\*       level only" — each op here is one atomic step by construction; concurrent writers are
+\*       tla/Store.tla's single-writer property, not this module's.
+\*   (d) THE DERIVATION'S PRECEDENCE. The text lists "created" first and "deleted" second, and
+\*       does not say which wins when both previous_hash and new_hash are null; `DerivedType`
+\*       tests "deleted" first. The case is a no-op (the binding does not change), so no
+\*       tree-change event fires and `EventTypeCorrect` never reads it: the choice is
+\*       unobservable here, not a transcription of an ordering.
+\*   (e) ONE PATH. Event semantics are per-path; event payload fields other than event_type
+\*       (path, hashes, context) are not modeled.
 EXTENDS Naturals
 
 CONSTANTS Fire,           \* TRUE  = §6.10 event fires iff real work; FALSE = negative control:

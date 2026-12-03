@@ -1,31 +1,23 @@
 theory ChainTopologyBug
 /*
- * NEGATIVE CONTROL for ChainTopology.spthy — §5.8 CONFORMANCE TOPOLOGY. Tamarin (lockstep
- * cross-check of ChainTopologyBug.pv).
+ * MODELING-PIN-OVERRIDE: v0.8.3.39
+ *
+ * NEGATIVE CONTROL for ChainTopology.spthy -- §5.8 CONFORMANCE TOPOLOGY. Tamarin, lockstep
+ * cross-check of ChainTopologyBug.pv. Re-pinned 2026-11-28 to v0.8.3.39.
  *
  * THE DEFECT: the verifier canonicalizes the leaf's peer-relative pattern against the ROOT
  * AUTHORITY's frame instead of the leaf's own granter frame (§5.5a).
  *
- * EXPECTED VERDICT — the entire point of the §5.8 topology rule:
- *     no_escalation_to_verifier ....... STILL VERIFIED
- *     no_escalation_to_root ........... FALSIFIED
+ * EXPECTED VERDICT (tamarin/Makefile TM_NEG_EXPECT):
+ *     no_escalation_to_verifier ............. VERIFIED
+ *     no_escalation_to_root ................. FALSIFIED
+ *     authorized_own_namespace_reachable .... VERIFIED (through the absolute-form leaf)
  *
- * Run this same defect in DeepChain's topology, where the verifier IS the root, and the
- * second lemma collapses into the first — which still passes. The bug reports clean. §5.8:
- * "a verifier that issued a link... cannot witness the cross-peer seam."
+ * Run this same defect in DeepChain's topology, where the verifier IS the root, and the second
+ * lemma collapses into the first -- which still passes. §5.8: "a verifier that issued a link
+ * ... cannot witness the cross-peer seam."
  *
- * Original header follows.
- * ---------------------------------------------------------------------------------------
- * §5.8 CONFORMANCE TOPOLOGY: a non-issuing third-party verifier.
- *
- * §5.8 (spec-data/v0.8.2/ENTITY-CORE-PROTOCOL.md), verbatim:
- *
- *     "Conformance topology (normative). A registered site's cross-peer provenance is
- *      conformant only if it is verified by a party that constructed NO LINK in the chain. A
- *      verifier that issued a link holds the local identity-collapse (§5.2: root == grantee
- *      == in-chain granter in the same-peer case) and therefore CANNOT WITNESS the cross-peer
- *      seam... This is why same-peer/local validation can pass while the cross-peer
- *      provenance is wrong."
+ * Model description, as ChainTopology.spthy:
  *
  * DeepChain.spthy / DeepChainN.spthy put the verifier in the ROOT ISSUER's seat, so there the
  * root frame and the verifier frame are one peer and a defect that picks the root frame is
@@ -42,6 +34,26 @@ theory ChainTopologyBug
  * tables, as in DeepChain.spthy); per-link attenuation order is Caveats'/NoEscalation's job
  * and is trivial here because the root grants the open cross-peer wildcard 'allp'. What is added over DeepChain
  * is ONLY the topology.
+ *
+ * WHAT MOVED from v0.8.2. §5.8: nothing (one backtick in its registry table, 0.8.2.19). The
+ * §5.2 pseudocode now reads the presented capability in its granter's frame (0.8.3.32); at the pin
+ * it read every grant pattern against `local_peer_id`, i.e. in W's frame -- a reading under
+ * which `no_escalation_to_verifier` would fail (tracked here as P-6; DeepChainBug runs that defect,
+ * no control in this family does). The model transcribes §5.5a's prose, which did not move; no
+ * rule or query changes.
+ *
+ * D11 -- NOT IN THE MODEL. ROOT TRUST, stated because this topology depends on it: W accepts a
+ * chain rooted at P, and §5.5 says "Root capabilities MUST be granted by the local peer", now with
+ * "A root the local peer signed is honored only while the local peer holds its issuance record of
+ * it (§5.1, 0.8.3.34)". Root trust is relaxed only "(the presented-authority arm, §1.4)", "the
+ * check of the record is relaxed with it", and that arm has its own conditions (a single-signature
+ * chain root whose `granter` = target, leaf `grantee` = local) that are not modelled. So this
+ * theory checks the §5.5a frame choice at a verifier that issued no link, which is what §5.8 asks
+ * of conformance testing; it does not claim any one protocol site is such a verifier (the same
+ * was true at v0.8.2, unstated). Also out: the §5.4 matcher; excludes; per-link attenuation and so
+ * §5.5a surface 2, and surfaces 3 and 4 (2 and 4: tla/FrameCanon.tla, TLC only); an unresolvable
+ * granter (`frame is null` -> DENY) -- every granter resolves; handlers, operations, `peers`;
+ * the URI and §6.5's address gate; revocation, validity, caveats. Crypto = the §7.3 wall.
  */
 begin
 

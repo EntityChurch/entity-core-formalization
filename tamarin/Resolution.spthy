@@ -1,13 +1,16 @@
 theory Resolution
 /*
- * RESOLUTION INTEGRITY — the `included`-map indirection, mechanism (a) BIND THE KEY.
- * Tamarin, the lockstep cross-check of Resolution.pv.
+ * MODELING-PIN-OVERRIDE: v0.8.3.39
  *
- * MODELING-PIN-OVERRIDE: v0.8.2.25
+ * RESOLUTION INTEGRITY — the `included`-map indirection, every key bound (§1.8 item 1).
+ * Tamarin, the lockstep cross-check of Resolution.pv. Re-pinned 2026-11-28 from v0.8.2.25.
  *
- * Read `Resolution.pv`'s header first: it carries the subject, the four-theory layout, the
- * §5.5 lookup sites being modeled, the D11 abstraction boundary and the declared reading of
- * §5.5's root-trust check. This file adds the second engine and nothing to the claim.
+ * Read `Resolution.pv`'s header first: it carries the subject, what moved at 0.8.3.39 (§1.8
+ * item 1 is now ONE mechanism, "bind every key at the receive boundary ... referenced or
+ * not", and the discard-the-key arm "is not conformant"), the §5.5 lookup sites being
+ * modeled, the D11 abstraction boundary, and §5.5's root-trust check, whose derived
+ * `peer_id_of(root_granter)` is now the reading this file always made. This file adds the
+ * second engine and nothing to the claim.
  *
  * WHAT THE SECOND ENGINE BUYS HERE, STATED NARROWLY (D16). ProVerif resolves Horn clauses over
  * an abstraction of the protocol; Tamarin searches a multiset-rewriting trace space with
@@ -89,7 +92,7 @@ rule Adeleg:
   --[ IssuedLeaf(addrA, gb) ]->
     [ Out(<leaf, <'sig', h(leaf), addrA, sign(h(leaf), ~skA)>>) ]
 
-/* ---- THE VERIFIER (§5.2 step 3 -> §5.5), MECHANISM (a) ---- */
+/* ---- THE VERIFIER (§5.2 step 3 -> §5.5), KEYS BOUND (§1.8 item 1) ---- */
 rule VerifyBindKey:
     let leaf      = <'cap', gaL, gbL, pL>
         rParent   = <'cap', gaR, gbR, 'noparent'>
@@ -98,24 +101,24 @@ rule VerifyBindKey:
     in
     [ !PkP(pkP),
       In(< leaf,
-           <'sig', h(leaf),    gaL, sbL>,   // find_signature by target + §3.5 signer check, leaf
+           <'sig', h(leaf),    gaL, sbL>,   // signature_verifies: located by target + signer, leaf
            <'sig', h(rParent), gaR, sbR>,   // ... and root link
            rParent,                      // included[leaf.data.parent]  — §5.5 collect
            rGranterL,                    // included[leaf.data.granter] — §5.5 per-level
            rGranteeL,                    // included[leaf.data.grantee] — §5.5 PR-3
            rGranterR,                    // included[root.data.granter] — §5.5 root trust
            rGranteeR >) ]                // included[root.data.grantee] — §5.5 PR-3
-  --[ // ===== §1.8 item 1, MECHANISM (a): BIND THE KEY. Five entries, five equations. =====
+  --[ // ===== §1.8 item 1 (0.8.3.27): BIND EVERY KEY. Five entries, five equations. =====
       Eq(pL,  h(rParent)),
       Eq(gaL, h(rGranterL)),
       Eq(gbL, h(rGranteeL)),
       Eq(gaR, h(rGranterR)),
       Eq(gbR, h(rGranteeR)),
-      // Root trust (§5.5): the RESOLVED granter entity is the local peer's identity entity.
+      // Root trust (§5.5): peer_id_of(root_granter) == local_peer_id, on the RESOLVED entity.
       // Written at the entity level rather than as Eq(kR, pkP) because that is the check —
-      // see the ProVerif header on why this reading, and what the other one would be.
+      // see the ProVerif header (ROOT TRUST).
       Eq(rGranterR, <'peer', pkP>),
-      // Per-level signature verification against the RESOLVED identity (§5.5).
+      // Per-level signature_verifies under the RESOLVED (expected) identity's key (§5.5, §3.5).
       Eq(verify(sbR, h(rParent), kR), true),
       Eq(verify(sbL, h(leaf),    kL), true),
       // Delegation linkage (§5.5): parent.data.grantee == current.data.granter.
@@ -125,8 +128,7 @@ rule VerifyBindKey:
 
 /* ---- the lemmas ---- */
 
-/* (1) NO LEAF WITHOUT ITS GRANTER'S KEY. Falsified by ResolutionBug.spthy and by
- * ResolutionDiscardBug.spthy. */
+/* (1) NO LEAF WITHOUT ITS GRANTER'S KEY. Falsified by ResolutionBug.spthy. */
 lemma no_unissued_leaf:
   "All ga gb #i.
      AcceptedLeaf(ga, gb) @ i ==> (Ex #j. IssuedLeaf(ga, gb) @ j & #j < #i)"

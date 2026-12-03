@@ -1,19 +1,21 @@
 theory DepthBound
 /*
- * Phase 2 / Inc 7 — DELEGATION CAVEAT: max_delegation_depth (§5.7) in Tamarin
- * (lockstep cross-check of DepthBound.pv).
+ * MODELING-PIN-OVERRIDE: v0.8.3.39
  *
- * V7 §5.7: `if depth >= caveats.max_delegation_depth: return false`. depth is the
- * verifier-computed hop count below the caveat-setting cap (positional, anchored at the
- * honest root — a malicious mid-chain delegator cannot reset it). Per-link in the §5.5
- * walk; the verifier's depth guard is the sole defense (DepthBoundBug removes it).
+ * DELEGATION CAVEAT: max_delegation_depth (§5.7) in Tamarin — lockstep cross-check of
+ * DepthBound.pv. Phase 2 / Inc 7; re-pinned 2026-11-28. DepthBound.pv's header carries the
+ * full transcription, the re-read of `depth` and the D11 boundary.
  *
- * Worked instance max_delegation_depth = 1 (§5.7's own example: "exactly one delegation").
- * depth/bound are successor terms (d0=0, ds=+1, bound ds('d0')=1). The "depth < bound"
- * relation is seeded as a persistent !Below fact (the same seed-the-order idiom as
- * NoEscalation's two-rule attenuation) — only depth 0 is below bound 1. Chain
- * P -> A(bound=1) -> B -> C: A->B is depth 0 (allow), B->C is depth 1 (deny). Larger
- * bounds are a structural generalization.
+ * spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §5.7: "if depth >= caveats.max_delegation_depth:
+ * return false" (unchanged from v0.8.2), called from §5.5 as
+ * "check_delegation_caveats(parent, current, i)" over "[cap, parent, grandparent, ..., root]",
+ * so `depth` is the CHILD's index from the leaf and a parent's caveats meet only its direct
+ * child. Worked instance max_delegation_depth = 1 (§5.7: "exactly one delegation is allowed").
+ * The bound lives in the root R = P->A. Verify_Shallow (chain [L1, R]) tests R against L1 at
+ * i = 0. Verify_Deep (chain [L2, L1, R]) tests R against L1 at i = 1, which is unsatisfiable at
+ * bound 1, so the rule cannot fire; L1 carries no caveats, so L1-vs-L2 passes. "depth < bound"
+ * is seeded as a persistent !Below fact (only depth 0 is below bound 1).
+ * DepthBoundBug.spthy drops the one guard.
  */
 begin
 
@@ -49,7 +51,7 @@ rule Delegate:
   --[ Delegated(pk(~skA), gB) ]->
     [ Out(<gB, pk(~skA), csig>) ]
 
-// Within-bound leaf (P -> A -> B): one delegation, depth 0. Requires depth 0 < bound.
+// Within-bound leaf (P -> A -> B): chain [L1, R]; check_delegation_caveats(R, L1, 0).
 rule Verify_Shallow:
     let mroot  = <gA, bnd>
         mlink1 = <gB, gA>
@@ -61,14 +63,15 @@ rule Verify_Shallow:
       AcceptedLeaf(gB, 'one') ]->
     [ ]
 
-// Over-bound leaf (P -> A -> B -> C): two delegations, depths 0 then 1. The depth-1 guard
-// (!Below(ds('d0'), bnd)) is unsatisfiable at bound 1 — the rule cannot fire.
+// Over-bound leaf (P -> A -> B -> C): chain [L2, L1, R]. L1 has no caveats (i = 0 passes);
+// check_delegation_caveats(R, L1, 1) is !Below(ds('d0'), bnd), unsatisfiable at bound 1 — the
+// rule cannot fire.
 rule Verify_Deep:
     let mroot  = <gA, bnd>
         mlink1 = <gB, gA>
         mlink2 = <gC, gB>
     in
-    [ !PkP(pkP), !Below('d0', bnd), !Below(ds('d0'), bnd),
+    [ !PkP(pkP), !Below(ds('d0'), bnd),
       In(<gA, bnd, sigroot>), In(<gB, gA, sig1>), In(<gC, gB, sig2>) ]
   --[ Eq(verify(sigroot, mroot,  pkP), true),
       Eq(verify(sig1,    mlink1, gA),  true),

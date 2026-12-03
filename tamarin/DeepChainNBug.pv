@@ -1,19 +1,47 @@
-(* Phase 2 / Inc 9 — NEGATIVE CONTROL for DeepChainN.pv (§5.5a deep granter-frame), ProVerif.
+(* MODELING-PIN-OVERRIDE: v0.8.3.39
  *
- * The ONLY change from DeepChainN.pv: the verifier canonicalizes the leaf against the
- * VERIFIER frame (pk(skV)) instead of the leaf's granter B. Two foreign hops deep, B's
- * bare-`*` leaf now widens into V's namespace — the deep FOREIGN-GRANTER cross-peer admit.
- * The V-namespace query flips to false-with-attack.
+ * Phase 2 / Inc 9 -- NEGATIVE CONTROL for DeepChainN.pv (§5.5a deep granter-frame), ProVerif.
+ * The ONLY change: the verifier canonicalizes the leaf against the VERIFIER frame (pk(skV))
+ * instead of the leaf's granter B. EXPECT: the V-namespace query REACHABLE (B's bare-`*` leaf
+ * widens into V's namespace two foreign hops deep); the B-namespace query still reachable
+ * through the absolute leaf. v0.8.2's §5.2 pseudocode; non-conformant at v0.8.3.39.
  *
- * NARROWED at the 0.8.2 second gate audit. The parenthetical that used to sit here said the
- * legit B-namespace case "also breaks ... an honest consequence of the wrong frame, not a
- * separate property". That was true and it was still a bad control: falsifying the security
- * query AND the non-vacuity query at once means the run cannot show WHICH broke, and both
- * report the same way. B now also holds an ABSOLUTE-form leaf `/B/*` (see the B delegator),
- * which §5.5a makes frame-independent — there is no frame to mis-canonicalize — so it
- * survives the defect, B's namespace stays reachable, and the control falsifies its target
- * alone. The absolute leaf is present in DeepChainN.pv too: this theory still differs from
- * its green twin by exactly one term, the verifier's canon frame.
+ * NARROWED at the 0.8.2 second gate audit, for the reason DeepChainBug.pv gives.
+ *
+ * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from any summary of it:
+ *
+ *   §5.5a "**No leading `/` (peer-relative form):** the pattern is local-peer-namespace-only. A
+ *         bare `*` means `/{granter_peer_id}/` + `*` -- the granter's own namespace, NOT a
+ *         universal cross-peer wildcard."  (the pattern is printed split, as the comment syntax
+ *         requires)                                              [byte-identical at v0.8.2]
+ *   §5.5a "**Leading `/` (absolute / universal form):** ... The peer position MUST be either
+ *         `{specific_peer_id}` (a named peer) or `*` (all peers)."               [byte-identical]
+ *   §5.5a surface 1: "**Dispatch boundary** — when `verify_request` checks whether a presented
+ *         capability covers an incoming request's target path."                 [byte-identical]
+ *   §5.5a "canonicalizing cap resources against the verifier's `local_peer_id` rather than the
+ *         granter's `peer_id` leaves the bug latent — the two are byte-identical for same-peer
+ *         capabilities, so only the foreign-granter case ... exposes it."      [byte-identical]
+ *   §5.2  `check_permission` (0.8.3.32): "The resources dimension is read in the presented
+ *         capability's granter's frame (§5.5a surface 1)" -- `frame = frame_of(capability,
+ *         local_peer_id, ctx)`, `if frame is null: return DENY`, then
+ *         `check_resource_scope(resource_target, grant.resources, local_peer_id, frame)`.
+ *
+ * WHAT MOVED from v0.8.2: the PSEUDOCODE, toward this model. At the pin the §5.5a prose above was
+ * already normative, but §5.2's `check_resource_scope(resource_target, grant.resources,
+ * local_peer_id)` read every grant pattern in the verifier's frame -- the defect the Bug control
+ * injects (tracked here as P-6, routed 2026-09-16). 0.8.3.32 puts the granter's frame into the
+ * algorithm (`frame_of`, `pattern_frame`). The model transcribes the prose, which did not move,
+ * so no rule or query changes; at 0.8.3.39 it also agrees with the pseudocode.
+ *
+ * D11 -- NOT IN THE MODEL. The §5.4 matcher (`canon` / `covok` model the FRAME and nothing else);
+ * grant and caller excludes; per-link attenuation -- the first link grants the open cross-peer
+ * wildcard, so the order is trivial (NoEscalation's subject) -- and with it §5.5a surface 2, and
+ * surfaces 3 and 4 (surfaces 2 and 4 are tla/FrameCanon.tla, TLC only); an unresolvable granter
+ * (`if frame is null: return DENY`, and "none falls back to the local frame", §5.6
+ * `granter_peer_id`) -- every granter resolves here; handlers, operations and the `peers`
+ * dimension; the request URI, §6.5's address gate and resource admission; the root's issuance
+ * record (§5.1, 0.8.3.34 -- V's root is always honoured), revocation of every link, validity and
+ * caveats. Crypto = the symbolic §7.3 wall.
  *)
 
 set traceDisplay = long.

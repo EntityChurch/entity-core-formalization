@@ -83,5 +83,6 @@ relabelled private (`s0:c372,c462`). Some other session's container mounted the 
 with `:Z` mid-sweep. Nothing in this repo can prevent that, and re-running in place just races it
 again, which is what happened. **What worked: run the matrix from a private copy outside the
 shared parent** (`rsync -a` the tree including `.git`, minus `tla/_apalache-out/`, `tla/states/`,
-`lean/_work/`, into `/tmp/...`): 698 runs, clean. **Candidate for a `make matrix-isolated`
-target** — bit once here, reported by the operator as frequent across the host.
+`lean/_work/`, into `/tmp/...`): 698 runs, clean. **Promoted 2026-11-28 to `make
+matrix-isolated`** after it bit a second time (2026-11-28, the 918 run): a detached worktree of HEAD
+under `/tmp`, `make matrix` there, removed afterwards. It checks committed state only.

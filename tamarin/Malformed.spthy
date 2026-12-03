@@ -1,16 +1,22 @@
 theory Malformed
 /*
- * NEW THEORY at 0.8.2 — §5.6 CAP-6a: an unrepresentable temporal field makes the token
- * MALFORMED, and the verifier MUST NOT read it as absent. Tamarin (lockstep cross-check of
- * Malformed.pv).
+ * MODELING-PIN-OVERRIDE: v0.8.3.39
  *
- * Transcribed from spec-data/v0.8.2/ENTITY-CORE-PROTOCOL.md §5.6:
+ * §5.6 CAP-6a: an unrepresentable temporal field makes the token MALFORMED, and the verifier
+ * MUST NOT read it as absent. Tamarin (lockstep cross-check of Malformed.pv). New theory at
+ * 0.8.2; re-pinned 2026-11-28. Malformed.pv's header carries the full transcription, what
+ * moved and the D11 boundary.
+ *
+ * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §5.6 (byte-identical to v0.8.2):
  *
  *     "A capability token whose `expires_at`, `not_before`, or `created_at` is not
  *      representable as `primitive/uint` — a bignum, a negative integer, or any value
  *      outside the range — is malformed. A verifier MUST refuse it and MUST NOT treat the
  *      unrepresentable field as absent, because absent means *no expiry* and the fail-open
  *      reading grants an immortal capability to whoever sent the malformed value."
+ *
+ * and composed with §5.5 Validity [MUST] (0.8.3.26): "if end is not null and t >= end + S:
+ * return DENY ; 403 capability_expired" (§5.6: "expired at or past `expires_at + S`").
  *
  * Encoding: !Repr(x) is seeded for every readable temporal value INCLUDING the absent marker
  * ('tabsent'), and NOT for 'tbad'. A rule that needs to interpret a temporal field must
@@ -19,9 +25,11 @@ theory Malformed
  * rules so that reading 'tbad' as absent requires an ADDITIONAL rule, present only in
  * MalformedBug.spthy.
  *
- * Time is a finite order {t0 < t1 < t2} seeded as persistent !Le facts (the seed-the-order
- * idiom, as in Expiry.spthy). 'tabsent' and 'tbad' participate in NO !Le fact: "no expiry" is
- * not a late expiry, and an unrepresentable value is not comparable at all.
+ * Time is a finite strict order {t0 < tm < t1 < t2} seeded as persistent !Lt facts, with
+ * t1 = t and tm = t − S (S > 0), the idiom of Expiry.spthy: the live end bound t < end + S is
+ * !Lt('tm', exp). (At v0.8.2 this was !Le('t1', exp), the pin's skew-free "expires_at < t ->
+ * DENY".) 'tabsent' and 'tbad' participate in NO order fact: "no expiry" is not a late
+ * expiry, and an unrepresentable value is not comparable at all.
  */
 begin
 
@@ -30,13 +38,14 @@ builtins: signing
 restriction Equality: "All x y #i. Eq(x,y) @ i ==> x = y"
 restriction OneP:     "All #i #j. OnlyP() @ i & OnlyP() @ j ==> #i = #j"
 
-// Finite time order: all valid a <= b pairs over {t0,t1,t2}. (No !Le('t1','t0') — that is
-// the boundary the §5.5 temporal check enforces.)
+// Finite strict time order (§5.5 Validity): every a < b pair over t0 < tm < t1 < t2, with
+// t1 = t and tm = t − S. (No !Lt('tm','t0') and no !Lt('tm','tm') — those are the expiries the
+// end bound t < end + S refuses.)
 rule Setup_Time:
     [ ] --[ Time() ]->
-    [ !Le('t0','t0'), !Le('t0','t1'), !Le('t0','t2'),
-      !Le('t1','t1'), !Le('t1','t2'),
-      !Le('t2','t2') ]
+    [ !Lt('t0','tm'), !Lt('t0','t1'), !Lt('t0','t2'),
+      !Lt('tm','t1'), !Lt('tm','t2'),
+      !Lt('t1','t2') ]
 
 // §5.6 CAP-6a representability. Seeded for every value a verifier can actually read,
 // INCLUDING the absent marker (a missing field is well-formed). DELIBERATELY NOT seeded for
@@ -47,7 +56,7 @@ rule Setup_Time:
 // marker only — no lemma or restriction reads it — so renaming it is semantics-preserving.
 rule Setup_Repr:
     [ ] --[ ReprSeeded() ]->
-    [ !Repr('t0'), !Repr('t1'), !Repr('t2'), !Repr('tabsent') ]
+    [ !Repr('t0'), !Repr('tm'), !Repr('t1'), !Repr('t2'), !Repr('tabsent') ]
 
 rule Setup_P:
     [ Fr(~skP) ] --[ OnlyP() ]-> [ !LtkP(~skP), !PkP(pk(~skP)), Out(pk(~skP)) ]
@@ -66,11 +75,12 @@ rule Issue:
   --[ Issued(gA, exp) ]->
     [ Out(<gA, exp, sig>) ]
 
-// Verifier, TIMED branch (§5.5): the field is representable AND orderable, so the temporal
-// check applies at the single sampled t = 't1'. Accept iff t <= expires_at.
+// Verifier, TIMED branch (§5.5 Validity): the field is representable AND orderable, so the
+// end bound applies at the single sampled t = 't1'. Accept iff t < expires_at + S, i.e.
+// t − S < expires_at.
 rule Verify_Timed:
     let m = <gA, exp> in
-    [ !PkP(pkP), !Repr(exp), !Le('t1', exp), In(<gA, exp, sig>) ]
+    [ !PkP(pkP), !Repr(exp), !Lt('tm', exp), In(<gA, exp, sig>) ]
   --[ Eq(verify(sig, m, pkP), true), Accepted(gA, exp) ]->
     [ ]
 
@@ -96,7 +106,7 @@ lemma cap6a_no_fail_open:
 lemma cap6a_malformed_refused:
   "not (Ex g #i. Accepted(g, 'tbad') @ i)"
 
-// (3) COMPOSITION with §5.5 — a genuinely expired cap is still rejected; adding the
+// (3) COMPOSITION with §5.5 Validity — a genuinely expired cap (t0 < t − S) is still rejected; adding the
 // representability gate must not weaken the temporal check.
 lemma expiry_still_enforced:
   "not (Ex g #i. Accepted(g, 't0') @ i)"

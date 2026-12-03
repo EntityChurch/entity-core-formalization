@@ -1,11 +1,14 @@
 theory CaveatsBug
 /*
- * Phase 2 / Inc 6 — NEGATIVE CONTROL for Caveats.spthy (§5.7 no_delegation), Tamarin.
+ * MODELING-PIN-OVERRIDE: v0.8.3.39
  *
- * The only change from Caveats.spthy: Verify_Deleg binds the parent flag nd freely
- * instead of pattern-matching 'okdeleg' — the §5.7 no_delegation consult is gone. A
+ * NEGATIVE CONTROL for Caveats.spthy (§5.7 no_delegation), Tamarin — exactly one change:
+ * Verify_Deleg binds the parent flag nd freely instead of pattern-matching 'okdeleg', so the
+ * §5.7 consult ("if caveats.no_delegation == true: return false", unchanged at 0.8.3.39) is
+ * gone, and with it the unknown-key denial the green twin's match also performs. A
  * no_delegation root then has an accepted delegated child (delegate-past-prohibition);
- * no_delegation_honored falsifies with a trace.
+ * no_delegation_honored falsifies with a trace. Expected verdicts: tamarin/Makefile
+ * TM_NEG_EXPECT.
  */
 begin
 

@@ -1,10 +1,17 @@
 theory BindingBug
 /*
- * NEGATIVE CONTROL for Binding.spthy — the §5.2 step-3 grantee-binding check
- * Eq(cg, author) is REMOVED. Expect `binding` to FALSIFY: an attacker authors its own
+ * MODELING-PIN-OVERRIDE: v0.8.3.39
+ *
+ * NEGATIVE CONTROL for Binding.spthy (exactly one change): the §5.2 step-3 grantee-binding
+ * check Eq(cg, author) is REMOVED. Expect `binding` to FALSIFY: an attacker authors its own
  * execute (author = attacker) wielding the honest grantee G's intercepted cap, and the
  * verifier accepts it — confused-deputy / capability theft. Tamarin cross-check of
- * BindingBug.pv.
+ * BindingBug.pv; expected verdicts: tamarin/Makefile TM_NEG_EXPECT.
+ *
+ * spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §5.2 keeps the removed test unchanged:
+ *     if not hash_equals(capability.data.grantee, execute.data.author): return AUTHZ_DENY
+ * The `NoReplay` restriction is carried byte-identical from Binding.spthy so the control
+ * differs by the one defect; it is not a 0.8.3.39 transcription (see Binding.spthy's header).
  */
 begin
 

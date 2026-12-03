@@ -1,18 +1,25 @@
 theory Binding
 /*
- * Phase 1 / Lemma 3 — GRANTEE-BINDING + NO-REPLAY in Tamarin (lockstep cross-check of
- * Binding.pv, and the tool that proves no-replay cleanly).
+ * MODELING-PIN-OVERRIDE: v0.8.3.39
  *
- * V7 §5.2 verify_request: step 2 the EXECUTE is signed by execute.data.author; step 3
- * capability.data.grantee == execute.data.author (the wielder must be the cap's grantee)
- * + chain rooted at P. A capability is bound to its grantee — an intercepted cap cannot
- * be wielded by anyone else (no confused-deputy / theft).
+ * GRANTEE-BINDING (§5.2) in Tamarin — lockstep cross-check of Binding.pv. Phase 1 / Lemma 3;
+ * re-pinned 2026-11-28. Binding.pv's header carries the full transcription and the D11 boundary.
  *
- * NO-REPLAY: a fresh per-request nonce, accepted at most once by the verifier — modeled
- * by the single-use restriction NoReplay over the Used(n) action (a verifier seen-set).
- * Tamarin's linear semantics model single-use precisely; the injective no_replay lemma
- * closes here where ProVerif's non-atomic table get/else could not. Symbolic sign/verify
- * is the §7.3 crypto wall; the chain interior is abstracted to "cap signed by P".
+ * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §5.2: step 2 "ANY signature over
+ * the root by the author that verifies suffices" (`signature_verifies`, 0.8.3.29/30); step 3
+ *     if not hash_equals(capability.data.grantee, execute.data.author): return AUTHZ_DENY
+ * then the chain (abstracted here to "cap signed by P"). Unchanged in meaning from v0.8.2.
+ * Symbolic sign/verify is the §7.3 crypto wall.
+ *
+ * NB. WHAT IN THIS FILE IS NOT A TRANSCRIPTION OF 0.8.3.39. The `NoReplay` restriction (a verifier
+ * seen-set over every request's nonce) and the `no_replay` lemma model a mechanism the live text
+ * says the core does not have — core sec. 4.2a: "The core keeps no record of requests that no
+ * author asked for." At-most-once is the `once` flag's, at the author's request. They are kept verbatim ONLY
+ * until their separate retirement, are outside this re-pin's claim, and `no_replay` restates
+ * the restriction it is proved under. `binding` is the re-pinned result. It is proved under
+ * `NoReplay` as well. Dropping a restriction can only add traces, and a replayed honest
+ * execute is one G authored, so `binding` is expected to hold without it. That is a reading,
+ * not a run.
  */
 begin
 
@@ -44,7 +51,7 @@ rule Author:
       Authored(pk(~skG), ~n) ]->
     [ Out(<pk(~skG), cg, 'capTag', csig, ~n, esig>) ]
 
-// Verifier (V7 §5.2): cap valid (grantee cg, signed by P), execute signed by author,
+// Verifier (§5.2): cap valid (grantee cg, signed by P), execute signed by author,
 // binding cg == author, nonce single-use.
 rule Verify:
     [ !PkP(pkP), In(<author, cg, 'capTag', csig, n, esig>) ]
@@ -55,14 +62,14 @@ rule Verify:
       AcceptedExec(cg, n) ]->                          // records the cap's grantee
     [ ]
 
-/* ---- the binding + no-replay lemmas ---- */
+/* ---- the binding lemma (re-pinned) + no_replay (NOT re-pinned; retirement pending) ---- */
 
 // (1) Grantee-binding: an accepted execute wielding a cap with grantee g implies g
 //     authored it. No confused-deputy / capability theft.
 lemma binding:
   "All g n #i. AcceptedExec(g, n) @ i ==> (Ex #j. Authored(g, n) @ j & #j < #i)"
 
-// (2) No-replay: each accepted execute is backed by an authoring AND is the unique
+// (2) NOT A 0.8.3.39 CLAIM — see header. No-replay: each accepted execute is backed by an authoring AND is the unique
 //     acceptance for that nonce — old/captured executes cannot be replayed.
 lemma no_replay:
   "All g n #i.

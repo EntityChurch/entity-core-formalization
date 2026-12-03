@@ -1,5 +1,15 @@
 ---- MODULE BoundsApalache ----
+\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\*
 \* NEW at 0.8.2 — Apalache (SMT) cross-check of tla/Bounds.tla (V8 §5.9 / §4.10(b)).
+\*
+\* RE-TRANSCRIBED 2026-11-28 to spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, with tla/Bounds.tla
+\* and spin/bounds.pml (one subject, one snapshot). Light pass: §4.10(b) is byte-identical and
+\* §5.9 lost only its provenance clause ("measured across three impls on the 2026-07-27
+\* three-way run ..."), which states no rule. No property, strengthening or ConstInit changed.
+\* D11 boundary: tla/Bounds.tla's header — §4.10's new (d)-(h) bounds, the second 429
+\* (`rate_limited`), the refusal-order position of `chain_depth_exceeded`, and budget /
+\* cycle detection are not modeled.
 \*
 \* WHY THIS EXISTS. `Bounds` was added at 0.8.2 with TLC coverage only — single-tool coverage,
 \* which the audit flagged. It is also the module where an unbounded proof matters MOST, for a

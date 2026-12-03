@@ -48,6 +48,18 @@
 \*   Classify = FALSE  the order read literally: the first failing step, 1a before 2, whatever
 \*                     the frame is.
 \*
+\* THE TEXT (Text). "landed" is 0.8.3.39 as above. "39C" is the landed text with -39-C DRAFT 1's
+\* three sentences (protocol `48f15b9`, PROPOSAL-POST-0.8.3.39-C, its sections 4 to 6) in place:
+\*   C4 §4.11 "This section's coded-frame obligation applies on an established session, to
+\*      `authenticate`, and to what is pipelined behind an `authenticate` the responder accepts.
+\*      What is pipelined behind a refused `authenticate` is discarded unanswered (§4.2)."
+\*   C5 §4.7 "Once its first frame has been sent, the responder MUST emit the coded error
+\*      EXECUTE_RESPONSE before closing on any of the above (§4.6 status boundary). Before it, a
+\*      refusal is a close with no byte (§4.11)."
+\*   C6 §4.7 1a, appended: "A frame that is not an `authenticate` is judged by step 2 first, and
+\*      ends the session whatever its other members hold."
+\* V-1 (§4.7 gains the rate step) has a direction and no text yet, so it is not in "39C".
+\*
 \* D11 -- NOT IN THE MODEL. Which §4.11 cause, and its code: one boolean, PreAdm, for a frame that
 \* decoded and was consumed whole (a desynchronized stream forces the close, §4.11, and is not
 \* modeled). §4.6 steps 1-3 (the session proof) after step 7: their 401 rows are not in the
@@ -57,7 +69,8 @@
 EXTENDS Naturals
 
 CONSTANTS Classify,
-          StructFirst   \* NEG CONTROL when TRUE: step 4 judged before steps 2 and 3
+          StructFirst,  \* NEG CONTROL when TRUE: step 4 judged before steps 2 and 3
+          Text          \* "landed" (0.8.3.39) or "39C" (with -39-C C4-C6)
 
 Phases == {"preHello", "preEst", "est"}
 \* What the frame's `uri` and `operation` say. "notText": either is not a text string.
@@ -94,7 +107,7 @@ Order(i) ==
   IF i.preAdm THEN "preadmission"
   ELSE IF i.op = "notText" /\ i.phase # "est" THEN SILENT
   ELSE IF i.op = "notText" THEN "400 invalid_request"    \* established: member types (§4.7 table)
-  ELSE IF i.phase # "est" /\ i.op # "authenticate" /\ Classify THEN SILENT
+  ELSE IF i.phase # "est" /\ i.op # "authenticate" /\ (Classify \/ Text = "39C") THEN SILENT  \* C6
   ELSE IF i.member THEN "400 invalid_request"
   ELSE IF i.phase # "est" /\ i.op # "authenticate" THEN SILENT
   ELSE IF StructFirst /\ i.struct THEN "400 invalid_request"
@@ -108,7 +121,9 @@ Order(i) ==
   ELSE SERVED
 
 \* §4.7's emission sentence: every coded row is put on the wire before closing.
-Answered47(i) == Order(i) \notin {SILENT, SERVED}
+Answered47(i) ==
+  /\ Order(i) \notin {SILENT, SERVED}
+  /\ ~(Text = "39C" /\ i.phase = "preHello")                      \* C5: "Before it, ... no byte"
 
 \* ---------------- §4.2: answered or not, before establishment ----------------
 \* Defined only before establishment, where §4.2 speaks.
@@ -122,14 +137,15 @@ Answered42(i) ==
 Answered411(i) ==
   IF i.phase = "preHello" THEN "no"                                  \* "a close with no byte"
   ELSE IF i.phase = "est" THEN "yes"
-  ELSE IF i.op = "authenticate" \/ i.behind THEN "yes"
+  ELSE IF i.behind THEN (IF Text = "39C" THEN "no" ELSE "yes")     \* C4: "discarded unanswered"
+  ELSE IF i.op = "authenticate" THEN "yes"
   ELSE "none"
 
 \* ---------------- §4.10 (h): the renew past the rate bound ----------------
 Answer410h(i) == "429 rate_limited"
 
 \* ---------------- the properties ----------------
-TypeOK == inp \in Inputs /\ WellFormed(inp)
+TypeOK == inp \in Inputs /\ WellFormed(inp) /\ Text \in {"landed", "39C"}
 
 \* A. §4.7 and §4.2 agree, before establishment, on a frame NOT pipelined behind a refusal.
 OrderAgreesWithPreAuth ==
@@ -148,6 +164,12 @@ PreAdmAgreesWithOrder ==
 PreAdmAgreesWithOrderAfterHello ==
   (inp.phase # "preHello" /\ inp.preAdm /\ Answered411(inp) # "none")
     => ((Answered411(inp) = "yes") = Answered47(inp))
+
+\* C''. C with the frames §4.2 discards left out (pipelined behind a refused `authenticate`). Under
+\* "39C" this holds and C does not: C4 narrows §4.11 to agree with §4.2, and §4.7's emission
+\* sentence, as C5 words it, still reaches the discarded frame's pre-admission row.
+PreAdmAgreesWithOrderUnlessDiscarded ==
+  (inp.preAdm /\ ~inp.behind /\ Answered411(inp) # "none") => ((Answered411(inp) = "yes") = Answered47(inp))
 
 \* F. §4.11's "a refusal there is a close with no byte", before the responder's first frame, read
 \* against §4.7's emission sentence for every refusal, not only a pre-admission one.

@@ -1,9 +1,18 @@
-(* Phase 2 / Inc 6 — NEGATIVE CONTROL for Caveats.pv (§5.7 no_delegation), ProVerif.
+(* MODELING-PIN-OVERRIDE: v0.8.3.39
  *
- * The ONLY change from Caveats.pv: the verifier omits the §5.7 no_delegation consult
- * (the "mint the marker but never enforce it" fail-open). A no_delegation cap then has
- * an accepted delegated child — delegate-past-prohibition. The no_delegation query flips
- * to false-with-attack, the §5.7 bug class the consult defends against.
+ * NEGATIVE CONTROL for Caveats.pv (§5.7 no_delegation), ProVerif — exactly one change: the
+ * verifier omits the §5.7 consult
+ *     if caveats.no_delegation == true: return false
+ * (the "mint the marker but never enforce it" fail-open). A no_delegation cap then has an
+ * accepted delegated child — delegate-past-prohibition. The no_delegation query flips to
+ * false-with-attack. Expected verdicts: tamarin/Makefile PV_NEG_EXPECT.
+ *
+ * spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §5.7 keeps that line unchanged from v0.8.2 and
+ * adds, before it, "if caveats has a key other than the three below: return false ; unknown
+ * caveat denies [...]". The omitted consult was also this verifier's unknown-key denial (the
+ * green twin admits only `okdeleg`), so the control also exhibits the open-typing reading that
+ * §5.7's last paragraph still states and core sec. 2.10 forbids. No query here measures that half; it is
+ * tla/CaveatDeny.tla's. Caveats.pv's header carries the transcription and the D11 boundary.
  *)
 
 set traceDisplay = long.

@@ -1,26 +1,18 @@
-(* NEGATIVE CONTROL for Binding.pv — the §5.2 step-3 grantee-binding check
- * (grantee == author) is REMOVED. Expect the binding query to FALSIFY: an attacker
- * authors its own execute (author = attacker) wielding the honest grantee G's cap,
- * and the verifier accepts it — confused-deputy / capability theft. The wielder is no
- * longer required to hold the grantee key.
- *   step 2: the EXECUTE's signature is by execute.data.author (authentication);
- *   step 3: capability.data.grantee == execute.data.author (the wielder MUST be the
- *           capability's grantee), then the chain verifies (rooted at P).
+(* MODELING-PIN-OVERRIDE: v0.8.3.39
  *
- * Security content: a capability is bound to its grantee — only the holder of the
- * grantee's key can wield it. An attacker who intercepts a capability off the wire
- * cannot use it (it cannot author a request as the grantee). This rules out
- * confused-deputy / capability-theft.
+ * NEGATIVE CONTROL for Binding.pv (exactly one change): the §5.2 step-3 grantee-binding test
+ *     if not hash_equals(capability.data.grantee, execute.data.author): return AUTHZ_DENY
+ * is REMOVED. Expect the binding query to FALSIFY: an attacker authors its own execute
+ * (author = attacker) wielding the honest grantee G's intercepted cap, and the verifier
+ * accepts it — confused-deputy / capability theft. Expected verdicts: tamarin/Makefile
+ * PV_NEG_EXPECT.
  *
- * NO-REPLAY note: the injective (each-accept-maps-to-a-distinct-authoring) property is
- * proved cleanly in the Tamarin cross-check (Binding.spthy) using a linear consumed-nonce
- * FACT, which models single-use precisely. ProVerif's table `get/else insert` is NOT
- * atomic under replication, so it does not faithfully model single-use — we therefore
- * keep the ProVerif theory to the binding correspondence and prove no-replay in Tamarin.
- * (A genuine "which tool is cleaner" finding for this fragment — see the report.)
- *
- * Chain verification + crypto are abstracted to "cap signed by root P" (Spike B /
- * Lemmas 1-2 own the chain interior); the new content is steps 2-3 grantee-binding.
+ * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §5.2, which keeps the test the
+ * pin had and adds where it runs: "At the chain step the leaf link's `grantee` is compared with
+ * `author` by hash before anything is resolved: a well-formed `grantee` ... that is not the
+ * author is 403 `capability_denied`". The insecure behaviour this control exhibits is the same
+ * at both snapshots. Binding.pv's header carries the full transcription and the D11 boundary;
+ * nothing here adds to the claim.
  *)
 
 set traceDisplay = long.
@@ -30,7 +22,7 @@ type pkey.
 
 free net: channel.
 
-(* ---- symbolic signatures (V7 §7.3) ---- *)
+(* ---- symbolic signatures (§7.3) ---- *)
 fun pk(skey): pkey.
 fun sign(bitstring, skey): bitstring.
 reduc forall m: bitstring, k: skey; checksign(sign(m, k), pk(k)) = m.
@@ -45,7 +37,7 @@ event IssuedCap(pkey).                 (* P issued a cap to this grantee *)
 event Authored(pkey, bitstring).       (* the grantee authored an execute with this nonce *)
 event AcceptedExec(pkey, bitstring).   (* verifier accepted an execute wielding a cap whose grantee is this pkey, nonce *)
 
-(* ---- THE binding + replay lemmas ---- *)
+(* ---- THE binding lemma ---- *)
 
 (* (1) Grantee-binding: the verifier accepts an execute wielding a cap with grantee g
  *     only if g actually authored that request. An attacker (any non-grantee) cannot
@@ -69,7 +61,7 @@ let Granteeproc(gG: pkey) =
   event Authored(gG, n);
   out(net, (gG, cap, n, sign((n, cap, gG), skG))).
 
-(* Verifier (V7 §5.2). esig is the execute signature by `author`; cap is the wielded
+(* Verifier (§5.2 steps 2-3). esig is the execute signature by `author`; cap is the wielded
  * capability (signed by P, carrying its grantee). *)
 let Verifier =
   in(net, (author: pkey, cap: bitstring, n: bitstring, esig: bitstring));

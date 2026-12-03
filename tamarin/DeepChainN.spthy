@@ -1,15 +1,50 @@
 theory DeepChainN
 /*
- * Phase 2 / Inc 9 — DEEP CHAIN (N=3, TWO foreign mids) + granter-frame in Tamarin
- * (lockstep cross-check of DeepChainN.pv).
+ * MODELING-PIN-OVERRIDE: v0.8.3.39
  *
- * Generalizes Phase-1 DeepChain.spthy from V -> A -> B (one foreign mid) to
- * V -> A -> B -> C with TWO foreign mids (A, B), the leaf granted by the DEEPER mid B.
- * V7 §5.5a Amendment 1: each peer-relative pattern canonicalizes against its OWN granter.
- * B's bare-'star' leaf reaches B's namespace only — never V's — even two foreign hops
- * deep. The correct vs. buggy FRAME is which namespace the request is bound to:
- * Eq(reqns, gB) [leaf granter B] vs Eq(reqns, pkV) [verifier frame]. Symbolic
- * sign/verify = §7.3 wall; the A->B link grants open 'allp' (attenuation not the gate).
+ * Phase 2 / Inc 9 -- DEEP CHAIN (N=3, TWO foreign mids) + granter-frame in Tamarin, lockstep
+ * cross-check of DeepChainN.pv. Re-pinned 2026-11-28 from v0.8.2.
+ *
+ * V -> A -> B -> C with TWO foreign mids (A, B), the leaf granted by the DEEPER mid B. Each
+ * peer-relative pattern canonicalizes against its OWN granter: B's bare 'star' leaf reaches B's
+ * namespace only -- never V's -- even two foreign hops deep. The correct vs. buggy FRAME is
+ * which namespace the request is bound to: Eq(reqns, gB) vs Eq(reqns, pkV). The A->B link grants
+ * the open 'allp' (attenuation not the gate); B's absolute leaf is frame-independent.
+ *
+ * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from any summary of it:
+ *
+ *   §5.5a "**No leading `/` (peer-relative form):** the pattern is local-peer-namespace-only. A
+ *         bare `*` means `/{granter_peer_id}/` + `*` -- the granter's own namespace, NOT a
+ *         universal cross-peer wildcard."  (the pattern is printed split, as the comment syntax
+ *         requires)                                              [byte-identical at v0.8.2]
+ *   §5.5a "**Leading `/` (absolute / universal form):** ... The peer position MUST be either
+ *         `{specific_peer_id}` (a named peer) or `*` (all peers)."               [byte-identical]
+ *   §5.5a surface 1: "**Dispatch boundary** — when `verify_request` checks whether a presented
+ *         capability covers an incoming request's target path."                 [byte-identical]
+ *   §5.5a "canonicalizing cap resources against the verifier's `local_peer_id` rather than the
+ *         granter's `peer_id` leaves the bug latent — the two are byte-identical for same-peer
+ *         capabilities, so only the foreign-granter case ... exposes it."      [byte-identical]
+ *   §5.2  `check_permission` (0.8.3.32): "The resources dimension is read in the presented
+ *         capability's granter's frame (§5.5a surface 1)" -- `frame = frame_of(capability,
+ *         local_peer_id, ctx)`, `if frame is null: return DENY`, then
+ *         `check_resource_scope(resource_target, grant.resources, local_peer_id, frame)`.
+ *
+ * WHAT MOVED from v0.8.2: the PSEUDOCODE, toward this model. At the pin the §5.5a prose above was
+ * already normative, but §5.2's `check_resource_scope(resource_target, grant.resources,
+ * local_peer_id)` read every grant pattern in the verifier's frame -- the defect the Bug control
+ * injects (tracked here as P-6, routed 2026-09-16). 0.8.3.32 puts the granter's frame into the
+ * algorithm (`frame_of`, `pattern_frame`). The model transcribes the prose, which did not move,
+ * so no rule or query changes; at 0.8.3.39 it also agrees with the pseudocode.
+ *
+ * D11 -- NOT IN THE MODEL. The §5.4 matcher (`canon` / `covok` model the FRAME and nothing else);
+ * grant and caller excludes; per-link attenuation -- the first link grants the open cross-peer
+ * wildcard, so the order is trivial (NoEscalation's subject) -- and with it §5.5a surface 2, and
+ * surfaces 3 and 4 (surfaces 2 and 4 are tla/FrameCanon.tla, TLC only); an unresolvable granter
+ * (`if frame is null: return DENY`, and "none falls back to the local frame", §5.6
+ * `granter_peer_id`) -- every granter resolves here; handlers, operations and the `peers`
+ * dimension; the request URI, §6.5's address gate and resource admission; the root's issuance
+ * record (§5.1, 0.8.3.34 -- V's root is always honoured), revocation of every link, validity and
+ * caveats. Crypto = the symbolic §7.3 wall.
  */
 begin
 

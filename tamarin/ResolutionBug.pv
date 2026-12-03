@@ -1,10 +1,14 @@
-(* NEGATIVE CONTROL for Resolution.pv — ONE UNBOUND `included` ENTRY. ProVerif.
+(* MODELING-PIN-OVERRIDE: v0.8.3.39
  *
- * MODELING-PIN-OVERRIDE: v0.8.2.25
+ * NEGATIVE CONTROL for Resolution.pv — ONE UNBOUND `included` ENTRY. ProVerif. Re-pinned
+ * 2026-11-28 from v0.8.2.25 with its green twin. The defect it injects is non-conformant at
+ * both snapshots, and more plainly so at 0.8.3.39, where §1.8 item 1 binds every key
+ * "referenced or not" and refuses the frame `400 hash_mismatch` (0.8.3.27). Expected verdicts:
+ * tamarin/Makefile PV_NEG_EXPECT.
  *
  * WHAT IS INJECTED, AND WHY IT IS SMALLER THAN THE REAL DEFECT.
  * The pre-0.8.2.23 algorithm bound NO entry: all five equations in `Resolution.pv`'s
- * mechanism-(a) block are absent from it. This control removes exactly ONE — the binding on
+ * key-binding block are absent from it. This control removes exactly ONE — the binding on
  * `included[leaf.data.granter]` — and leaves the other four in place. That is deliberately a
  * WEAKER defect than the one the upstream fix closed, and falsifying the property with less
  * is the stronger measurement: a single unbound entry, at one lookup site, is sufficient. It
@@ -27,8 +31,9 @@
  *      because hashing is public;
  *   3. writes a leaf `capE(addrA, addrX, h(rootcap))` — granter field = A's HONEST address —
  *      and signs it with skX;
- *   4. writes `sigE(h(leaf), addrA, ...)`: the `signer` field is A's HONEST address, so
- *      §3.5's normative "MUST compare signer against the expected identity hash" check passes;
+ *   4. writes `sigE(h(leaf), addrA, ...)`: the `signer` field is A's HONEST address, so the
+ *      candidate is located by target and signer exactly as `signature_verifies` locates it
+ *      (§5.5, 0.8.3.29). At v0.8.2.25 this was the signer comparison §3.5 then required;
  *   5. answers the verifier's `included[addrA]` lookup with ITS OWN peer entity.
  * Every address in that envelope is the honest one. The linkage check passes, the signer
  * check passes, the root check passes, and `verify_signature(sig, granter)` runs against the
@@ -81,7 +86,7 @@ event AcceptedLeaf(bitstring, bitstring).   (* the verifier ALLOWed a chain whos
  * issued. This is the property 0.8.2.23 restored: it is FALSE of the pre-repair algorithm,
  * with the honest addresses and honest signature-signer fields untouched, because the only
  * thing the attacker changes is WHICH ENTITY THE MAP ANSWERS WITH.
- * EXPECTED VERDICT: `is true`. Falsified by ResolutionBug.pv and ResolutionDiscardBug.pv. *)
+ * EXPECTED VERDICT (green twin): `is true`. Falsified here. *)
 query ga: bitstring, gb: bitstring;
   event(AcceptedLeaf(ga, gb)) ==> event(IssuedLeaf(ga, gb)).
 
@@ -112,7 +117,7 @@ let Adeleg(addrA: bitstring) =
   event IssuedLeaf(addrA, gb);
   out(net, (leaf, sigE(h(leaf), addrA, sign(h(leaf), skA)))).
 
-(* ---- THE VERIFIER (§5.2 step 3 -> §5.5), MECHANISM (a) ----
+(* ---- THE VERIFIER (§5.2 step 3 -> §5.5), KEYS BOUND (§1.8 item 1) EXCEPT ONE ----
  *
  * `localPeerE` is the verifier's OWN identity entity. It is a parameter and not read off the
  * wire, which is the one thing a verifier genuinely knows.
@@ -149,11 +154,14 @@ let VerifierOneUnbound(localPeerE: bitstring) =
    * See the header for why this is the reading, and what the other one would be. *)
   if rGranterR = localPeerE then
 
-  (* Per-level validation, root link. find_signature by target (§5.2 find_signature), then
-   * the NORMATIVE signer check (§3.5: "MUST compare `signer` against the expected identity
-   * hash ... Implementations MUST NOT skip this check"), then verify against the RESOLVED
-   * granter identity. Note the order: the signer check is address-vs-address and passes on
-   * the forged envelope; it is the LAST line that the substitution reaches. *)
+  (* Per-level validation, root link: signature_verifies(root.content_hash, root.data.granter,
+   * root_granter, included) (§5.5, 0.8.3.29). The candidate is located by target and signer,
+   * and §3.5 (0.8.3.31): "`target` and `signer` locate candidates in `included` ...; once a
+   * candidate is located, they never decide whether it is the expected signer's signature:
+   * it is that signer's signature exactly when its bytes verify under the expected key over
+   * the asked hash." The expected key is the RESOLVED granter's. Note the order: locating by
+   * signer is address-vs-address and passes on the forged envelope; the key check is the
+   * LAST line that the substitution reaches. *)
   let sigE(=h(rParent), =gaR, sbR) = rootSig in
   let peerE(kR) = rGranterR in
   let (=h(rParent)) = checksign(sbR, kR) in

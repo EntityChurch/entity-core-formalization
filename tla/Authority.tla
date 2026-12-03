@@ -1,6 +1,58 @@
 ---- MODULE Authority ----
+\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\*
 \* NEW MODULE at 0.8.2 — V7 §5.2 dispatch authority and resource binding.
-\* Transcribed from spec-data/v0.8.2/ENTITY-CORE-PROTOCOL.md §5.2 (`check_permission`).
+\* Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §5.2 (`check_permission`).
+\*
+\* RE-TRANSCRIBED 2026-11-28 from spec-data/v0.8.2 to spec-data/v0.8.3.39, together with
+\* tla/AuthorityApalache.tla and spin/authority.pml (one subject, one snapshot). A LIGHT pass:
+\* the three normative blocks this module transcribes — "THE CONDITION IS THE FIELD, NOT THE
+\* DOOR", "THE AUTHORITY IS THREE-VALUED, NOT OPTIONAL", "A sub-dispatch that names NO resource
+\* has NO resource" — are byte-identical at 0.8.3.39 but for ONE phrase, and it does not move
+\* what the model asserts:
+\*
+\*   v0.8.2    §5.2  "`register`/`unregister` derive their install path from
+\*                    `EXECUTE.resource.targets[0]`"
+\*   v0.8.3.39 §5.2  "`register`/`unregister` derive their install path from
+\*                    `effective_targets(EXECUTE.resource, local_peer_id)[0]`"
+\*
+\* The model's `res` is a single abstract target, so WHICH function derives it is below the
+\* model's resolution; the claim (the check receives the target this dispatch holds) stands.
+\* What 0.8.3.39 added AROUND the three blocks is all grant-CONTENT machinery and is abstracted
+\* (D11 items (b)-(c) below). No property, constant or control changed meaning; none retired.
+\*
+\* D11 — NOT IN THE MODEL, OR NOT AS THE TEXT HAS IT (0.8.3.39):
+\*   (a) STEPS BEFORE check_permission. Signature verification, chain walking, attenuation and
+\*       revocation are Lean's and Tamarin's; this module starts at `check_permission`.
+\*   (b) GRANT CONTENT IS A TWO-POINT PREDICATE. `Covers` stands for everything §5.2 now does
+\*       before a resource is matched: "if not grant_readable(grant): ... continue" (section 3.6,
+\*       0.8.3.24 — "A grant the verifier cannot read grants nothing"), the FRAMES step
+\*       "frame = frame_of(capability, local_peer_id, ctx) / if frame is null: return DENY"
+\*       (0.8.3.32), the operations / handlers / peers dimensions, and
+\*       "if not is_canonical_peer_id(target_peer): continue". Each of those can DENY a
+\*       dispatch that names no resource. So SELF in this model means "a caller capability
+\*       whose non-resource dimensions and preconditions check_permission accepts", and
+\*       EntryNotSpuriouslyDenied's antecedent is conditional on that — it is NOT a claim that
+\*       every resource-less entry dispatch is allowed.
+\*   (c) LOCAL SUB-DISPATCH ONLY. Every modeled sub-dispatch targets the local peer. Section 1.4's
+\*       outbound arm — "The executing handler's grant is the gate, on all four dimensions
+\*       [ref elided]. A credential the TARGET peer minted for this peer relaxes Dimension 4 — and
+\*       only Dimension 4" (0.8.3.37) — is not modeled, and neither is the PD-2 restatement
+\*       "A credential is **not** a grant — with no handler grant there is nothing to supply
+\*       Dimensions 1-3 and the sub-dispatch is refused" (section 9.1). The latter AGREES with ABSENT
+\*       below for the outbound class; the model does not check that it does.
+\*   (d) THE GRANTLESS HANDLER. §6.8 (0.8.3.27/0.8.3.29) now names a handler with NO grant that
+\*       is nonetheless DISPATCHED: "a compiled handler ... whose `requested_scope` and
+\*       `internal_scope` are each absent or empty: its absent grant admits nothing `[MUST]`".
+\*       `hasGrant = FALSE` is that handler (and any other grantless parent); ABSENT's
+\*       mandatory deny on its sub-dispatches is the text's "admits nothing". Whether the
+\*       grantless handler is itself dispatched, and its `max_scope` serve bound, are
+\*       tla/AuthoritySelect.tla's subject, not this one's.
+\*   (e) "no explicit capability was supplied" (§5.2(c)) — a sub-dispatch supplying one is not
+\*       modeled; every grantless sub-dispatch here supplies none.
+\*   Items (b) and (c) name sections the model does NOT cover, so they carry no sigil and the
+\*   cross-reference inside (c)'s first quotation is elided: a scope disclaimer that cites a
+\*   section is counted as coverage of it (../docs/COVERAGE-MATRIX.md section 3b).
 \*
 \* WHY THIS MODULE EXISTS. 0.8.2 added three normative rules to §5.2, all of them about the
 \* SHAPE of the authorization input rather than its arithmetic. They are structural claims —

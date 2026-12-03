@@ -1,12 +1,55 @@
-(* Phase 2 / Inc 12 — NEGATIVE CONTROL for PersistentRecheck.pv (§6.8 per-use re-check), ProVerif.
+(* MODELING-PIN-OVERRIDE: v0.8.3.39
  *
- * The early async use re-checks the token (the cap passes a check). The later async use
- * (phase 2) then accepts on the signature ALONE, skipping the §6.8 revocation re-check —
- * "checked once at install, trusted forever." The cap is revoked between the uses (phase 1),
- * yet the later use still passes: AcceptLate becomes reachable, so the re-check query flips
- * to false-with-attack. (Tamarin's PersistentRecheckBug models the same fail-open as a
- * cached !Approved fact that skips the Check; ProVerif drops the token consult directly —
- * each tool's natural idiom for "the later use does not re-consult revocation.")
+ * Phase 2 / Inc 12 -- NEGATIVE CONTROL for PersistentRecheck.pv (§6.8 per-use re-check), ProVerif.
+ * Re-pinned 2026-11-28 from v0.8.2.
+ *
+ * The early use re-checks the token. The later use (phase 2) accepts on the signature ALONE,
+ * skipping the revocation re-check -- "checked once at install, trusted forever". The cap is
+ * revoked between the uses (phase 1), yet the later use passes. EXPECT: AcceptLate REACHABLE
+ * (the re-check query false-with-attack); AcceptEarly reachable. (Tamarin's twin caches a
+ * !Approved fact that skips the Check; ProVerif drops the token consult -- each tool's idiom for
+ * "the later use does not re-consult revocation".)
+ *
+ * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from any summary of it:
+ *
+ *   §6.8  "A revoked capability never passes a check, even if the same capability passed a check
+ *         earlier in the same operation."                            [byte-identical at v0.8.2]
+ *   §5.1  "**Conformance.** Revocation checking is MUST-level in `verify_request` (§5.2) and at
+ *         every reader of a stored capability."
+ *   §5.2  "**Revocation checking in `verify_request` `[MUST]` (0.8.3.26).** Step 4 invokes
+ *         `is_revoked` (§5.1) on every request; there is no opt-out. A negative cache is permitted
+ *         only as §5.1 says."
+ *   §5.1  "A negative cache of revocation state is permitted only if every marker write
+ *         invalidates it synchronously."
+ *   §5.2  "Cross-extension coverage": "Compute's installation grants are checked on every
+ *         reactive sub-dispatch", "Continuation's stored `dispatch_capability` is checked on every
+ *         continuation advance", "Subscription's dispatch tokens are checked on every
+ *         notification".                                             [byte-identical at v0.8.2]
+ *
+ * WHAT MOVED from v0.8.2 -- the text came up to the lemma. The pin made the check conditional
+ * ("Implementations that advertise `verify_ctx.supports_revocation = true` MUST invoke
+ * `is_revoked`"; "Implementations without any such extension MAY disable it") and allowed a stale
+ * window: "MAY cache "not revoked at time T" results with a short TTL". A conformant pin peer
+ * could therefore pass a use after revocation inside that TTL, which `AcceptLate` /
+ * `revoked_never_passes` forbids: at the pin the lemma was STRONGER than the text, and nothing
+ * said so. 0.8.3.26 removes the opt-out, and §5.1 admits only a cache every marker write
+ * invalidates synchronously, so the lemma is now the text's. No rule or query changes; the Bug
+ * control's cached approval is exactly the cache §5.1 now forbids, one no marker write
+ * invalidates. CITATIONS CORRECTED: the v0.8.2 header cited §1.7 (Storage; no capability or
+ * revocation text at either snapshot) and "§5.5" for the cross-extension list, which is §5.2's,
+ * and quoted §5.1's v0.8.2 "required when capabilities are persisted and may outlive their
+ * issuance", which 0.8.3.26 retired for the unconditional MUST above.
+ *
+ * D11 -- NOT IN THE MODEL. One link: the persistent cap is its own root, so §5.1's every-link
+ * `is_revoked` walk is the Revoke theories' subject; markers are permanent and there is no
+ * restart (§5.1 "Across a restart, one of two `[MUST]` (0.8.3.34)"); the issuance record -- a
+ * peer "MAY drop a record at any time", refusing the root, "and that is not revocation" (§5.1) --
+ * only narrows acceptance; the sender's exception, §6.8 "A credential a sender presents to another
+ * peer on an outbound sub-dispatch is the exception (§1.4, 0.8.3.37): its validity is the target's
+ * to judge" -- the one verifier here is the peer whose markers are read; store failures (a failed
+ * marker read is `500 storage_error`, never an absent marker -- assumed); the extension protocols
+ * themselves (EXTENSION-CONTINUATION / -SUBSCRIPTION / -COMPUTE are not vendored in spec-data/);
+ * chain interior and crypto (Unforge, DeepChain, the symbolic §7.3 wall).
  *)
 
 set traceDisplay = long.

@@ -1,39 +1,26 @@
-(* NEGATIVE CONTROL for ChainTopology.pv — §5.8 CONFORMANCE TOPOLOGY. ProVerif.
+(* MODELING-PIN-OVERRIDE: v0.8.3.39
+ *
+ * NEGATIVE CONTROL for ChainTopology.pv -- §5.8 CONFORMANCE TOPOLOGY. ProVerif. Re-pinned
+ * 2026-11-28 to v0.8.3.39.
  *
  * THE DEFECT: the verifier canonicalizes the leaf's peer-relative pattern against the ROOT
- * AUTHORITY's frame instead of the leaf's own granter frame (§5.5a). A foreign-granted bare
- * `*` therefore widens into the ROOT's namespace.
+ * AUTHORITY's frame instead of the leaf's own granter frame (§5.5a). A foreign-granted bare `*`
+ * therefore widens into the ROOT's namespace.
  *
- * EXPECTED VERDICT — and this is the entire point of the §5.8 topology rule:
- *     lemma (1) no escalation into the VERIFIER's namespace ... STILL TRUE
- *     lemma (2) no escalation into the ROOT's namespace ...... FALSIFIED
- *     lemma (3) A's OWN namespace ........................... ALSO LOST (now unreachable)
+ * EXPECTED VERDICT (tamarin/Makefile PV_NEG_EXPECT) -- the point of the §5.8 topology rule:
+ *     query (1) no escalation into the VERIFIER's namespace ... STILL TRUE
+ *     query (2) no escalation into the ROOT's namespace ...... FALSIFIED (reachable)
+ *     query (3) A's OWN namespace ............................ STILL REACHABLE
+ * (Corrected 2026-11-28: this header said query (3) was "ALSO LOST". That was the behaviour
+ * before the 0.8.2 second gate audit added the absolute-form leaf, which no frame can
+ * mis-canonicalize; the bare-star leaf does stop covering A's namespace, but the absolute one
+ * still covers it, and the declared verdict is reachable.)
  *
- * Lemma (3) flipping is worth stating rather than glossing: the defect does not merely WIDEN
- * the leaf, it MOVES the frame wholesale, so the leaf stops covering the namespace it was
- * actually granted over and starts covering the root's. Both halves are wrong, and a
- * same-peer topology sees neither.
+ * Run this same defect in DeepChain.pv's topology, where the verifier IS the root, and query (2)
+ * collapses into query (1) -- which still passes. The bug would report clean. §5.8: "a verifier
+ * that issued a link ... cannot witness the cross-peer seam".
  *
- * Run this same defect in DeepChain.pv's topology, where the verifier IS the root, and lemma
- * (2) collapses into lemma (1) — which still passes. The bug would report clean. §5.8: "a
- * verifier that issued a link... cannot witness the cross-peer seam"; "same-peer/local
- * validation can pass while the cross-peer provenance is wrong." This control is that
- * sentence, executed.
- *
- * Original header follows.
- * ---------------------------------------------------------------------------------------
- * §5.8 CONFORMANCE TOPOLOGY: a non-issuing third-party verifier.
- *
- * Transcribed from spec-data/v0.8.2/ENTITY-CORE-PROTOCOL.md §5.8, verbatim:
- *
- *     "Conformance topology (normative). A registered site's cross-peer provenance is
- *      conformant only if it is verified by a party that constructed NO LINK in the chain. A
- *      verifier that issued a link holds the local identity-collapse (§5.2: root == grantee
- *      == in-chain granter in the same-peer case) and therefore CANNOT WITNESS the cross-peer
- *      seam; only a non-issuing third-party verifier exercises the property the registry
- *      exists to guarantee. This is why same-peer/local validation can pass while the
- *      cross-peer provenance is wrong, and it is the single property that makes the registry
- *      self-checking rather than an open-ended audit."
+ * Model description, as ChainTopology.pv:
  *
  * WHY THIS THEORY EXISTS — AND WHAT IT SAYS ABOUT DeepChain.pv.
  * DeepChain.pv / DeepChainN.pv prove the §5.5a granter-frame property: a foreign-granted bare
@@ -61,6 +48,26 @@
  * FRAME. Revocation and temporal validity are other theories'. What is added over DeepChain
  * is ONLY the topology: same crypto wall, same matcher abstraction, four roles instead of
  * three.
+ *
+ * WHAT MOVED from v0.8.2. §5.8: nothing (one backtick in its registry table, 0.8.2.19). The
+ * §5.2 pseudocode now reads the presented capability in its granter's frame (0.8.3.32); at the pin
+ * it read every grant pattern against `local_peer_id`, i.e. in W's frame -- a reading under
+ * which `no_escalation_to_verifier` would fail (tracked here as P-6; DeepChainBug runs that defect,
+ * no control in this family does). The model transcribes §5.5a's prose, which did not move; no
+ * rule or query changes.
+ *
+ * D11 -- NOT IN THE MODEL. ROOT TRUST, stated because this topology depends on it: W accepts a
+ * chain rooted at P, and §5.5 says "Root capabilities MUST be granted by the local peer", now with
+ * "A root the local peer signed is honored only while the local peer holds its issuance record of
+ * it (§5.1, 0.8.3.34)". Root trust is relaxed only "(the presented-authority arm, §1.4)", "the
+ * check of the record is relaxed with it", and that arm has its own conditions (a single-signature
+ * chain root whose `granter` = target, leaf `grantee` = local) that are not modelled. So this
+ * theory checks the §5.5a frame choice at a verifier that issued no link, which is what §5.8 asks
+ * of conformance testing; it does not claim any one protocol site is such a verifier (the same
+ * was true at v0.8.2, unstated). Also out: the §5.4 matcher; excludes; per-link attenuation and so
+ * §5.5a surface 2, and surfaces 3 and 4 (2 and 4: tla/FrameCanon.tla, TLC only); an unresolvable
+ * granter (`frame is null` -> DENY) -- every granter resolves; handlers, operations, `peers`;
+ * the URI and §6.5's address gate; revocation, validity, caveats. Crypto = the §7.3 wall.
  *)
 
 set traceDisplay = long.

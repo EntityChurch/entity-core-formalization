@@ -1,12 +1,16 @@
 theory UnforgeBug
 /*
- * Spike B — NEGATIVE CONTROL in Tamarin (cross-check of UnforgeBug.pv).
+ * MODELING-PIN-OVERRIDE: v0.8.3.39
+ *
+ * Spike B — NEGATIVE CONTROL in Tamarin (cross-check of UnforgeBug.pv). Re-pinned 2026-11-28
+ * with Unforge.spthy: the omitted linkage check is byte-identical in spec-data/v0.8.3.39 §5.5.
+ * Expected verdicts: tamarin/Makefile TM_NEG_EXPECT.
  * Identical to Unforge.spthy EXCEPT the verifier OMITS the §5.5 chain-linkage check: the
  * child cap is verified under its OWN claimed granter gClaim, with no requirement that
  * gClaim equals the root's grantee gA. A corrupt-key rule gives the adversary a keypair it
  * can sign with. Expectation: deleg_unforgeable is FALSIFIED — the adversary appends a
  * self-signed child onto the public P->A root and the verifier accepts it. Tamarin's analog
- * of ProVerif's `is false` and TLA+'s "Deadlock reached": the model finds the §5.5/§5.5a
+ * of ProVerif's `is false` and TLA+'s "Deadlock reached": the model finds the §5.5
  * linkage bug class the moment the check is removed.
  */
 begin

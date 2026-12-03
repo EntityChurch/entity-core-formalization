@@ -31,7 +31,7 @@ include caps.mk
 MAKE ?= make
 
 .PHONY: help build images smoke test lint fmt check check-tla check-spin \
-        check-provers crosscheck matrix specdrift specdrift-gate driftclaim leanseam \
+        check-provers crosscheck matrix matrix-isolated specdrift specdrift-gate driftclaim leanseam \
         lean lean-image lean-smoke leanproof leanproof-neg leanlemma leanlemma-neg \
         coverage runcount ledgercount enginecount retractcheck trackcheck specfreeze \
         obligations floorgap clean caps
@@ -53,6 +53,7 @@ help:
 	@echo "  make smoke    prove every containerized toolchain runs end-to-end"
 	@echo "  make check    run the GREEN verification matrix (all 4 engines)"
 	@echo "  make matrix   green + negative controls + non-vacuity witnesses (full gate)"
+	@echo "  make matrix-isolated  the same, from a private worktree of HEAD under /tmp"
 	@echo "  make test     alias of check — the proof matrix IS this repo's suite"
 	@echo "  make specdrift  has the spec moved under the pin? (host python3 only)"
 	@echo "  make ledgercount is the assumption ledger's shape stated correctly in prose?"
@@ -163,6 +164,21 @@ matrix: specfreeze trackcheck coverage obligations runcount ledgercount engineco
 	@echo "FULL matrix complete — properties held, controls caught, witnesses fired."
 	@echo "NOT covered by this target: the Lean seam tier ('make lean'), which needs a"
 	@echo "keystone sibling checkout. It is excluded rather than skipped — see the target."
+
+# --- matrix-isolated: the full matrix from a private worktree of HEAD --------
+# The shared parent directory can be relabelled private by ANOTHER session's container
+# mid-run, and Apalache then dies with "Could not find or create directory", which reads
+# like a model failure. Bit 2026-11-27 and 2026-11-28; both times a copy outside the parent
+# ran clean (docs/agents/memory/TOOLCHAIN-AND-CONTAINERS.md). This runs `make matrix` in a
+# detached worktree of HEAD under /tmp and removes it afterwards, so it checks COMMITTED
+# state only: an uncommitted edit is not in the result. caps.local.mk is copied if present.
+matrix-isolated:
+	@set -e; d=$$(mktemp -d /tmp/ecf-matrix.XXXXXX); \
+	git worktree add --detach "$$d/tree" HEAD >/dev/null; \
+	trap 'git worktree remove --force "$$d/tree"; rmdir "$$d"' EXIT; \
+	if [ -f caps.local.mk ]; then cp caps.local.mk "$$d/tree/"; fi; \
+	echo "matrix-isolated: HEAD $$(git rev-parse --short HEAD) in $$d/tree"; \
+	$(MAKE) -C "$$d/tree" matrix
 
 check-tla:
 	$(MAKE) -C tla green

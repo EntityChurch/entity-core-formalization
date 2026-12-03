@@ -1,8 +1,23 @@
 /*
- * emit.pml — INDEPENDENT Promela re-encoding of the V7 §6.10 emit pathway. Cross-check #B
+ * MODELING-PIN-OVERRIDE: v0.8.3.39
+ *
+ * emit.pml — INDEPENDENT Promela re-encoding of the §6.10 emit pathway. Cross-check #B
  * for the TLA+ `Emit` model (tla/Emit.tla).
  *
- * DISCIPLINE (docs/HANDOFF-CROSSCHECK.md, Track B): written FROM the V7 §6.10 design — the
+ * RE-TRANSCRIBED 2026-11-28 to spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, with
+ * tla/Emit.tla and tla/EmitApalache.tla (one subject, one snapshot). The §6.10 text this
+ * encodes — "no event fires on re-put of an existing hash", "no event fires on re-bind to the
+ * current hash", the created/deleted/modified derivation, and "**Bind to a
+ * `system/deletion-marker` entity fires `"modified"`, NOT `"deleted"`.**" — is byte-identical
+ * at 0.8.3.39; no assertion or variant moved.
+ *
+ * D11 — same boundary as tla/Emit.tla's header items (a)-(e): core-only, so no consumers and
+ * therefore NOT the 0.8.3.34 consumer halt ("The write then answers `207` ... with the binding
+ * present"); each op is one atomic step; derived() tests "deleted" first where the text lists
+ * "created" first, which is unobservable because the both-null case is a no-op and fires no
+ * event; one path, event_type the only payload field modeled.
+ *
+ * DISCIPLINE (docs/HANDOFF-CROSSCHECK.md, Track B): written FROM the §6.10 design — the
  * emit primitive as the atomic state crossing of up to two steps (Store: write entity to the
  * content store; Bind: update the tree binding at a path), each firing an event ONLY when it
  * does real work — NOT translated from the .tla. An independent paradigm reaching the SAME

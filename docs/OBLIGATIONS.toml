@@ -80,8 +80,8 @@ note        = ""
 [track.core]
 spec                 = "spec-data/v0.8.2/ENTITY-CORE-PROTOCOL.md"
 total                = 365
-cited_obligations    = 221
-uncited_obligations  = 144
+cited_obligations    = 148
+uncited_obligations  = 217
 
 [[track.core.uncited]]
 section     = "1.4"
@@ -183,8 +183,9 @@ disposition = "UNEXAMINED"
 note        = """
 Cited ONLY by pin-overridden models, and this is the section the retarget exists for: item 1's
 RESOLUTION INTEGRITY obligation, with its two conformant mechanisms, is 0.8.2.23 text and is NOT
-IN THE PIN AT ALL. `tamarin/Resolution.{pv,spthy}` and `tamarin/ResolutionDiscard.{pv,spthy}`
-transcribe item 1 at `v0.8.2.25`, one theory per mechanism, each with its own control.
+IN THE PIN AT ALL. `tamarin/Resolution.{pv,spthy}` (at `v0.8.3.39` since 2026-11-28) and
+`tamarin/ResolutionDiscard.{pv,spthy}` (at `v0.8.2.25`) transcribe item 1, one theory per
+mechanism, each with its own control.
 ITEMS 2-5 ARE MODELED NOWHERE -- trust-validated-hash, store-original, forward-original,
 preserve-unknown-fields -- which is most of this row's six obligations and is why the section is
 not credited. `docs/LEAN-SEAM.md` O23.
@@ -243,7 +244,8 @@ section     = "1.2"
 obligations = 2
 disposition = "UNEXAMINED"
 note        = """
-Cited ONLY by pin-overridden models (the `tamarin/Resolution*` family at `v0.8.2.25`), so the
+Cited ONLY by pin-overridden models (the `tamarin/Resolution*` family: `Resolution*` at
+`v0.8.3.39`, `ResolutionDiscard*` at `v0.8.2.25`), so the
 row stays UNEXAMINED. Those theories ASSUME this section rather than verify it: `h` is a free
 one-way injective symbol, which is §1.2's address space at the §7.3 crypto wall. Collision
 resistance and format-code interpretation are assumptions of that model, not results of it.
@@ -276,7 +278,8 @@ Cited ONLY by pin-overridden models. THE PIN'S OWN TEXT HERE IS THE SUBJECT: *"T
 MUST match the map key"*, an obligation on the ENVELOPE with no enforcing operation on the
 receiver and no vector -- D17's trigger -- which `entity-core-protocol` 0.8.2.23 closed as a
 capability and identity forgery. `tamarin/ResolutionBug.{pv,spthy}` exhibits that forgery and
-`tamarin/Resolution.{pv,spthy}` shows the repair closing it, both against `v0.8.2.25`. So this
+`tamarin/Resolution.{pv,spthy}` shows the repair closing it, both against `v0.8.3.39` since
+2026-11-28 (against `v0.8.2.25` before). So this
 section has been read against the models as closely as any in the repo and is STILL UNEXAMINED
 under this gate's definition, because nothing verifies the PIN's reading -- there is no
 enforcing operation in the pin's reading to verify. Audit:
@@ -312,7 +315,7 @@ section     = "6.7"
 obligations = 2
 disposition = "UNEXAMINED"
 note        = """
-Cited ONLY by a pin-overridden model -- `tla/AuthoritySelect.tla`, at `spec-data/v0.8.2.25`,
+Cited ONLY by a pin-overridden model -- `tla/AuthoritySelect.tla`, at `spec-data/v0.8.3.39`,
 2026-09-16 -- and only for the execution-context inventory: §6.7 is what states that the context
 supplies BOTH the handler's own grant and the caller's verified capability, which is what makes
 §6.8 row 1's two-authority check implementable at all. Neither of this row's PIN obligations is
@@ -357,10 +360,149 @@ pin's text, which still gives every bootstrap handler a grant.
 """
 
 [[track.core.uncited]]
+section     = "3.6"
+obligations = 20
+disposition = "UNEXAMINED"
+note        = """
+Cited ONLY by pin-overridden models since the 2026-11-28 re-pin. At `spec-data/v0.8.3.39`:
+`tamarin/Multisig.{pv,spthy}` and `tamarin/MultisigKN.{pv,spthy}` transcribe M3's multi-granter
+shape (root-only, at least two distinct signers, `threshold` in range) as the instance a K-of-N
+root is accepted under -- only with `threshold` distinct signers; `tamarin/NoEscalation.{pv,spthy}`
+use `delegate`'s subset check and "a grant the verifier cannot read grants nothing";
+`tamarin/Resolution.{pv,spthy}` use the capability entity's shape; `tla/RevokeChain.tla` uses the
+nonce field. `tamarin/ResolutionDiscard.{pv,spthy}`, at `spec-data/v0.8.2.25`, use the entity
+shape only. Nothing here verifies §3.6 as the PIN states it.
+"""
+
+[[track.core.uncited]]
+section     = "5.6"
+obligations = 13
+disposition = "UNEXAMINED"
+note        = """
+Cited ONLY by pin-overridden models, every one at `spec-data/v0.8.3.39`: attenuation as an order
+check ("Child MUST be <= parent", `tamarin/NoEscalation.{pv,spthy}`); CAP-6a's malformed temporal
+field (`tamarin/Malformed.{pv,spthy}`); expiry at or past `expires_at + S` and the empty interval
+(`tamarin/Expiry*`, `tla/Revoke.tla`, `spin/revoke.pml`); the not-yet-valid link
+(`tla/TwoClocks.tla`); and the no-fallback-to-the-local-frame rule (`tamarin/DeepChain*`). The
+re-pin left the rules these use unchanged in meaning; nothing here verifies them against the
+PIN's text.
+"""
+
+[[track.core.uncited]]
+section     = "3.3"
+obligations = 12
+disposition = "UNEXAMINED"
+note        = """
+Cited ONLY by pin-overridden models, at `spec-data/v0.8.3.39`, and only for the TEST that names a
+frame: `tla/ConnCodes.tla`, `tla/ConnCodesApalache.tla` and `spin/conncodes.pml` use it to decide
+whether a pre-admission refusal names the envelope by `request`, and that a frame whose root is a
+response is discarded with nothing written back; `tamarin/CarriedRequest.{pv,spthy}` use it to
+discard a response that fails its tests (§4.2a). The frame's own structure is the CBOR spec's
+and the conformance vectors'; at the pin `tla/Reentry.tla` cited §3.3 as the subject of §6.11's
+frame-write atomicity, and after its re-pin it no longer cites it.
+"""
+
+[[track.core.uncited]]
+section     = "5.5a"
+obligations = 11
+disposition = "UNEXAMINED"
+note        = """
+Cited ONLY by pin-overridden models, at `spec-data/v0.8.3.39`: the granter-frame rule on
+surface 1 at the dispatch boundary (`tamarin/DeepChain.{pv,spthy}`, `tamarin/DeepChainN.{pv,spthy}`,
+and at a third-party verifier `tamarin/ChainTopology.{pv,spthy}`), and on surfaces 2 and 4
+(`tla/FrameCanon.tla`). The §5.5a prose these quote is byte-identical at the pin; what moved is
+§5.2's `check_resource_scope`, which at the pin read every pattern in the verifier's frame.
+Surface 3 and multi-sig roots are not modeled.
+"""
+
+[[track.core.uncited]]
+section     = "5.4"
+obligations = 7
+disposition = "UNEXAMINED"
+note        = """
+Cited ONLY by pin-overridden models, at `spec-data/v0.8.3.39`, and ONLY as an abstraction
+boundary: every citing file (`tamarin/ChainTopology*`, `tamarin/DeepChain*`,
+`tamarin/NoEscalation*`, `tamarin/Resolution.pv`, `tla/AuthoritySelect.tla`) declares the §5.4
+path matcher abstract. Nothing here examines §5.4 at the pin or off it.
+"""
+
+[[track.core.uncited]]
+section     = "5.8"
+obligations = 4
+disposition = "UNEXAMINED"
+note        = """
+Cited ONLY by pin-overridden models, at `spec-data/v0.8.3.39`: `tamarin/ChainTopology.{pv,spthy}`
+transcribe the conformance topology -- cross-peer provenance checked at a verifier that issued no
+link and resolves every identity from what the envelope carries; `tamarin/Resolution.pv` uses
+chain inclusion as the carrier of identities. Its header records §5.8 as unmoved from the pin
+apart from one backtick; nothing here verifies it against the PIN's text.
+"""
+
+[[track.core.uncited]]
+section     = "5.9"
+obligations = 2
+disposition = "UNEXAMINED"
+note        = """
+Cited ONLY by pin-overridden models -- `tla/Bounds.tla`, `tla/BoundsApalache.tla` and
+`spin/bounds.pml`, at `spec-data/v0.8.3.39`, 2026-11-28: the depth brake terminates a runaway chain
+before TTL does, and TTL is charged once per dispatch. §5.9 lost only a provenance sentence
+between the snapshots; nothing here verifies it against the PIN's text. Budget, `cycle_detected`
+and `visited` are not modeled.
+"""
+
+[[track.core.uncited]]
+section     = "1.7"
+obligations = 1
+disposition = "UNEXAMINED"
+note        = """
+Cited ONLY by pin-overridden models -- `tamarin/PersistentRecheck*`, at `spec-data/v0.8.3.39` --
+and only in a CORRECTION: their header records that the v0.8.2 header cited §1.7 (storage) for
+text §1.7 does not contain at either snapshot. No model covers §1.7.
+"""
+
+[[track.core.uncited]]
+section     = "5.7"
+obligations = 1
+disposition = "UNEXAMINED"
+note        = """
+Cited ONLY by pin-overridden models, at `spec-data/v0.8.3.39`: `no_delegation`
+(`tamarin/Caveats.{pv,spthy}`), `max_delegation_depth` at its worked instance
+(`tamarin/DepthBound.{pv,spthy}`), and an unknown caveat key as a denial (`tla/CaveatDeny.tla`, as
+the -39-B proposal leaves §5.7). Each enforces the caveat per link at verify time. Nothing here
+verifies §5.7 against the PIN's text.
+"""
+
+[[track.core.uncited]]
+section     = "6.10"
+obligations = 1
+disposition = "UNEXAMINED"
+note        = """
+Cited ONLY by pin-overridden models -- `tla/Emit.tla`, `tla/EmitApalache.tla` and `spin/emit.pml`,
+at `spec-data/v0.8.3.39`, 2026-11-28: an event fires iff real work was done, never on a no-op,
+with the derived `event_type`. The consumer halt new at 0.8.3.34 is not modeled.
+"""
+
+[[track.core.uncited]]
+section     = "7.3"
+obligations = 1
+disposition = "UNEXAMINED"
+note        = """
+Cited ONLY by pin-overridden prover theories (`tamarin/` Binding, Caveats, ChainTopology,
+DeepChain, DeepChainN, DepthBound, Malformed, Multisig, MultisigKN, NoEscalation,
+PersistentRecheck, Resolution, Unforge, at `spec-data/v0.8.3.39`; ResolutionDiscard at
+`spec-data/v0.8.2.25`), and only as the crypto wall: signatures are a symbolic primitive the
+theories assume unforgeable. No model verifies a signature scheme.
+"""
+
+[[track.core.uncited]]
 section     = "7.4"
 obligations = 2
 disposition = "UNEXAMINED"
-note        = ""
+note        = """
+Cited ONLY by pin-overridden models -- `tamarin/Multisig*` and `tamarin/MultisigKN*`, at
+`spec-data/v0.8.3.39` -- in one remark: `peer_id_of` now derives the peer id rather than reading
+a field. Identity resolution is outside those theories; nothing here examines §7.4.
+"""
 
 [[track.core.uncited]]
 section     = "1.1"
@@ -397,7 +539,7 @@ section     = "3.11"
 obligations = 1
 disposition = "UNEXAMINED"
 note        = """
-Cited ONLY by a pin-overridden model -- `tla/AuthoritySelect.tla`, at `spec-data/v0.8.2.25`,
+Cited ONLY by a pin-overridden model -- `tla/AuthoritySelect.tla`, at `spec-data/v0.8.3.39`,
 2026-09-16 -- for ONE sentence, and not for this row's obligation. The model's `origin` variable
 distinguishes a chain a live caller started from one a delivery or timer started, and §3.11's
 *"a standing continuation firing on a fresh external trigger roots it at 0"* is the text that

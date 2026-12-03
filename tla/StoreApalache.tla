@@ -1,10 +1,25 @@
 ---- MODULE StoreApalache ----
+\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\*
 \* Apalache (SMT) cross-check of the Store module (tla/Store.tla), cross-check #A per
 \* docs/HANDOFF-CROSSCHECK.md Track A. A typed HAND-PORT of Store's data layer — the
 \* per-request lifecycle (rstate), the in-flight accounting (pending), the shared content
 \* store (store) and, new at 0.8.2, the §4.8 content-store LIFETIME REFCOUNT (rc/holders).
 \*
-\* 0.8.2 RE-TARGET (spec-data/v0.8.2/). Two changes, mirroring tla/Store.tla:
+\* RE-TRANSCRIBED 2026-11-28 to spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, with tla/Store.tla
+\* and spin/store.pml (one subject, one snapshot). §4.8 and §4.9 are byte-identical; §4.10(b) is
+\* unchanged. §4.10(a)'s emission shape moved from "SHOULD emit a `413` ... and otherwise MAY close
+\* the connection after a best-effort coded frame" to "the peer MUST emit a signed `413`
+\* EXECUTE_RESPONSE ... as a **best-effort coded frame**; whether it closes afterwards is its own
+\* choice" — a pre-admission refusal under §4.11. The port's `rej413` was always the coded
+\* refusal, so no invariant, strengthening or ConstInit moved. 0.8.3.39 now also gives the
+\* size-before-depth order a textual basis (§4.11's cause order begins "size → framing → ...";
+\* chain depth is judged later, in verification). D11, as in tla/Store.tla's items (i)-(iv):
+\* §4.10(d) nesting depth and (e)-(h) pre-authentication bounds are not modeled; a refusal is
+\* an outcome, not a signed frame; there is no close, so §4.11's "MUST NOT close" with admitted
+\* work in flight holds by construction; depth-before-back-pressure is this model's choice.
+\*
+\* HISTORY — 0.8.2 RE-TARGET (spec-data/v0.8.2/). Two changes, mirroring tla/Store.tla:
 \*   (1) §4.8 gained the refcount sentence (0.8.1, RT-13a): "an unsynchronized refcount
 \*       decrement from concurrent dispatch is a use-after-free, i.e. the §4.9 no-crash
 \*       class". Modeled here as `rc` (the implementation's counter — the only racy object)

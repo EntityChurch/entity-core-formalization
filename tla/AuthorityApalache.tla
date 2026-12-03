@@ -1,5 +1,17 @@
 ---- MODULE AuthorityApalache ----
+\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\*
 \* NEW at 0.8.2 — Apalache (SMT) cross-check of tla/Authority.tla (V8 §5.2 dispatch authority).
+\*
+\* RE-TRANSCRIBED 2026-11-28 to spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, with
+\* tla/Authority.tla and spin/authority.pml (one subject, one snapshot). Light pass: §5.2's three
+\* normative blocks are unchanged at 0.8.3.39 but for the install-path phrase
+\* "`EXECUTE.resource.targets[0]`" becoming "`effective_targets(EXECUTE.resource,
+\* local_peer_id)[0]`", which is below this model's single abstract target. No property,
+\* constant or ConstInit changed. D11 boundary: tla/Authority.tla's header, items (a)-(e) —
+\* grant readability, the FRAMES step, the non-resource dimensions and the outbound arm are
+\* all folded into `Covers` or not modeled; `hasGrant = FALSE` includes the grantless
+\* compiled handler whose "absent grant admits nothing".
 \*
 \* WHY THIS EXISTS. `Authority` was added at 0.8.2 with TLC coverage only. Single-tool coverage
 \* is exactly the thing this repo's cross-check discipline exists to prevent, and the audit

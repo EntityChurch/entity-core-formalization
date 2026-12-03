@@ -1,33 +1,57 @@
 theory DeepChain
 /*
- * Phase 1 / Lemma 2 — DEEP CHAIN + GRANTER-FRAME canonicalization in Tamarin (lockstep
- * cross-check of DeepChain.pv).
+ * MODELING-PIN-OVERRIDE: v0.8.3.39
  *
- * V7 §5.5a Amendment 1: a peer-relative resource pattern canonicalizes against ITS OWN
- * GRANTER's frame, never the verifier's. Chain V -> A -> B; the LEAF is granted by the
- * foreign peer A. The verifier authorizes a request only if the leaf (canonicalized
- * against the leaf granter A) covers it. A bare-star leaf from A reaches A's namespace
- * only — NEVER the verifier V's namespace. The bug (DeepChainBug) canonicalizes against
- * V, widening the foreign bare-star into V's namespace (AUTHZ-ATTENUATION-FOREIGN-GRANTER
- * / captok_form_dispatch_minted_pl_presented_xpeer). Symbolic sign/verify = §7.3 wall.
+ * Phase 1 / Lemma 2 -- DEEP CHAIN + GRANTER-FRAME canonicalization in Tamarin, lockstep
+ * cross-check of DeepChain.pv. Re-pinned 2026-11-28 from v0.8.2.
  *
- * The correct vs. buggy FRAME is encoded in which namespace the Verify rule binds the
- * request to: res(gA, path) [leaf granter frame] vs res(pkV, path) [verifier frame] —
- * the structural mirror of ProVerif's canon(star, gA) vs canon(star, pk(skV)).
+ * §5.5a: a peer-relative resource pattern canonicalizes against ITS OWN GRANTER's frame, never
+ * the verifier's. Chain V -> A -> B; the LEAF is granted by the foreign peer A. The verifier
+ * authorizes a request only if the leaf, canonicalized against the leaf granter A, covers it. The
+ * correct vs. buggy FRAME is which namespace the Verify rule binds the request to: Eq(reqns, gA)
+ * [leaf granter frame] vs Eq(reqns, pkV) [verifier frame] -- the structural mirror of ProVerif's
+ * canon(star, gA) vs canon(star, pk(skV)).
  *
- * THE SECOND, ABSOLUTE-FORM LEAF (added at the 0.8.2 second gate audit) is what makes
- * DeepChainBug a NARROW control. §5.5a gives two pattern forms: the peer-relative bare
- * `*`, which must be canonicalized against its granter's frame, and the
- * absolute `/{p}/` + wildcard, which is FRAME-INDEPENDENT — there is no frame to get
- * wrong. The foreign-granter defect can therefore only affect the relative form.
+ * THE SECOND, ABSOLUTE-FORM LEAF (0.8.2 second gate audit) makes DeepChainBug a NARROW control.
+ * §5.5a gives two pattern forms: the peer-relative bare `*`, canonicalized against its granter's
+ * frame, and the absolute `/{p}/` + wildcard, which is FRAME-INDEPENDENT. Before that rule
+ * existed, DeepChainBug falsified `legit_reachable` as well as `no_xpeer_escalation`, and could not
+ * show which had broken. With the absolute leaf the honest path survives the defect.
  *
- * Before this rule existed, DeepChainBug falsified `no_xpeer_escalation` (its target) AND
- * `legit_reachable` (its own non-vacuity lemma), because mis-framing the ONLY leaf moved
- * A's namespace out of reach as a side effect. That is faithful to the defect but makes a
- * useless control: it cannot distinguish "the security property broke" from "the model went
- * inert", and both look like `falsified` to a grader. With an absolute leaf in play the
- * honest path survives the defect and the control falsifies its target ALONE — the
- * escalation is exhibited ALONGSIDE normal operation rather than instead of it.
+ * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from any summary of it:
+ *
+ *   §5.5a "**No leading `/` (peer-relative form):** the pattern is local-peer-namespace-only. A
+ *         bare `*` means `/{granter_peer_id}/` + `*` -- the granter's own namespace, NOT a
+ *         universal cross-peer wildcard."  (the pattern is printed split, as the comment syntax
+ *         requires)                                              [byte-identical at v0.8.2]
+ *   §5.5a "**Leading `/` (absolute / universal form):** ... The peer position MUST be either
+ *         `{specific_peer_id}` (a named peer) or `*` (all peers)."               [byte-identical]
+ *   §5.5a surface 1: "**Dispatch boundary** — when `verify_request` checks whether a presented
+ *         capability covers an incoming request's target path."                 [byte-identical]
+ *   §5.5a "canonicalizing cap resources against the verifier's `local_peer_id` rather than the
+ *         granter's `peer_id` leaves the bug latent — the two are byte-identical for same-peer
+ *         capabilities, so only the foreign-granter case ... exposes it."      [byte-identical]
+ *   §5.2  `check_permission` (0.8.3.32): "The resources dimension is read in the presented
+ *         capability's granter's frame (§5.5a surface 1)" -- `frame = frame_of(capability,
+ *         local_peer_id, ctx)`, `if frame is null: return DENY`, then
+ *         `check_resource_scope(resource_target, grant.resources, local_peer_id, frame)`.
+ *
+ * WHAT MOVED from v0.8.2: the PSEUDOCODE, toward this model. At the pin the §5.5a prose above was
+ * already normative, but §5.2's `check_resource_scope(resource_target, grant.resources,
+ * local_peer_id)` read every grant pattern in the verifier's frame -- the defect the Bug control
+ * injects (tracked here as P-6, routed 2026-09-16). 0.8.3.32 puts the granter's frame into the
+ * algorithm (`frame_of`, `pattern_frame`). The model transcribes the prose, which did not move,
+ * so no rule or query changes; at 0.8.3.39 it also agrees with the pseudocode.
+ *
+ * D11 -- NOT IN THE MODEL. The §5.4 matcher (`canon` / `covok` model the FRAME and nothing else);
+ * grant and caller excludes; per-link attenuation -- the first link grants the open cross-peer
+ * wildcard, so the order is trivial (NoEscalation's subject) -- and with it §5.5a surface 2, and
+ * surfaces 3 and 4 (surfaces 2 and 4 are tla/FrameCanon.tla, TLC only); an unresolvable granter
+ * (`if frame is null: return DENY`, and "none falls back to the local frame", §5.6
+ * `granter_peer_id`) -- every granter resolves here; handlers, operations and the `peers`
+ * dimension; the request URI, §6.5's address gate and resource admission; the root's issuance
+ * record (§5.1, 0.8.3.34 -- V's root is always honoured), revocation of every link, validity and
+ * caveats. Crypto = the symbolic §7.3 wall.
  */
 begin
 

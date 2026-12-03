@@ -1,14 +1,55 @@
-(* Spike B — capability-chain UNFORGEABILITY (ProVerif, lead tool).
+(* MODELING-PIN-OVERRIDE: v0.8.3.39
  *
- * Models V7 §5.5 delegation-chain verification + §5.6 attenuation linkage + §7.3
- * signatures, under the built-in Dolev-Yao attacker. The cap-chain VERDICT structure
- * is transcribed (signatures valid + parent.grantee == child.granter + root granter ==
- * verifier's root authority P); the symbolic sign/verify IS our crypto trust wall
- * (V7 §7.3 / ASSURANCE-MAP wall #1 — assumptions line up, no fidelity loss).
+ * Capability-chain UNFORGEABILITY (§5.5, §7.3), ProVerif, lead tool. Spike B; re-pinned
+ * 2026-11-28.
  *
- * THE lemma: the verifier never accepts a capability chain conferring authority unless
- * the honest authority actually issued/delegated it — the attacker cannot manufacture
- * an accepted chain (forge a root P never signed, or a delegation A never signed).
+ * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from any summary of it:
+ *
+ * §5.5 verify_capability_chain, root check (single-sig):
+ *     root_granter = included[root.data.granter]
+ *     ; A system/peer carries no peer_id field [...] — it is DERIVED [...].
+ *     if root_granter is null or peer_id_of(root_granter) != local_peer_id:
+ *       return DENY
+ * §5.5 per-level validation:
+ *     granter = included[current.data.granter]
+ *     if granter is null: return DENY
+ *     if not signature_verifies(current.content_hash, current.data.granter, granter, included):
+ *       return DENY                              ; any verifying one (0.8.3.29)
+ *     ...
+ *     if i < len(chain) - 1:
+ *       parent = chain[i + 1]
+ *       if not hash_equals(parent.data.grantee, current.data.granter): return DENY
+ * §5.5 Root trust: "Root capabilities MUST be granted by the local peer ... The peer is the
+ * sole root authority for its own capabilities."
+ *
+ * WHAT MOVED from v0.8.2. (1) The signature check: the pin located ONE signature by target
+ * (`find_signature`) and then compared `signer` with `granter`; the live text is
+ * `signature_verifies`, any candidate with this target and signer that verifies under the
+ * granter's key, and core sec. 3.5 (0.8.3.31): "A verifier verifies a signature under the key of the
+ * identity it expects ... never under a key a signature entity names or carries." This verifier
+ * already checks each link under the expected key (P for the root, gA for the child), and the
+ * attacker presents whichever candidate it likes, so the two readings admit the same chains.
+ * (2) The root check reads `peer_id_of(root_granter)`, derived, where the pin read a
+ * `data.peer_id` field that `system/peer` does not have; the model compares keys, which is what
+ * the derived form compares. (3) New DENYs, all abstracted (D11 below): sec. 5.2 refuses "a
+ * presented chain ANY link of which carries minted_under" (0.8.3.27) and requires the issuance
+ * record of a root this peer signed ("A root the local peer signed is honored only while the
+ * local peer holds its issuance record of it", §5.5 Root trust, 0.8.3.34). Linkage is
+ * byte-identical. Verdict: REWORDED, SAME MEANING for both lemmas; the new steps only deny.
+ *
+ * THE lemma: the verifier never accepts a capability chain conferring authority unless the
+ * honest authority actually issued/delegated it — the attacker cannot manufacture an
+ * accepted chain (forge a root P never signed, or a delegation A never signed).
+ *
+ * D11 — NOT IN THE MODEL. Two links at most, single-sig only (the Multisig and DeepChain theories); entities
+ * are tuples signed directly, where the text signs the link's full `content_hash` (§7.3,
+ * 0.8.2.26) — symbolic sign over the tuple is the §7.3 wall, and §7.3's "Strict verification"
+ * (0.8.3.31) is what makes "no second valid signature from public bytes" match the text;
+ * `included` resolution is the term on the wire (Resolution.pv makes the address adversarial);
+ * scope is an opaque term carried, not attenuated (§5.6 is NoEscalation's, and sec. 5.5a's four
+ * surfaces, the fourth new at 0.8.3.32, are ChainTopology's / DeepChain's / tla/FrameCanon's);
+ * validity, revocation, caveats, `minted_under` and the issuance record are assumed to pass,
+ * each of which can only add a DENY; PR-3 grantee resolution; status codes.
  *)
 
 set traceDisplay = long.
@@ -19,12 +60,12 @@ type scope.
 
 free net: channel.
 
-(* ---- symbolic signatures (V7 §7.3) — the crypto wall ---- *)
+(* ---- symbolic signatures (§7.3) — the crypto wall ---- *)
 fun pk(skey): pkey.
 fun sign(bitstring, skey): bitstring.
 reduc forall m: bitstring, k: skey; checksign(sign(m, k), pk(k)) = m.
 
-(* honest root authority P (the verifier's own peer; V7 §5.5 root-granter-local) *)
+(* honest root authority P (the verifier's own peer; §5.5 Root trust) *)
 free skP: skey [private].
 
 (* ---- events ---- *)
@@ -63,7 +104,7 @@ let Pauthority(gA: pkey) =
   out(net, sign((gA, s), skP)).
 
 (* Honest delegator A: holds skA, picked up a P-rooted cap granting to pk(skA), and
- * delegates to a grantee gB at scope s2 (re-sign, V7 §5.6). *)
+ * delegates to a grantee gB at scope s2 (re-sign, §5.6). *)
 let Delegator(skA: skey) =
   in(net, rc: bitstring);
   let (=pk(skA), s: scope) = checksign(rc, pk(skP)) in   (* root grants to me, signed by P *)
@@ -71,7 +112,7 @@ let Delegator(skA: skey) =
   event Delegated(pk(skA), gB, s2);
   out(net, sign((gB, s2, pk(skA)), skA)).                (* child: (grantee, scope, parent-granter) *)
 
-(* Verifier (V7 §5.5): accepts chains rooted at P. *)
+(* Verifier (§5.5): accepts chains rooted at P. *)
 let Verifier(gA: pkey) =
   ( (* 1-link root chain *)
     in(net, rc: bitstring);

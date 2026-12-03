@@ -1,6 +1,23 @@
 /*
+ * MODELING-PIN-OVERRIDE: v0.8.3.39
+ *
  * authority.pml — INDEPENDENT Promela re-encoding of V8 §5.2 dispatch authority and
  * resource binding. Cross-check #B for the TLA+ `Authority` model (tla/Authority.tla).
+ *
+ * RE-TRANSCRIBED 2026-11-28 to spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, together with
+ * tla/Authority.tla and tla/AuthorityApalache.tla (one subject, one snapshot). What moved:
+ *   §5.2  the install-path phrase only — "`EXECUTE.resource.targets[0]`" is now
+ *         "`effective_targets(EXECUTE.resource, local_peer_id)[0]`". The three normative
+ *         blocks this model re-encodes are otherwise byte-identical, so no assertion, variant
+ *         or -D flag changed.
+ *
+ * D11 — same boundary as tla/Authority.tla's header, items (a)-(e): steps before
+ * check_permission are not here; `covers()` stands for every grant-content check 0.8.3.39
+ * performs before a resource is matched (grant readability, the FRAMES step, the operations /
+ * handlers / peers dimensions), so SELF means a caller capability those checks accept; every
+ * sub-dispatch is LOCAL (the outbound target-minted-credential arm is not modeled); a
+ * grantless parent includes the compiled handler whose "absent grant admits nothing"; and no
+ * grantless sub-dispatch supplies an explicit capability.
  *
  * DISCIPLINE (docs/CROSSCHECK-RESULTS.md, Track B): written FROM the §5.2 text — the
  * three-valued authority, "the condition is the field, not the door", and "a sub-dispatch

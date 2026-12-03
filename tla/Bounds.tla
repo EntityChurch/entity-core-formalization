@@ -1,6 +1,39 @@
 ---- MODULE Bounds ----
+\* MODELING-PIN-OVERRIDE: v0.8.3.39
+\*
 \* NEW MODULE at 0.8.2 — V7 §5.9 Bounds Propagation and §4.10(b) capability-chain depth.
-\* Transcribed from spec-data/v0.8.2/ENTITY-CORE-PROTOCOL.md §5.9 and §4.10.
+\* Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §5.9 and §4.10.
+\*
+\* RE-TRANSCRIBED 2026-11-28 from spec-data/v0.8.2 to spec-data/v0.8.3.39, together with
+\* tla/BoundsApalache.tla and spin/bounds.pml (one subject, one snapshot). A LIGHT pass: every
+\* sentence quoted below is verbatim in both snapshots. §4.10(b) is byte-identical, the
+\* `chain_depth` paragraph of section 3.11 is byte-identical, and §5.9 changed in ONE sentence, which
+\* is provenance and carries no rule:
+\*
+\*   v0.8.2    §5.9  "**Recommended default ratio: 8×** (seed **512** at the recommended
+\*                    ceiling 64), measured across three impls on the 2026-07-27 three-way run
+\*                    (go/rust/python, ...)."
+\*   v0.8.3.39 §5.9  "**Recommended default ratio: 8×** (seed **512** at the recommended
+\*                    ceiling 64)."
+\*
+\* No property, constant or control changed meaning; none retired.
+\*
+\* D11 — NOT IN THE MODEL, OR NOT AS THE TEXT HAS IT (0.8.3.39), beyond MODEL SHAPE below:
+\*   (a) THE NEW §4.10 BOUNDS. 0.8.3.39's §4.10 adds "(d) Maximum received nesting depth
+\*       (MUST) (0.8.3.24)" and "(e)–(h) Pre-authentication bounds" and says "(a), (b), (d)
+\*       and (e)–(h) are MUSTs". None is a brake on a causal chain; none is modeled here. In
+\*       particular the nesting-depth bound (d) refuses with `400 invalid_request`, a THIRD
+\*       depth-shaped limit, and `ReasonCodesDistinct` says nothing about it.
+\*   (b) A SECOND 429. §4.10's error table now carries "`rate_limited` | 429 | `connect:renew`
+\*       past the handshake-rate bound". Ruling 3's constraint is on the REASON STRING, and
+\*       `rate_limited` is distinct from `bounds_exceeded`, so the model's claim is untouched;
+\*       a status-only reader can no longer tell the two 429s apart, and nothing here checks it.
+\*   (c) WHERE `chain_depth_exceeded` IS ORDERED. Section 5.2's refusal order now places "every
+\*       refusal the capability chain makes, whatever its status (`400 chain_depth_exceeded`,
+\*       §4.10 (b)" within a single dispatch's verification. This model's capability-depth
+\*       brake is an independent step with no order against other refusals; refusal order is
+\*       tla/RefusalOrder.tla's subject.
+\*   (d) budget, `budget_exhausted`, `cycle_detected` and `visited` (§5.9) are not modeled.
 \*
 \* WHY THIS MODULE EXISTS. 0.8.1/0.8.2 turned three previously-implicit bound behaviours into
 \* normative rules, all of them about how TWO SEPARATE BRAKES relate to each other. Verbatim:

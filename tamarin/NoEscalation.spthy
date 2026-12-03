@@ -1,17 +1,45 @@
 theory NoEscalation
 /*
- * Phase 1 / Lemma 1 — NO-ESCALATION (attenuation) in Tamarin (lockstep cross-check
- * of NoEscalation.pv).
+ * MODELING-PIN-OVERRIDE: v0.8.3.39
  *
- * V7 §5.6 attenuation as an order check inside §5.5 per-link verification. The order
- * "can only restrict": narrow(p) is the strict attenuation of p; a child scope is a
- * valid attenuation of parent p iff it equals p or narrow(p). narrow only goes down,
- * so authority strictly above the root is unreachable by construction. Wide authority
- * = the public constant 'admin'; the authority P grants is narrow('admin') ("read").
+ * Phase 1 / Lemma 1 -- NO-ESCALATION (attenuation) in Tamarin, lockstep cross-check of
+ * NoEscalation.pv. Re-pinned 2026-11-28 from v0.8.2.
  *
- * Threat surface (faithful to V7): the delegator re-signs ANY child scope the network
- * supplies (V7 constrains nothing at sign time); the verifier's per-link is_attenuated
- * is the sole defense. Symbolic sign/verify is the §7.3 crypto wall.
+ * §5.6 attenuation as an order check inside §5.5 per-link verification. narrow(p) is the strict
+ * attenuation of p; a child scope is a valid attenuation of parent p iff it equals p or
+ * narrow(p) (two Verify rules, an OR). narrow only goes down, so authority strictly above the
+ * root is unreachable by construction. Wide authority = the public constant 'admin'; the
+ * authority P grants is narrow('admin'). The delegator re-signs ANY child scope the network
+ * supplies; the verifier's per-link is_attenuated is the sole defense.
+ *
+ * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from any summary of it:
+ *
+ *   §5.6  "Child MUST be <= parent (can only restrict, never amplify)."   [byte-identical at v0.8.2]
+ *   §5.5  per-level loop, unchanged from v0.8.2:
+ *           `if not hash_equals(parent.data.grantee, current.data.granter): return DENY`
+ *           `if not is_attenuated(current, parent, local_peer_id): return DENY`
+ *   §3.6  `delegate`: the handler validates "that grants are a subset of parent's" (v0.8.2: "a
+ *         proper subset of parent's") -- the mint-side bound on an HONEST delegator, which now
+ *         agrees with the verify-side identity case modelled below.
+ *
+ * WHAT MOVED from v0.8.2, none of it inside this abstraction. `is_attenuated` now reads "Each
+ * side's resources ... in its own granter's frame (§5.5a surfaces 2 and 4) BEFORE any subset
+ * arithmetic" (0.8.3.32), with `if child_frame is null or parent_frame is null: return false`;
+ * `grant_covered_by` refuses an unreadable grant "PER GRANT PAIR (0.8.3.24)"; `scope_subset`
+ * dispatches on a dimension type the call site supplies (0.8.2.22). Each is interior to the
+ * order, which this model does not transcribe: `scope` is a two-point order with no paths,
+ * frames or dimensions. What is checked is the order RELATION and its per-link enforcement point,
+ * and both are unchanged, so no rule or query moves.
+ *
+ * D11 -- NOT IN THE MODEL. The §5.4 matcher and all arithmetic deciding `<=` for real grants
+ * (Lean's); granter frames (§5.5a surface 2 is tla/FrameCanon.tla, TLC only); grant readability
+ * (§3.6 "A grant the verifier cannot read grants nothing", 0.8.3.24); `delegation_caveats` (§5.7, the
+ * Caveats theories), including "an unknown key in it denies the link" (0.8.3.26); expiry, the
+ * nil-vs-finite rule and "A delegate cannot choose its own lifetime" (0.8.3.26); revocation; the
+ * issuance record of P's root (§5.1, 0.8.3.34 -- P's root is always honoured here); chains of more
+ * than two links; excludes. The honest delegator signs any scope the network names: an
+ * over-approximation of §3.6's mint-side check, since a verifier cannot tell an honest delegator
+ * from any other key-holder. Crypto = the symbolic §7.3 wall.
  */
 begin
 

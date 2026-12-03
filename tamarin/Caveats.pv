@@ -1,20 +1,53 @@
-(* Phase 2 / Inc 6 — DELEGATION CAVEAT: no_delegation (§5.7), ProVerif.
+(* MODELING-PIN-OVERRIDE: v0.8.3.39
  *
- * Models V7 §5.7 `check_delegation_caveats`, the `no_delegation` branch:
+ * DELEGATION CAVEAT: no_delegation (§5.7), ProVerif. Phase 2 / Inc 6; re-pinned 2026-11-28.
  *
- *     if caveats.no_delegation == true: return false
+ * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from any summary of it:
  *
- * The caveat lives on the PARENT cap and is enforced per-link in the §5.5 chain walk
- * against the parent's direct child. A cap minted with no_delegation MUST NOT have an
- * accepted delegated child. This is the verify-time defense; nothing stops a delegator
- * from re-signing a child (V7 constrains nothing at sign time — §5.7: "enforced per-link
- * in the chain walk"), so the verifier's caveat consult is the SOLE line of defense —
+ * §5.7 `check_delegation_caveats(parent, child, depth)`:
+ *     caveats = parent.data.delegation_caveats
+ *     if caveats is null:
+ *       return true
+ *     if caveats has a key other than the three below:
+ *       return false               ; unknown caveat denies [...]
+ *     if caveats.no_delegation == true:
+ *       return false
+ * §5.5, per link: "if not check_delegation_caveats(parent, current, i): return DENY".
+ * §5.7: "Delegation caveats are enforced per-link in the chain walk (§5.5) — each parent's
+ * caveats are checked against its direct child at every step."
+ *
+ * WHAT MOVED from v0.8.2. The `no_delegation` branch and its per-link call site are unchanged.
+ * New at 0.8.3.26: "`delegation_caveats` is restriction-bearing `[MUST]` [...]: an unknown key
+ * in it denies the link, **403 `capability_denied`**", with the pseudocode line above. Verdict for `no_delegation`: UNCHANGED.
+ *
+ * §5.7 CONTRADICTS ITSELF, and this file takes the [MUST]. Its last paragraph, unchanged since
+ * the pin, still says: "Unknown fields in the `delegation_caveats` block follow standard open
+ * type rules [...]: preserved on forwarding, not enforced by peers that do not understand
+ * them." Core sec. 2.10 (0.8.3.26) settles which sentence governs: "A restriction is fail-closed
+ * `[MUST]` ... The open-type rule governs representation; it never widens a restriction.
+ * `delegation_caveats` and `constraints` are restriction-bearing". "Preserved on forwarding" is
+ * representation and stands. "Not enforced" is the widening sec. 2.10 forbids, and the pseudocode
+ * denies. The contradiction, and the unknown-key property itself, are tla/CaveatDeny.tla's
+ * (its `Open` constant is that sentence). This theory does not add a query for it.
+ * The encoding below is already fail-closed on it: the verifier admits a delegation link
+ * only when the parent's flag IS `okdeleg`, and P signs whatever flag the network asks for. So
+ * a parent carrying any other value is denied, an unknown one included. Under the pin's
+ * open-typing sentence that was stricter than the text. Under the live [MUST] it is the text.
+ *
+ * The caveat lives on the PARENT cap and is checked against the parent's direct child. A cap
+ * minted with no_delegation MUST NOT have an accepted delegated child. Nothing stops a delegator
+ * from re-signing a child, so the verifier's caveat consult is the SOLE defense, and it is
  * exactly what CaveatsBug.pv removes.
  *
- * Built on NoEscalation.pv's scaffold (signatures §7.3 + §5.5 linkage). `scope` is opaque
- * here (a single constant) — this theory isolates the caveat check; the authority order is
- * NoEscalation's. The delegation_caveats BLOCK is abstracted to its one load-bearing bit
- * (the no_delegation flag); max_delegation_depth/ttl are Inc 7/8.
+ * D11 — NOT IN THE MODEL. `scope` is one opaque constant (attenuation is NoEscalation's); the
+ * `delegation_caveats` block is reduced to one flag: `okdeleg` = block absent, or only defined
+ * keys with no_delegation unset; `nodeleg` = no_delegation true; any other term = a block this
+ * verifier must deny. `max_delegation_depth` is DepthBound's; `max_delegation_ttl` and §5.7's
+ * new "A delegate cannot choose its own lifetime `[MUST]` (0.8.3.26)" (`created_at` later than
+ * `now + S`, child `expires_at` later than its parent's, `child_ttl` from `min(created_at,
+ * now + S)`) are tla/CaveatDeny.tla's and are NOT modelled in either prover. Two links, single-sig;
+ * validity, revocation, the issuance record and `minted_under` (sec. 5.2) pass; the 403 code is
+ * not modelled (a verdict is accept / not). Symbolic sign/verify is the §7.3 crypto wall.
  *)
 
 set traceDisplay = long.
@@ -25,7 +58,7 @@ type scope.
 
 free net: channel.
 
-(* ---- symbolic signatures (V7 §7.3) — the crypto wall ---- *)
+(* ---- symbolic signatures (§7.3) — the crypto wall ---- *)
 fun pk(skey): pkey.
 fun sign(bitstring, skey): bitstring.
 reduc forall m: bitstring, k: skey; checksign(sign(m, k), pk(k)) = m.
@@ -58,7 +91,7 @@ query gB: pkey; event(AcceptedDeleg(gB, okdeleg)).
 (* ---- honest principals ---- *)
 
 (* P issues a root cap to A carrying caveat flag nd. P signs whatever flag it is asked to
- * mint (V7 constrains nothing at sign time); a nd=nodeleg request models P legitimately
+ * mint (§5.7 constrains nothing at sign time); a nd=nodeleg request models P legitimately
  * minting a no-delegation cap, nd=okdeleg a delegable one. *)
 let Pauthority(gA: pkey) =
   in(net, nd: bitstring);
@@ -74,14 +107,14 @@ let Delegator(skA: skey) =
   event Delegated(pk(skA), gB);
   out(net, sign((gB, s, pk(skA)), skA)).   (* child: (grantee, scope, parent-granter) *)
 
-(* Verifier (V7 §5.5 + §5.7): 2-link chain root(P->gA) + child(gA->gB). Signatures + §5.5
+(* Verifier (§5.5 + §5.7): 2-link chain root(P->gA) + child(gA->gB). Signatures + §5.5
  * linkage (shared gA) + check_delegation_caveats: the parent's no_delegation must NOT be set
  * for the delegation link to pass. *)
 let Verifier(gA: pkey) =
   in(net, (rc: bitstring, dc: bitstring));
   let (=gA, sRoot: scope, nd: bitstring) = checksign(rc, pk(skP)) in   (* root signed by P *)
   let (gB: pkey, =sRoot, =gA) = checksign(dc, gA) in                   (* child signed by gA; linkage *)
-  if nd = okdeleg then                                                  (* §5.7: no_delegation NOT set *)
+  if nd = okdeleg then           (* §5.7: no_delegation NOT set, and no unknown key -- else DENY *)
     event AcceptedDeleg(gB, nd).
 
 process

@@ -1,8 +1,13 @@
-(* Phase 2 / Inc 7 — NEGATIVE CONTROL for DepthBound.pv (§5.7 max_delegation_depth), ProVerif.
+(* MODELING-PIN-OVERRIDE: v0.8.3.39
  *
- * The ONLY change from DepthBound.pv: VerifyDeep omits the §5.7 depth guard on the B->C
- * link (the deeper link). The over-bound leaf (2 delegations under max_delegation_depth=1)
- * is then accepted — chain-too-deep admit. The `two` query flips to false-with-attack.
+ * NEGATIVE CONTROL for DepthBound.pv (§5.7 max_delegation_depth), ProVerif — exactly one
+ * change: VerifyDeep omits check_delegation_caveats(R, L1, 1), the one test of the root's
+ * bound on the three-link chain (§5.5 call site at i = 1; §5.7 "if depth >=
+ * caveats.max_delegation_depth: return false", unchanged at 0.8.3.39). The over-bound leaf
+ * (2 delegations under max_delegation_depth = 1) is then accepted — chain-too-deep admit. The
+ * `two` query flips to false-with-attack. Expected verdicts: tamarin/Makefile PV_NEG_EXPECT.
+ * DepthBound.pv's header carries the transcription, the re-read of `depth` and the D11
+ * boundary.
  *)
 
 set traceDisplay = long.
@@ -54,12 +59,11 @@ let VerifyShallow(gA: pkey) =
   let ok0 = belowok(d0, bnd) in
   event AcceptedLeaf(gB, one).
 
-(* BUG: the depth-1 guard on the B->C link is gone — the over-deep leaf is admitted. *)
+(* BUG: check_delegation_caveats(R, L1, 1) is gone — the over-deep leaf is admitted. *)
 let VerifyDeep(gA: pkey) =
   in(net, (rc: bitstring, l1: bitstring, l2: bitstring));
   let (=gA, bnd: dpt) = checksign(rc, pk(skP)) in
   let (gB: pkey, =gA) = checksign(l1, gA) in
-  let ok0 = belowok(d0, bnd) in
   let (gC: pkey, =gB) = checksign(l2, gB) in
   event AcceptedLeaf(gC, two).
 
