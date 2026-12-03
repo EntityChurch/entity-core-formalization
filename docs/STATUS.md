@@ -8,7 +8,7 @@ _Updated: 2026-12-02 · release line: 0.8.4 · modeling pin: `v0.8.4`_
 > (`Text = "42A"`, 24 matrix rows; no pin moves). On TLC, every disagreement the three models
 > found in 0.8.4 is absent under it, and every control is still caught; the Apalache and Spin twins
 > do not carry the overlay yet. The full matrix is now 1091 rows; the 1067 below are its 0.8.4
-> subset.
+> subset, and **all 1067 ran clean in one full matrix on 2026-12-02**, zero failures.
 >
 > **2026-12-02 — the core is pinned at `v0.8.4`, the live text, and `make specdrift` reports
 > **no drift**.** `0.8.4` is the `0.8.3.42` fold (three drafts) under the release number. Every
