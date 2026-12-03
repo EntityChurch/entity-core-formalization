@@ -221,7 +221,9 @@ models = [
   "tla/Store.tla",
   "tla/StoreApalache.tla",
   "tla/Once.tla",
+  "tla/OnceApalache.tla",
   "tla/TokenReplace.tla",
+  "tla/TokenReplaceApalache.tla",
 ]
 
 # ── PER-MODEL PIN OVERRIDES ─────────────────────────────────────────────────────────────
@@ -272,7 +274,9 @@ models = [
 # 2026-11-27 -- the first models of 0.8.3.39 mechanisms with no v0.8.2 counterpart (§4.2b
 # `once`; §4.2's token replacement, 0.8.3.38). New subjects, so nothing is re-targeted.
 "tla/Once.tla"                       = "v0.8.3.39"
+"tla/OnceApalache.tla"               = "v0.8.3.39"
 "tla/TokenReplace.tla"               = "v0.8.3.39"
+"tla/TokenReplaceApalache.tla"       = "v0.8.3.39"
 
 # ════════════════════════════════════════════════════════════════════════════════════════
 # EXTENSION TRACKS — all three are modeled as of 2026-09-07. NONE is scoped, which is itself a

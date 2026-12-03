@@ -39,6 +39,15 @@
 \* (The other reading, quiet period on `wall`, needs the pre-restart wall time persisted, so
 \* it is not the no-persistence branch item 5 describes.)
 \*
+\* THE B2 SWEEP (2026-11-27). Proposal post-0.8.3.39 -B DRAFT 1, B2 (entity-core-protocol,
+\* docs/proposals/active/PROPOSAL-POST-0.8.3.39-B-ONE-LIVE-HANDSHAKE-TOKEN-IS-KEYED-ON-THE-
+\* RECORD-AND-ONCE-SURVIVES-A-CLOCK-THAT-STEPS-BACK.md, DRAFT 1 of 2026-11-27) replaces the period with
+\* "the longest lifetime it accepted before the restart, plus 2S, ... measured on a clock that
+\* does not step", for a wall clock that "came back up to S lower than it went down", and
+\* makes the first branch a MUST past that. That is QuietS = 2 with the reset bounded by
+\* Dmax = S, and it is checked from proposal TEXT, not from a vendored snapshot: the pin of
+\* this module does not move. The OnceB2* configs carry it; the cfg headers say which is which.
+\*
 \* D11 -- NOT IN THE MODEL. One author and one request_id: the atomicity across sessions
 \* (item 3) is given, not checked -- `Present` is atomic by construction. Verification and
 \* authorization (§5.2) are assumed to pass; the record bound (item 4's 503) is not
@@ -57,13 +66,21 @@ CONSTANTS
   ClockStep,   \* A6 may step the wall clock BACK during a run
   ClockReset,  \* A6 may set the wall clock BACK at a restart
   Persist,     \* item 5 branch 1: every record survives a restart
-  Quiet        \* item 5 branch 2 is honored (FALSE = negative control: neither branch)
+  Quiet,       \* item 5 branch 2 is honored (FALSE = negative control: neither branch)
+  QuietS,      \* item 5 branch 2's period is L + QuietS * S. 1 = the pinned 0.8.3.39 text;
+               \* 2 = proposal -39-B DRAFT 1's B2 candidate (see THE B2 SWEEP below)
+  MaxRestarts, \* how many crashes a run may contain (state-space bound, not protocol)
+  ClockModel   \* what bounds A6 at a restart:
+               \*   "relative"  the wall clock comes back at most Dmax lower than it went down,
+               \*               AT EACH RESTART (B2's wording: "up to S lower than it went down")
+               \*   "absolute"  the wall clock is within Dmax of true time throughout, on both
+               \*               sides of every restart (S as one clock's error against true time)
 
-VARIABLES wall, up, records, quietUntil, execs, restarts,
+VARIABLES wall, up, tru, records, quietUntil, execs, restarts,
           ghost,      \* the record as it would stand had nothing been lost (Restart never clears it)
           widened     \* an admission that ONLY the lost record allowed
 
-vars == <<wall, up, records, quietUntil, execs, restarts, ghost, widened>>
+vars == <<wall, up, tru, records, quietUntil, execs, restarts, ghost, widened>>
 
 \* The one envelope. Its expires_at is the author's, fixed when it was signed.
 CONSTANT E
@@ -71,7 +88,8 @@ CONSTANT E
 Expired == wall >= E + S                        \* §3.2 / §5.5
 
 Init ==
-  /\ wall = 0
+  /\ tru = 0
+  /\ wall \in IF ClockModel = "absolute" THEN 0..Dmax ELSE {0}   \* absolute: may start ahead
   /\ up = 0
   /\ records = {}            \* {expires_at} of the one (author, request_id), if held
   /\ quietUntil = 0          \* on `up`; 0 = no quiet period running
@@ -92,7 +110,7 @@ Present ==
   /\ ghost' = {E}
   \* Before the loss this arrival met a standing record and was 409. Now it executes.
   /\ widened' = (widened \/ ghost # {})
-  /\ UNCHANGED <<wall, up, quietUntil, restarts>>
+  /\ UNCHANGED <<wall, up, tru, quietUntil, restarts>>
 
 \* The record is kept "until expires_at + S" on the wall clock, and MAY be dropped from then.
 Drop ==
@@ -100,42 +118,45 @@ Drop ==
   /\ wall >= E + S
   /\ records' = {}
   /\ ghost' = {}
-  /\ UNCHANGED <<wall, up, quietUntil, execs, restarts, widened>>
+  /\ UNCHANGED <<wall, up, tru, quietUntil, execs, restarts, widened>>
 
 Tick ==
-  /\ wall < MaxT
+  /\ wall < MaxT /\ tru < MaxT
   /\ wall' = wall + 1
   /\ up' = up + 1
+  /\ tru' = tru + 1
   /\ UNCHANGED <<records, quietUntil, execs, restarts, ghost, widened>>
 
 \* A6 within a run: the wall clock is stepped back. `up` is a duration and does not move.
 StepBack ==
   /\ ClockStep
   /\ \E d \in 1..Dmax : d <= wall /\ wall' = wall - d
-  /\ UNCHANGED <<up, records, quietUntil, execs, restarts, ghost, widened>>
+  /\ UNCHANGED <<up, tru, records, quietUntil, execs, restarts, ghost, widened>>
 
 \* Crash and start. Item 5: the record survives, or the quiet period runs.
 \* A6 at restart: the wall clock may come back lower than it was ("reset").
 Restart ==
-  /\ restarts < 1
+  /\ restarts < MaxRestarts
   /\ restarts' = restarts + 1
   /\ up' = 0
-  /\ IF ClockReset
+  /\ IF ~ClockReset
+       THEN wall' = wall
+       ELSE IF ClockModel = "relative"
        THEN \E d \in 0..Dmax : d <= wall /\ wall' = wall - d
-       ELSE wall' = wall
+       ELSE \E w \in 0..(tru + Dmax) : w + Dmax >= tru /\ wall' = w
   /\ IF Persist
        THEN /\ records' = records /\ quietUntil' = 0
        ELSE /\ records' = {}
-            /\ quietUntil' = IF Quiet THEN L + S ELSE 0
-  /\ UNCHANGED <<execs, ghost, widened>>
+            /\ quietUntil' = IF Quiet THEN L + QuietS * S ELSE 0
+  /\ UNCHANGED <<tru, execs, ghost, widened>>
 
 Next == Present \/ Drop \/ Tick \/ StepBack \/ Restart
 
 Spec == Init /\ [][Next]_vars
 
 TypeOK ==
-  /\ wall \in 0..MaxT /\ up \in 0..MaxT
-  /\ records \subseteq {E} /\ execs \in 0..3 /\ restarts \in 0..1
+  /\ wall \in 0..(MaxT + Dmax) /\ up \in 0..MaxT /\ tru \in 0..MaxT
+  /\ records \subseteq {E} /\ execs \in 0..(MaxRestarts + 2) /\ restarts \in 0..MaxRestarts
 
 \* P-11: the one request executes at most once. Violable two ways, and they answer to
 \* different rows: a clock moved back past a record dropped ON TIME (no state lost --

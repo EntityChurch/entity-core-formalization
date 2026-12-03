@@ -87,7 +87,7 @@ A subject may sit at one engine for a while; that is a scheduling decision, not 
 describe it as verified. The rule the gate enforces is that **the exemption is written down**.
 
 <!-- enginecount-site: docs/CORROBORATION.md :: Derived, not recalled -->
-**Derived, not recalled: 35 of 39 subjects carry a green on two or more engines.** On the three
+**Derived, not recalled: 37 of 39 subjects carry a green on two or more engines.** On the three
 extension tracks it is **9 of 9**. Both numbers are re-derived by `make enginecount` from the
 green tables on every run of `make check` and `make matrix`; every prose site that states them
 is checked against the derivation, because the "five of the nine" in `AGENTS.md` was written by
@@ -124,10 +124,10 @@ hand on 2026-09-08, was true that day, and was stale the next morning.
 | `register` | core | `spin/register.pml` `tla/Register.tla` `tla/RegisterApalache.tla` | TLC · Apalache · Spin | 3 |
 | `resolution` | core | `tamarin/Resolution.pv` `tamarin/Resolution.spthy` `tamarin/ResolutionBug.pv` `tamarin/ResolutionBug.spthy` `tamarin/ResolutionDiscard.pv` `tamarin/ResolutionDiscard.spthy` `tamarin/ResolutionDiscardBug.pv` `tamarin/ResolutionDiscardBug.spthy` | ProVerif · Tamarin | 2 |
 | `revoke` | core | `spin/revoke.pml` `tamarin/Revoke.pv` `tamarin/Revoke.spthy` `tamarin/RevokeBug.pv` `tamarin/RevokeBug.spthy` `tla/Revoke.tla` `tla/RevokeApalache.tla` | TLC · Apalache · Spin · ProVerif · Tamarin | 5 |
-| `once` | core | `tla/Once.tla` | TLC | 1 |
+| `once` | core | `tla/Once.tla` `tla/OnceApalache.tla` | TLC · Apalache | 2 |
 | `revokemech` | core | `tamarin/RevokeMech.spthy` |  | 0 |
 | `store` | core | `spin/store.pml` `tla/Store.tla` `tla/StoreApalache.tla` | TLC · Apalache · Spin | 3 |
-| `token-replace` | core | `tla/TokenReplace.tla` | TLC | 1 |
+| `token-replace` | core | `tla/TokenReplace.tla` `tla/TokenReplaceApalache.tla` | TLC · Apalache | 2 |
 | `unforge` | core | `tamarin/Unforge.pv` `tamarin/Unforge.spthy` `tamarin/UnforgeBug.pv` `tamarin/UnforgeBug.spthy` | ProVerif · Tamarin | 2 |
 
 ## attestation — the signed-edge substrate
@@ -164,8 +164,6 @@ that loses one and is not added here goes unnoticed, which is the failure this s
 to prevent.
 
 - **`revokemech`** — ZERO engines, and the only such row. `tamarin/RevokeMech.spthy` is genuinely non-terminating: it is excluded from `make matrix` by design, run standalone or skipped (`AGENTS.md` §Build). Nothing about the revocation *mechanism* theory is machine-checked, and the revocation *property* it was written beside is carried five ways by `revoke`. Naming it here is the disclosure; the alternative — leaving a file out of the ledger — is how a model nobody runs reads as a model that passes.
-- **`once`** — TLC only, against `spec-data/v0.8.3.39/` (a `model_pins` override). §4.2b `once` across a restart under A6; written 2026-11-27 as the first model of a 0.8.3.x mechanism, and its result is a counterexample to P-12 that wants an Apalache port before it is relied on.
-- **`token-replace`** — TLC only, against `spec-data/v0.8.3.39/` (a `model_pins` override). §4.2's replaced-token revocation (0.8.3.38) over concurrent sessions; written 2026-11-27, and its result is a counterexample to the text's "at most one live handshake token" that wants a second engine before it is relied on.
 - **`core-refinement`** — TLC only. `tla/CoreMapFree.tla` is T4's classifier and `tla/RefMap.tla` is the refinement mapping it and `Core|CoreRefines` share; six of its seven rows are greens whose green IS a finding (a component invariant manufactured by the mapping rather than carried by the composition). Porting a *classifier* to a second engine would corroborate the classification, not the protocol, so this one is deliberately last in the queue rather than merely undone.
 
 ## The declared prose sites

@@ -34,7 +34,9 @@
 
 EXTENDS Naturals, FiniteSets
 
-CONSTANTS Sess, MaxMint, Reading
+CONSTANTS Sess, MaxMint, Reading,
+          Atomic    \* TRUE: record and revoke are one step, as -39-B B1 says ("in the same
+                    \* step"). FALSE: a kernel that records, then revokes in a later step
 
 VARIABLES recorded, delivered, revoked, pc, mine, next
 
@@ -48,18 +50,35 @@ Init ==
   /\ mine = [s \in Sess |-> 0]
   /\ next = 1
 
-\* authenticate or renew on session s: mint, record, and -- in the same step -- revoke.
+\* The tokens a mint of token t revokes, read at the moment it revokes. t itself is never
+\* among them. (Under Atomic, t is not yet recorded. Split, t is excluded by name -- by value,
+\* not by mine[s]: under Atomic, mine[s] is still the session's PREVIOUS token, which the rule
+\* must revoke. Writing mine[s] here once spared it; TokenReplaceRecorded caught it.)
+Victims(t) ==
+  (CASE Reading = "delivered" -> Live(delivered)
+     [] Reading = "recorded"  -> Live(recorded)
+     [] Reading = "none"      -> {}) \ {t}
+
+\* authenticate or renew on session s: mint and record -- and, under Atomic, revoke in the
+\* same step.
 Mint(s) ==
   /\ pc[s] = "idle" /\ next <= MaxMint
   /\ recorded' = recorded \cup {next}
-  /\ revoked' = revoked \cup
-       (CASE Reading = "delivered" -> Live(delivered)
-          [] Reading = "recorded"  -> Live(recorded)
-          [] Reading = "none"      -> {})
   /\ mine' = [mine EXCEPT ![s] = next]
   /\ next' = next + 1
-  /\ pc' = [pc EXCEPT ![s] = "minted"]
+  /\ IF Atomic
+       THEN /\ revoked' = revoked \cup Victims(next)
+            /\ pc' = [pc EXCEPT ![s] = "minted"]
+       ELSE /\ revoked' = revoked
+            /\ pc' = [pc EXCEPT ![s] = "recorded"]
   /\ UNCHANGED delivered
+
+\* The split kernel's second step: revoke what the rule names, as it stands now.
+RevokeAfter(s) ==
+  /\ ~Atomic /\ pc[s] = "recorded"
+  /\ revoked' = revoked \cup Victims(mine[s])
+  /\ pc' = [pc EXCEPT ![s] = "minted"]
+  /\ UNCHANGED <<recorded, delivered, mine, next>>
 
 \* The response carrying it is sent and received: the token is delivered.
 Deliver(s) ==
@@ -68,7 +87,7 @@ Deliver(s) ==
   /\ pc' = [pc EXCEPT ![s] = "idle"]
   /\ UNCHANGED <<recorded, revoked, mine, next>>
 
-Next == \E s \in Sess : Mint(s) \/ Deliver(s)
+Next == \E s \in Sess : Mint(s) \/ RevokeAfter(s) \/ Deliver(s)
 
 Spec == Init /\ [][Next]_vars
 
@@ -79,6 +98,10 @@ TypeOK ==
 \* §4.2's consequence: at most one live handshake token per remote identity, counting what
 \* the remote actually holds (delivered), which is what CAP-4 withdrawal has to name.
 AtMostOneLive == Cardinality(Live(delivered)) <= 1
+
+\* Availability, not safety: once every response is delivered, the remote holds a live token.
+\* A rule that revokes the token it just delivered strands the remote until it renews.
+NoStranding == (\A s \in Sess : pc[s] = "idle") => Cardinality(Live(delivered)) >= 1
 
 \* Non-vacuity: a replacement can happen at all (two mints and a delivery).
 WitnessNoReplacement == Cardinality(delivered) < 2

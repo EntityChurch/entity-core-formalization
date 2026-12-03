@@ -180,7 +180,9 @@ TLC_WITNESS := \
 # TLC_GREEN_PAIRS, where a passing green is likewise the finding rather than the success.
 TLC_NEG := \
   "Once|OnceNoQuietBug|Invariant NoWideningOnLoss is violated" \
+  "Once|OnceB2PastBound|Invariant NoWideningOnLoss is violated" \
   "TokenReplace|TokenReplaceNoRevokeBug|Invariant AtMostOneLive is violated" \
+  "TokenReplace|TokenReplaceB1SplitStrands|Invariant NoStranding is violated" \
   "IdentityProcess|IdentityProcessScopeBug|Invariant LocalCreateNeverUnbinds is violated" \
   "IdentityProcess|IdentityProcessHandlerBug|Invariant UnbindOnlyOnRejection is violated" \
   "IdentityProcess|IdentityProcessNoEmitBug|Invariant FailureIsObservable is violated" \
@@ -352,6 +354,8 @@ TLC_NEG := \
 # and the retirement condition is what decides the table.
 TLC_FINDING := \
   "Once|OnceRestartReset|Invariant NoWideningOnLoss is violated" \
+  "Once|OnceB2SecondRestart|Invariant NoWideningOnLoss is violated" \
+  "Once|OnceB2AbsoluteTwoS|Invariant NoWideningOnLoss is violated" \
   "TokenReplace|TokenReplaceConcurrent|Invariant AtMostOneLive is violated" \
   "AuthoritySelect|AuthoritySelectRow1Signature|Invariant Row1CeilingHolds is violated" \
   "AuthoritySelect|AuthoritySelectDeputy|Invariant NoDeputySubstitution is violated" \
@@ -423,7 +427,11 @@ tlc_asserts = grep -qE '^[[:space:]]*(INVARIANT|PROPERTY)' $(1).cfg || { \
 # round; each cfg says so in its own header.
 TLC_GREEN_PAIRS := \
   "Once|OncePersistReset" \
+  "Once|OnceB2AtBound" \
+  "Once|OnceB2AbsoluteThreeS" \
   "TokenReplace|TokenReplaceRecorded" \
+  "TokenReplace|TokenReplaceB1Three" \
+  "TokenReplace|TokenReplaceB1Split" \
   "Reentry|Reentry3" \
   "Core|Core3" \
   "Revoke|RevokeDeltaZero" \
@@ -603,6 +611,10 @@ tlc-finding:
 #                              See `OnlyAcceptInvalidates` in APALACHE_NEG for the falsification
 #                              of the two-trigger form, which was green for two days.
 APALACHE_GREEN := \
+  "OnceApalache ConstInitOK NoWideningOnLoss IndInit" \
+  "OnceApalache ConstInitThreeS NoWideningOnLoss IndInit" \
+  "TokenReplaceApalache ConstInitOK AtMostOneLive IndInit" \
+  "TokenReplaceApalache ConstInitSplit AtMostOneLive IndInit" \
   "RevokeApalache ConstInitOK InvDet IndInitDet" \
   "RevokeApalache ConstInitOK InvRev IndInitRev" \
   "StoreApalache  ConstInitOK InvRace IndInitRace" \
@@ -710,6 +722,10 @@ APALACHE_GREEN := \
 # Format: MODULE CINIT IND. Each row checks IND /\ Next => IND', i.e. the strengthening is
 # preserved. Together with the base and step rows above, THIS is the inductive proof.
 APALACHE_CLOSURE := \
+  "OnceApalache ConstInitOK IndInit" \
+  "OnceApalache ConstInitThreeS IndInit" \
+  "TokenReplaceApalache ConstInitOK IndInit" \
+  "TokenReplaceApalache ConstInitSplit IndInit" \
   "RevokeApalache ConstInitOK IndInitDet" \
   "RevokeApalache ConstInitOK IndInitRev" \
   "StoreApalache ConstInitOK IndInitRace" \
@@ -1082,6 +1098,9 @@ APALACHE_ENUM_FINDING := \
 #     sentence and same §8 mechanism as Q5, opposite direction, and it SURVIVES Q5's remedy —
 #     which is why it is routed as a strengthening of Q5 rather than as a new finding.
 APALACHE_FINDING := \
+  "OnceApalache ConstInitB2Relative NoWideningOnLoss Init 5" \
+  "OnceApalache ConstInitB2Absolute NoWideningOnLoss Init 4" \
+  "TokenReplaceApalache ConstInitFindingDelivered AtMostOneLive Init 4" \
   "AuthoritySelectApalache ConstInitFindingSignature Row1CeilingHolds     Init 4" \
   "AuthoritySelectApalache ConstInitFindingDeputy    NoDeputySubstitution Init 4" \
   "IdentityRecoveryApalache ConstInitFindingSeed   SeedFollowsArrival             Init 3" \
@@ -1102,6 +1121,9 @@ APALACHE_FINDING := \
   "QuorumTrustApalache ConstInitFindingDelete   CacheMatchesValidated Init 5"
 
 APALACHE_NEG := \
+  "OnceApalache ConstInitBugShort NoWideningOnLoss Init 4" \
+  "TokenReplaceApalache ConstInitBugNone AtMostOneLive Init 2" \
+  "TokenReplaceApalache ConstInitBugSplitStrands NoStranding Init 6" \
   "AttestIndexApalache ConstInitBugAtomic NoResidueOnFailure    Init 8" \
   "AttestIndexApalache ConstInitBugKind   KindIndexEligibleOnly Init 8" \
   "AttestIndexApalache ConstInitBugRetain IndexRetainedOnRevoke Init 8" \

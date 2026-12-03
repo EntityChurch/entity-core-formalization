@@ -38,7 +38,16 @@ copy, so between a spec release and a re-validation this repository is *behind o
   for one remote identity**, contradicting the sentence the rule is meant to deliver: revocation
   is keyed on tokens *previously delivered*, and a concurrent session's token is recorded before
   its response delivers it. One session, or revoking every live *recorded* token, holds.
-- Both are TLC-only, and neither is yet corroborated by a second engine.
+- **Both now run on two engines.** `tla/OnceApalache.tla` and `tla/TokenReplaceApalache.tla`
+  prove the holding configurations inductive and reproduce each counterexample and control.
+- **A proposed repair of each was checked against its proposed text.** Revoking every live
+  *recorded* token holds at two and three concurrent sessions and is proved inductive. It
+  stays safe even if a kernel revokes in a later step than it records, but such a kernel can
+  leave the remote holding no live token, so "in the same step" is what keeps it available.
+  For `once`, a quiet period of the longest lifetime plus `2S` fails at a **second** restart,
+  because each restart starts the period over and the backward steps add up. **Longest lifetime
+  plus `3S`, with the wall clock within `S` of true time, is proved for every lifetime, every
+  `S` and any number of restarts.** One tick short of that bound is violated.
 
 ### Fixed — two gates that would have reported clean on the wrong input
 
@@ -541,7 +550,7 @@ to be carried by **at least two structurally different engines**, and a result c
 must say so by name. **`docs/CORROBORATION.md`** is the ledger — per modeled subject, which
 engines have a *green* result on it, and every subject that rests on a single engine listed
 individually with the reason — and **`make enginecount`** derives the whole thing from the gate
-tables and fails when any published figure disagrees. It is **35 of 39** subjects on two or more
+tables and fails when any published figure disagrees. It is **37 of 39** subjects on two or more
 engines, **9 of 9** on the three extension protocols.
 
 The ledger says in its own text what a second engine does **not** buy, because the number is
