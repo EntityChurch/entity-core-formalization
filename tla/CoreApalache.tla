@@ -1,11 +1,11 @@
 ---- MODULE CoreApalache ----
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* MODELING-PIN-OVERRIDE: v0.8.4
+\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* ⛔ THIS MODULE DOES NOT TRANSCRIBE THE TRACK PIN. It is a statement about
-\* `spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md`, moved TOGETHER with tla/Core.tla and
+\* ⛔ BEFORE THE 0.8.4 PIN MOVE THIS MODULE DID NOT TRANSCRIBE THE TRACK PIN (then `v0.8.2`). It is a statement about
+\* `spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md`, moved TOGETHER with tla/Core.tla and
 \* spin/core.pml (subject `core`); the re-transcription is wording only and is recorded in
-\* tla/Core.tla's header. Declared in `TRACKS.toml` under `[track.core.model_pins]`.
+\* tla/Core.tla's header. It was declared in `TRACKS.toml` under `[track.core.model_pins]` until the move.
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* NEW at 0.8.2 — Apalache (SMT) cross-check of the COMPOSED model (tla/Core.tla).
 \*

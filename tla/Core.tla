@@ -18,12 +18,12 @@
 \* live in the standalone increments. Every element cites its V7 §ref.
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* MODELING-PIN-OVERRIDE: v0.8.4
+\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* ⛔ THIS MODULE DOES NOT TRANSCRIBE THE TRACK PIN. `spec-data/MODELING-PIN` names `v0.8.2`;
+\* ⛔ BEFORE THE 0.8.4 PIN MOVE THIS MODULE DID NOT TRANSCRIBE THE TRACK PIN (then `v0.8.2`). `spec-data/MODELING-PIN` named `v0.8.2`;
 \* this is a statement about `spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md` (transcribed at
-\* `v0.8.3.39`, re-validated against `v0.8.4`: §4.2's wording, D11 below). Declared in
-\* `TRACKS.toml` under `[track.core.model_pins]`, gated both directions by `make trackcheck`,
+\* `v0.8.3.39`, re-validated against `v0.8.4`: §4.2's wording, D11 below). It was declared in
+\* `TRACKS.toml` under `[track.core.model_pins]` until the move, gated both directions by `make trackcheck`,
 \* and moved TOGETHER with tla/CoreApalache.tla and spin/core.pml (subject `core`) and with
 \* tla/CoreMapFree.tla and tla/RefMap.tla (subject `core-refinement`, the §T4 block).
 \* ══════════════════════════════════════════════════════════════════════════════════════
@@ -37,7 +37,7 @@
 \*     peer still abstracts it; symmetric reentry is now the text's, not only the model's.
 \*   - §4.2 + §6.5 now branch explicitly on an unestablished session: `authenticate`, or what
 \*     is pipelined behind it, goes to the connection handler; anything else ends the session.
-\*     ServeNeedsEstablished is BETTER supported than at the pin (where §4.2 said reject).
+\*     ServeNeedsEstablished is BETTER supported than at v0.8.2 (where §4.2 said reject).
 \*   - §5.1/§5.2: the marker is the only revocation authority, every link is checked, step 4b
 \*     adds the issuance record. Under the opaque `Honored` gate this makes GateRevocation =
 \*     TRUE the only conformant setting, which is the green row's.
@@ -67,7 +67,7 @@
 \* ⛔ `DispatchNeedsEstablished` IS A MODEL SIMPLIFICATION, NOT A TRANSCRIBED RULE (D11,
 \* re-labelled 2026-11-28). It says the CLIENT never dispatches before its connection is
 \* established, and no text states that:
-\*   - at the pin, §4.2 constrains the RESPONDER only: "EXECUTE targeting any other path
+\*   - at v0.8.2, §4.2 constrains the RESPONDER only: "EXECUTE targeting any other path
 \*     without valid authentication MUST be rejected per [s]5.2a". Nothing in it binds the
 \*     initiator to wait. ([s] = a sigil elided: that section is not one of this file's
 \*     citations, and writing it would move core's coverage pair.)
@@ -90,7 +90,7 @@
 \* supersedes it.)
 \*
 \* What remains asserted is `ServeNeedsEstablished` — the RESPONDER does not enter handler
-\* dispatch before establishment. That is our reading of both texts: at the pin, the §4.2
+\* dispatch before establishment. That is our reading of both texts: at v0.8.2, the §4.2
 \* rejection of unauthenticated EXECUTEs; at v0.8.3.39, that EXECUTEs pipelined behind an
 \* `authenticate` are "never admitted" if it is refused, which is only decidable once it has
 \* been accepted. The negative control CoreEstabBug (and Spin's -DNOESTABGATE) now grades on

@@ -3,11 +3,11 @@
  * Cross-check #B for the TLA+ `ConnCodes` model.
  *
  * ══════════════════════════════════════════════════════════════════════════════════════
- * MODELING-PIN-OVERRIDE: v0.8.4
+ * TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
  * ══════════════════════════════════════════════════════════════════════════════════════
- * ⛔ THIS FILE DOES NOT TRANSCRIBE THE TRACK PIN. `spec-data/MODELING-PIN` names `v0.8.2`;
- * this is a statement about `spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md` §4.11, which does not
- * exist at the pin. Declared in `TRACKS.toml` under `[track.core.model_pins]`, gated both
+ * ⛔ BEFORE THE 0.8.4 PIN MOVE THIS FILE DID NOT TRANSCRIBE THE TRACK PIN (then `v0.8.2`). `spec-data/MODELING-PIN` named `v0.8.2`;
+ * this is a statement about `spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md` §4.11, which does not
+ * exist at v0.8.2. It was declared in `TRACKS.toml` under `[track.core.model_pins]` until the move, gated both
  * directions by `make trackcheck`, and moved TOGETHER with tla/ConnCodes.tla and
  * tla/ConnCodesApalache.tla — three engines on one text, which is what
  * `docs/CORROBORATION.md` credits this subject for.

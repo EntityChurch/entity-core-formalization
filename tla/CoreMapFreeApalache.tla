@@ -1,11 +1,11 @@
 ---- MODULE CoreMapFreeApalache ----
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* MODELING-PIN-OVERRIDE: v0.8.4
+\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* ⛔ THIS MODULE DOES NOT TRANSCRIBE THE TRACK PIN. It classifies tla/ConnCodes.tla's and
-\* tla/Store.tla's invariants — statements about spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md —
-\* under tla/RefMap.tla, with which it moves (subject `core-refinement`). Declared in
-\* `TRACKS.toml` under `[track.core.model_pins]`, gated by `make trackcheck`.
+\* ⛔ BEFORE THE 0.8.4 PIN MOVE THIS MODULE DID NOT TRANSCRIBE THE TRACK PIN (then `v0.8.2`). It classifies tla/ConnCodes.tla's and
+\* tla/Store.tla's invariants — statements about spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md —
+\* under tla/RefMap.tla, with which it moves (subject `core-refinement`). It was declared in
+\* `TRACKS.toml` under `[track.core.model_pins]` until the move, gated by `make trackcheck`.
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* Apalache (SMT) second engine for tla/CoreMapFree.tla — T4's CLASSIFIER, not a protocol
 \* model. Read CoreMapFree.tla's header first: the method (CARRIED vs MANUFACTURED), the
@@ -149,6 +149,8 @@ CONNCODES == INSTANCE ConnCodesApalache WITH
   MapOrder           <- FALSE,
   RequestOnBoundary  <- FALSE,
   CloseInFlight      <- FALSE,
+  BoundsAnswered     <- FALSE,   \* 0.8.4: the conformant pre-establishment carve-out
+  PipeAnswered       <- TRUE,    \* §4.11's scope-sentence reading, as in tla/ConnCodes.cfg
   \* REWRITE (2): the TLC twin substitutes `frm <- MapCCFrame(conn[RefPeer])`. The port has
   \* no `frm`; it has the frame's five fields as variables, so each is the same field of the
   \* same RefMap record. `seen <- MapCCSeen` has no counterpart (the port has no `seen`).

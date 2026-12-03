@@ -1,6 +1,6 @@
 theory MultisigKNBug
 /*
- * MODELING-PIN-OVERRIDE: v0.8.4
+ * TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
  *
  * Phase 2 / Inc 10 -- NEGATIVE CONTROL for MultisigKN.spthy (K=2/N=3 threshold), Tamarin.
  * The verifier accepts on a SINGLE signature (local peer S1), threshold not enforced (the M3/M4
@@ -23,7 +23,7 @@ theory MultisigKNBug
  *   §5.5  Root trust: "For a multi-sig root ... the local peer MUST be in the cap's `signers` set
  *         AND MUST have signed (M6 above)."
  *
- * WHAT MOVED from v0.8.2, and why the model does not. The pin located ONE signature per signer
+ * WHAT MOVED from v0.8.2, and why the model does not. v0.8.2 located ONE signature per signer
  * (`sig = find_signature_by_signer(...)`, `if sig is null: continue`, then
  * `verify_signature(sig, candidate_identity)`); the live text counts a signer if ANY candidate by
  * it over the target verifies. Here the network supplies the signature in each slot, so the

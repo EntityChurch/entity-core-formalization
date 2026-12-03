@@ -1,5 +1,5 @@
 ---- MODULE TwoClocks ----
-\* MODELING-PIN-OVERRIDE: v0.8.4
+\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
 \*
 \* Two clocks across one seam: a sender presents, on an outbound sub-dispatch, a credential the
 \* TARGET minted (§1.4, 0.8.3.37), and every check that reads a clock is the target's (0.8.3.39).

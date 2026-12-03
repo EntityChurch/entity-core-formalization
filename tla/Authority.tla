@@ -1,5 +1,5 @@
 ---- MODULE Authority ----
-\* MODELING-PIN-OVERRIDE: v0.8.4
+\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
 \*
 \* NEW MODULE at 0.8.2 — V7 §5.2 dispatch authority and resource binding.
 \* Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §5.2 (`check_permission`),

@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.4
+(* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
  *
  * NEGATIVE CONTROL for Binding.pv (exactly one change): the §5.2 step-3 grantee-binding test,
  * at v0.8.4
@@ -10,7 +10,7 @@
  * PV_NEG_EXPECT.
  *
  * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §5.2, re-validated against
- * spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md, which keeps the test the pin had and adds where it
+ * spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md, which keeps the test v0.8.2 had and adds where it
  * runs: "At the chain step the leaf link's `grantee` is compared with `author` by hash before
  * anything is resolved: a well-formed `grantee` ... that is not the author is 403
  * `capability_denied`". At 0.8.4 three grantee tests precede it (absent / not decoding /

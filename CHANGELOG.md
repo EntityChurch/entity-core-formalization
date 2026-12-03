@@ -13,13 +13,64 @@ text a result is a statement *about* is named by a pin, never by the number on `
 
 Which spec text the models actually transcribe — and therefore what every result in this
 repository is a statement *about* — is named by `spec-data/MODELING-PIN`, which reads
-**`v0.8.2`**. The live protocol has since advanced to **0.8.3.39** and `make specdrift`
-reports **7 of 8 cited sections moved**. That gap is deliberate and visible rather than
-hidden: the pin moves only as the last step of re-validating the models, never on a file
-copy, so between a spec release and a re-validation this repository is *behind on purpose*.
-`docs/SPEC-DRIFT-ASSESSMENT.md` measures the distance section by section.
+**`v0.8.4`**, the live protocol, and `make specdrift` reports **no drift**. The pin moves only
+as the last step of re-validating the models, never on a file copy, so between a spec release
+and a re-validation this repository is *behind on purpose*; it was, at `v0.8.2`, through the
+whole 0.8.3 line. `docs/SPEC-DRIFT-ASSESSMENT.md` measures the distance section by section.
 
 ## [Unreleased]
+
+### Changed — the core is pinned at `0.8.4`, the release text
+
+`spec-data/v0.8.4/` is vendored (the core protocol, CBOR encoding, native type system and three
+channel bindings; `MANIFEST.md` records what moved) and `spec-data/MODELING-PIN` moved to it,
+as the last step of re-validating every live core model against it. Each section the models
+cite was read against the new text, and the result is per model, not per release:
+
+- **Two subjects changed behaviour.** Before establishment a frame refused for its size or
+  nesting depth now *"ends the session with no byte, whatever the frame"*; `ConnCodes` (TLC,
+  Apalache, Spin) and `RefusalOrder` (TLC, Apalache) used to assert a coded refusal there. Each
+  gains a control that is the old behaviour and is caught.
+- **Three finding rows, two disagreements in the text** (`docs/PROPERTIES.md` §D): §4.11's
+  scope sentence against its next sentence on a frame pipelined behind an accepted
+  `authenticate`, and §4.7's emission sentence against §4.2's no byte for size and depth.
+- **Declared abstractions corrected, verdicts unchanged**, where a 0.8.4 rule made a model's
+  stated scope false: the temporal block's new `created_at` line (`Expiry`, `Revoke`), the
+  established-session assumption behind `Store`'s coded 413, the `constraints_declared` skip
+  (`Authority`, `AuthoritySelect`), §6.8's re-read list (`RevokeChain`), the dialer bound
+  (`PreAuthBytes`, `Bounds`).
+- **Archived with their mechanisms, not retracted**: `Conn` (the v0.8.2 handshake), the replay
+  half of `binding` (`BindingReplay*`, and `Binding.spthy`'s `NoReplay` restriction and
+  `no_replay` lemma — `binding` is proved without it), and `ResolutionDiscard*`
+  (`docs/archive/models/INDEX.md`). `tamarin/RevokeMech.spthy`, outside the matrix and not
+  re-read, is held at `v0.8.2` by an explicit override.
+- **`make quotecheck`, a new gate:** every verbatim spec quote in a model must be verbatim in
+  the snapshot that model is pinned to, unless the comment names the older version it quotes.
+  It runs in `make check` and `make matrix`, with a built-in positive control.
+
+The matrix is **1067 runs**; the coverage pair and the obligation counts are re-derived at the
+new pin by `make coverage` and `make obligations`.
+
+### Changed in ways that can break an existing caller — *drafted, not decided*
+
+*Our public surface is what a reader needs to re-derive a result (`AGENTS.md`): model paths and
+module names, property and lemma names and which config asserts which, the `make` verbs,
+`TRACKS.toml`, and the `spec-data/` pins. Judged against that, this change removes surface. No
+result is withdrawn or weakened — each archived model's results stay true of the snapshot it
+named — so nothing enters `docs/RETRACTIONS.toml`.*
+
+1. **Removed:** `tla/Conn.tla`, `tla/ConnApalache.tla`, `spin/conn.pml` (with their configs),
+   `tamarin/BindingReplay.pv`, `tamarin/BindingReplayBug.{pv,spthy}`,
+   `tamarin/ResolutionDiscard{,Bug}.{pv,spthy}`, and the lemma `no_replay` and restriction
+   `NoReplay` in `tamarin/Binding.spthy`. A reader re-deriving one of them takes it from
+   `docs/archive/models/` with the snapshot it names (`v0.8.2` or `v0.8.2.25`).
+2. **Re-graded:** `tla/RefusalOrder.cfg` no longer asserts `PreAdmAgreesWithOrderAfterHello`
+   green; at 0.8.4 it is the finding row `RefusalOrderBoundAnswered`, and the green row asserts
+   `PreAdmAgreesWithOrderAfterHelloInBounds`. `tla/ConnCodes.tla` gains two required constants
+   (`BoundsAnswered`, `PipeAnswered`): a config written for the old module no longer parses.
+3. **The pin moved:** every core result is now a statement about `spec-data/v0.8.4`, not
+   `v0.8.2`. A reader quoting a result against `v0.8.2` takes it from the `v0.8.2` snapshot and
+   an earlier release of this repository.
 
 ### Added — the `0.8.3.39` text is vendored, and the first two models of it each find something
 
@@ -678,7 +729,7 @@ to be carried by **at least two structurally different engines**, and a result c
 must say so by name. **`docs/CORROBORATION.md`** is the ledger — per modeled subject, which
 engines have a *green* result on it, and every subject that rests on a single engine listed
 individually with the reason — and **`make enginecount`** derives the whole thing from the gate
-tables and fails when any published figure disagrees. It is **49 of 50** subjects on two or more
+tables and fails when any published figure disagrees. It is **47 of 48** subjects on two or more
 engines, **9 of 9** on the three extension protocols.
 
 The ledger says in its own text what a second engine does **not** buy, because the number is

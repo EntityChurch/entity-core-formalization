@@ -1,6 +1,6 @@
 theory DeepChainNBug
 /*
- * MODELING-PIN-OVERRIDE: v0.8.4
+ * TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
  *
  * Phase 2 / Inc 9 -- NEGATIVE CONTROL for DeepChainN.spthy (§5.5a deep granter-frame), Tamarin.
  * The only change: Verify_StarLeaf binds the request to the VERIFIER frame (Eq(reqns, pkV))
@@ -28,7 +28,7 @@ theory DeepChainNBug
  *         local_peer_id, ctx)`, `if frame is null: return DENY`, then
  *         `check_resource_scope(resource_target, grant.resources, local_peer_id, frame)`.
  *
- * WHAT MOVED from v0.8.2: the PSEUDOCODE, toward this model. At the pin the §5.5a prose above was
+ * WHAT MOVED from v0.8.2: the PSEUDOCODE, toward this model. At v0.8.2 the §5.5a prose above was
  * already normative, but §5.2's `check_resource_scope(resource_target, grant.resources,
  * local_peer_id)` read every grant pattern in the verifier's frame -- the defect the Bug control
  * injects (tracked here as P-6, routed 2026-09-16). 0.8.3.32 puts the granter's frame into the

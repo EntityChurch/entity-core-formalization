@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.4
+(* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
  *
  * TEMPORAL VALIDITY at S = 0 -- the companion of Expiry.pv with tm = tp = x2. Added at the
  * 2026-11-28 re-pin: it is the S = 0 case Expiry.pv's witness `Accepted(g, x0, x2)` depends on
@@ -28,7 +28,7 @@
  * four DENY lines, negated, are le(start, x2) for the `created_at` line (start = created_at,
  * not_before absent: the same test as the lower bound, as in Expiry.pv's D11), lt(start, exp),
  * le(start, x2), lt(x2, exp). At S = 0 §5.5 is `start ≤ t < end`: a cap whose expires_at == t
- * is expired (§5.6 "at or past `expires_at + S`"), which the pin's `t <= expires_at` admitted. Non-recursive, so it terminates.
+ * is expired (§5.6 "at or past `expires_at + S`"), which v0.8.2's `t <= expires_at` admitted. Non-recursive, so it terminates.
  *
  * D11 — as Expiry.pv.
  *)

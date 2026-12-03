@@ -1,11 +1,11 @@
 ---- MODULE RefMap ----
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* MODELING-PIN-OVERRIDE: v0.8.4
+\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* ⛔ THIS MODULE DOES NOT TRANSCRIBE THE TRACK PIN. It maps Core onto tla/ConnCodes.tla and
-\* tla/Store.tla, both statements about spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, and moves
+\* ⛔ BEFORE THE 0.8.4 PIN MOVE THIS MODULE DID NOT TRANSCRIBE THE TRACK PIN (then `v0.8.2`). It maps Core onto tla/ConnCodes.tla and
+\* tla/Store.tla, both statements about spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md, and moves
 \* TOGETHER with tla/CoreMapFree.tla (subject `core-refinement`) and the `core` subject.
-\* Declared in `TRACKS.toml` under `[track.core.model_pins]`, gated by `make trackcheck`.
+\* It was declared in `TRACKS.toml` under `[track.core.model_pins]` until the move, gated by `make trackcheck`.
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* T4 — THE REFINEMENT MAPPING from the composed `Core` model onto the component modules
 \* it is said to compose. `docs/LEAN-SEAM.md` Class T row T4, which was the ledger's one

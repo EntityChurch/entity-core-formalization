@@ -1,5 +1,5 @@
 ---- MODULE PreAuthBytes ----
-\* MODELING-PIN-OVERRIDE: v0.8.4
+\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
 \*
 \* §4.10 (g), the bytes a responder receives before establishment, read against §4.6's
 \* pipelining. One honest initiator, one responder, every schedule of the responder's reads

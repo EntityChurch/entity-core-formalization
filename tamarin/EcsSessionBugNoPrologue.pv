@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.4
+(* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
  *
  * NEGATIVE CONTROL for EcsSession.pv. The prologue omits the offer and the retry.
  * Everything below is EcsSession.pv with exactly that change; its EXPECTED VERDICTS are

@@ -5,12 +5,12 @@
 \* modeled. See COVERAGE-MATRIX.md section 3a-b.
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* MODELING-PIN-OVERRIDE: v0.8.4
+\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* ⛔ THIS MODULE DOES NOT TRANSCRIBE THE TRACK PIN. `spec-data/MODELING-PIN` names `v0.8.2`
-\* and every other core model here is a statement about it. This one is a statement about
+\* ⛔ BEFORE THE 0.8.4 PIN MOVE THIS MODULE DID NOT TRANSCRIBE THE TRACK PIN (then `v0.8.2`). `spec-data/MODELING-PIN` named `v0.8.2`
+\* and most core models then transcribed it. This one is a statement about
 \* `spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md` and nothing else: §4.11 does not exist at
-\* the pin. (Transcribed at v0.8.3.39; re-validated at v0.8.3.41 and v0.8.4.) Declared in `TRACKS.toml` under `[track.core.model_pins]`, gated by `make
+\* v0.8.2. (Transcribed at v0.8.3.39; re-validated at v0.8.3.41 and v0.8.4.) It was declared in `TRACKS.toml` under `[track.core.model_pins]` until the move, gated by `make
 \* trackcheck` in BOTH directions, and moved TOGETHER with tla/ConnCodesApalache.tla and
 \* spin/conncodes.pml — one subject, one text, three engines.
 \* ══════════════════════════════════════════════════════════════════════════════════════

@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.4
+(* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
  *
  * Phase 1 / Lemma 1 -- NO-ESCALATION (attenuation), ProVerif. Re-pinned 2026-11-28 from v0.8.2.
  *

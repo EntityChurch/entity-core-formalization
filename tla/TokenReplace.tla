@@ -1,5 +1,5 @@
 ---- MODULE TokenReplace ----
-\* MODELING-PIN-OVERRIDE: v0.8.4
+\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
 \*
 \* A handshake token a fresh mint replaces is revoked (§4.2, 0.8.3.38, from proposal -P; rule
 \* re-keyed at 0.8.3.41, B1), at one granter, for one remote identity, over several CONCURRENT

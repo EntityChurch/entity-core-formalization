@@ -1,8 +1,15 @@
 # Spec-drift assessment — the pin vs the live spec
 
-> **2026-11-27 — the live protocol is 0.8.3.39, and the per-section reading below is OF 0.8.2.32.**
-> The models are pinned at `spec-data/v0.8.2/`, and `make specdrift` reports **7 of 8 cited
-> sections moved**. `spec-data/v0.8.3.39/` (with `channels/`) is vendored for re-validation;
+> **2026-12-02 — the core is pinned at `spec-data/v0.8.4/`, the live spec, and `make specdrift`
+> reports **no drift**.** Every live core model was read against 0.8.4 before the pin moved; the
+> distance this document measured is closed for `core`, and everything below is the record of
+> what it cost while open. The models that contradicted moved text are archived with their
+> mechanisms (`docs/archive/models/INDEX.md`). The extension tracks' drift is unchanged and
+> measured in the table in §0.
+>
+> **2026-11-27 — the live protocol was 0.8.3.39, and the per-section reading below is OF 0.8.2.32.**
+> The models were pinned at `spec-data/v0.8.2/`, and the drift gate then reported 7 of 8 cited
+> sections moved. `spec-data/v0.8.3.39/` (with `channels/`) is vendored for re-validation;
 > the re-validation gives every model a verdict against that text, and that per-model verdict
 > supersedes a per-section reading at this distance. **Several moved sections now contradict a
 > model**, by reading and not yet by a run: the connection mechanism `Conn`, the §4.7 half of
@@ -91,7 +98,7 @@ does not read.
 
 | Track | Pin | Live tree | Files | Cited § moved |
 |---|---|---|---|---|
-| `core` | `spec-data/v0.8.2` | `entity-core-protocol/specs` (0.8.3.40) | 3 differ | `make specdrift` reports **7 of 8 cited sections moved** |
+| `core` | `spec-data/v0.8.4` | `entity-core-protocol/specs` (0.8.4) | 0 differ | `make specdrift` reports **no drift** — the pin moved to the release text on 2026-12-02, after every cited section was read against it (§1 below is the record of the distance while the pin sat at 0.8.2) |
 | `attestation` | `spec-data/ext-attestation-v1.3` | `entity-system-architecture/specs/extensions` | 1 differs | `make specdrift` reports **`attestation` 6 of 15 cited sections moved** — spec Draft, under redesign upstream |
 | `quorum` | `spec-data/ext-quorum-v1.2` | `entity-system-architecture/specs/extensions` | 1 differs | `make specdrift` reports **`quorum` 9 of 14 cited sections moved** — spec Draft, under redesign upstream |
 | `identity` | `spec-data/ext-identity-v3.10` | `entity-system-architecture/specs/extensions` | 1 differs | `make specdrift` reports **`identity` 17 of 23 cited sections moved** — spec Draft, under redesign upstream |

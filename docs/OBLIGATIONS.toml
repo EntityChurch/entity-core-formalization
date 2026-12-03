@@ -78,117 +78,63 @@ disposition = "UNEXAMINED"
 note        = ""
 
 [track.core]
-spec                 = "spec-data/v0.8.2/ENTITY-CORE-PROTOCOL.md"
-total                = 365
-cited_obligations    = 91
-uncited_obligations  = 274
+spec                 = "spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md"
+total                = 696
+cited_obligations    = 550
+uncited_obligations  = 146
+
+# RE-DERIVED 2026-12-02, when `spec-data/MODELING-PIN` moved from `v0.8.2` to `v0.8.4`. Until
+# then almost every core model transcribed a NEWER snapshot than the pin (`model_pins`), so its
+# citations were held out of this split and 32 rows here recorded a section cited only by
+# off-pin models -- UNEXAMINED at the pin, modeled off it. At the move those models became pin
+# models, their sections became cited, and those 32 rows were removed as stale, with a 33rd
+# (§3.9, newly cited by the `emit` models at this pin). That is the gate
+# recognising the models now transcribe the pin, not a disposition being upgraded by hand: the
+# rows that remain kept their dispositions, and the four new ones below were read before they
+# were written. The one model still off the pin, `tamarin/RevokeMech.spthy` (held BACKWARD at
+# `v0.8.2`), cites only §5.1, §5.5 and §6.2, which pin models cite too, so it moves nothing here.
 
 [[track.core.uncited]]
-section     = "4.10"
-obligations = 10
-disposition = "UNEXAMINED"
+section     = "9.1"
+obligations = 34
+disposition = "out-of-scope"
 note        = """
-Uncited at the pin since 2026-11-28, when the `core` subject (tla/Core.tla, tla/CoreApalache.tla,
-spin/core.pml) and `core-refinement` were re-pinned to spec-data/v0.8.3.39/ (model_pins). Every
-model citing this section now transcribes a newer snapshot, so nothing here verifies the pin's
-text of it -- the same exclusion `make coverage` makes. At v0.8.3.39 it is OFF-PIN MODELED.
+An INDEX, not a surface: every bullet restates an obligation stated normatively in the
+section it cites. Counting them here would double-count. At v0.8.4 the section states that
+rule itself -- a row that restates a rule stated elsewhere names that section as its normative
+home `[MUST]` (0.8.2.31) -- and on a reading of its MUST-bearing rows each one names its home,
+restates one by its own words (the §1.4 PD-2 row, the §5.2 `effective_targets` row), or is a
+withdrawal notice. It is also the index `entity-system-conformance` is minting `ECP-R1..R98`
+from -- when those ids land this file should consume them and this row should be re-derived,
+not kept. HISTORY, and it was the 2026-09-14 audit's sharpest line: at `v0.8.2` this list's own
+bullets read `Content hash validation on receipt (§1.8, §7.2)` and `Envelope structure with
+per-entity hash validation (§3.1)` -- the forgery obligation, in the MUST-Implement index of the
+pin of the time, naming three sections no model then cited at that pin. At v0.8.4 §1.8 and §3.1
+are cited (`tamarin/Resolution*`); §7.2 carries no MUST and is not.
 """
 
 [[track.core.uncited]]
-section     = "6.11"
-obligations = 10
+section     = "9.5a"
+obligations = 17
 disposition = "UNEXAMINED"
-note        = """
-Uncited at the pin since 2026-11-28, when the `core` subject (tla/Core.tla, tla/CoreApalache.tla,
-spin/core.pml) and `core-refinement` were re-pinned to spec-data/v0.8.3.39/ (model_pins). Every
-model citing this section now transcribes a newer snapshot, so nothing here verifies the pin's
-text of it -- the same exclusion `make coverage` makes. At v0.8.3.39 it is OFF-PIN MODELED.
-"""
+note        = ""
 
 [[track.core.uncited]]
-section     = "6.8"
-obligations = 10
-disposition = "UNEXAMINED"
-note        = """
-Uncited at the pin since 2026-11-28, when the `core` subject (tla/Core.tla, tla/CoreApalache.tla,
-spin/core.pml) and `core-refinement` were re-pinned to spec-data/v0.8.3.39/ (model_pins). Every
-model citing this section now transcribes a newer snapshot, so nothing here verifies the pin's
-text of it -- the same exclusion `make coverage` makes. At v0.8.3.39 it is OFF-PIN MODELED.
-"""
-
-[[track.core.uncited]]
-section     = "5.10"
+section     = "5.2a"
 obligations = 9
 disposition = "UNEXAMINED"
 note        = """
-Uncited at the pin since 2026-11-28, when the `core` subject (tla/Core.tla, tla/CoreApalache.tla,
-spin/core.pml) and `core-refinement` were re-pinned to spec-data/v0.8.3.39/ (model_pins). Every
-model citing this section now transcribes a newer snapshot, so nothing here verifies the pin's
-text of it -- the same exclusion `make coverage` makes. At v0.8.3.39 it is OFF-PIN MODELED.
-"""
-
-[[track.core.uncited]]
-section     = "4.9"
-obligations = 8
-disposition = "UNEXAMINED"
-note        = """
-Uncited at the pin since 2026-11-28, when the `core` subject (tla/Core.tla, tla/CoreApalache.tla,
-spin/core.pml) and `core-refinement` were re-pinned to spec-data/v0.8.3.39/ (model_pins). Every
-model citing this section now transcribes a newer snapshot, so nothing here verifies the pin's
-text of it -- the same exclusion `make coverage` makes. At v0.8.3.39 it is OFF-PIN MODELED.
-"""
-
-[[track.core.uncited]]
-section     = "4.8"
-obligations = 5
-disposition = "UNEXAMINED"
-note        = """
-Uncited at the pin since 2026-11-28, when the `core` subject (tla/Core.tla, tla/CoreApalache.tla,
-spin/core.pml) and `core-refinement` were re-pinned to spec-data/v0.8.3.39/ (model_pins). Every
-model citing this section now transcribes a newer snapshot, so nothing here verifies the pin's
-text of it -- the same exclusion `make coverage` makes. At v0.8.3.39 it is OFF-PIN MODELED.
-"""
-
-[[track.core.uncited]]
-section     = "6.5"
-obligations = 5
-disposition = "UNEXAMINED"
-note        = """
-Uncited at the pin since 2026-11-28, when the `core` subject (tla/Core.tla, tla/CoreApalache.tla,
-spin/core.pml) and `core-refinement` were re-pinned to spec-data/v0.8.3.39/ (model_pins). Every
-model citing this section now transcribes a newer snapshot, so nothing here verifies the pin's
-text of it -- the same exclusion `make coverage` makes. At v0.8.3.39 it is OFF-PIN MODELED.
-"""
-
-[[track.core.uncited]]
-section     = "1.4"
-obligations = 11
-disposition = "UNEXAMINED"
-note        = """
-Cited, since 2026-11-27, only by tla/TwoClocks.tla, which transcribes spec-data/v0.8.3.39/ (a
-model_pins override), not the pin. What it covers there is one rule of the presented-credential
-block: the sender keeps the checks the credential's bytes fix and never refuses on a check that
-reads its own clock (0.8.3.39). Every other §1.4 obligation, at the pin or at .39 -- the PD-2
-outbound authorization, the root-granter and leaf-grantee checks, Dimension 1 -- is unexamined.
-"""
-
-[[track.core.uncited]]
-section     = "3.5"
-obligations = 10
-disposition = "UNEXAMINED"
-note        = """
-Cited ONLY by pin-overridden models, and the SECTION-vs-OBLIGATION gap is widest here: of this
-row's ten obligations the `tamarin/Resolution*` theories transcribe exactly ONE -- *"Verification
-algorithms MUST compare `signer` against the expected identity hash ... MUST NOT skip this
-check"* -- and what they show about it is a LIMIT rather than a verification: the check is
-address-against-address, so it passes unchanged on a forged envelope and is not a defence
-against entity substitution. The invariant-pointer path, the lowercase-hex path rule and the
-cross-peer signature-discoverability MUST are modeled nowhere.
+NEW ROW at the v0.8.4 pin move. No model cites §5.2a. It was modeled once -- `tla/ConnCodes.tla`
+with its Apalache and Spin encodings, "reason codes distinct" -- a Matrix A row until
+2026-09-15, then off-pin; its citations left when that subject was re-transcribed against
+0.8.3.39 and narrowed to §4.11. `tla/Core.tla` quotes §5.2a's v0.8.2 text in a scope note with
+the sigil deliberately elided, which is a non-citation by design. The verdict-to-status table
+itself has not been read against the models at this pin.
 """
 
 [[track.core.uncited]]
 section     = "6.9a"
-obligations = 10
+obligations = 9
 disposition = "UNEXAMINED"
 note        = ""
 
@@ -205,67 +151,39 @@ disposition = "UNEXAMINED"
 note        = ""
 
 [[track.core.uncited]]
-section     = "9.1"
-obligations = 8
-disposition = "out-of-scope"
-note        = """
-An INDEX, not a surface: every bullet restates an obligation stated normatively in the
-section it cites. Counting them here would double-count. It is also the index `entity-
-system-conformance` is minting `ECP-R1..R98` from -- when those ids land this file should
-consume them and this row should be re-derived, not kept. NOTE, and it is the audit's
-sharpest line: this list's own bullets read `Content hash validation on receipt (§1.8,
-§7.2)` and `Envelope structure with per-entity hash validation (§3.1)` -- the forgery
-obligation, in the MUST-Implement index of our own pin, naming three sections no model
-cites.
-"""
-
-[[track.core.uncited]]
-section     = "3.2"
+section     = "1.3"
 obligations = 7
 disposition = "UNEXAMINED"
-note        = "Cited only by tla/Once.tla, which transcribes spec-data/v0.8.3.39/ (model_pins), and of §3.2 uses exactly one rule: a request is expired at or past expires_at + S. Nothing here examines §3.2 as the pin states it."
+note        = ""
 
 [[track.core.uncited]]
-section     = "6.3"
-obligations = 7
-disposition = "UNEXAMINED"
-note        = """
-Cited ONLY by pin-overridden models -- `tla/AuthoritySelect.tla` and its Apalache port, at
-`spec-data/v0.8.2.25`, 2026-09-16. DISPOSITION STAYS `UNEXAMINED` AND THE NOTE SAYS WHY RATHER
-THAN ROUNDING UP.
-
-What those models are about is §6.3's `check_path_permission` as a CALL SITE for §6.8's
-authority-selection rule: which authority its `authority` argument carries. They do not
-transcribe ONE of this row's seven PIN obligations. The pin's §6.3 MUSTs are the two-level
-authorization contract -- dispatch scope via `check_permission`, path scope via
-`check_path_permission`, *"Both checks MUST pass"*, the listing filter, and the pagination
-ordering -- and nothing here verifies any of them as the pin states them.
-
-⭐ AND THE PIN'S TEXT IS ITSELF EVIDENCE FOR THE FINDING THOSE MODELS ROUTE, which is why this
-note is longer than the row. At `v0.8.2` the listing filter reads *"each entry MUST be
-individually checked against THE REQUEST'S CAPABILITY"* -- ONE authority, singular, and the
-`check_path_permission` signature that takes one `authority` argument matches it exactly. By
-`v0.8.2.25` the same paragraph reads *"The authority is §6.8 ROW 1 -- the caller's verified
-capability, with the executing handler's grant as a ceiling; BOTH MUST PASS"*, and THE SIGNATURE
-DID NOT MOVE. So the single-authority shape is not a drafting slip: it is the residue of a text
-in which a single authority WAS the whole rule, left behind when the rule grew a conjunction.
-That is the same failure 0.8.2.24 names one clause over -- *a generalization that changes which
-object a qualifier attaches to has to say what happened to the qualifier*.
-"""
-
-[[track.core.uncited]]
-section     = "1.8"
+section     = "1.5"
 obligations = 6
 disposition = "UNEXAMINED"
+note        = ""
+
+[[track.core.uncited]]
+section     = "4.5a"
+obligations = 6
+disposition = "UNEXAMINED"
+note        = ""
+
+[[track.core.uncited]]
+section     = "3.13"
+obligations = 5
+disposition = "UNEXAMINED"
+note        = ""
+
+[[track.core.uncited]]
+section     = "3.4"
+obligations = 5
+disposition = "UNEXAMINED"
 note        = """
-Cited ONLY by pin-overridden models, and this is the section the retarget exists for: item 1's
-RESOLUTION INTEGRITY obligation, with its two conformant mechanisms, is 0.8.2.23 text and is NOT
-IN THE PIN AT ALL. `tamarin/Resolution.{pv,spthy}` (at `v0.8.3.39` since 2026-11-28) and
-`tamarin/ResolutionDiscard.{pv,spthy}` (at `v0.8.2.25`) transcribe item 1, one theory per
-mechanism, each with its own control.
-ITEMS 2-5 ARE MODELED NOWHERE -- trust-validated-hash, store-original, forward-original,
-preserve-unknown-fields -- which is most of this row's six obligations and is why the section is
-not credited. `docs/LEAN-SEAM.md` O23.
+NEW ROW at the v0.8.4 pin move. §3.4 makes `params.content_hash` bind its `{type, data}`
+(`400 invalid_request`, 0.8.3.29) and raises any authority-decision use of an embedded
+`params`/`result` hash to §1.8 item 1's resolution-integrity MUST. `tamarin/Resolution*` model
+that obligation for the `included` map's keys only; whether the same argument reaches an
+address carried inside `params` or `result` has not been examined.
 """
 
 [[track.core.uncited]]
@@ -275,32 +193,20 @@ disposition = "UNEXAMINED"
 note        = ""
 
 [[track.core.uncited]]
-section     = "1.5"
+section     = "1.11"
 obligations = 4
-disposition = "UNEXAMINED"
-note        = ""
-
-[[track.core.uncited]]
-section     = "1.6"
-obligations = 4
-disposition = "UNEXAMINED"
-note        = ""
-
-[[track.core.uncited]]
-section     = "4.5a"
-obligations = 4
-disposition = "UNEXAMINED"
-note        = ""
-
-[[track.core.uncited]]
-section     = "3.13"
-obligations = 3
 disposition = "UNEXAMINED"
 note        = ""
 
 [[track.core.uncited]]
 section     = "3.7"
-obligations = 3
+obligations = 4
+disposition = "UNEXAMINED"
+note        = ""
+
+[[track.core.uncited]]
+section     = "4.4"
+obligations = 4
 disposition = "UNEXAMINED"
 note        = ""
 
@@ -317,284 +223,32 @@ disposition = "UNEXAMINED"
 note        = ""
 
 [[track.core.uncited]]
-section     = "1.2"
-obligations = 2
-disposition = "UNEXAMINED"
-note        = """
-Cited ONLY by pin-overridden models (the `tamarin/Resolution*` family: `Resolution*` at
-`v0.8.3.39`, `ResolutionDiscard*` at `v0.8.2.25`), so the
-row stays UNEXAMINED. Those theories ASSUME this section rather than verify it: `h` is a free
-one-way injective symbol, which is §1.2's address space at the §7.3 crypto wall. Collision
-resistance and format-code interpretation are assumptions of that model, not results of it.
-"""
-
-[[track.core.uncited]]
-section     = "1.3"
-obligations = 2
-disposition = "UNEXAMINED"
-note        = ""
-
-[[track.core.uncited]]
-section     = "2.10"
-obligations = 2
-disposition = "UNEXAMINED"
-note        = """
-Cited ONLY by a pin-overridden model -- `tla/CaveatDeny.tla`, at `spec-data/v0.8.3.39`,
-2026-11-28 -- through §5.7's "(§2.10, 0.8.3.26)", and of §2.10 it transcribes exactly the
-0.8.3.26 "A restriction is fail-closed [MUST]" as applied to `delegation_caveats`. That rule
-does not exist at the pin. The pin's two obligations -- unknown fields preserved on storage and
-forwarding; entities not rejected for them -- are examined by nothing here.
-"""
-
-[[track.core.uncited]]
-section     = "3.1"
-obligations = 2
-disposition = "UNEXAMINED"
-note        = """
-Cited ONLY by pin-overridden models. THE PIN'S OWN TEXT HERE IS THE SUBJECT: *"The content_hash
-MUST match the map key"*, an obligation on the ENVELOPE with no enforcing operation on the
-receiver and no vector -- D17's trigger -- which `entity-core-protocol` 0.8.2.23 closed as a
-capability and identity forgery. `tamarin/ResolutionBug.{pv,spthy}` exhibits that forgery and
-`tamarin/Resolution.{pv,spthy}` shows the repair closing it, both against `v0.8.3.39` since
-2026-11-28 (against `v0.8.2.25` before). So this
-section has been read against the models as closely as any in the repo and is STILL UNEXAMINED
-under this gate's definition, because nothing verifies the PIN's reading -- there is no
-enforcing operation in the pin's reading to verify. Audit:
-docs/status/AUDIT-2026-09-14-THE-DENOMINATOR-WAS-OUR-OWN-CITATIONS.md.
-"""
-
-[[track.core.uncited]]
-section     = "3.9"
-obligations = 2
-disposition = "UNEXAMINED"
-note        = ""
-
-[[track.core.uncited]]
-section     = "4.7"
-obligations = 2
-disposition = "UNEXAMINED"
-note        = """
-NEW ROW 2026-09-16, AND IT IS A PUBLISHED NUMBER GETTING WORSE FOR THE RIGHT REASON. §4.7 was
-counted as examined until today, on the strength of `tla/ConnCodes.tla`, its Apalache port and
-`spin/conncodes.pml` -- all three of which were RETARGETED to `spec-data/v0.8.2.25` on
-2026-09-15, because `connection_sequence_error` moved 400 -> 409 at 0.8.2.4 and the pin
-transcribes the superseded status. `make coverage` removed §4.7 from Matrix A that day and said
-so out loud (the core pair fell 29 -> 27); this gate went on counting its obligations as
-examined for a further day, because `measure()` walked every model without the `model_pins`
-partition `coverage-check.py` already applied. Two gates over one artifact, disagreeing
-silently. Fixed in `tools/obligations.py`.
-The section IS modeled, thoroughly and on three engines, against `v0.8.2.25`. Nothing here
-verifies it AS THE PIN STATES IT, and that is what this row records.
-"""
-
-[[track.core.uncited]]
-section     = "6.7"
-obligations = 2
-disposition = "UNEXAMINED"
-note        = """
-Cited ONLY by a pin-overridden model -- `tla/AuthoritySelect.tla`, at `spec-data/v0.8.3.39`,
-2026-09-16 -- and only for the execution-context inventory: §6.7 is what states that the context
-supplies BOTH the handler's own grant and the caller's verified capability, which is what makes
-§6.8 row 1's two-authority check implementable at all. Neither of this row's PIN obligations is
-about that; they sit in the resolution-first dispatch / information-leak paragraph (404 before
-403), which no model here represents. `UNEXAMINED` is the honest disposition and the citation
-does not change it.
-"""
-
-[[track.core.uncited]]
-section     = "6.1"
-obligations = 4
-disposition = "UNEXAMINED"
-note        = """
-Cited ONLY by pin-overridden models -- `tla/Register.tla`, `tla/RegisterApalache.tla` and
-`spin/register.pml`, at `spec-data/v0.8.3.39`, 2026-11-28: registration atomicity and the
-index-to-tree coherence it buys. At the pin these were Matrix A results; after the retarget
-nothing here verifies §6.1 as the PIN states it.
-"""
-
-[[track.core.uncited]]
-section     = "6.6"
-obligations = 9
-disposition = "UNEXAMINED"
-note        = """
-Cited ONLY by pin-overridden models -- `tla/Register.tla`, `tla/RegisterApalache.tla`,
-`spin/register.pml`, `tla/Bootstrap.tla` and `spin/bootstrap.pml`, at `spec-data/v0.8.3.39`,
-2026-11-28 -- and only for the dispatch index: the cache must agree with the tree. Longest-prefix
-resolution, the tree-walk and dispatch uniformity were never modeled (`docs/RETRACTIONS.toml`
-R15), at the pin or off it.
-"""
-
-[[track.core.uncited]]
-section     = "6.9"
-obligations = 1
-disposition = "UNEXAMINED"
-note        = """
-Cited ONLY by pin-overridden models -- `tla/Bootstrap.tla`, `tla/BootstrapApalache.tla` and
-`spin/bootstrap.pml`, at `spec-data/v0.8.3.39`, 2026-11-28: the three handlers exist before
-registration or connection, and are dispatchable only when complete under §6.2's 0.8.3.26 "No
-default grant". The pin's obligation is the same sentence; nothing here checks it against the
-pin's text, which still gives every bootstrap handler a grant.
-"""
-
-[[track.core.uncited]]
-section     = "3.6"
-obligations = 20
-disposition = "UNEXAMINED"
-note        = """
-Cited ONLY by pin-overridden models since the 2026-11-28 re-pin. At `spec-data/v0.8.3.39`:
-`tamarin/Multisig.{pv,spthy}` and `tamarin/MultisigKN.{pv,spthy}` transcribe M3's multi-granter
-shape (root-only, at least two distinct signers, `threshold` in range) as the instance a K-of-N
-root is accepted under -- only with `threshold` distinct signers; `tamarin/NoEscalation.{pv,spthy}`
-use `delegate`'s subset check and "a grant the verifier cannot read grants nothing";
-`tamarin/Resolution.{pv,spthy}` use the capability entity's shape; `tla/RevokeChain.tla` uses the
-nonce field. `tamarin/ResolutionDiscard.{pv,spthy}`, at `spec-data/v0.8.2.25`, use the entity
-shape only. Nothing here verifies §3.6 as the PIN states it.
-"""
-
-[[track.core.uncited]]
-section     = "5.6"
-obligations = 13
-disposition = "UNEXAMINED"
-note        = """
-Cited ONLY by pin-overridden models, every one at `spec-data/v0.8.3.39`: attenuation as an order
-check ("Child MUST be <= parent", `tamarin/NoEscalation.{pv,spthy}`); CAP-6a's malformed temporal
-field (`tamarin/Malformed.{pv,spthy}`); expiry at or past `expires_at + S` and the empty interval
-(`tamarin/Expiry*`, `tla/Revoke.tla`, `spin/revoke.pml`); the not-yet-valid link
-(`tla/TwoClocks.tla`); and the no-fallback-to-the-local-frame rule (`tamarin/DeepChain*`). The
-re-pin left the rules these use unchanged in meaning; nothing here verifies them against the
-PIN's text.
-"""
-
-[[track.core.uncited]]
-section     = "3.3"
-obligations = 12
-disposition = "UNEXAMINED"
-note        = """
-Cited ONLY by pin-overridden models, at `spec-data/v0.8.3.39`, and only for the TEST that names a
-frame: `tla/ConnCodes.tla`, `tla/ConnCodesApalache.tla` and `spin/conncodes.pml` use it to decide
-whether a pre-admission refusal names the envelope by `request`, and that a frame whose root is a
-response is discarded with nothing written back; `tamarin/CarriedRequest.{pv,spthy}` use it to
-discard a response that fails its tests (§4.2a). The frame's own structure is the CBOR spec's
-and the conformance vectors'; at the pin `tla/Reentry.tla` cited §3.3 as the subject of §6.11's
-frame-write atomicity, and after its re-pin it no longer cites it.
-"""
-
-[[track.core.uncited]]
-section     = "5.5a"
-obligations = 11
-disposition = "UNEXAMINED"
-note        = """
-Cited ONLY by pin-overridden models, at `spec-data/v0.8.3.39`: the granter-frame rule on
-surface 1 at the dispatch boundary (`tamarin/DeepChain.{pv,spthy}`, `tamarin/DeepChainN.{pv,spthy}`,
-and at a third-party verifier `tamarin/ChainTopology.{pv,spthy}`), and on surfaces 2 and 4
-(`tla/FrameCanon.tla`). The §5.5a prose these quote is byte-identical at the pin; what moved is
-§5.2's `check_resource_scope`, which at the pin read every pattern in the verifier's frame.
-Surface 3 and multi-sig roots are not modeled.
-"""
-
-[[track.core.uncited]]
-section     = "5.4"
-obligations = 7
-disposition = "UNEXAMINED"
-note        = """
-Cited ONLY by pin-overridden models, at `spec-data/v0.8.3.39`, and ONLY as an abstraction
-boundary: every citing file (`tamarin/ChainTopology*`, `tamarin/DeepChain*`,
-`tamarin/NoEscalation*`, `tamarin/Resolution.pv`, `tla/AuthoritySelect.tla`) declares the §5.4
-path matcher abstract. Nothing here examines §5.4 at the pin or off it.
-"""
-
-[[track.core.uncited]]
-section     = "5.8"
-obligations = 4
-disposition = "UNEXAMINED"
-note        = """
-Cited ONLY by pin-overridden models, at `spec-data/v0.8.3.39`: `tamarin/ChainTopology.{pv,spthy}`
-transcribe the conformance topology -- cross-peer provenance checked at a verifier that issued no
-link and resolves every identity from what the envelope carries; `tamarin/Resolution.pv` uses
-chain inclusion as the carrier of identities. Its header records §5.8 as unmoved from the pin
-apart from one backtick; nothing here verifies it against the PIN's text.
-"""
-
-[[track.core.uncited]]
-section     = "5.9"
-obligations = 2
-disposition = "UNEXAMINED"
-note        = """
-Cited ONLY by pin-overridden models -- `tla/Bounds.tla`, `tla/BoundsApalache.tla` and
-`spin/bounds.pml`, at `spec-data/v0.8.3.39`, 2026-11-28: the depth brake terminates a runaway chain
-before TTL does, and TTL is charged once per dispatch. §5.9 lost only a provenance sentence
-between the snapshots; nothing here verifies it against the PIN's text. Budget, `cycle_detected`
-and `visited` are not modeled.
-"""
-
-[[track.core.uncited]]
-section     = "1.7"
-obligations = 1
-disposition = "UNEXAMINED"
-note        = """
-Cited ONLY by pin-overridden models -- `tamarin/PersistentRecheck*`, at `spec-data/v0.8.3.39` --
-and only in a CORRECTION: their header records that the v0.8.2 header cited §1.7 (storage) for
-text §1.7 does not contain at either snapshot. No model covers §1.7.
-"""
-
-[[track.core.uncited]]
-section     = "5.7"
-obligations = 1
-disposition = "UNEXAMINED"
-note        = """
-Cited ONLY by pin-overridden models, at `spec-data/v0.8.3.39`: `no_delegation`
-(`tamarin/Caveats.{pv,spthy}`), `max_delegation_depth` at its worked instance
-(`tamarin/DepthBound.{pv,spthy}`), and an unknown caveat key as a denial (`tla/CaveatDeny.tla`, as
-the -39-B proposal leaves §5.7). Each enforces the caveat per link at verify time. Nothing here
-verifies §5.7 against the PIN's text.
-"""
-
-[[track.core.uncited]]
-section     = "6.10"
-obligations = 1
-disposition = "UNEXAMINED"
-note        = """
-Cited ONLY by pin-overridden models -- `tla/Emit.tla`, `tla/EmitApalache.tla` and `spin/emit.pml`,
-at `spec-data/v0.8.3.39`, 2026-11-28: an event fires iff real work was done, never on a no-op,
-with the derived `event_type`. The consumer halt new at 0.8.3.34 is not modeled.
-"""
-
-[[track.core.uncited]]
-section     = "7.3"
-obligations = 1
-disposition = "UNEXAMINED"
-note        = """
-Cited ONLY by pin-overridden prover theories (`tamarin/` Binding, Caveats, ChainTopology,
-DeepChain, DeepChainN, DepthBound, Malformed, Multisig, MultisigKN, NoEscalation,
-PersistentRecheck, Resolution, Unforge, at `spec-data/v0.8.3.39`; ResolutionDiscard at
-`spec-data/v0.8.2.25`), and only as the crypto wall: signatures are a symbolic primitive the
-theories assume unforgeable. No model verifies a signature scheme.
-"""
-
-[[track.core.uncited]]
-section     = "7.4"
-obligations = 2
-disposition = "UNEXAMINED"
-note        = """
-Cited ONLY by pin-overridden models -- `tamarin/Multisig*` and `tamarin/MultisigKN*`, at
-`spec-data/v0.8.3.39` -- in one remark: `peer_id_of` now derives the peer id rather than reading
-a field. Identity resolution is outside those theories; nothing here examines §7.4.
-"""
-
-[[track.core.uncited]]
 section     = "1.1"
 obligations = 1
 disposition = "UNEXAMINED"
 note        = """
-Cited ONLY by pin-overridden models (`tamarin/ResolutionDiscard.{pv,spthy}`,
-`ResolutionDiscardBug.pv`, at `spec-data/v0.8.2.25`), so nothing here verifies it AS THE PIN
-STATES IT and the row stays UNEXAMINED. What those models DO use is the materialized form
-`{type, data, content_hash}` this section requires: mechanism (b) of §1.8 item 1 addresses by
-that field, which is the whole reason it needs validating.
+No live model cites §1.1. Until the v0.8.4 pin move it was cited only by
+`tamarin/ResolutionDiscard.{pv,spthy}` and `ResolutionDiscardBug.pv`, at `spec-data/v0.8.2.25`,
+which used the materialized form `{type, data, content_hash}` this section requires: mechanism
+(b) of §1.8 item 1 addressed by that field. Mechanism (b) left the text at 0.8.3.27 and those
+theories were archived (`docs/archive/models/resolution-discard/`) -- retired with the
+mechanism, not retracted. Nothing here examines §1.1 at this pin.
 """
 
 [[track.core.uncited]]
-section     = "1.11"
+section     = "1.2a"
+obligations = 1
+disposition = "UNEXAMINED"
+note        = """
+NEW ROW at the v0.8.4 pin move. The floor is Ed25519 + SHA-256 `[MUST · reach]` (0.8.3.31).
+Read once, not examined: the algorithm choice itself sits below the crypto wall -- every prover
+theory treats signing and hashing as perfect symbolic primitives and cannot tell one scheme
+from another -- and the advertisement half (`ecfv1-sha256` in `hash_formats`, `ed25519` in
+`key_types`) is §4.5 negotiation, which no model here represents.
+"""
+
+[[track.core.uncited]]
+section     = "1.6"
 obligations = 1
 disposition = "UNEXAMINED"
 note        = ""
@@ -612,27 +266,7 @@ disposition = "UNEXAMINED"
 note        = ""
 
 [[track.core.uncited]]
-section     = "3.11"
-obligations = 1
-disposition = "UNEXAMINED"
-note        = """
-Cited ONLY by a pin-overridden model -- `tla/AuthoritySelect.tla`, at `spec-data/v0.8.3.39`,
-2026-09-16 -- for ONE sentence, and not for this row's obligation. The model's `origin` variable
-distinguishes a chain a live caller started from one a delivery or timer started, and §3.11's
-*"a standing continuation firing on a fresh external trigger roots it at 0"* is the text that
-says those are different chains rather than one long one. This row's single PIN obligation is
-about `chain_id`'s SHAPE (*"MUST be a single tree path segment"*), which no model here touches.
-`UNEXAMINED`, unchanged.
-"""
-
-[[track.core.uncited]]
 section     = "3.12"
-obligations = 1
-disposition = "UNEXAMINED"
-note        = ""
-
-[[track.core.uncited]]
-section     = "4.4"
 obligations = 1
 disposition = "UNEXAMINED"
 note        = ""
@@ -650,10 +284,15 @@ disposition = "UNEXAMINED"
 note        = ""
 
 [[track.core.uncited]]
-section     = "9.5a"
+section     = "9.2"
 obligations = 1
-disposition = "UNEXAMINED"
-note        = ""
+disposition = "out-of-scope"
+note        = """
+NEW ROW at the v0.8.4 pin move. §9.2 is the SHOULD list; its one MUST is a restatement --
+"Revocation checking in `verify_request` is a MUST (§5.1, §5.2 step 4); this SHOULD list
+carries no opt-out (0.8.3.26)" -- whose homes, §5.1 and §5.2, are both cited. Counting it here
+would double-count, the same reason §9.1 is out of scope.
+"""
 
 [track.identity]
 spec                 = "spec-data/ext-identity-v3.10/EXTENSION-IDENTITY.md"

@@ -1,6 +1,6 @@
 theory ChainTopology
 /*
- * MODELING-PIN-OVERRIDE: v0.8.4
+ * TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
  *
  * §5.8 CONFORMANCE TOPOLOGY: a non-issuing third-party verifier. Tamarin, lockstep cross-check
  * of ChainTopology.pv. New at 0.8.2; re-pinned 2026-11-28 to v0.8.3.39.
@@ -38,7 +38,7 @@ theory ChainTopology
  * is ONLY the topology.
  *
  * WHAT MOVED from v0.8.2. §5.8: nothing (one backtick in its registry table, 0.8.2.19). The
- * §5.2 pseudocode now reads the presented capability in its granter's frame (0.8.3.32); at the pin
+ * §5.2 pseudocode now reads the presented capability in its granter's frame (0.8.3.32); at v0.8.2
  * it read every grant pattern against `local_peer_id`, i.e. in W's frame -- a reading under
  * which `no_escalation_to_verifier` would fail (tracked here as P-6; DeepChainBug runs that defect,
  * no control in this family does). The model transcribes §5.5a's prose, which did not move; no

@@ -1,5 +1,5 @@
 ---- MODULE BoundsApalache ----
-\* MODELING-PIN-OVERRIDE: v0.8.4
+\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
 \*
 \* NEW at 0.8.2 — Apalache (SMT) cross-check of tla/Bounds.tla (V8 §5.9 / §4.10(b)).
 \*

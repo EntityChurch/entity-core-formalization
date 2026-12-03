@@ -1,5 +1,5 @@
 ---- MODULE PreAuthBytesApalache ----
-\* MODELING-PIN-OVERRIDE: v0.8.4
+\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
 \*
 \* Apalache (SMT) second engine on tla/PreAuthBytes.tla -- §4.10 (g), the bytes a responder
 \* receives before establishment, read against §4.6's pipelining. Transcribed from

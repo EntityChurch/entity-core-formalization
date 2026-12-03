@@ -1,5 +1,5 @@
 ---- MODULE CaveatDeny ----
-\* MODELING-PIN-OVERRIDE: v0.8.4
+\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
 \*
 \* §5.7's delegation caveats as `-39-B` B3 leaves them, folded at 0.8.3.41 (entity-core-protocol, docs/proposals/active/
 \* PROPOSAL-POST-0.8.3.39-B-..., DRAFT 2, §3): the [MUST] that an unknown key denies stands, and

@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.4
+(* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
  *
  * NEGATIVE CONTROL for Caveats.pv (§5.7 no_delegation), ProVerif — exactly one change: the
  * verifier omits the §5.7 consult

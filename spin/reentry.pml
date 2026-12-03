@@ -1,5 +1,5 @@
 /*
- * MODELING-PIN-OVERRIDE: v0.8.4
+ * TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
  *
  * reentry.pml — INDEPENDENT Promela re-encoding of the §6.11 Transport Reentry
  * Contract (Class-G deadlock surface, plus §6.11(a′) frame-write atomicity).

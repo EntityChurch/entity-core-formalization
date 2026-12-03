@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.4
+(* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
  *
  * GRANTEE-BINDING — the wielder of a capability is its grantee (§5.2), ProVerif. Phase 1 /
  * Lemma 3; re-pinned 2026-11-28.
@@ -30,7 +30,7 @@
  * before anything is resolved: a well-formed `grantee` ... that is not the author is
  * 403 `capability_denied`".
  *
- * WHAT MOVED from v0.8.2, and why the model does not. The pin located ONE signature by target
+ * WHAT MOVED from v0.8.2, and why the model does not. v0.8.2 located ONE signature by target
  * (`find_signature`) and then compared its `signer`; the live text is `signature_verifies`, any
  * candidate with this target AND this signer that verifies (§5.2, 0.8.3.30). The attacker here
  * presents the single candidate it likes, so "the one presented verifies" and "some candidate
@@ -40,8 +40,8 @@
  * `[MUST]` (0.8.3.42). First the leaf's `grantee` tests, which read only the leaf: absent, does
  * not decode, or `ZERO_HASH` → `401 unresolvable_grantee`; under a format the peer does not
  * run → `400 unsupported_content_hash_format`; otherwise not well-formed (a wrong width for its
- * format) → `401 unresolvable_grantee`; not the author → `403 capability_denied`." The
- * pin's single `hash_equals(capability.data.grantee, ...)` line is now the last of four. The
+ * format) → `401 unresolvable_grantee`; not the author → `403 capability_denied`." v0.8.2's
+ * single `hash_equals(capability.data.grantee, ...)` line is now the last of four. The
  * Verifier below tests the cap's root signature before grantee == author; the order of DENY
  * tests does not change an accept / not verdict, only which code would be emitted.
  * Verdict: REWORDED, SAME MEANING for every check this file makes.

@@ -1,6 +1,6 @@
 # PROPERTIES — what is PROVEN vs only MODELED (the honest scorecard)
 
-**entity-core-formalization · v0.8.2**
+**entity-core-formalization · v0.8.4**
 
 This is the load-bearing honesty document for the release. A formal-methods repo
 that overclaims is the worst kind of overclaim, so this states — per property,
@@ -32,11 +32,25 @@ exactly — the *strength* of each result and where it stops.
 
 > **Which spec version this scorecard is about.** Everything below is machine-checked
 > against the SHA-pinned snapshot named by `spec-data/MODELING-PIN`, currently
-> `spec-data/v0.8.2/` — the Entity Core Protocol at spec version **0.8.2**, which is the
-> current published line. The models were re-validated against that text and extended to
-> cover the normative surface it added; the pin moved as the last step of that work, not
-> the first. `make specdrift` reports the distance from the pin to the live spec and is the
-> check that keeps this sentence true.
+> `spec-data/v0.8.4/` — the Entity Core Protocol at spec version **0.8.4**. Every live core
+> model was re-validated against that text before the pin moved; the pin moved as the last
+> step of that work, not the first. `make specdrift` reports the distance from the pin to the
+> live spec and is the check that keeps this sentence true.
+>
+> **One file is not at the pin, and says so:** `tamarin/RevokeMech.spthy` still transcribes
+> `spec-data/v0.8.2/` (declared in `TRACKS.toml` `[track.core.model_pins]`). It is
+> non-terminating and outside the matrix by design (§C.5), and it has not been re-read since.
+>
+> *History, kept because it carries the lesson.* Until the 0.8.4 move this box named
+> `spec-data/v0.8.2/`, and for most of that time the sentence was true of fewer files than it
+> appeared to be: the core models were re-transcribed in waves — at `v0.8.2.25`, `v0.8.3.39`,
+> `v0.8.3.41` and `v0.8.4` — each wave declared per file as an override of the pin, while the
+> pin itself stayed put. Properties were added, renamed and retired along the way. Three
+> subjects whose mechanisms left the text were **archived at the move — retired with the
+> mechanism, not retracted**: `conn` (the v0.8.2 nonce-echo handshake), the replay half of
+> `binding`, and `resolution-discard` (§1.8 mechanism (b) at `v0.8.2.25`). Each was true of
+> the snapshot it names; `docs/archive/models/INDEX.md` is the record, and the retired results
+> are listed in this document where they used to stand, in the past tense.
 
 > **Frame, once, plainly:** this project is **design assurance, off the release
 > critical path.** It machine-checks **models of the V8 design**, not the prose
@@ -55,7 +69,7 @@ exactly — the *strength* of each result and where it stops.
 
 Every result below is additionally relative to the **5th wall**: it is a property
 of the *model*, true only insofar as the model faithfully transcribes
-`spec-data/v0.8.2/`. Each modeled element carries a V8 §-citation, each secure
+`spec-data/v0.8.4/`. Each modeled element carries a V8 §-citation, each secure
 result has a negative control that reproduces a *named, real* bug class, and each
 module has a **non-vacuity witness** proving it reaches an interesting state at all —
 that is the mitigation, not a closure. Human review against the vendored spec owns it.
@@ -64,43 +78,63 @@ that is the mitigation, not a closure. Human review against the vendored spec ow
 
 ## A. Concurrency / distributed correctness (TLA+ track)
 
-### A1 — PROVEN unbounded (Apalache inductive): 23 safety invariants / 11 modules
+### A1 — PROVEN unbounded (Apalache inductive): the eleven original concurrency and structural modules
 
-These are the key **safety** invariants of each concurrency module, proven
-inductive — they hold in every reachable state, for any number of peers/requests,
-not just the enumerated ones.
+These are the **safety** invariants of each module below, proven inductive — they hold in
+every reachable state, for runs of any length, not just the enumerated ones (see *Unbounded
+in STEPS, not in PEERS*, below). Every name in the table is a row of `tla/Makefile`'s
+`APALACHE_GREEN`, with a closure row in `APALACHE_CLOSURE` wherever its strengthening is not
+the invariant itself.
 
-| Module | Invariant (operator) | V8 basis | What it proves |
+**Scope of this table.** It lists the modules this scorecard has carried since 0.8.2. Subjects
+modeled since — `TokenReplace`, `RevokeChain`, `TwoClocks`, `HashGrant` and `PreAuthBytes` —
+also have inductive rows in `APALACHE_GREEN`, and several more have enumeration rows; they are
+not restated here. `docs/CORROBORATION.md` is the per-subject ledger.
+
+| Module | Invariant (operator) | Spec basis (v0.8.4) | What it proves |
 |---|---|---|---|
 | Revoke | `InvDet` (`VerdictFnOfLayer1`) | §5.10 | verdict is a function of Layer-1 only — no cross-peer/time leak |
 | Revoke | `InvRev` (`RevokedNeverPasses`) | §5.1 | a revoked capability never produces a pass |
+| Revoke | `InvEmpty` (`EmptyIntervalNeverPasses`) | §5.5 | an empty validity interval passes no verdict, at any time and any declared skew |
 | Store | `InvRace` (`StoreRaceFree`) | §4.8 | concurrent admits cannot race the store past its gate |
 | Store | `InvBound` (`ResourceBounded`) | §4.9(b) | the store stays within its admission bound |
 | **Store** | **`InvUAF` (`NoUseAfterFree`)** | **§4.8 (0.8.1 RT-13a)** | **the content-store lifetime refcount never frees an entity under a live referrer** |
-| Conn | `Inv` (`HelloImpliesNonce ∧ NoEstablishWithoutNonce`) | §4.6 | no connection established without the issued-nonce handshake |
 | Emit | `InvIff` (`EventIffRealWork`) | §6.10 | an event fires **iff** real work happened (no phantom/no-op events) |
 | Emit | `InvType` (`EventTypeCorrect`) | v7.74 B2 | the emitted event type matches the work done |
-| Register | `Inv` (`SafeSys ∧ NoUserAtSystem`) | §6.2 | system-namespace guard holds; no user registers at a system path |
+| Register | `InvAuthz` (`NoUnauthorizedInstall`) | §6.2 | nothing is installed at a path the registrar's capability does not cover — at a `system/*` path exactly as anywhere else |
+| Register | `InvAoN` (`RegisterAllOrNothing`) | §6.2 / §6.6 | a handler is dispatch-visible only once all five writes exist |
 | **Reentry** | **`InvFrame` (`FramesNotInterleaved`)** | **§6.11(a′)** | **two frames' bytes never interleave on a pooled connection** |
-| **Authority** | **`InvGrantless` / `InvEntry` / `InvResource` / `InvTarget`** | **§5.2** | **all four 0.8.2 dispatch-authority rules** |
-| **AuthoritySelect** | **`NoDeputySubstitution` / `CallerFacingNeedsCaller` / `Row1CeilingHolds` / `HandlerGrantIsAlwaysCeiling` / `MisclassificationCostsAvailabilityOnly` / `NoStaleTokenAuthority` / `OwnBehalfNotSpuriouslyDenied` / `PeerRootNeverDenied`** | **§6.8 @ `v0.8.2.25`** | **WHICH authority the handler-level check consults: all three rows, the discriminator and both readings §6.8 names as NOT the test, row 1's ceiling. ⛔ OFF-PIN — this rule does not exist at `spec-data/v0.8.2`** |
+| **Authority** | **`InvGrantless` / `InvEntry` / `InvResource` / `InvTarget`** | **§5.2** | **all four dispatch-authority rules** |
+| **AuthoritySelect** | **`NoDeputySubstitution` / `CallerFacingNeedsCaller` / `Row1CeilingHolds` / `ServeBoundCeilsRow1` / `HandlerGrantIsAlwaysCeiling` / `MisclassificationCostsAvailabilityOnly` / `MisclassificationConfinedToDeclaredReach` / `NoStaleTokenAuthority` / `OwnBehalfNotSpuriouslyDenied` / `PeerRootNeverDenied`**, and under the empty-bound constants **`EmptyBoundServesNothing` / `EmptyGrantActsForNoOne`** | **§6.8** | **WHICH authority the handler-level check consults: all three rows, the discriminator and both readings §6.8 names as NOT the test, row 1's serve-bound ceiling, a declared `max_scope` giving the property up only on the paths it adds, and an empty grant acting for no one** |
 | **Bounds** | **`InvBrake` / `InvCount` / `InvCodes`** | **§5.9 / §4.10(b)** | **depth brake before TTL; single decrement; distinct reason strings — over SYMBOLIC constants** |
 | **Core** | **`InvComposed`** | **all of the above, together** | **the composed whole-protocol safety conjunction** |
-| **ConnCodes** | **`ReasonCodesDistinct` / `StatusMatchesCode`** | **§4.7** | **distinct failures never share a reason code; each code carries the status the table fixes — over BOTH permitted readings of the contested §4.6/§4.7 cell** |
+| **ConnCodes** | **`PreAdmissionRefusalIsCoded` / `NoSilentDrop` / `NoBareCloseOnly` / `OutOfScopeIsNoByte` / `ResponseRootIsDiscarded` / `RefusalCodeMatchesCause` / `CauseMajorOrder` / `FramingIsNotEcf` / `RequestCarriage` / `NoCloseWithAdmittedInFlight`** | **§4.11** | **an in-scope pre-admission refusal is a coded frame, never a silent drop or a bare close; out of scope (before the responder's first frame; a frame that is neither an `authenticate` nor pipelined behind one before establishment; and, since 0.8.4, any frame failing size, nesting depth or framing before establishment) no coded frame is written; a response-rooted frame is discarded, not answered; one frame, one code, chosen cause-major; a receive-boundary refusal carries no `request`, a later one names the envelope; no close with an admitted request in flight** |
 | **Bootstrap** | **`InvAllOrNothing` / `InvRegGate` / `InvConnect`** | **§6.9** | **nothing dispatch-visible before all its facets exist; registration only after all three bootstrap handlers do; connect pre-authorized** |
 
-Five of these deserve a note:
+**Retired from this table — true of the snapshot named, and no longer a statement about the pin:**
+
+| Module | Invariant | True of | Why it left |
+|---|---|---|---|
+| Conn | `Inv` (`HelloImpliesNonce ∧ NoEstablishWithoutNonce`) — no connection established without the issued-nonce handshake | `v0.8.2` | the nonce-echo mechanism left the text at 0.8.3.26; the model was archived at the 0.8.4 move (`docs/archive/models/conn/`) |
+| Register | `Inv` (`SafeSys ∧ NoUserAtSystem`) — no user-installed handler at a `system/*` path | `v0.8.2` | §6.2 withdrew the `system/*` guard at 0.8.2.13 and now places *"no additional constraint on the `system/*` prefix"*; replaced by `NoUnauthorizedInstall`, the check the text says was underneath it |
+| ConnCodes | `ReasonCodesDistinct` / `StatusMatchesCode` — §4.7's connect-handshake codes, over both readings of the contested pre-hello cell | `v0.8.2` (contested cell); `v0.8.2.25` (ruled) | `invalid_nonce` and `connection_sequence_error` were retired at 0.8.3.26 (*"Implementations MUST NOT emit either"*); the module was re-transcribed to §4.11 at `v0.8.3.39`. §D.1 is the finding this half produced |
+
+These deserve a note:
 
 - **`ConnCodes` and `Bootstrap` exist because the coverage grid was wrong about them.**
   §4.7 was listed as an Apalache-only result and §6.9 as a TLC-only one; in fact **neither was
   modeled at all** — §4.7's sole mention in the repo was the far end of a section range in one
   comment, and both of §6.9's were disclaimers saying bootstrap is not modeled
-  (`docs/COVERAGE-MATRIX.md` §3a). Both are now on all three engines, and modeling §4.7
-  surfaced the spec contradiction in §D.1.
-- **`ConnCodes`'s two invariants are proven over a SYMBOLIC `PreHelloAuthRow`**, ranging over
-  both readings the spec's two clauses permit rather than one chosen reading. The §4.6-step-1
-  property itself is deliberately *not* in the inductive invariant: it is false under one of
-  the two permitted assignments, and that is the finding.
+  (`docs/COVERAGE-MATRIX.md` §3a). Both went onto all three engines, and modeling §4.7
+  surfaced the spec contradiction in §D.1. `ConnCodes`'s subject has since moved: its §4.7 half
+  left with the codes it modeled, and it now transcribes §4.11's pre-admission refusals.
+- **`ConnCodes` once proved its invariants over a SYMBOLIC `PreHelloAuthRow`** (at `v0.8.2`),
+  ranging over both readings the spec's two clauses then permitted rather than one chosen
+  reading, with the §4.6-step-1 property deliberately *not* in the inductive invariant because
+  it was false under one of the two assignments — which was the finding. The contested cell is
+  gone from the text and the constant from the model. **What the module carries as a reading
+  now is `PipeAnswered`** — a frame pipelined behind an accepted `authenticate` — and the two
+  readings are graded against each other as finding rows, not proven: §D.4.
 - **`Core`'s `InvComposed` was the last deferred item in the repo.** It had been carried
   since Phase 1 as "consciously deferred, lowest value" on the reasoning that each invariant
   is proven separately and Spin corroborates the deadlock. That does not survive scrutiny:
@@ -124,7 +158,7 @@ reading and is worth stating plainly.
 had been false since 2026-08-30.* `Reentry` and `Core` take `CONSTANT N` and dispatch on a
 directed ring; `ReentryApalache` and `CoreApalache` prove `FramesNotInterleaved` and
 `InvComposed` **inductive at N = 3** as well as N = 2 (`tla/CoreApalache.tla`), and Spin
-re-encodes both at 3 via `-DNPEERS`. The remaining nine modules do fix their sets. The
+re-encodes both at 3 via `-DNPEERS`. The remaining nine modules in the table above do fix their sets. The
 correction understates nothing and overstates nothing now, but it is worth noticing which
 direction it was wrong in: **the stale claim made this repo look weaker than it was**, which
 is the direction nobody re-reads a document to catch.
@@ -134,24 +168,28 @@ Reproduce: `make -C tla apalache-green` (each: base case length 0 + inductive st
 ### A2 — MODELED, bounded-exhaustive (TLC + Spin): everything, incl. ALL liveness
 
 At the tight bound (2 peers — the faithful worst case; the Class-G reentry deadlock
-is deterministic at N=2), TLC enumerates every interleaving over **11 modules** and Spin
-**independently re-encodes all 11** from the spec (a different formalism — explicit-state
-Promela — agreeing corroborates the transcription). At v0.8.0 Spin covered 6 of them and the
-composed `Core` model had no independent encoding at all; the 0.8.2 audit closed that. The
-second gate audit added `ConnCodes` (§4.7) and `Bootstrap` (§6.9), both on all three engines
-from the day they landed.
+is deterministic at N=2), TLC enumerates every interleaving over the **11 modules of A1**,
+and Spin **independently re-encodes 10 of them** — every one but `AuthoritySelect`, which is
+on TLC and Apalache only — from the spec (a different formalism — explicit-state Promela —
+agreeing corroborates the transcription). At v0.8.0 Spin covered 6 of them and the composed
+`Core` model had no independent encoding at all; the 0.8.2 audit closed that. The second gate
+audit added `ConnCodes` (then §4.7, now §4.11) and `Bootstrap` (§6.9), both on all three
+engines from the day they landed. Until the 0.8.4 move a twelfth module, `Conn` (the v0.8.2
+handshake), was on all three as well; it is archived with its mechanism (see the pin box).
 
 - **Safety** at the bound: all of A1 **plus** the composed 2-peer `Core` model
   (deadlock-free establish→request→revoke), plus the two modules added at 0.8.2:
   - **`Authority`** (§5.2) — the three-valued dispatch authority, the resource-check
     binding, and the no-resource-inheritance rule.
-  - **`AuthoritySelect`** (§6.8, **at `v0.8.2.25`, not at the pin**) — which authority the
+  - **`AuthoritySelect`** (§6.8) — which authority the
     *handler-level* check runs against. ⛔ **Read it beside `Authority` and not as more of it:**
     `Authority` is the DISPATCH-level check (§5.2 `check_permission`) and asks *is this dispatch
     authorized*; this one is §6.3 `check_path_permission` and asks *whose authority is being
     spent on this path*. Two questions, two modules, deliberately — and two `docs/CORROBORATION.md`
-    subjects, because `authority`'s three engines are statements about the PIN and these two are
-    not. ⭐ Its sharpest claim is not a transcription: `MisclassificationCostsAvailabilityOnly`
+    subjects. *(Until the 0.8.4 move this module sat off the pin, at `v0.8.2.25` and later
+    `v0.8.3.41`, because the rule it models does not exist at `spec-data/v0.8.2`; that was also
+    a reason the two subjects were kept apart. Both are at the pin now; the two questions are
+    still two.)* ⭐ Its sharpest claim is not a transcription: `MisclassificationCostsAvailabilityOnly`
     quantifies over all three readings of §6.8's discriminator and says the ceiling is what makes
     every wrong answer fail closed — which is why `P-10` argues the ceiling is load-bearing rather
     than hygiene. **What it does NOT cover:** the `handler_pattern` frame (that is `P-6`/`D28`,
@@ -163,17 +201,24 @@ from the day they landed.
   construction, so liveness stays TLC+Spin at the bound): deadlock-freedom,
   stall-freedom, eventual settling, revocation convergence, emit progress. *These
   are MODELED, not PROVEN-unbounded.*
-- **Negative controls with teeth:** **30 TLC** + **15 Apalache** + **29 Spin** defect variants, each of
-  which **must** be caught (and is) — Class-G deadlock, **frame interleaving**,
-  handshake-ordering, store race, **refcount use-after-free**, admission-bound breach,
-  §5.1 revocation-ignored, **unbounded revocation propagation**, §5.10 determinism-leak,
-  emit mis-fire, marker-type, registration partial-residue, system-guard removal,
-  **both Option-collapse defaults for the dispatch authority**, **sub-dispatch gate skip**,
-  **resource inheritance**, **equal TTL/depth magnitudes**, **TTL double-count**,
-  **shared reason string**, and the liveness controls.
-- **Non-vacuity witnesses (new at 0.8.2): 9, one per module.** Each is an invariant
-  asserted *in order to be violated*; the violation exhibits the interesting state. See
-  §C.4 — this closes a gap that stood open from Phase 1.
+- **Negative controls with teeth:** TLC, Apalache and Spin defect variants (`TLC_NEG`,
+  `APALACHE_NEG`, `SPIN_NEG`), each of which **must** be caught, for its declared reason —
+  Class-G deadlock, **frame interleaving**, serve-before-establishment, store race,
+  **refcount use-after-free**, admission-bound breach, §5.1 revocation-ignored, **unbounded
+  revocation propagation**, §5.10 determinism-leak, an empty validity interval accepted, emit
+  mis-fire, marker-type, registration partial-residue, an **unauthorized install**, a signature
+  removed by `unregister`, **both Option-collapse defaults for the dispatch authority**,
+  **sub-dispatch gate skip**, **resource inheritance**, the handler-level deputy substitutions
+  §6.8 names, **equal TTL/depth magnitudes**, **TTL double-count**, **shared reason string**,
+  §4.11's dropped, bare-closed, mis-ordered and over-answered refusals, and the liveness
+  controls. Their per-table sizes are counted in `docs/STATUS.md`'s slice table, which `make
+  runcount` checks; they are not restated here. *(Retired with their models: the v0.8.2
+  handshake-ordering controls, archived with `Conn`, and the `system/*`-guard-removal control,
+  which became conformant behaviour when §6.2 withdrew the guard.)*
+- **Non-vacuity witnesses (new at 0.8.2, nine then, one per module): every module in
+  `TLC_GREEN` now carries at least one** (`TLC_WITNESS`). Each is an invariant asserted *in
+  order to be violated*; the violation exhibits the interesting state. See §C.4 — this closes
+  a gap that stood open from Phase 1.
 
 Reproduce: `make -C tla tlc-green`, `make -C spin green`; full gate `make matrix`.
 
@@ -181,42 +226,63 @@ Reproduce: `make -C tla tlc-green`, `make -C spin green`; full gate `make matrix
 
 ## B. Active-attacker protocol security (Tamarin / ProVerif track)
 
-### B1 — MODELED, symbolic Dolev-Yao (unbounded sessions, perfect crypto): 16 lemmas
+### B1 — MODELED, symbolic Dolev-Yao (unbounded sessions, perfect crypto): the capability-layer theories
 
-Two independent provers in lockstep (ProVerif proves all 17 incl. `BindingReplay`;
-Tamarin proves 16). Unbounded in sessions/attacker behaviour; crypto is ideal.
+Two independent provers in lockstep: every theory in the table below is in both `PV_GREEN` and
+`TM_GREEN` (`tamarin/Makefile`), graded per query and per lemma against the declared verdict
+tables `PV_EXPECT` / `TM_EXPECT`. Unbounded in sessions/attacker behaviour; crypto is ideal.
 
-> **What the 15-vs-14 actually is, since the count invites the wrong reading.** It is a
-> *packaging* difference, not a coverage gap. **Both provers prove no-replay.** Tamarin proves
-> it inside `Binding.spthy` as the `no_replay` lemma, using a linear consumed-nonce fact that
-> models single-use precisely. ProVerif cannot use that idiom — its `get/else insert` tables
-> are not atomic under replication — so it proves the same property in a separate theory,
-> `BindingReplay.pv`, as an **injective correspondence** over a challenge-response handshake.
-> Same obligation, two idioms, one extra file on the ProVerif side. The one *genuine* tool
-> asymmetry in this repo is `RevokeMech` (§C.5).
+**Scope of this table.** It lists the capability-layer theories this scorecard has carried
+since 0.8.2. The provers' green tables also carry theories added since — `ExpiryNoSkew` (the
+S = 0 companion of `Expiry`), the session theories `EcsSession`, `EcsSessionDialedPeer`,
+`PlainSession`, `PlainSessionDialedPeer` and `CrossBinding`, and `CarriedRequest` — some on
+ProVerif only (`EcsSessionDialedPeer`, `CrossBinding`). They are not restated here;
+`docs/CORROBORATION.md` is the per-subject ledger.
+
+> **Retired at the 0.8.4 move: no-replay.** Until then both provers proved it — Tamarin inside
+> `Binding.spthy` as the `no_replay` lemma, under a `NoReplay` restriction (a verifier seen-set
+> over every request's nonce); ProVerif, which cannot use that idiom because its `get/else
+> insert` tables are not atomic under replication, in a separate theory, `BindingReplay.pv`, as
+> an **injective correspondence** over a challenge-response handshake. That was the whole of the
+> once-quoted "one more ProVerif theory than Tamarin" difference: packaging, not coverage.
+> At-most-once left the core with `once` at 0.8.3.40, and `spec-data/v0.8.4` §4.2a says a core
+> peer *"MUST NOT refuse a request because it repeats one it has answered"*, so a seen-set
+> verifier is a model of a mechanism the core does not have. The restriction, the lemma,
+> `BindingReplay.pv` and their controls are archived (`docs/archive/models/binding-replay/`):
+> **retired with the mechanism, not retracted** — `no_replay` was true of the model it was proved
+> in, at `v0.8.2`. `binding` is now proved **without** the restriction, and a run without it
+> had already shown that `binding` never rested on it.
 >
-> This is also where the second gate audit found a real hole: `BindingReplayBug.spthy` — the
-> negative control for Tamarin's `no_replay` — was **on disk but in no gate list**, so
-> `no_replay` was a green lemma the reports quote with **no control running anywhere in the
-> matrix**. The control was fine when run (wellformedness clean; `binding` still verified, so
-> the defect is replay-specific; `no_replay` falsified; reachability intact). It is now in
-> `TM_NEG`, which took the matrix to **204 runs** at the time (258 now — see the inventory
-> below and `docs/STATUS.md`).
+> *History worth keeping from that subject:* the second gate audit found that
+> `BindingReplayBug.spthy` — the negative control for Tamarin's `no_replay` — was **on disk but
+> in no gate list**, so `no_replay` was a green lemma the reports quoted with **no control
+> running anywhere in the matrix**. The control was fine when run, and went into `TM_NEG`.
+>
+> The one *genuine* tool asymmetry in this repo is `RevokeMech` (§C.5).
 
-| Lemma | Property | V8 basis |
+| Theory | Property | § cited by the theory |
 |---|---|---|
-| Unforge | capability unforgeability | §5.4/§5.6 |
-| NoEscalation | no privilege escalation via attenuation | §5.4 |
-| Binding / BindingReplay | request-binding; no replay/reflection | §5.6 |
-| Caveats | caveat enforcement under an attacker | §5.5 |
-| DepthBound / DeepChain / DeepChainN | delegation-depth bound; deep cross-peer frame integrity | §5.4 |
-| Expiry | expiry honored against an attacker | §5.5 |
-| **Malformed** | **an unrepresentable temporal field is refused, never read as absent** | **§5.6 (0.8.1 CAP-6a)** |
-| **ChainTopology** | **cross-peer provenance holds at a NON-ISSUING third-party verifier** | **§5.8** |
-| Multisig / MultisigKN | K-of-N threshold cannot be bypassed | §5.7 |
-| Revoke | revocation under an active attacker | §5.1 |
-| PersistentRecheck | no "trusted-forever" fail-open; re-check persists | §6.8 |
-| ⭐ **Resolution / ResolutionDiscard** | **RESOLUTION INTEGRITY — no chain link is accepted without its granter's key, when the adversary controls the `included` map's ADDRESSES as well as its terms. One theory per conformant mechanism of §1.8 item 1** | **§1.8 item 1 · §3.1 · §5.2 · §5.5 — at `spec-data/v0.8.2.25`, NOT at the pin** |
+| Unforge | capability unforgeability | §5.5 · §7.3 |
+| NoEscalation | no privilege escalation via attenuation | §5.5 · §5.6 |
+| Binding | grantee binding: a request is accepted only under its author's signature and a capability granted to that author | §5.2 |
+| Caveats | caveat enforcement under an attacker | §5.7 · §2.10 |
+| DepthBound / DeepChain / DeepChainN | delegation-depth bound; deep cross-peer frame integrity | §5.5 · §5.5a · §5.7 |
+| Expiry | expiry honored against an attacker | §5.5 · §5.6 · §5.7 · §5.10 |
+| **Malformed** | **an unrepresentable temporal field is refused, never read as absent** | **§5.6 (0.8.1 CAP-6a) · §5.2 · §5.10** |
+| **ChainTopology** | **cross-peer provenance holds at a NON-ISSUING third-party verifier** | **§5.8 · §5.5a · §5.2** |
+| Multisig / MultisigKN | K-of-N threshold cannot be bypassed | §3.6 · §5.5 |
+| Revoke | revocation under an active attacker, at every link of the chain | §5.1 · §5.2 · §6.2 |
+| PersistentRecheck | no "trusted-forever" fail-open; re-check persists | §6.8 · §5.1 · §5.2 |
+| ⭐ **Resolution** | **RESOLUTION INTEGRITY — no chain link is accepted without its granter's key, when the adversary controls the `included` map's ADDRESSES as well as its terms, under §1.8 item 1's one mechanism: bind every key at the receive boundary** | **§1.8 item 1 · §3.1 · §5.2 · §5.5** |
+
+*The section column is the set each theory's own header cites at `v0.8.4`. Until the 0.8.4
+move it was a hand-written "V8 basis" and had drifted from the theories in several rows
+(`Binding` was listed at §5.6, `Caveats` at §5.5, `Multisig` at §5.7); it is now read off the
+files rather than recalled.*
+
+**Retired from this table — true of the snapshot named:** `BindingReplay` (no replay, §5.6, at
+`v0.8.2`; above), and `ResolutionDiscard` (§1.8 item 1 mechanism (b), *discard the wire key and
+address by a validated `content_hash`*, at `v0.8.2.25`; below).
 
 ⭐ **On `Resolution` and what it says about every row above it.** Every other theory in this
 table takes capabilities, signatures and identities as **terms** off `In(...)`: the verifier
@@ -227,21 +293,27 @@ exactly it — **enabled by text that was in our pin** (§3.1's map-key MUST, wi
 operation and no vector). It is `docs/LEAN-SEAM.md` **O23**, and it is why §D.1's retraction
 **R13** exists.
 
-`Resolution.{pv,spthy}` and `ResolutionDiscard.{pv,spthy}` are the first theories here that give
-the adversary the ADDRESS. Read three things in this order. **(1)** The forgery is *exhibited*:
-`ResolutionBug` removes ONE of five key bindings — at `included[leaf.data.granter]` — and the
-adversary mints a leaf off an observed chain with every address-level check in §5.5 passing,
-because every address in the envelope is the honest one and only the *entity the map answers
-with* is substituted. The honest granter's key is never used. **(2)** Both of §1.8's conformant
-mechanisms close it, on both provers. **(3)** `ResolutionDiscardBug` is the control §1.8 asks for
-in words and nobody had run: mechanism (b) with item 1 skipped at **one of five** ingresses is
-falsified by the same attack, one level down, and is **wire-indistinguishable** from its green
-twin. Routed as
-`docs/outbox/ROUTING-2026-09-16-a-*` — the two mechanisms are not equally robust to partial
-adoption, and the §1.8 ruling `entity-core-go` asked arch for has a third answer.
+`Resolution.{pv,spthy}` is the theory here that gives the adversary the ADDRESS. Read two
+things in this order. **(1)** The forgery is *exhibited*: `ResolutionBug` removes ONE of five key
+bindings — at `included[leaf.data.granter]` — and the adversary mints a leaf off an observed
+chain with every address-level check in §5.5 passing, because every address in the envelope is
+the honest one and only the *entity the map answers with* is substituted. The honest granter's
+key is never used. **(2)** §1.8 item 1's mechanism — at `v0.8.4` the one mechanism, *bind every
+key at the receive boundary*, referenced or not — closes it, on both provers.
 
-⛔ **What this does NOT extend to the rows above it. One subject of thirteen carries the
-indirection; twelve still abstract it**, so O23 stays OPEN and every other active-attacker
+*History, at `v0.8.2.25`.* §1.8 then named **two** conformant mechanisms, (a) bind the key and
+(b) discard it and address by a validated `content_hash`, and this subject carried one theory
+per mechanism: `ResolutionDiscard.{pv,spthy}` proved that (b) closes the forgery too, and
+`ResolutionDiscardBug` — the control §1.8 asked for in words and nobody had run — showed (b)
+with item 1 skipped at **one of five** ingresses falsified by the same attack, one level down,
+and **wire-indistinguishable** from its green twin: the two mechanisms were not equally robust
+to partial adoption. That was routed upstream (`docs/outbox/ROUTING-2026-09-16-a-*`), and
+0.8.3.27 made binding every key THE mechanism and called discarding *"not conformant"*. The
+(b) theories were archived at the 0.8.4 move (`docs/archive/models/resolution-discard/`) —
+**retired with the mechanism, not retracted**; they were true of `v0.8.2.25`.
+
+⛔ **What this does NOT extend to the other rows of the table. One row carries the
+indirection; every other row still abstracts it**, so O23 stays OPEN and every other active-attacker
 result in this document remains conditional on it. Nor does it reach §5.5's **multi-sig** arms,
 whose per-constituent `included[candidate]` lookups are in the same defect's class and are
 modeled nowhere.
@@ -257,7 +329,8 @@ asymmetry: canonicalizing against the root frame leaves the verifier-namespace l
 **still true** while falsifying the root-namespace one. `DeepChain` is not retracted; it is
 **not sufficient on its own**, and that is now recorded rather than assumed.
 
-Reproduce: `make -C tamarin green`; 17 ProVerif + 17 Tamarin bug controls each falsified.
+Reproduce: `make -C tamarin green`; `make -C tamarin neg` runs every bug control in `PV_NEG` /
+`TM_NEG`, each graded against its declared verdicts (`PV_NEG_EXPECT` / `TM_NEG_EXPECT`).
 
 ---
 
@@ -267,7 +340,7 @@ Reproduce: `make -C tamarin green`; 17 ProVerif + 17 Tamarin bug controls each f
    property of a *model*. No tool closes this; the two-paradigm agreement (Spin
    independent encoding + Apalache unbounded, both matching TLC; ProVerif+Tamarin
    lockstep) **narrows** it substantially but they could share a misreading of the spec.
-   **Human review against `spec-data/v0.8.2/` owns this.**
+   **Human review against `spec-data/v0.8.4/` owns this.**
    *This is not hypothetical:* during the 0.8.2 work the ProVerif/Tamarin lockstep caught
    a real defect in a hand-written Tamarin lemma (a `pkW` variable never bound to the
    verifier, so the lemma said far less than it appeared to). The cross-check earned its
@@ -277,10 +350,11 @@ Reproduce: `make -C tamarin green`; 17 ProVerif + 17 Tamarin bug controls each f
    Same trust boundaries Lean takes as axioms — not re-proven here.
 3. **Liveness is bounded-only** (see A2). Safety is lifted to unbounded by Apalache;
    liveness is not.
-3a. **Nine subjects rest on one engine or none, and they are named rather than inferred.**
+3a. **The subjects that rest on one engine or none are named rather than inferred.** *(This
+   heading said "Nine subjects" from 2026-09-09; the number below is the gate's.)*
    `docs/CORROBORATION.md` is the ledger and `make enginecount` is its gate (D16, added
    2026-09-09): per subject, which engines have a **green** on it, derived from the gate tables
-   rather than from which files exist. **49 of 50** subjects carry two or more; the one that does
+   rather than from which files exist. **47 of 48** subjects carry two or more; the one that does
    not is `revokemech` on `core` (zero — genuinely non-terminating, excluded from the matrix by
    design). Eight gained their second engine on 2026-11-28, all against `spec-data/v0.8.3.39/`:
    Apalache for `revoke-chain`, `pre-auth-bytes` (both inductive), `request-reach`,
@@ -373,7 +447,7 @@ Reproduce: `make -C tamarin green`; 17 ProVerif + 17 Tamarin bug controls each f
      error exactly as it does for a caught defect, so a control broken by a typo, or one that
      had drifted onto a *different* property than the one it targets, scored `ok (failed as
      required)`. Every row of `TLC_NEG` now carries the exact verdict line it must produce
-     (30 of them) and a mismatch is a build failure. `spin/Makefile` likewise now requires a
+     (30 of them at the time) and a mismatch is a build failure. `spin/Makefile` likewise now requires a
      positive `errors: N` count from a control (absence of `errors: 0` is not evidence a
      defect was caught — a compile failure produces neither) and an explicit `errors: 0` from
      a green run.
@@ -414,7 +488,7 @@ Reproduce: `make -C tamarin green`; 17 ProVerif + 17 Tamarin bug controls each f
      stopped matching.
 
      *The full grader inventory, so the class is closed rather than sampled* (docs/DISCIPLINE-CHARTER.md D14 —
-     the finding is what made that discipline necessary). Seventeen targets decide the 1072 runs.
+     the finding is what made that discipline necessary). Seventeen targets decide the 1067 runs.
 
      **This table carries no run counts, deliberately — corrected 2026-09-07.** It used to,
      and they were stale: `tlc-neg` sat at 40 against a real 45, `tlc-green` at 15 against 24,
@@ -431,7 +505,7 @@ Reproduce: `make -C tamarin green`; 17 ProVerif + 17 Tamarin bug controls each f
      | `tlc-neg` | declared verdict line per row |
      | `tlc-witness` | declared violation line per row |
      | `tlc-finding` | declared violation line per row, on a model with **nothing weakened** — added 2026-09-07. Grades identically to `tlc-neg` and means the opposite: a green is not a toothless control but a spec defect fixed upstream, and the row must then be *retired* rather than repaired. The target says so in its own failure message |
-     | `apalache-green` | Apalache exit status (26 rows × base + inductive step) — fail-safe: a green slice wants success, so a tool error correctly fails the build |
+     | `apalache-green` | Apalache exit status (every row × base + inductive step) — fail-safe: a green slice wants success, so a tool error correctly fails the build |
      | `apalache-neg` | `EXITCODE: ERROR (12)`, not merely non-zero |
      | `spin green` | explicit `errors: 0` |
      | `spin neg` | the declared pan failure signature, matched against the `pan:N:` error line — a positive `errors: N` alone cannot tell a caught assertion from a deadlock |
@@ -511,7 +585,9 @@ Reproduce: `make -C tamarin green`; 17 ProVerif + 17 Tamarin bug controls each f
    (`RevokeMech`) does **not terminate** in Tamarin — it stays ProVerif's lane; Tamarin
    uses the terminating trace-restriction idiom. Documented tool-capability finding,
    not a modeling gap. (`RevokeMech` is excluded from `make check`; run by hand with a
-   kill switch.)
+   kill switch.) It is also the **one core model file not at the pin**: it still transcribes
+   `spec-data/v0.8.2/` (a `model_pins` row in `TRACKS.toml`), because it has not been re-read
+   since, and nothing in the matrix depends on it.
 6. **Code, not modeled.** Hostile-byte rejection (malformed/oversized CBOR, protocol
    confusion) is the **fuzzing + adversarial-authz follow-on**, not this project.
    validate-peer (keystone) owns "impl conforms." Note the boundary carefully for
@@ -535,7 +611,9 @@ Reproduce: `make -C tamarin green`; 17 ProVerif + 17 Tamarin bug controls each f
    about what a model would do, asserted without running it; it is retracted.* What remains
    genuinely outside every (a′) result is **the receiver's decode**: the models prove the
    writes do not interleave, not the decoder that would fail if they did.
-9. **Peers are fixed — at 2 for nine modules, at 2 *and* 3 for `Reentry` and `Core`.**
+9. **Peers are fixed — at 2 *and* 3 for `Reentry` and `Core`, and at one fixed set (or none)
+   in every other module.** *(This heading said "at 2 for nine modules" when A1's table was the
+   whole TLA+ track; it no longer is, and a count here would be one more figure no gate reads.)*
    The Apalache results are unbounded in *steps*, never in *peers*. `Reentry` and `Core`
    take `CONSTANT N` on a directed ring and are checked at both bounds on all three engines,
    which is what reaches the 3-cycle deadlock class two peers cannot form; the ring is still
@@ -569,9 +647,10 @@ Reproduce: `make -C tamarin green`; 17 ProVerif + 17 Tamarin bug controls each f
 
 ---
 
-## D. Findings routed to `entity-core-protocol`
+## D. Findings routed upstream (`entity-core-protocol`, `entity-system-architecture`)
 
-Per repo discipline any defect is a proposal/review-note in the sibling protocol repo,
+Per repo discipline any defect is a proposal/review-note in the repo that owns the text —
+`entity-core-protocol` for the core spec, with `entity-system-architecture` carrying the folds —
 **never a spec edit here.**
 
 1. ✅ **CLOSED AND BANKED 2026-09-15 — the ruling landed and the models now transcribe it.**
@@ -580,6 +659,14 @@ Per repo discipline any defect is a proposal/review-note in the sibling protocol
    input to 401 by §4.2, §4.6 step 1 and row 6. `tla/ConnCodes.tla`, `tla/ConnCodesApalache.tla`
    and `spin/conncodes.pml` are retargeted to `spec-data/v0.8.2.25`, so the contested-cell
    constant is gone and `ConnCodesSeqReadingBug` is an ordinary injected defect.
+
+   *Since then, at `v0.8.3.39`:* the codes this finding was about left the text —
+   §4.7 now reads *"Retired (0.8.3.26): `invalid_nonce` and `connection_sequence_error`"* and
+   *"Implementations MUST NOT emit either"* — and the §4.7 half of `ConnCodes` left with them; the
+   module now transcribes §4.11 (§A1). The constants and controls the original finding names
+   below (`PreHelloAuthRow` / `PREHELLO_ROW`, `ConnCodesSeqReadingBug`, `ConstInitSeqReading`,
+   `-DSEQREADING`) were removed with that half. They ran at `v0.8.2` and `v0.8.2.25`; the
+   reproduce line below is a record of that, not a command that works at the pin.
 
    ⭐ **A FINDING ROW RETIRES BY BEING OVERTAKEN, AND THIS ONE EXPOSED A FILING ERROR ON THE WAY
    OUT.** `tla/Makefile`'s `TLC_FINDING` table exists because a finding row and a negative
@@ -727,12 +814,63 @@ Per repo discipline any defect is a proposal/review-note in the sibling protocol
    witness a cross-peer seam. Recorded as a note on modeling practice for anyone building
    cross-peer chain-construction tests, not as a spec defect.
 
-Otherwise **none new**: the models re-derived the known Class-G reentry deadlock (already
+4. **OPEN (new at 0.8.4) — §4.11 disagrees with itself on a frame pipelined behind an
+   ACCEPTED `authenticate`.** Two consecutive sentences of `spec-data/v0.8.4` §4.11:
+
+   | Sentence | Says | For a refused EXECUTE pipelined behind an accepted `authenticate`, before establishment |
+   |---|---|---|
+   | the scope sentence | *"This section's coded-frame obligation applies on an established session, and to `authenticate` and what is pipelined behind it."* | answered with a coded refusal |
+   | the next sentence | *"… every frame before establishment other than an `authenticate` within those bounds ends the session with no byte (§4.2; 0.8.3.42)."* | no byte — it is not an `authenticate` |
+
+   The 0.8.3.42 fold (released as 0.8.4) added the second sentence to carve size and
+   nesting-depth refusals out of §4.11 before establishment; as worded it also reaches every
+   pipelined frame, which the first sentence still covers. `tla/ConnCodes.tla` carries the
+   reading as the constant `PipeAnswered` (TRUE in the green configuration — the transcription
+   since 0.8.3.26) and asserts each sentence as written, as its own invariant:
+   `PipelinedPreEstAnswered` (the scope sentence) and `PreEstNonAuthNoByte` (the next). **Each
+   reading violates the other sentence**, so no responder satisfies both:
+
+   - `ConnCodesPipeAnswered` — reading the scope sentence (`PipeAnswered = TRUE`) violates
+     `PreEstNonAuthNoByte`;
+   - `ConnCodesPipeNoByte` — reading the next sentence (`PipeAnswered = FALSE`) violates
+     `PipelinedPreEstAnswered`.
+
+   Both are rows of `tla/Makefile`'s `TLC_FINDING` table, graded by `make matrix` on the declared
+   violation; a green on either means the text was reconciled, and the row is then retired.
+   Not a claim about which reading is right: the remedy is the text owner's. **Disposition:
+   OPEN** — addressed to `entity-system-architecture` and `entity-core-protocol`.
+
+5. **OPEN (new at 0.8.4) — §4.7's emission sentence answers a frame §4.2 ends with no byte.**
+
+   | Site | Says |
+   |---|---|
+   | §4.7, after the table | *"The responder MUST emit the coded error EXECUTE_RESPONSE before any close it chooses on any of the above"* — and the refusal order's step 1 is *"**Pre-admission** — every §4.11 cause"* |
+   | §4.2 (with §4.11's carve-out) | *"A frame refused before establishment for its size (§4.10(a), (g)) or its nesting depth (§4.10(d)) ends the session with no byte, whatever the frame"* |
+
+   An `authenticate` refused before establishment for its size or nesting depth fails a §4.11
+   cause, so §4.7's sentence obliges a coded refusal for it; §4.2 says it is answered with no
+   byte, *"whatever the frame"*. `tla/RefusalOrder.tla` reads the two as written: its invariant
+   `PreAdmAgreesWithOrderAfterHello` — §4.7's emission sentence and §4.11 agreeing on a
+   pre-admission refusal after the responder's first frame — held at `v0.8.3.41`, where the
+   carve-out did not exist, and is violated at the pin. The finding row is
+   `RefusalOrderBoundAnswered`, in `TLC_FINDING`, graded by `make matrix`. Its green companion,
+   `PreAdmAgreesWithOrderAfterHelloInBounds` (the same invariant with the size/depth class left
+   out), confines the disagreement to that class. It is the same shape as the standing finding
+   row `RefusalOrderBeforeHello` — §4.7's emission sentence reaching a frame another section
+   ends with no byte, there before the responder's first frame. **Disposition: OPEN** —
+   addressed to `entity-system-architecture` and `entity-core-protocol`.
+
+**At `v0.8.2`, otherwise none new**: the models re-derived the known Class-G reentry deadlock (already
 fixed) and otherwise found the 0.8.2 design admits no deadlock, frame interleaving, store
 race, refcount use-after-free, resource leak, registration partial-residue, emit mis-fire,
 Layer-1 verdict leak, grantless-sub-dispatch authorization, or — under an active attacker —
 forgery, escalation, replay, deep frame confusion, threshold bypass, temporal fail-open, or
 trusted-forever fail-open, at the modeled bound.
+
+*At the pin, `v0.8.4`:* the models assert the same list, less **replay** — at-most-once is not a
+core mechanism at `v0.8.4`, and the no-replay result was retired with it (§B1) — and with
+the findings above, §D.4 and §D.5, new. Whether each holds is what `make matrix` grades; this
+document does not restate its outcome.
 
 > ⛔ **AND "AT THE MODELED BOUND" IS DOING MORE WORK IN THAT SENTENCE THAN A READER CAN SEE —
 > corrected 2026-09-14, and the correction is kept beside the claim rather than replacing it.**
@@ -746,10 +884,11 @@ trusted-forever fail-open, at the modeled bound.
 > **The sentence above is true and it is not the sentence a reader takes from it.** The bound
 > it points at never mentioned entity resolution, because **no model here represents the
 > address→entity indirection at all**: the prover theories take capabilities and chain links
-> as terms, so there is no address to forge (`content_hash` occurs **0** times across the 60
-> files in `tamarin/`). That is not a limit that was disclosed and accepted; it was undisclosed
-> until this date. It is booked as `docs/LEAN-SEAM.md` **O23**, measured as part of
-> **266 of 365 core obligations are UNEXAMINED** (`make obligations`), and audited in
+> as terms, so there is no address to forge (on that date `content_hash` occurred **0** times
+> across the 60 files in `tamarin/`). That is not a limit that was disclosed and accepted; it was undisclosed
+> until this date. It is booked as `docs/LEAN-SEAM.md` **O23**, measured that day as part of
+> 266 of the then 365 UNEXAMINED (at today's `v0.8.4` pin **111 of 696 core obligations are
+> UNEXAMINED**, `make obligations`), and audited in
 > `docs/status/AUDIT-2026-09-14-THE-DENOMINATOR-WAS-OUR-OWN-CITATIONS.md`.
 >
 > **Read every "admits no X" in this document as "no model here exhibits X", and read the

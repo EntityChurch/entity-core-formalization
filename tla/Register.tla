@@ -1,5 +1,5 @@
 ---- MODULE Register ----
-\* MODELING-PIN-OVERRIDE: v0.8.4
+\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
 \*
 \* Phase 1 — increment 3: Handler registration + index↔tree coherence (§6.1, §6.2, §6.6),
 \* per PHASE1-SCOPE.md subsystem E. Registrars install/remove handlers via the §6.2 five-write

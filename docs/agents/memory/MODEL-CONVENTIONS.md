@@ -77,3 +77,18 @@ Two rules came with the mechanism, both learned in the hour it was built:
    now verifies those sections *as the pin states them*. The rejected alternative was a
    paragraph in each module header, which would have left the old number standing and made
    it false.
+
+## A module's constants are part of every module that INSTANCEs it (2026-12-02)
+
+**Symptom:** a targeted run of the module you changed is green, and the full matrix dies hours
+later with `Parsing or semantic analysis failed` in a module you did not touch.
+**What happened:** at the 0.8.4 re-pin `tla/ConnCodes.tla` gained two constants
+(`BoundsAnswered`, `PipeAnswered`). All 14 ConnCodes configs ran green, and so did its Apalache
+and Spin twins. `tla/CoreMapFree.tla` and `tla/CoreMapFreeApalache.tla` INSTANCE it `WITH` an
+explicit substitution list, which no longer named every constant, so T4's classifier did not
+parse. It was caught by an early-warning engine run from a private worktree, not by any targeted
+check. **Rule:** after changing a module's CONSTANTS or VARIABLES, run every module that
+`INSTANCE`s it: `git grep -l 'INSTANCE <Module>' tla/`. **The check this should become:** a
+SANY parse of every tracked `tla/*.tla` (`make -C tla sany SPEC=…`, looped) in `make check`,
+seconds per module, which would have failed in the commit that broke it. Candidate under D14
+(*apply a change to every instance of its shape*); here the instances are literal.

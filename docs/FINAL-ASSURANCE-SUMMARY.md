@@ -54,10 +54,15 @@ If you are resuming work, read this capstone first — the optional leftovers ar
 in §5 (Findings and residual risk).
 
 > **Which spec version this capstone certifies.** Everything here certifies models written
-> against the SHA-pinned `spec-data/v0.8.2/` — the protocol at spec version **0.8.2**. The
-> live spec is **0.8.3.41** and `make specdrift` reports **7 of 8 cited sections moved**, so
-> this capstone certifies 0.8.2 and nothing later. **Some results below no longer describe the
-> protocol:** **several moved sections now contradict a model**, by our reading of the text and not yet by a run: the connection mechanism `Conn`, the §4.7 half of `ConnCodes` and `BindingReplay` model was retired at 0.8.3.26, `ResolutionDiscard`'s at 0.8.3.27, and `Register`'s `NoUserAtSystem` has contradicted §6.2 since 0.8.2.13. Each stays a true statement about 0.8.2.
+> against the SHA-pinned `spec-data/v0.8.4/` — the protocol at spec version **0.8.4**, which is
+> the live spec: `make specdrift` reports **no drift**. The models whose mechanisms the text had
+> retired (`Conn`, `BindingReplay`, `ResolutionDiscard`) are archived with their results, which
+> stay true statements about the snapshots they named (`docs/archive/models/INDEX.md`); one
+> theory outside the matrix, `tamarin/RevokeMech.spthy`, is held at `v0.8.2`. **No drift is not
+> no findings:** two places where 0.8.4's text disagrees with itself are carried by three finding rows (§5).
+> *(Until 2026-12-02 this box certified 0.8.2 while the live spec advanced through 0.8.3.x, and
+> said which moved sections contradicted a model; the re-validation to 0.8.4 is what retired
+> that sentence.)*
 > *(Until 2026-11-27 this read "no section in the moved set contradicts a model.")* ⛔ *This sentence read
 > "fifteen of the sixteen moved sections contradict nothing modeled, and §4.7's
 > `connection_sequence_error` status change (400 → 409) contradicts `tla/ConnCodes.tla` only
@@ -183,7 +188,7 @@ The Spin/Apalache cross-check (details in `docs/CROSSCHECK-RESULTS.md`) is the
 corroboration the TLA+ track had been missing — an independent re-encoding (Spin) *and* an
 unbounded proof (Apalache) for every modeled subsystem, not a re-run of an existing result.
 
-**1072 runs in one `make matrix`.** Of those, the 902 that stood after the `once` archive ran clean as one full matrix on 2026-11-28; the 170 added later that day — the second engines for eight subjects, T4 re-measured against §4.11, and the composed model re-pinned to 0.8.3.39 — each ran clean in targeted sweeps, and then all 1072 ran clean together, in one full matrix, the same day. Before that, all 932 rows as they stood on 2026-11-28 — the fourteen added that day included — ran clean in one full matrix with zero failures; thirty of them, every row of the three `once` models, have since left the matrix, because `once` (§4.2b) was removed from the core at 0.8.3.40 — their results are **retired with the mechanism, not retracted** (they were true of `0.8.3.39`, and the models are kept in the repository's archive of retired models), so the other 902 are full-run results — and the 902 then re-ran clean on its own, in one full matrix, the same day — among them the fourteen added that day: six for §4.10 (g)'s pre-establishment byte bound (`tla/PreAuthBytes.tla`), six for the refusal order and two for every-link revocation as a draft protocol proposal after 0.8.3.39 would change them. The seventeen rows for `tla/TokenReplace.tla` and its Apalache port, against `spec-data/v0.8.3.39/`, include two finding rows whose violation is the result. The ten for the session over `ecs` (`tamarin/EcsSession.*` and its controls) are the first prover theories of a 0.8.3.39 mechanism, and the eleven for `tla/RevokeChain.tla` sweep every-link revocation over every delegation forest of four tokens; eight more carry the two-clock rule, the session over `plain`, and the transfer of a proof between bindings, three a carried request and its response, and six the rule that a named hash grants nothing.
+**1067 runs in one `make matrix`**, at the `v0.8.4` pin: the 1072 that ran clean at `0.8.3.41`, less the 17 rows of three subjects archived with their mechanisms (`conn`, the replay half of `binding`, `resolution-discard`), plus 12 rows the 0.8.4 re-validation added (the pre-establishment carve-out's controls, three findings, a witness, and a second reading of §4.11's pipelined arm). History: of the 1072, the 902 that stood after the `once` archive ran clean as one full matrix on 2026-11-28; the 170 added later that day — the second engines for eight subjects, T4 re-measured against §4.11, and the composed model re-pinned to 0.8.3.39 — each ran clean in targeted sweeps, and then all 1072 ran clean together, in one full matrix, the same day. Before that, all 932 rows as they stood on 2026-11-28 — the fourteen added that day included — ran clean in one full matrix with zero failures; thirty of them, every row of the three `once` models, have since left the matrix, because `once` (§4.2b) was removed from the core at 0.8.3.40 — their results are **retired with the mechanism, not retracted** (they were true of `0.8.3.39`, and the models are kept in the repository's archive of retired models), so the other 902 are full-run results — and the 902 then re-ran clean on its own, in one full matrix, the same day — among them the fourteen added that day: six for §4.10 (g)'s pre-establishment byte bound (`tla/PreAuthBytes.tla`), six for the refusal order and two for every-link revocation as a draft protocol proposal after 0.8.3.39 would change them. The seventeen rows for `tla/TokenReplace.tla` and its Apalache port, against `spec-data/v0.8.3.39/`, include two finding rows whose violation is the result. The ten for the session over `ecs` (`tamarin/EcsSession.*` and its controls) are the first prover theories of a 0.8.3.39 mechanism, and the eleven for `tla/RevokeChain.tla` sweep every-link revocation over every delegation forest of four tokens; eight more carry the two-clock rule, the session over `plain`, and the transfer of a proof between bindings, three a carried request and its response, and six the rule that a named hash grants nothing.
 (The v0.8.0 line was 76 model runs + 50 cross-check runs. The growth is the 0.8.2 normative
 surface, the non-vacuity witnesses, the Apalache ports and Spin re-encodings the coverage
 audit added, controls for all of it, and — in the second gate audit — `BindingReplayBug`, a
@@ -242,6 +247,24 @@ load-bearing ones:
 
 ## 5. Findings and residual risk
 
+**At the 0.8.4 pin, three finding rows record two places where the text disagrees with itself**,
+each in a section that changed at 0.8.4, and each routed upstream (`docs/PROPERTIES.md` §D):
+
+- **§4.11 against itself, on a frame pipelined behind an accepted `authenticate`.** Its scope
+  sentence says the coded-frame obligation *"applies on an established session, and to
+  `authenticate` and what is pipelined behind it"*; the next sentence says *"every frame before
+  establishment other than an `authenticate` within those bounds ends the session with no
+  byte"*. `tla/ConnCodes.tla` carries each reading as a constant; each violates the other
+  sentence (`ConnCodesPipeAnswered`, `ConnCodesPipeNoByte`).
+- **§4.7 against §4.2 and §4.11, on a frame refused before establishment for its size or
+  nesting depth.** §4.7's step 1 is every §4.11 cause and its emission sentence says *"The
+  responder MUST emit the coded error EXECUTE_RESPONSE before any close it chooses on any of
+  the above"*; §4.2 says such a frame *"ends the session with no byte, whatever the frame"*.
+  `RefusalOrderBoundAnswered`, the same shape as the standing `RefusalOrderBeforeHello`.
+
+None is a safety question: each is which of two observable answers a conformant responder
+gives. The remaining findings below are the record from earlier pins.
+
 **One finding routed to `entity-core-protocol` — since adopted there, and ruled: §4.7's
 error-code table gives contradictory normative answers for the same input, and so does §4.6
 step 1 against one of them.** An `authenticate` frame arriving before any hello nonce was
@@ -296,7 +319,7 @@ bound.
 > The claim as written is true. It is kept, unedited, with this box beside it, because the
 > failure is not a wrong sentence — it is a **true sentence whose scope nobody could check**.
 > `docs/LEAN-SEAM.md` **O23** names the abstraction; `make obligations` measures the class
-> (**266 of 365 core obligations are UNEXAMINED**);
+> (**111 of 696 core obligations are UNEXAMINED** at the `v0.8.4` pin);
 > `docs/status/AUDIT-2026-09-14-THE-DENOMINATOR-WAS-OUR-OWN-CITATIONS.md` is the audit.
 
 **Residual risk, ranked (carried verbatim from the reports — not papered over):**

@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.4
+(* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
  *
  * NEGATIVE CONTROL for Resolution.pv — ONE UNBOUND `included` ENTRY. ProVerif. Re-pinned
  * 2026-11-28 from v0.8.2.25 with its green twin. The defect it injects is non-conformant at

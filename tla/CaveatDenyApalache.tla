@@ -2,7 +2,7 @@
 \* Apalache (SMT) second engine on tla/CaveatDeny.tla -- §5.7's delegation caveats as `-39-B` B3
 \* leaves them (an unknown key denies), with §5.5's validity predicate.
 \*
-\* MODELING-PIN-OVERRIDE: v0.8.4
+\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
 \*
 \* Same override, same reason, and the SUBJECT carries it: `caveat-deny` holds both of its files
 \* at one snapshot. Transcribed from spec-data/v0.8.3.41/ENTITY-CORE-PROTOCOL.md and re-validated

@@ -1,6 +1,6 @@
 theory Binding
 /*
- * MODELING-PIN-OVERRIDE: v0.8.4
+ * TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
  *
  * GRANTEE-BINDING (§5.2) in Tamarin — lockstep cross-check of Binding.pv. Phase 1 / Lemma 3;
  * re-pinned 2026-11-28. Binding.pv's header carries the full transcription and the D11 boundary.

@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.4
+(* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
  *
  * A CARRIED request and its response (arch -27-h §4 item 6, first half): P-8, and §4.2a's
  * confused-deputy rule. Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from

@@ -1,5 +1,5 @@
 ---- MODULE RequestReachApalache ----
-\* MODELING-PIN-OVERRIDE: v0.8.4
+\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
 \*
 \* Apalache (SMT) second engine on tla/RequestReach.tla -- §1.12 P-7, how far a signed request
 \* reaches, against A2, A3, A4, by §3.2, §4.2a, §6.5. One subject, one snapshot: both files

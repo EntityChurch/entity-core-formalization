@@ -1,17 +1,29 @@
 # entity-core-formalization — status
 
-_Updated: 2026-09-22 · release line: 0.8.3 · modeling pin: `v0.8.2`_
+_Updated: 2026-12-02 · release line: 0.8.4 · modeling pin: `v0.8.4`_
 
+> **2026-12-02 — the core is pinned at `v0.8.4`, the release text, and `make specdrift` reports
+> **no drift**.** `0.8.4` is the `0.8.3.42` fold (three drafts) under the release number. Every
+> section the core models cite was read against it; two subjects changed behaviour (`conncodes`,
+> `refusal-order`: before establishment a frame refused for its size or nesting depth now ends
+> with no byte, "whatever the frame"), scope declarations were corrected in nine more, and quotes
+> were re-transcribed and are now gated (`make quotecheck`). Three models whose mechanisms the
+> text had retired are archived (`docs/archive/models/`): `conn`, the replay half of `binding`,
+> `resolution-discard`. Three new finding rows carry the two places where the 0.8.4 text disagrees
+> with itself (`docs/PROPERTIES.md` §D). `tamarin/RevokeMech.spthy`, outside the matrix, stays at
+> `v0.8.2`. The Lean seam is still pinned at the `.41`-era keystone commit; it moves when keystone
+> builds to 0.8.4. The banners below are history.
+>
 > **2026-11-29 — the live spec is 0.8.3.41 (B1, B3, B4 folded); `spec-data/v0.8.3.41/` is vendored, and 143 core model
 > files transcribe it via `model_pins`.** The other four sit at `v0.8.2.25`, and `MODELING-PIN` stays `v0.8.2`.
 > `token-replace` and `caveat-deny`, the two subjects the fold touches, hold at `.41` on both engines.
 >
 > **2026-11-28 — the live spec is 0.8.3.40 (the `once` fold); `spec-data/v0.8.3.39/` and `v0.8.3.40/` are vendored** (with the
-> channel-binding specs) for re-validation; it does not move the pin. `make specdrift` reports
-> **7 of 8 cited sections moved**. **Several moved sections now contradict a model**, by our reading of the text and not yet by a run: the connection mechanism `Conn`, the §4.7 half of `ConnCodes` and `BindingReplay` model was retired at 0.8.3.26, `ResolutionDiscard`'s at 0.8.3.27, and `Register`'s `NoUserAtSystem` has contradicted §6.2 since 0.8.2.13. Everything below this
+> channel-binding specs) for re-validation; it does not move the pin. The drift gate then reported 7 of 8 cited
+> sections moved. **Several moved sections now contradict a model**, by our reading of the text and not yet by a run: the connection mechanism `Conn`, the §4.7 half of `ConnCodes` and `BindingReplay` model was retired at 0.8.3.26, `ResolutionDiscard`'s at 0.8.3.27, and `Register`'s `NoUserAtSystem` has contradicted §6.2 since 0.8.2.13. Everything below this
 > note is the state as of 2026-09-22, when the live spec was 0.8.2.32.
 >
-> **The models are pinned at 0.8.2.** Every model in this repo is
+> **(History, 2026-09-22.) The models were pinned at 0.8.2.** Every model in this repo was
 > written against the SHA-pinned snapshot in `spec-data/v0.8.2/`, which is the Entity Core
 > Protocol at spec version **0.8.2**. At 0.8.2.32 the drift gate reported fifteen of 29 cited sections
 > moved, so the results below are a statement about **0.8.2** and not about the protocol as
@@ -31,8 +43,9 @@ _Updated: 2026-09-22 · release line: 0.8.3 · modeling pin: `v0.8.2`_
 > *"forgery … under an active attacker, at the modeled bound."* That sentence was saved only
 > by four words nobody reads. The audit is
 > `docs/status/AUDIT-2026-09-14-THE-DENOMINATOR-WAS-OUR-OWN-CITATIONS.md`; the measurement it
-> produced: **266 of 365 core obligations are UNEXAMINED**. The wider figure is that
-> **274 of 365 core obligations sit in sections no model cites**. Gated by `make obligations`.
+> produced on 2026-09-14 was 266 of the 365 MUSTs at the then pin UNEXAMINED. At today's pin
+> (`v0.8.4`): **111 of 696 core obligations are UNEXAMINED**, and **146 of 696 core obligations
+> sit in sections no model cites**. Gated by `make obligations`.
 >
 > This paragraph said *"the models track the live spec … byte-for-byte across all three
 > normative files"* until 2026-09-06, in this file and seven others, while all three files
@@ -49,7 +62,7 @@ separately.
 
 | Track | Subject | Status |
 |---|---|---|
-| `core` | Entity Core Protocol | **modeled** — 154 model files, 765 runs, pinned at `spec-data/v0.8.2` (4 of them at `v0.8.2.25`, 143 at `v0.8.3.41`) |
+| `core` | Entity Core Protocol | **modeled** — 144 model files, 760 runs, pinned at `spec-data/v0.8.4` (1 of them at `v0.8.2`) |
 | `attestation` | signed-edge substrate; four mandatory indexes; supersedes chain | **modeled** — 3 modules, 68 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-attestation-v1.3` |
 | `quorum` | K-of-N rosters; `quorum-update`/`quorum-publish`; `current_signer_set(as_of)` | **modeled** — 3 modules, 100 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-quorum-v1.2` |
 | `identity` | cert chains; rotation by handoff and by recovery; retirement | **modeled** — 3 modules, 139 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-identity-v3.10` |
@@ -498,7 +511,7 @@ one to read.
   `docs/CORROBORATION.md` is the per-subject ledger — subject → files → engines — and the gate
   derives the engine set from the **GREEN** gate tables, not from which files exist, then fails
   on a stale exemption, an undeclared subject, or a prose site whose pair has drifted. It is
-  **49 of 50** subjects overall and **9 of 9** on the extension tracks. The figure it replaces
+  **47 of 48** subjects overall and **9 of 9** on the extension tracks. The figure it replaces
   ("five of the nine") was written by hand on 2026-09-08 and was stale the next morning, which
   is the fourth artifact in this repo to fail that way. *(This line said 30 and 6 when it was
   written this morning and moved by lunchtime, when `identityrecovery` gained its second engine
@@ -705,7 +718,7 @@ normative surface 0.8.1/0.8.2 added was modeled, and `spec-data/MODELING-PIN` mo
   `entity-core-protocol`; the census has since been *measured* by `entity-core-keystone` rather
   than read, which upheld ours and corrected two things we published. Full statement, both
   corrections, and why our four-word remedy was incomplete: `docs/PROPERTIES.md` §D.1.
-- **The full matrix is 1072 runs** and `make matrix` is the gate: **green** (does every
+- **The full matrix is 1067 runs** and `make matrix` is the gate: **green** (does every
   property hold?) + **negative controls** (could it have failed?) + **witnesses** (does the
   model do anything?). Green alone answers only the first question, which is why `make
   check` now says so out loud. `make coverage` runs first and checks the coverage *claim*
@@ -748,24 +761,24 @@ normative surface 0.8.1/0.8.2 added was modeled, and `spec-data/MODELING-PIN` mo
 
 | slice | runs |
 |---|---|
-| TLC green (20 modules + Store liveness slice + `Reentry3` + `Core3` + `RevokeDeltaZero` + 15 T4 classifier rows (11 on §4.11, 4 on Store) + `TokenReplace` + `TokenReplaceRecorded` + `TokenReplaceB1Three` + `TokenReplaceB1Split` + `RevokeChain` + `RevokeChainDrop` + `TwoClocks` + `TwoClocksSenderClockSafe` + `HashGrant` + `RefusalOrder` + `RequestReach` + `RequestReachSkewed` + `CaveatDeny` + `FrameCanon` + `FrameCanonLocalSamePeer` + `BootstrapAllGrantless` + `RegisterAuthz` + `AuthoritySelectMaxScope` + `AuthoritySelectEmptyBound` + `RevokeEmptyInterval` + `PreAuthBytes` + `PreAuthBytesToAuth` + `RefusalOrder39C` + `RefusalOrder39CClassify` + `RevokeChainC2ConfigChain`) | 65 |
-| TLC negative controls | 108 |
+| TLC green (19 modules + Store liveness slice + `Reentry3` + `Core3` + `RevokeDeltaZero` + 15 T4 classifier rows (11 on §4.11, 4 on Store) + `TokenReplace` + `TokenReplaceRecorded` + `TokenReplaceB1Three` + `TokenReplaceB1Split` + `RevokeChain` + `RevokeChainDrop` + `TwoClocks` + `TwoClocksSenderClockSafe` + `HashGrant` + `RefusalOrder` + `RequestReach` + `RequestReachSkewed` + `CaveatDeny` + `FrameCanon` + `FrameCanonLocalSamePeer` + `BootstrapAllGrantless` + `RegisterAuthz` + `AuthoritySelectMaxScope` + `AuthoritySelectEmptyBound` + `RevokeEmptyInterval` + `PreAuthBytes` + `PreAuthBytesToAuth` + `RefusalOrder39C` + `RefusalOrder39CClassify` + `RevokeChainC2ConfigChain` + `ConnCodesNoByteReading`) | 65 |
+| TLC negative controls | 107 |
 | TLC non-vacuity witnesses | 72 |
-| TLC findings (must be violated; `tla/Makefile:TLC_FINDING`, whose header states which rows weaken nothing, which read toward the spec, and which read toward an implementation because the spec is silent, and — new 2026-09-16 — which are COMPOSITIONS of a finding constant and a control constant) | 36 |
+| TLC findings (must be violated; `tla/Makefile:TLC_FINDING`, whose header states which rows weaken nothing, which read toward the spec, and which read toward an implementation because the spec is silent, and — new 2026-09-16 — which are COMPOSITIONS of a finding constant and a control constant) | 39 |
 | Apalache inductive (121 invariant rows × base+step) | 242 |
 | Apalache strengthening closure (`apalache-closure`) | 52 |
 | Apalache enumeration green (extension and core tracks) | 110 |
-| Apalache negative controls + witnesses | 106 |
-| Apalache enumeration controls + witnesses | 61 |
-| Apalache finding rows, enumeration models (must be violated) | 29 |
+| Apalache negative controls + witnesses | 107 |
+| Apalache enumeration controls + witnesses | 62 |
+| Apalache finding rows, enumeration models (must be violated) | 30 |
 | Apalache finding rows, transition systems (must be violated; bounded from `Init`) | 20 |
-| Spin green (7 × safety+LTL, 4 safety-only, 5 × safety+LTL variant rows) | 28 |
-| Spin negative controls | 46 |
-| ProVerif (24 green + 29 controls) | 53 |
-| Tamarin (21 green + 23 controls) | 44 |
-| **total** | **1072** |
+| Spin green (6 × safety+LTL, 4 safety-only, 5 × safety+LTL variant rows) | 26 |
+| Spin negative controls | 45 |
+| ProVerif (22 green + 27 controls) | 49 |
+| Tamarin (20 green + 21 controls) | 41 |
+| **total** | **1067** |
 
-Split by proof track, derived by `make runcount` rather than stated by hand: **765 runs** on
+Split by proof track, derived by `make runcount` rather than stated by hand: **760 runs** on
 `core`, **68** on `attestation`, **100** on `quorum` and **139** on `identity`. Attestation:
 `AttestIndex` — 1 green, 3 controls, 3 witnesses; `AttestLive` — 1 green, 2 controls,
 3 witnesses, 2 findings; `AttestRevoke` — 1 green, 2 controls, 3 witnesses, 2 findings; plus
@@ -791,7 +804,7 @@ separately and deliberately: they require an `entity-core-keystone` checkout, so
 reproducible from a bare clone and must not inflate a number that is.
 
 **Section-by-section coverage, per-engine, with every limit stated:
-`docs/COVERAGE-MATRIX.md`** — the document to send a new reader to. Headline: **7 of 91
+`docs/COVERAGE-MATRIX.md`** — the document to send a new reader to. Headline: **46 of 96
 numbered sections (8%)** at the pin — §4.1, §4.2, §4.6, §5.1, §5.2, §5.5 and §6.2, all in the three surfaces
 this repo owns, the rest of its models now verifying a newer snapshot (§3f) — with §2/§3/§7–§9 deliberately out of scope rather than missed.
 
@@ -1057,10 +1070,10 @@ gone green on a refuted reading.
 | # | Open item | Where | State |
 |---|---|---|---|
 | 1 | ⭐ **§4.11 arm (f)** — the multiplexed pre-admission refusal, in `tla/Reentry.tla` | `0*********` (2nd) | **UNBLOCKED 2026-09-17.** The ruling landed in the spec: `.26` splits the close, `.29` forbids it while an admitted request is in flight. Needs `spec-data/v0.8.2.32/` vendored first, and a `D18` widening — `Reentry.tla` cannot *express* a refused frame (`O24`) |
-| 2 | **Read down the 209** — `make obligations` publishes 266 of 365 core obligations UNEXAMINED | `0**********` (2) | Standing. Highest-MUST-count uncited sections first: §3.5 (10), §1.4 (11), §6.9a (10), §4.5 (8), §6.13 (8). The gate makes this impossible to forget and does not do it |
+| 2 | **Read down the 209** — `make obligations` publishes 111 of 696 core obligations UNEXAMINED | `0**********` (2) | Standing. Highest-MUST-count uncited sections first: §3.5 (10), §1.4 (11), §6.9a (10), §4.5 (8), §6.13 (8). The gate makes this impossible to forget and does not do it |
 | 3 | **The `included`-map residue** — 12 of 13 prover subjects still take terms off `In(...)` | `0********` | First subject done 2026-09-16; **`O23` restated and still OPEN**. Cheapest real reduction is `chaintopology`; §5.5's multi-sig arms are modeled nowhere |
 | 4 | **§5.5's multi-sig root-trust branch** | `0**********` (3) | A five-state question that would move `P-7` from *reading* to *machine-checked*. ⚠ **Do this only if arch pushes back** — filing a model nobody disputed is `D19`'s anti-pattern |
-| 5 | **Coverage breadth** — 7 of 91 core sections | `1` | Standing. The real backlog is the remaining third of §4/§5/§6; which uncovered section is *scope* and which is *backlog* is `COVERAGE-MATRIX.md` §5 and that split must stay sharp |
+| 5 | **Coverage breadth** — 46 of 96 core sections | `1` | Standing. The real backlog is the remaining third of §4/§5/§6; which uncovered section is *scope* and which is *backlog* is `COVERAGE-MATRIX.md` §5 and that split must stay sharp |
 | 6 | **Two single-engine subjects** — `quorumtrust`, `identityprocess` | `16` | `make enginecount` makes this a measured gap. **35 of 37** overall, **9 of 9** on extensions |
 | 7 | **Six canonical docs cite `docs/status/` paths**, which never publish | `15` | Measured 2026-09-08, unfixed **on purpose** — it is a publishing-policy call with three defensible answers, not an edit. If (a) or (b) is ever chosen, the gate lands with it or it regrows |
 | 8 | **`make retractcheck` cannot see routing notes** — the packets that actually leave | `0**` | Deliberately not patched: the fix needs a *quoted-as-history* vs *asserted* distinction the registry cannot yet express, and this repo's record is that a gate written in a hurry is wrong |
@@ -1165,7 +1178,7 @@ inductive invariants, `P-9`/`P-10`.
       vendored, so this is a `model_pins` retarget exactly like `conncodes` and `resolution`.
       **Retarget the whole `authority` SUBJECT, not one file** (`docs/CORROBORATION.md`), and
       **expect core coverage to move** — that is the mechanism working, not a regression.
-   2. **Read down the 209.** `make obligations` publishes **266 of 365 core obligations
+   2. **Read down the 209.** `make obligations` publishes **111 of 696 core obligations
       UNEXAMINED**. Highest-MUST-count uncited sections first: **§3.5 (10)** — which is the
       `system/peer` type this session's `P-3` found three normative sites misreading, so the census
       is already in hand — then §1.4 (11), §6.9a (10), §4.5 (8), §6.13 (8).
@@ -1423,7 +1436,7 @@ inductive invariants, `P-9`/`P-10`.
      **unmeasured**, and that gap is stated in the audit rather than papered over.
    - **Then read down the 122.** *(It was 120 until 2026-09-16, when `obligations.py` stopped
      crediting off-pin citations against the pin's denominator — see §"Where we left off".)*
-     `make obligations` publishes **266 of 365 core obligations are
+     `make obligations` publishes **111 of 696 core obligations are
      UNEXAMINED**. Highest-MUST-count uncited sections first: §1.4 (11), §3.5 (10), §6.9a (10),
      §4.5 (8), §6.13 (8). This is standing work the gate now makes impossible to forget.
    - Audit: `docs/status/AUDIT-2026-09-14-THE-DENOMINATOR-WAS-OUR-OWN-CITATIONS.md`.
@@ -1606,7 +1619,7 @@ inductive invariants, `P-9`/`P-10`.
    Two gates, two complementary blind spots.
 
 1. **Coverage breadth.** Measured by the `§`-citations the models carry — and now *checked*
-   against them by `make coverage` — they reach **7 of 91 numbered sections** of the core
+   against them by `make coverage` — they reach **46 of 96 numbered sections** of the core
    spec. By area that is **§4 · §5 · §6**, the three surfaces this repo owns. Near-zero
    coverage of §2, §3, §7, §8 and §9 is deliberate scope: registries, encoding, trusted crypto
    and the conformance profiles belong to other layers of the assurance map. The remaining

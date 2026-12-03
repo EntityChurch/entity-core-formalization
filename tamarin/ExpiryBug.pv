@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.4
+(* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
  *
  * NEGATIVE CONTROL for Expiry.pv (exactly one change): the verifier drops the upper bound
  * `t < end + S` (lt(tm, exp)) -- stale-cap admit. expiry_validity flips; everything else holds.
@@ -24,7 +24,7 @@
  *     if end is not null and t >= end + S: return DENY      ; 403 capability_expired
  * §5.6: "A capability is expired at or past `expires_at + S` (§5.5 Validity)."
  *
- * WHAT MOVED from v0.8.2. The pin's check was `expires_at < t -> DENY` with no skew and no
+ * WHAT MOVED from v0.8.2. v0.8.2's check was `expires_at < t -> DENY` with no skew and no
  * `not_before`, so `expires_at == t` was valid and the theory's lemma read "expires_at < t is
  * never accepted". Under the live text that lemma is FALSE for S > 0 (a cap with expires_at
  * just below t is valid until expires_at + S), and the seeded `le(t1,t1)` admitted a cap with
@@ -133,7 +133,7 @@ query g: pkey, e: tstamp; event(Accepted(g, x4, e)).
 query g: pkey, same: tstamp; event(Accepted(g, same, same)).
    (* expect: true -- NOT reachable. *)
 
-(* ---- WITNESS: expires_at == t IS accepted, because S > 0 (t < end + S). The pin's theory
+(* ---- WITNESS: expires_at == t IS accepted, because S > 0 (t < end + S). v0.8.2's theory
  * accepted it for the wrong reason (`t <= expires_at`); ExpiryNoSkew.pv refuses it at S = 0. *)
 query g: pkey; event(Accepted(g, x0, x2)).
    (* expect: false -- reachable. *)

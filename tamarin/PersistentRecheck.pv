@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.4
+(* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
  *
  * Phase 2 / Inc 12 -- PERSISTENT-CAPABILITY PER-USE RE-CHECK (§6.8 + §5.1 + §5.2), ProVerif.
  * Lockstep cross-check of PersistentRecheck.spthy. Re-pinned 2026-11-28 from v0.8.2.
@@ -27,12 +27,12 @@
  *         continuation advance", "Subscription's dispatch tokens are checked on every
  *         notification".                                             [byte-identical at v0.8.2]
  *
- * WHAT MOVED from v0.8.2 -- the text came up to the lemma. The pin made the check conditional
+ * WHAT MOVED from v0.8.2 -- the text came up to the lemma. v0.8.2 made the check conditional
  * ("Implementations that advertise `verify_ctx.supports_revocation = true` MUST invoke
  * `is_revoked`"; "Implementations without any such extension MAY disable it") and allowed a stale
- * window: "MAY cache "not revoked at time T" results with a short TTL". A conformant pin peer
+ * window: "MAY cache "not revoked at time T" results with a short TTL". A conformant v0.8.2 peer
  * could therefore pass a use after revocation inside that TTL, which `AcceptLate` /
- * `revoked_never_passes` forbids: at the pin the lemma was STRONGER than the text, and nothing
+ * `revoked_never_passes` forbids: at v0.8.2 the lemma was STRONGER than the text, and nothing
  * said so. 0.8.3.26 removes the opt-out, and §5.1 admits only a cache every marker write
  * invalidates synchronously, so the lemma is now the text's. No rule or query changes; the Bug
  * control's cached approval is exactly the cache §5.1 now forbids, one no marker write

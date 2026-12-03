@@ -1,5 +1,5 @@
 ---- MODULE Bootstrap ----
-\* MODELING-PIN-OVERRIDE: v0.8.4
+\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
 \*
 \* §6.9 Bootstrap — pre-loaded handler safety, added at 0.8.2's second gate audit; re-transcribed
 \* to spec-data/v0.8.3.39/ on 2026-11-28 (wave 3). WHAT MOVED: a compiled bootstrap handler with

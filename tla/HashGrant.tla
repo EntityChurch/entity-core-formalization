@@ -1,5 +1,5 @@
 ---- MODULE HashGrant ----
-\* MODELING-PIN-OVERRIDE: v0.8.4
+\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
 \*
 \* P-13, "Knowing an entity's hash grants nothing" (0.8.3.35), at one peer, against a principal
 \* that may name any hash (A3). Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §6.8

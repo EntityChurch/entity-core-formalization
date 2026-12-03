@@ -1,5 +1,5 @@
 ---- MODULE Reentry ----
-\* MODELING-PIN-OVERRIDE: v0.8.4
+\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
 \*
 \* Spike A — §6.11 Transport Reentry Contract, modeled as a small message-passing
 \* state machine over 2 peers sharing pooled connections. See DESIGN-REENTRY-MODEL.md.

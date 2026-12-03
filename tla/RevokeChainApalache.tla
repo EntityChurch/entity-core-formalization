@@ -2,7 +2,7 @@
 \* Apalache (SMT) second engine on tla/RevokeChain.tla -- revocation over EVERY link of a chain,
 \* through `minted_under`, and across a loss of state, at one peer.
 \*
-\* MODELING-PIN-OVERRIDE: v0.8.4
+\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
 \*
 \* Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, re-validated against
 \* spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md, read against the text and not against the first

@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.4
+(* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
  *
  * RESOLUTION INTEGRITY: the `included`-map indirection, with the ADDRESS in the adversary's
  * hands as well as the term. ProVerif. New theory 2026-09-16 at v0.8.2.25; re-pinned
@@ -25,11 +25,11 @@
  *   "every key", so the five equations below are implied by the live check. Lemma (1) is
  *   UNCHANGED in meaning; the mechanism is reworded and strengthened. Mechanism (b),
  *   ResolutionDiscard.pv and its control, is retired by the sentence above.
- *   §5.5, root check: the pin read `root_granter.data.peer_id`; the live pseudocode reads
+ *   §5.5, root check: v0.8.2 read `root_granter.data.peer_id`; the live pseudocode reads
  *   "peer_id_of(root_granter) != local_peer_id", with the comment that a `system/peer` "carries
  *   no peer_id field ... it is DERIVED". The reading this header used to declare as a decision
  *   is now the text (see ROOT TRUST below).
- *   §5.5, per-level signature: the pin's `find_signature` + signer comparison + `verify_signature`
+ *   §5.5, per-level signature: v0.8.2's `find_signature` + signer comparison + `verify_signature`
  *   became "signature_verifies(current.content_hash, current.data.granter, granter, included)",
  *   any candidate with that target and signer that verifies (0.8.3.29). The adversary presents
  *   the one candidate it likes, so the two forms admit the same chains here.
@@ -63,7 +63,7 @@
  *    0.8.3.27 made non-conformant; they are retired separately and are not part of this re-pin.)
  *
  * `ResolutionBug` is an ORDINARY NEGATIVE CONTROL and not a finding row, for the reason
- * `tla/Makefile:TLC_FINDING` gives: its defect is FIXED UPSTREAM. Modeling the pin's reading
+ * `tla/Makefile:TLC_FINDING` gives: its defect is FIXED UPSTREAM. Modeling v0.8.2's reading
  * here would be a finding whose retirement condition had already fired before it was written.
  *
  * WHAT IS IN THE MODEL (§5.5, single-sig, two links):
@@ -116,7 +116,7 @@
  *     nowhere else `[MUST]` (0.8.3.42)". The `included` arm modeled here is now the only arm
  *     the text has.)
  *
- * ROOT TRUST — the reading this file took at v0.8.2.25 is now the text. §5.5 at the pin wrote
+ * ROOT TRUST — the reading this file took at v0.8.2.25 is now the text. §5.5 at v0.8.2 wrote
  * `root_granter.data.peer_id != local_peer_id`, which had no referent: §3.5 declares
  * `system/peer` as `{public_key, key_type}`, and its hashable basis excludes peer_id (still so
  * at 0.8.3.39). The file therefore declared a reading: the RESOLVED ENTITY is the local

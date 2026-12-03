@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.4
+(* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
  *
  * §5.6 CAP-6a: an unrepresentable temporal field makes the token MALFORMED, and the verifier
  * MUST NOT read it as absent. ProVerif. New theory at 0.8.2; re-pinned 2026-11-28.
@@ -27,14 +27,14 @@
  * §5.10 Layer 1 still lists "TTL evaluated against a single evaluation timestamp `t` sampled
  * once per verdict".
  *
- * WHAT MOVED from v0.8.2. CAP-6a: nothing. The TIMED branch did. The pin's check was
+ * WHAT MOVED from v0.8.2. CAP-6a: nothing. The TIMED branch did. v0.8.2's check was
  * "expires_at < t -> DENY" (no skew), encoded as le(t1, exp). Under the live text a cap whose
- * expires_at is just below t is still valid until expires_at + S, so the pin's encoding would
+ * expires_at is just below t is still valid until expires_at + S, so v0.8.2's encoding would
  * expire caps the text admits. That is harmless to the security queries and false to the text.
  * The timed branch is now the live end bound, with S folded into the order exactly as
  * Expiry.pv does: t − S < expires_at, written lt(tm, exp), over
  *     t0 < tm < t1 < t2      t1 = t (sampled once), tm = t − S for one S > 0.
- * t0 (below t − S) is EXPIRED under the live predicate as it was under the pin's, so query (3)
+ * t0 (below t − S) is EXPIRED under the live predicate as it was under v0.8.2's, so query (3)
  * keeps its meaning. tm itself (expires_at = t − S, i.e. t = end + S) is expired, the boundary.
  * t2 is live. Query names, constants t0/t1/t2/tabsent/tbad and the verdict table are
  * unchanged. Verdict: CAP-6a UNCHANGED; the composition re-transcribed to §5.5 Validity.

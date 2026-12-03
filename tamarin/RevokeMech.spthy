@@ -1,5 +1,10 @@
 theory RevokeMech
 /*
+ * MODELING-PIN-OVERRIDE: v0.8.2
+ * Held at the snapshot it was written against when the core pin moved to v0.8.4. This theory is
+ * non-terminating and outside the matrix, so it has not been re-read against any later text, and
+ * an unread re-pin would turn a true statement about v0.8.2 into an unchecked one about v0.8.4.
+ *
  * Phase 2 / Inc 11b — MECHANISTIC REVOCATION in Tamarin (attempt to close the Phase-1
  * cross-language gap).
  *

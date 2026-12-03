@@ -1,6 +1,6 @@
 theory MalformedBug
 /*
- * MODELING-PIN-OVERRIDE: v0.8.4
+ * TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
  *
  * NEGATIVE CONTROL for Malformed.spthy — §5.6 CAP-6a FAIL-OPEN. Tamarin (lockstep
  * cross-check of MalformedBug.pv). Expected verdicts: tamarin/Makefile TM_NEG_EXPECT.

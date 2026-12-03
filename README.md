@@ -15,7 +15,7 @@ exactly one **track**, declared in [`TRACKS.toml`](TRACKS.toml) and gated by `ma
 
 | Track | Subject | Spec owner | Status |
 |---|---|---|---|
-| **core** | Entity Core Protocol — connection, store, revocation, dispatch, registration, reentry | `entity-core-protocol` | **modeled** — 154 model files, 765 runs, pinned at `spec-data/v0.8.2` (4 of them at `v0.8.2.25`, 143 at `v0.8.3.41`) |
+| **core** | Entity Core Protocol — connection, store, revocation, dispatch, registration, reentry | `entity-core-protocol` | **modeled** — 144 model files, 760 runs, pinned at `spec-data/v0.8.4` (1 of them at `v0.8.2`) |
 | **attestation** | The signed-edge substrate: `attesting → attested`, four mandatory indexes, the supersedes chain | `entity-system-architecture` | **modeled** — 3 modules (§5.7 index invariants; §4.3/§5.1–5.3 liveness and the chain walks; §4.3's revocation recursion), 68 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-attestation-v1.3` |
 | **quorum** | K-of-N signer rosters; `quorum-update` / `quorum-publish`; `current_signer_set(as_of)` | `entity-system-architecture` | **modeled** — 3 modules (§4.2 the signer-set resolver and its clock; §4.2/§4.2.1 the arrival-time trust model; §4.1 K-of-N), 100 runs, **TLC and Apalache on all three**, pinned at `spec-data/ext-quorum-v1.2` |
 | **identity** | Cert chains, rotation by handoff, rotation by recovery, retirement | `entity-system-architecture` | **modeled** — 3 modules (§6.3 the arrival convergence point; §9.4 compromise-recovery validation; §3.6 topology dispatch and §9.2 key confinement), 139 runs, **TLC and Apalache on all three** — no module on this track is left on a single engine, pinned at `spec-data/ext-identity-v3.10` |
@@ -53,14 +53,17 @@ frozen snapshots, and each names its own `MODELING-PIN-*` separately from that s
 > which files, and which SHA-256 each result is about. Restating a version number in prose
 > is how a repo ends up publishing three different answers to one question.
 >
-> Today `spec-data/MODELING-PIN` reads `v0.8.2` — spec version **0.8.2**. The live spec has
-> since advanced to **0.8.3.40**, and `make specdrift` reports **7 of 8 cited sections moved**.
-> Results here are reproducible statements about **0.8.2**, not about the protocol as it
-> stands today. The pin moves only as the last step of re-validating the models against a new
-> snapshot, never on a file copy — so a repo in this state is one doing the honest thing
-> slowly, not one that has lost track. `docs/SPEC-DRIFT-ASSESSMENT.md` measures the distance
-> section by section; `make driftclaim` is what stops this sentence and the measurement from
-> coming apart, and it failed the day it was written.
+> Today `spec-data/MODELING-PIN` reads `v0.8.4` — spec version **0.8.4**, which is also the
+> live spec, and `make specdrift` reports **no drift**. Every live core model transcribes it; one
+> theory outside the matrix (`tamarin/RevokeMech.spthy`) is held at `v0.8.2`, the snapshot it was
+> written for, and says so. The pin moved only as the last step of re-validating the models
+> against 0.8.4, never on a file copy: each section the models cite was read against the new
+> text, two subjects changed behaviour, three models retired with their mechanisms were
+> archived, and two places where the 0.8.4 text disagrees with itself are carried by three finding
+> rows (`docs/PROPERTIES.md` §D). Before this the repo sat at `v0.8.2` while the protocol moved
+> through 0.8.3.x, and was behind on purpose. `docs/SPEC-DRIFT-ASSESSMENT.md` measures the
+> distance section by section; `make driftclaim` is what stops this sentence and the
+> measurement from coming apart, and it failed the day it was written.
 
 This is a sibling project to `entity-core-protocol` (the spec authority — it publishes
 the three specifications this repo models), `entity-core-keystone` (per-language peer
@@ -91,21 +94,25 @@ available for a delegated-authority protocol:
 
 Full picture: **`docs/ASSURANCE-MAP.md`**.
 
-## Status: verified against protocol 0.8.2; live spec is 0.8.3.41
+## Status: verified against protocol 0.8.4, the live spec
 
-The models are pinned at `spec-data/v0.8.2/` and `make specdrift` reports **7 of 8 cited
-sections moved** — so results here are statements about **0.8.2**, and the pin is behind the
-live spec by the rest of the 0.8.2 line and the whole of 0.8.3 to date. That distance now
-matters: **several moved sections now contradict a model**, by our reading of the text and not yet by a run: the connection mechanism `Conn`, the §4.7 half of `ConnCodes` and `BindingReplay` model was retired at 0.8.3.26, `ResolutionDiscard`'s at 0.8.3.27, and `Register`'s `NoUserAtSystem` has contradicted §6.2 since 0.8.2.13. `spec-data/v0.8.3.41/` is vendored for the re-validation, and 143 of the core's model files
-now transcribe it (`TRACKS.toml` `model_pins`). The pin moves only when every model has a
-verdict against it.
+The core models are pinned at `spec-data/v0.8.4/` and `make specdrift` reports **no drift** —
+the pin is the live spec, so results here are statements about the protocol as it stands.
+Getting here meant re-reading every section the models cite against the new text, not copying
+files: two subjects changed behaviour (before establishment, a frame refused for its size or
+nesting depth now ends the session with no byte "whatever the frame"), nine had a declared
+abstraction corrected, every verbatim quote is now checked against the pinned text
+(`make quotecheck`), and three models whose mechanisms the text retired — the v0.8.2 connection
+handshake `Conn`, verifier-side replay (`BindingReplay`), and the discard mechanism
+(`ResolutionDiscard`) — are archived with their results, retired rather than retracted
+(`docs/archive/models/INDEX.md`). One theory outside the matrix, `tamarin/RevokeMech.spthy`, is
+held at `v0.8.2` and says so.
 
-What that does and does not mean, measured rather than asserted
-(`docs/SPEC-DRIFT-ASSESSMENT.md`): **no section in the moved set contradicts a model** — the
-movement is new normative clarification, in several cases text that adopts or converges with a
-finding from this repo, and in one case (**§5.8**) a single backtick removed from a cross-reference
-row. Nothing proved here is falsified, because every result is quoted against the pin — but a
-reader wanting a statement about the *live* spec does not have one.
+What that does and does not mean: **no drift is not no findings.** Two places where the
+0.8.4 text disagrees with itself are carried by three finding rows and routed upstream
+(`docs/PROPERTIES.md` §D) — a responder cannot satisfy both sentences of each pair, and the
+rows say which. Every result is still a statement about a model of the text, never about an
+implementation; the fidelity wall (`docs/ASSURANCE-MAP.md`) is unchanged by a pin move.
 
 ⛔ *This paragraph read **"eleven of the twelve moved sections contradict no model … the twelfth,
 §4.7, is the one place the live text contradicts a model"** until 2026-09-17, and it was the
@@ -121,14 +128,15 @@ the subject named.***
 ### What is verified, and by what
 
 Four engines in two families. **Every `core` concurrency module is checked by all three engines
-of its family, and both provers close every attacker lemma but two**  *(⛔ read
+of its family, and both provers close every attacker lemma but one**  *(⛔ read
 "concurrency module", not "core module": `AuthoritySelect` — §6.8's authority-selection rule,
 2026-09-16 — is a core STRUCTURAL module on TLC + Apalache with no Spin encoding, and the
 quantifier does not reach it. `docs/COVERAGE-MATRIX.md` §4 carries why that distinction is
 written down rather than rounded off.)* — that redundancy is the
-answer to the obvious objection, *"who formalizes the formalization?"* The two exceptions are
-named, not glossed: `BindingReplay` is ProVerif-only (ProVerif's tables do not model single-use
-atomically, so no-replay is Tamarin's) and `RevokeMech` does not terminate in Tamarin. The grid
+answer to the obvious objection, *"who formalizes the formalization?"* The exception is
+named, not glossed: `RevokeMech` does not terminate in Tamarin, sits outside the matrix, and is
+held at `v0.8.2`. (A second, `BindingReplay`, was ProVerif-only; it was archived at the 0.8.4 pin
+with the replay mechanism it modelled.) The grid
 above is per *module*; at *section* granularity one row still rests on one engine (§3.3, and
 only as the *subject* of §6.11(a′) rather than as a property of its own). The two that used
 to sit beside it, §4.7 and §6.9, turned out not to be single-tool results but **phantom
@@ -138,7 +146,6 @@ Both are now genuinely modeled; `docs/COVERAGE-MATRIX.md` §3a-b has the story a
 | Module | Protocol surface | TLC<br>*bounded* | Apalache<br>*unbounded* | Spin<br>*independent* |
 |---|---|:---:|:---:|:---:|
 | `Reentry` | §6.11 transport reentry + (a′) frame-write atomicity | ● | ● | ● |
-| `Conn` | §4.1–4.6 connection establishment | ● | ● | ● |
 | `Store` | §4.8–4.10 store safety, refcount, admission | ● | ● | ● |
 | `Revoke` | §5.1/§5.10 revocation + verdict determinism | ● | ● | ● |
 | `Emit` | §6.10 event emission | ● | ● | ● |
@@ -146,16 +153,17 @@ Both are now genuinely modeled; `docs/COVERAGE-MATRIX.md` §3a-b has the story a
 | `Core` | **composition of all of the above** | ● | ● | ● |
 | `Authority` | §5.2 three-valued dispatch authority | ● | ● | ● |
 | `Bounds` | §5.9/§4.10(b) TTL vs chain-depth brakes | ● | ● | ● |
-| `ConnCodes` | §4.7 connection error-code contract | ● | ● | ● |
+| `ConnCodes` | §4.11 pre-admission refusals: scope, cause table, cause-major order | ● | ● | ● |
 | `Bootstrap` | §6.9 pre-loaded handler safety | ● | ● | ● |
 
 | Active attacker (Dolev–Yao) | ProVerif | Tamarin |
 |---|:---:|:---:|
-| 14 lemmas — unforgeability, no-escalation, binding/no-replay, caveats, depth-bound, deep-chain integrity, expiry, malformed-temporal ingest, third-party chain topology, K-of-N multisig, revocation, persistent re-check | ● *(+`BindingReplay`)* | ● |
+| 14 lemmas — unforgeability, no-escalation, grantee binding, caveats, depth-bound, deep-chain integrity, expiry, malformed-temporal ingest, third-party chain topology, K-of-N multisig, revocation, persistent re-check | ● | ● |
 
-**Coverage: 7 of 91 numbered spec sections (8%)** at the pin (the rest of what is modeled is verified against a newer snapshot — `docs/COVERAGE-MATRIX.md` §3f) — by area, the **§4 · §5 · §6** surfaces
-this repo owns. The near-zero coverage of §2, §3, §7–§9 is deliberate scope (type system,
-encoding, trusted crypto, conformance profiles belong to other layers), not neglect. That
+**Coverage: 46 of 96 numbered spec sections (48%)** at the pin — by area, the **§4 · §5 · §6** surfaces
+this repo owns, with the §1 and §3 types they read. What stays uncovered is mostly deliberate
+scope (type system, encoding, trusted crypto, conformance profiles belong to other layers);
+the sections that are backlog instead are named in `docs/COVERAGE-MATRIX.md` §5. That
 figure is **derived from the models' own `§`-citations and checked by `make coverage`**,
 which fails if the published grid and the models disagree in either direction — because for
 one release it did. Which is which — and every limit and bound on every result — is in:
@@ -196,7 +204,7 @@ ProVerif toolchain) runs everything; the model checkers are all containerized.
 ```
 make build    # build all 5 toolchain images (the only step that needs network)
 make smoke    # prove every containerized toolchain runs end-to-end
-make matrix   # THE GATE: green + negative controls + non-vacuity witnesses (1072 runs)
+make matrix   # THE GATE: green + negative controls + non-vacuity witnesses (1067 runs)
 make check    # the green-only slice — does NOT show the properties could have failed
 make specdrift # has the spec moved out from under the pin? Compares the pinned snapshot
                # against the LIVE spec, which lives in the repo that owns it — so this one
@@ -233,7 +241,7 @@ AGENTS.md                 ← repo-specific agent guidance (build/test, layout, 
 docs/
   PROPERTIES.md           ← PROVEN-vs-MODELED scorecard (the honesty surface)
   COVERAGE-MATRIX.md      ← section x engine, the limits, what is NOT covered (start here)
-  FINAL-ASSURANCE-SUMMARY.md ← capstone: what was proved + the 1072-run matrix
+  FINAL-ASSURANCE-SUMMARY.md ← capstone: what was proved + the 1067-run matrix
   STATUS.md               ← rolling status: where it is, what is next
   SPEC-DRIFT-ASSESSMENT.md ← how far the pin has aged behind the live spec
   ASSURANCE-MAP.md        ← the complete formal-assurance map + the limits walls
@@ -250,7 +258,8 @@ docs/
                             sentences went stale and how
   SCOPING-AND-SPIKE-PLAN.md ← scope calls + Phase 0 gates + Phase 1 trigger
   PRIOR-ART.md            ← TLA+ & Tamarin learning resources + comparable models
-spec-data/v0.8.2/          ← VENDORED specs (byte-for-byte) = the modeling ground truth
+spec-data/v0.8.4/          ← VENDORED specs (byte-for-byte) = the modeling ground truth;
+                            earlier snapshots beside it are point-in-time pins
 spec-data/MODELING-PIN     ← which snapshot the models transcribe (the answer to "verified what?")
 tla/                      ← TLA+/PlusCal + TLC (concurrency + liveness) + Apalache (unbounded)
 spin/                     ← Spin/Promela independent re-encoding (cross-check)
@@ -279,10 +288,11 @@ with every gate green. No gate reads prose like that; the entry in `docs/DISCIPL
 
 ## Where the spec lives
 
-`spec-data/v0.8.2/` is a frozen byte-for-byte copy of the v0.8.2 (V8) normative specs,
-with SHA-256 pins + provenance (`MANIFEST.md`). **Model against this, not against a live
-checkout** — reproducibility per spec-version is the point. Prior snapshots (`v0.8.0/`)
-stay in place as point-in-time pins and are never edited. This repo re-vendors itself when
+`spec-data/v0.8.4/` is a frozen byte-for-byte copy of the 0.8.4 normative specs (the core
+protocol, the CBOR encoding, the native type system and the three channel bindings), with
+SHA-256 pins + provenance (`MANIFEST.md`). **Model against this, not against a live
+checkout** — reproducibility per spec-version is the point. Prior snapshots (`v0.8.0/` through
+`v0.8.3.41/`) stay in place as point-in-time pins and are never edited. This repo re-vendors itself when
 the spec advances: the source is public and every step is hash-verifiable.
 
 ---

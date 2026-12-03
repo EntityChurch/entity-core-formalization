@@ -2,7 +2,7 @@
 \* Apalache (SMT) second engine on tla/TwoClocks.tla -- §1.4 / §6.8 (0.8.3.39): a sender never
 \* refuses a target-minted credential on its own clock; the target judges on arrival.
 \*
-\* MODELING-PIN-OVERRIDE: v0.8.4
+\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
 \*
 \* WHAT IT ADDS. TLC checks TwoClocks with both clocks and the credential's interval in 0..4.
 \* The rule is stated with NO skew bound and no clock range, so the statement worth having is

@@ -1,6 +1,6 @@
 theory DepthBoundBug
 /*
- * MODELING-PIN-OVERRIDE: v0.8.4
+ * TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
  *
  * NEGATIVE CONTROL for DepthBound.spthy (§5.7 max_delegation_depth), Tamarin — exactly one
  * change: Verify_Deep drops !Below(ds('d0'), bnd), i.e. check_delegation_caveats(R, L1, 1) at

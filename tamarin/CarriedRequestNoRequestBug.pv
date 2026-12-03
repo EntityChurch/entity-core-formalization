@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.4
+(* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
  *
  * NEGATIVE CONTROL for CarriedRequest.pv (exactly one change): a response that does not name the
  * request it answers (no `request`, §3.3). Expected verdicts: tamarin/Makefile PV_NEG_EXPECT.

@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.4
+(* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
  *
  * DELEGATION CAVEAT: no_delegation (§5.7), ProVerif. Phase 2 / Inc 6; re-pinned 2026-11-28.
  *
@@ -37,8 +37,8 @@
  * not null and not of its declared type" -- "as an unknown key does `[MUST]` (0.8.3.42)". All of
  * them deny, ahead of the consult. Verdict for `no_delegation`: UNCHANGED.
  *
- * HISTORY: §5.7 CONTRADICTED ITSELF from the pin through v0.8.3.40, and this file took the
- * [MUST]. Its last paragraph said, unchanged from the pin, at v0.8.3.40: "Unknown fields in the
+ * HISTORY: §5.7 CONTRADICTED ITSELF from v0.8.2 through v0.8.3.40, and this file took the
+ * [MUST]. Its last paragraph said, unchanged from v0.8.2, at v0.8.3.40: "Unknown fields in the
  * `delegation_caveats` block follow standard open type rules (§2.10): preserved on forwarding,
  * not enforced by peers that do not understand them." That sentence was REMOVED at 0.8.3.41,
  * and §5.7 now states only the [MUST]. Core sec. 2.10 (0.8.3.26) had already settled which
@@ -49,7 +49,7 @@
  * (its `Open` constant is that retired sentence). This theory does not add a query for it.
  * The encoding below is fail-closed on it: the verifier admits a delegation link only when
  * the parent's flag IS `okdeleg`, and P signs whatever flag the network asks for. So a parent
- * carrying any other value is denied, an unknown one included. Under the pin's open-typing
+ * carrying any other value is denied, an unknown one included. Under v0.8.2's open-typing
  * sentence that was stricter than the text. Under the [MUST], the only reading left, it is
  * the text.
  *

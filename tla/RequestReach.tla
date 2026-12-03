@@ -1,5 +1,5 @@
 ---- MODULE RequestReach ----
-\* MODELING-PIN-OVERRIDE: v0.8.4
+\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
 \*
 \* §1.12 P-7, how far a signed request reaches: "A request executes only at its `audience`, and,
 \* unless sent on its author's own session over a secure binding, only before its author's

@@ -87,7 +87,7 @@ A subject may sit at one engine for a while; that is a scheduling decision, not 
 describe it as verified. The rule the gate enforces is that **the exemption is written down**.
 
 <!-- enginecount-site: docs/CORROBORATION.md :: Derived, not recalled -->
-**Derived, not recalled: 49 of 50 subjects carry a green on two or more engines.** On the three
+**Derived, not recalled: 47 of 48 subjects carry a green on two or more engines.** On the three
 extension tracks it is **9 of 9**. Both numbers are re-derived by `make enginecount` from the
 green tables on every run of `make check` and `make matrix`; every prose site that states them
 is checked against the derivation, because the "five of the nine" in `AGENTS.md` was written by
@@ -101,12 +101,11 @@ hand on 2026-09-08, was true that day, and was stale the next morning.
 |---|---|---|---|---|
 | `authority` | core | `spin/authority.pml` `tla/Authority.tla` `tla/AuthorityApalache.tla` | TLC · Apalache · Spin | 3 |
 | `authority-select` | core | `tla/AuthoritySelect.tla` `tla/AuthoritySelectApalache.tla` | TLC · Apalache | 2 |
-| `binding` | core | `tamarin/Binding.pv` `tamarin/Binding.spthy` `tamarin/BindingBug.pv` `tamarin/BindingBug.spthy` `tamarin/BindingReplay.pv` `tamarin/BindingReplayBug.pv` `tamarin/BindingReplayBug.spthy` | ProVerif · Tamarin | 2 |
+| `binding` | core | `tamarin/Binding.pv` `tamarin/Binding.spthy` `tamarin/BindingBug.pv` `tamarin/BindingBug.spthy` | ProVerif · Tamarin | 2 |
 | `bootstrap` | core | `spin/bootstrap.pml` `tla/Bootstrap.tla` `tla/BootstrapApalache.tla` | TLC · Apalache · Spin | 3 |
 | `bounds` | core | `spin/bounds.pml` `tla/Bounds.tla` `tla/BoundsApalache.tla` | TLC · Apalache · Spin | 3 |
 | `caveats` | core | `tamarin/Caveats.pv` `tamarin/Caveats.spthy` `tamarin/CaveatsBug.pv` `tamarin/CaveatsBug.spthy` | ProVerif · Tamarin | 2 |
 | `chaintopology` | core | `tamarin/ChainTopology.pv` `tamarin/ChainTopology.spthy` `tamarin/ChainTopologyBug.pv` `tamarin/ChainTopologyBug.spthy` | ProVerif · Tamarin | 2 |
-| `conn` | core | `spin/conn.pml` `tla/Conn.tla` `tla/ConnApalache.tla` | TLC · Apalache · Spin | 3 |
 | `conncodes` | core | `spin/conncodes.pml` `tla/ConnCodes.tla` `tla/ConnCodesApalache.tla` | TLC · Apalache · Spin | 3 |
 | `core` | core | `spin/core.pml` `tla/Core.tla` `tla/CoreApalache.tla` | TLC · Apalache · Spin | 3 |
 | `core-refinement` | core | `tla/CoreMapFree.tla` `tla/CoreMapFreeApalache.tla` `tla/RefMap.tla` | TLC · Apalache | 2 |
@@ -123,7 +122,6 @@ hand on 2026-09-08, was true that day, and was stale the next morning.
 | `reentry` | core | `spin/reentry.pml` `tla/Reentry.tla` `tla/ReentryApalache.tla` | TLC · Apalache · Spin | 3 |
 | `register` | core | `spin/register.pml` `tla/Register.tla` `tla/RegisterApalache.tla` | TLC · Apalache · Spin | 3 |
 | `resolution` | core | `tamarin/Resolution.pv` `tamarin/Resolution.spthy` `tamarin/ResolutionBug.pv` `tamarin/ResolutionBug.spthy` | ProVerif · Tamarin | 2 |
-| `resolution-discard` | core | `tamarin/ResolutionDiscard.pv` `tamarin/ResolutionDiscard.spthy` `tamarin/ResolutionDiscardBug.pv` `tamarin/ResolutionDiscardBug.spthy` | ProVerif · Tamarin | 2 |
 | `revoke` | core | `spin/revoke.pml` `tamarin/Revoke.pv` `tamarin/Revoke.spthy` `tamarin/RevokeBug.pv` `tamarin/RevokeBug.spthy` `tamarin/RevokeLeafOnlyBug.pv` `tamarin/RevokeLeafOnlyBug.spthy` `tamarin/RevokeLeafRootBug.pv` `tamarin/RevokeLeafRootBug.spthy` `tla/Revoke.tla` `tla/RevokeApalache.tla` | TLC · Apalache · Spin · ProVerif · Tamarin | 5 |
 | `ecs-session` | core | `tamarin/CrossBinding.pv` `tamarin/CrossBindingNoChannel.pv` `tamarin/EcsSession.pv` `tamarin/EcsSession.spthy` `tamarin/EcsSessionBothBroken.pv` `tamarin/EcsSessionBugDHOnly.pv` `tamarin/EcsSessionBugDHOnly.spthy` `tamarin/EcsSessionBugNoBinding.pv` `tamarin/EcsSessionBugNoPrologue.pv` `tamarin/EcsSessionBugNoPrologue.spthy` `tamarin/EcsSessionClearFrames.pv` `tamarin/EcsSessionDialedPeer.pv` | ProVerif · Tamarin | 2 |
 | `revoke-chain` | core | `tla/RevokeChain.tla` `tla/RevokeChainApalache.tla` | TLC · Apalache | 2 |

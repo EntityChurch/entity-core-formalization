@@ -3,12 +3,12 @@
  * Cross-check #B for the TLA+ `Core` model (tla/Core.tla).
  *
  * ══════════════════════════════════════════════════════════════════════════════════════
- * MODELING-PIN-OVERRIDE: v0.8.4
+ * TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
  * ══════════════════════════════════════════════════════════════════════════════════════
- * ⛔ THIS FILE DOES NOT TRANSCRIBE THE TRACK PIN. It is a statement about
- * `spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md`, moved TOGETHER with tla/Core.tla and
+ * ⛔ BEFORE THE 0.8.4 PIN MOVE THIS FILE DID NOT TRANSCRIBE THE TRACK PIN (then `v0.8.2`). It is a statement about
+ * `spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md`, moved TOGETHER with tla/Core.tla and
  * tla/CoreApalache.tla (subject `core`); the re-transcription is wording only and is recorded
- * in tla/Core.tla's header. Declared in `TRACKS.toml` under `[track.core.model_pins]`.
+ * in tla/Core.tla's header. It was declared in `TRACKS.toml` under `[track.core.model_pins]` until the move.
  * ══════════════════════════════════════════════════════════════════════════════════════
  *
  * DISCIPLINE (docs/CROSSCHECK-RESULTS.md, Track B): written FROM the composed design — NPEERS

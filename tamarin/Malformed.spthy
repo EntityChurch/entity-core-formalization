@@ -1,6 +1,6 @@
 theory Malformed
 /*
- * MODELING-PIN-OVERRIDE: v0.8.4
+ * TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
  *
  * §5.6 CAP-6a: an unrepresentable temporal field makes the token MALFORMED, and the verifier
  * MUST NOT read it as absent. Tamarin (lockstep cross-check of Malformed.pv). New theory at
@@ -27,7 +27,7 @@ theory Malformed
  *
  * Time is a finite strict order {t0 < tm < t1 < t2} seeded as persistent !Lt facts, with
  * t1 = t and tm = t − S (S > 0), the idiom of Expiry.spthy: the live end bound t < end + S is
- * !Lt('tm', exp). (At v0.8.2 this was !Le('t1', exp), the pin's skew-free "expires_at < t ->
+ * !Lt('tm', exp). (At v0.8.2 this was !Le('t1', exp), its skew-free "expires_at < t ->
  * DENY".) 'tabsent' and 'tbad' participate in NO order fact: "no expiry" is not a late
  * expiry, and an unrepresentable value is not comparable at all.
  */

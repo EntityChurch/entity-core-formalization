@@ -1,11 +1,11 @@
 ---- MODULE CoreMapFree ----
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* MODELING-PIN-OVERRIDE: v0.8.4
+\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* ⛔ THIS MODULE DOES NOT TRANSCRIBE THE TRACK PIN. It classifies tla/ConnCodes.tla's and
-\* tla/Store.tla's invariants — statements about spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md —
-\* under tla/RefMap.tla, with which it moves (subject `core-refinement`). Declared in
-\* `TRACKS.toml` under `[track.core.model_pins]`, gated by `make trackcheck`.
+\* ⛔ BEFORE THE 0.8.4 PIN MOVE THIS MODULE DID NOT TRANSCRIBE THE TRACK PIN (then `v0.8.2`). It classifies tla/ConnCodes.tla's and
+\* tla/Store.tla's invariants — statements about spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md —
+\* under tla/RefMap.tla, with which it moves (subject `core-refinement`). It was declared in
+\* `TRACKS.toml` under `[track.core.model_pins]` until the move, gated by `make trackcheck`.
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* T4, HALF TWO — the classifier. This module answers the only question that makes the
 \* refinement result worth anything: for each component invariant that holds under the
@@ -89,6 +89,8 @@ CONNCODES == INSTANCE ConnCodes WITH
   MapOrder           <- FALSE,
   RequestOnBoundary  <- FALSE,
   CloseInFlight      <- FALSE,
+  BoundsAnswered     <- FALSE,   \* 0.8.4: the conformant pre-establishment carve-out
+  PipeAnswered       <- TRUE,    \* §4.11's scope-sentence reading, as in tla/ConnCodes.cfg
   MaxFails           <- 2,
   frm                <- MapCCFrame(conn[RefPeer]),
   pick               <- MapCCPick,

@@ -1,6 +1,6 @@
 theory CarriedRequest
 /*
- * MODELING-PIN-OVERRIDE: v0.8.4
+ * TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
  *
  * Tamarin twin of tamarin/CarriedRequest.pv: a CARRIED request and its response. P-8, and
  * §4.2a's confused-deputy rule. Transcription and D11 are the ProVerif theory's; read its header

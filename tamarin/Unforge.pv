@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.4
+(* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
  *
  * Capability-chain UNFORGEABILITY (§5.5, §7.3), ProVerif, lead tool. Spike B; re-pinned
  * 2026-11-28.
@@ -22,14 +22,14 @@
  * §5.5 Root trust: "Root capabilities MUST be granted by the local peer ... The peer is the
  * sole root authority for its own capabilities."
  *
- * WHAT MOVED from v0.8.2. (1) The signature check: the pin located ONE signature by target
+ * WHAT MOVED from v0.8.2. (1) The signature check: v0.8.2 located ONE signature by target
  * (`find_signature`) and then compared `signer` with `granter`; the live text is
  * `signature_verifies`, any candidate with this target and signer that verifies under the
  * granter's key, and core sec. 3.5 (0.8.3.31): "A verifier verifies a signature under the key of the
  * identity it expects ... never under a key a signature entity names or carries." This verifier
  * already checks each link under the expected key (P for the root, gA for the child), and the
  * attacker presents whichever candidate it likes, so the two readings admit the same chains.
- * (2) The root check reads `peer_id_of(root_granter)`, derived, where the pin read a
+ * (2) The root check reads `peer_id_of(root_granter)`, derived, where v0.8.2 read a
  * `data.peer_id` field that `system/peer` does not have; the model compares keys, which is what
  * the derived form compares. (3) New DENYs, all abstracted (D11 below): sec. 5.2 refuses "a
  * presented chain ANY link of which carries minted_under" (0.8.3.27) and requires the issuance

@@ -1,5 +1,5 @@
 /*
- * MODELING-PIN-OVERRIDE: v0.8.4
+ * TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
  *
  * revoke.pml — INDEPENDENT Promela re-encoding of the §5.1 / §5.10 revocation + cross-peer
  * verdict-determinism design, with §5.5's validity predicate as the temporal input.
@@ -50,7 +50,7 @@
  *                    a verifier that APPLIES `S` without DECLARING it (§5.5 "declared in its
  *                    documentation and its `hello` (`skew_ms`)") -> VIOLATED (TLA+ RevokeDeltaBlindBug).
  *   -DDELTAZERO      every S == 0; full set MUST be green. A self-check on the transcription:
- *                    at S == 0 the window is t == 1 exactly (TLA+ RevokeDeltaZero). The pin's
+ *                    at S == 0 the window is t == 1 exactly (TLA+ RevokeDeltaZero). v0.8.2's
  *                    "δ = 0 reproduces today's exact behavior" is gone; the name is historical.
  *   -DEMPTYINTERVAL  ea == nb == 1, an empty interval; full set MUST be green (TLA+
  *                    RevokeEmptyInterval).

@@ -7,14 +7,14 @@
 \* the listing filter) and §6.7 (the execution context).
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* MODELING-PIN-OVERRIDE: v0.8.4
+\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* ⛔ THIS MODULE DOES NOT TRANSCRIBE THE TRACK PIN, AND THE REASON IS NOT A PREFERENCE:
-\* THE RULE IT MODELS DOES NOT EXIST AT `spec-data/v0.8.2`. At the pin, §6.8 carries exactly
+\* ⛔ UNTIL THE 0.8.4 PIN MOVE THIS MODULE DID NOT TRANSCRIBE THE TRACK PIN, AND THE REASON
+\* WAS NOT A PREFERENCE: THE RULE IT MODELS DOES NOT EXIST AT `spec-data/v0.8.2`. At v0.8.2, §6.8 carries exactly
 \* ONE direction of the selection — "Propagated caller capability is not a dispatch gate",
 \* i.e. row 2 — and describes the caller-specified-path check as one "a handler performs
 \* VOLUNTARILY". There is no three-row table, no `[MUST]`, no discriminator, and no converse
-\* rule. Every one of those arrived after the pin:
+\* rule. Every one of those arrived after v0.8.2:
 \*
 \*   0.8.2.20  the caller-specified-path check is promoted from defence-in-depth to THE
 \*             enforcement, and made act-neutral (0.8.4: "the harm reaches a `get`")
@@ -42,7 +42,7 @@
 \*
 \* ⛔ AND THE SUBJECT IS RETARGETED, NOT THE FILE. `docs/CORROBORATION.md` carries this as its
 \* own subject (`authority-select`). It is deliberately NOT added to the existing `authority`
-\* subject, whose engines are all statements about §5.2 AT THE PIN.
+\* subject, whose engines were all statements about §5.2 AT v0.8.2 when this was written.
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \*
 \* WHY THIS MODULE EXISTS, AND WHY IT IS A TLA+ SUBJECT SPECIFICALLY. §6.8 says of its own

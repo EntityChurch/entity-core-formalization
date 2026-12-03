@@ -1,6 +1,6 @@
 theory ExpiryBugEmpty
 /*
- * MODELING-PIN-OVERRIDE: v0.8.4
+ * TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
  *
  * NEGATIVE CONTROL for Expiry.pv (exactly one change): the verifier drops `start < end`
  * (lt(start, exp)) -- an empty interval is honored for 2S around its one point, which §5.6 says

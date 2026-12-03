@@ -1,5 +1,5 @@
 ---- MODULE Revoke ----
-\* MODELING-PIN-OVERRIDE: v0.8.4
+\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
 \*
 \* Revocation as a convergent Layer-1 input, verdict determinism, and the declared propagation
 \* bound (§5.10), with §5.5's validity predicate as the temporal input. Phase 1 increment 5
@@ -14,17 +14,17 @@
 \*     `start = not_before` if present else `created_at`; `end = expires_at` (absent: no end).
 \*     Below `start − S` is not yet valid (**403 `capability_not_yet_valid`**); at or past
 \*     `end + S`, or an empty interval, is expired (**403 `capability_expired`**)."
-\*     The pin's window was closed at the top (`[not_before − δ, expires_at + δ]`); the live one
+\*     v0.8.2's window was closed at the top (`[not_before − δ, expires_at + δ]`); the live one
 \*     is half-open and requires a non-empty interval. TTLok below is the live predicate; the
 \*     cap's interval is now [1, 2) (it was the single instant 1, which is an EMPTY interval
 \*     under the live text and would have made every invariant here vacuous).
-\*   * The tolerance clause this module cited as "§5.10" lives under §6.2, at the pin and live.
+\*   * The tolerance clause this module cited as "§5.10" lives under §6.2, at v0.8.2 and live.
 \*     Live §6.2 "Cross-clock temporal model (normative — 0.8.3.26)": "**The tolerance is the
 \*     verifier's declared skew `S` (§5.5 Validity)**, applied symmetrically at both ends of the
 \*     interval; it is a Layer-1 input alongside `t`, and two peers with different declared `S`
 \*     may permissibly differ at the boundary, the same way different `t` does (§5.10)."
 \*     The variable is renamed `delta` -> `skew` and the constant `DeltaVals` -> `SkewVals`.
-\*   * The pin's "`δ = 0` reproduces today's exact behavior" is gone. RevokeDeltaZero stays as a
+\*   * v0.8.2's "`δ = 0` reproduces today's exact behavior" is gone. RevokeDeltaZero stays as a
 \*     model self-check (see TTLok), re-cited to §5.5/§5.6.
 \*   * The `supports_revocation` tier is gone from §5.1 and §5.10. Live §5.1: "Every peer checks
 \*     every link"; live §5.10: "Every peer checks markers (§5.1)". Both peers here check.
@@ -124,7 +124,7 @@ define
   \* RevokeDeltaZero (SkewVals = {0}) re-runs the full green set with every S = 0, where this is
   \* `1 <= t[p] /\ t[p] < 2`, i.e. t[p] = 1: §5.6 "A capability is expired at or past
   \* `expires_at + S`" at S = 0 is "at or past `expires_at`", and nothing else may move. It is
-  \* now a self-check on this transcription, not on a sentence of the spec (the pin's "`δ = 0`
+  \* now a self-check on this transcription, not on a sentence of the spec (v0.8.2's "`δ = 0`
   \* reproduces today's exact behavior" is gone).
   TTLok(p) == /\ (IF IntervalGuard THEN NotBefore < ExpiresAt ELSE TRUE)  \* start < end
               /\ NotBefore <= t[p] + skew[p]                              \* start − S ≤ now
