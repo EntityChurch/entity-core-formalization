@@ -1,9 +1,9 @@
 ---- MODULE RevokeChain ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.41
+\* MODELING-PIN-OVERRIDE: v0.8.4
 \*
 \* Revocation over EVERY link of a chain, through `minted_under`, and across a loss of state, at
 \* one peer. Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §5.1, not from any
-\* summary of it:
+\* summary of it; re-validated against spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md:
 \*
 \*   "A capability is revoked when a marker exists ... for its content hash h, or for the content
 \*    hash of any link in its chain." "is_revoked ... Every peer checks every link" -- Revoked.
@@ -19,8 +19,14 @@
 \*    root the peer mints after the start MUST differ from every root it minted before" (the
 \*    16-byte nonce, §3.6) -- Restart, Remint.
 \*   §6.2 rule 3: an entry minted at a caller's request records the presented capability as
-\*    `minted_under`, and "whatever reads it ... checks that link's validity and revocation.
+\*    `minted_under`, and "whatever reads it — dispatch reading a handler's grant (§6.8 item 5),
+\*    a mint reading a policy entry — checks that link's validity and revocation (§5.1, §5.5).
 \*    Revoking the caller's token revokes what it minted." -- EntryHonored.
+\*   §6.8 item 5 (0.8.3.42), which says what that check reads: "What the check re-reads are the
+\*    facts about that chain that can change after the mint: that it is still held, every link's
+\*    revocation (§5.1 is_revoked), every link's validity interval (§5.5 Validity), and the
+\*    root's issuance record (§5.5 Root trust)." -- EntryHonored carries the revocation and
+\*    issuance-record halves; the other two are D11 below.
 \*
 \* WHAT IS CLAIMED. §1.12 P-6 ("through a chain none of whose links is revoked"), P-12 ("Losing
 \* state never widens what a peer honors"), and the withdrawal half of §4.2 (a token a mint
@@ -35,11 +41,16 @@
 \* branch 2, is undone by the restart.
 \*
 \* D11 -- NOT IN THE MODEL. Signatures, scope and attenuation (§5.5, §5.6: Lean's, and
-\* ChainValid's here is "every link resolves"); expiry and clocks (tla/Once.tla, and wave 2c);
+\* ChainValid's here is "every link resolves"); expiry and clocks (wave 2c; tla/Once.tla, archived to
+\* docs/archive/models/once/ when `once` left the core at 0.8.3.40);
 \* store failures (500 storage_error is a refusal, never an absent marker -- assumed); the
 \* request's view and `included` (a link resolves iff it exists); K-of-N roots; remote granters
 \* (every root here is the local peer's). One peer. The delegation forest is fixed at Init, and
 \* Init ranges over EVERY forest of N tokens: the depth sweep is the Init, not a constant.
+\* ALSO NOT IN THE MODEL (0.8.4, §6.8 item 5): two of the facts the provenance check re-reads
+\* NARROW what is honored and are not carried. "A chain that is no longer held is not valid" --
+\* every chain here stays held -- and every link's validity interval (§5.5) is never read. Both
+\* can only add refusals; what the model honors is a superset of what the text would.
 
 EXTENDS Naturals, FiniteSets
 

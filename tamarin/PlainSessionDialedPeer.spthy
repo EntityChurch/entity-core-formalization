@@ -1,6 +1,6 @@
 theory PlainSessionDialedPeer
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.41
+ * MODELING-PIN-OVERRIDE: v0.8.4
  *
  * CANDIDATE REMEDY over `plain`, measured: PlainSession.spthy with exactly one change, the
  * Tamarin twin of PlainSessionDialedPeer.pv -- the initiator's proof names the peer it

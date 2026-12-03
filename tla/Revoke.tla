@@ -1,10 +1,11 @@
 ---- MODULE Revoke ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.41
+\* MODELING-PIN-OVERRIDE: v0.8.4
 \*
 \* Revocation as a convergent Layer-1 input, verdict determinism, and the declared propagation
 \* bound (§5.10), with §5.5's validity predicate as the temporal input. Phase 1 increment 5
 \* (PHASE1-SCOPE.md subsystem F); re-transcribed 2026-11-28 to
-\* spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from any summary of it.
+\* spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, and re-validated against
+\* spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md, not from any summary of either.
 \*
 \* WHAT MOVED (v0.8.2 -> v0.8.3.39), and what this module did about each:
 \*   * §5.5 Validity [MUST] (0.8.3.26) replaced the δ window: "A time-bounded statement with
@@ -45,7 +46,13 @@
 \* D11 — NOT IN THE MODEL. The chain's structure (linkage, attenuation, caveats, signatures:
 \* §5.5, §5.6, §5.7 — Lean's) is the opaque `ChainValid`. One cap with one fixed interval; `t`
 \* and `S` are what vary. Every link of a chain is judged by the same predicate (§5.5), so one
-\* interval stands for the chain's. No `expires_at`-absent cap (no end). §5.5's 300 s ceiling on
+\* interval stands for the chain's. `created_at` ≤ `start` is ASSUMED: 0.8.4's §5.5 adds "A link
+\* whose `created_at` is later than `now + S` is 403 `capability_not_yet_valid`, whatever its
+\* `not_before` `[MUST]`", and with `created_at` ≤ `start` (`not_before` absent, so `start` IS
+\* `created_at`; or `not_before` at or after it) that line never fires where the interval test
+\* does not, so it adds no verdict here. A cap whose `not_before` is earlier than its
+\* `created_at` -- the only case where the line refuses what the interval admits -- is outside
+\* the model. No `expires_at`-absent cap (no end). §5.5's 300 s ceiling on
 \* `S` is not modeled (SkewVals is small). The 403 codes that distinguish not-yet-valid from
 \* expired are tla/RefusalOrder.tla's; here a verdict is a Boolean. Store failures reading a
 \* marker (§5.1: "never read as a marker that is absent") are assumed away.
@@ -123,12 +130,18 @@ define
               /\ NotBefore <= t[p] + skew[p]                              \* start − S ≤ now
               /\ t[p] < ExpiresAt + skew[p]                               \* now < end + S
 
-  \* §5.5's pseudocode, transcribed separately as its three DENY lines:
+  \* §5.5's pseudocode, transcribed separately as its four DENY lines (the first is 0.8.4's):
+  \*   "if current.data.created_at > t + S: return DENY       ; 403 capability_not_yet_valid (0.8.3.42)"
   \*   "if end is not null and start >= end: return DENY      ; 403 capability_expired"
   \*   "if t < start - S: return DENY                         ; 403 capability_not_yet_valid"
   \*   "if end is not null and t >= end + S: return DENY      ; 403 capability_expired"
-  \* The predicate and the pseudocode are two statements of one rule in the same section; this
-  \* asks that our transcriptions of them agree. Green rows only.
+  \* Under D11's `created_at` ≤ `start`, the first line implies the third (created_at > t + S
+  \* gives start > t + S), so the disjunction below carries three disjuncts for four lines: the
+  \* `created_at` line is absorbed by `t[p] + skew[p] < NotBefore`, exactly, at the model's
+  \* `start` = `created_at`. Within that assumption the predicate and the pseudocode are still
+  \* two statements of one rule in the same section; this asks that our transcriptions of them
+  \* agree. Green rows only. Outside it (a `not_before` before `created_at`) they are not one
+  \* rule -- the predicate admits what the first line refuses -- and this module does not look.
   PseudocodeAgrees ==
     \A p \in Peers :
       TTLok(p) <=> ~(\/ NotBefore >= ExpiresAt

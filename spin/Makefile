@@ -66,7 +66,7 @@ shell:
 # Models carrying an LTL liveness claim — checked BOTH ways (safety + acceptance cycles).
 # `core` added at 0.8.2: the composed whole-protocol model previously had NO independent
 # re-encoding at all, which the audit flagged as the worst-placed single-tool gap in the repo.
-SPIN_GREEN := reentry conn store revoke emit register core
+SPIN_GREEN := reentry store revoke emit register core
 
 # Structural models with no concurrency and therefore no LTL claim — safety only. `authority`
 # and `bounds` were added at 0.8.2 alongside their TLA+ modules, which had shipped with TLC
@@ -145,8 +145,6 @@ SPIN_GREEN_N3 := \
 SPIN_NEG := \
   "reentry|-DSERIALIZED|safety|invalid end state" \
   "reentry|-DNOATOMICFRAME|safety|assertion violated !(interleaved)" \
-  "conn|-DNOENFORCE|safety|assertion violated (tokensIssued<=1)" \
-  "conn|-DDROPFRAME|ltl|acceptance cycle" \
   "store|-DNOSERIALIZE|safety|assertion violated (writers<=1)" \
   "store|-DNOADMIT|safety|assertion violated (pending<=2)" \
   "store|-DNOSYNCREFS|safety|(live[k]==0)&&(truth[k]>0)" \
@@ -186,6 +184,7 @@ SPIN_NEG := \
   "conncodes|-DANSWERRESPONSE|safety|rroot&&(wire==0)" \
   "conncodes|-DREQONBOUNDARY|safety|bnd&&req" \
   "conncodes|-DCLOSEINFLIGHT|safety|keep&&cl" \
+  "conncodes|-DBOUNDSANSWERED|safety|outsc&&(wire==0)" \
   "bootstrap|-DEARLYINDEX|safety|(inIndex[i]&& !((facets[i]==" \
   "bootstrap|-DGATEONE|safety|(registered&& !((facets[j]==" \
   "bootstrap|-DNOCONNGATE|safety|(established&& !((facets[2]=="

@@ -2,12 +2,14 @@
 \* Apalache (SMT) cross-check of tla/ConnCodes.tla — §4.11 Pre-admission refusals.
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* MODELING-PIN-OVERRIDE: v0.8.3.41
+\* MODELING-PIN-OVERRIDE: v0.8.4
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* ⛔ RETARGETED WITH ITS TLC PEER AND spin/conncodes.pml, as one subject.
 \* `docs/CORROBORATION.md` credits `conncodes` to three engines; three engines checking three
 \* different texts is one reading per snapshot presented as agreement. Transcribes
-\* `spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md` §4.11 and nothing else. The §4.7 half retired
+\* `spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md` §4.11 and nothing else (transcribed at v0.8.3.39;
+\* 0.8.4's narrowed pre-establishment scope and the PipeAnswered reading are ConnCodes.tla's
+\* "WHAT MOVED AT v0.8.3.41 -> v0.8.4", ported here). The §4.7 half retired
 \* with §4.7's rows ("Retired (0.8.3.26): `invalid_nonce` and `connection_sequence_error` …
 \* Implementations MUST NOT emit either."); §4.7's refusal order is tla/RefusalOrder.tla's.
 \* See ConnCodes.tla's header for the scope, the D11 boundary and every verbatim quote.
@@ -47,7 +49,11 @@ CONSTANTS
   \* @type: Bool;
   RequestOnBoundary,
   \* @type: Bool;
-  CloseInFlight
+  CloseInFlight,
+  \* @type: Bool;
+  BoundsAnswered,
+  \* @type: Bool;
+  PipeAnswered
 
 VARIABLES
   \* @type: Str;
@@ -75,11 +81,20 @@ Causes == {"oversize", "framing", "depth", "nonCanonical", "wrapper", "notEntity
 Boundary == Causes \ {"badRoot", "connectAuth"}
 
 \* §4.11 scope: "applies on an established session, and to `authenticate` and what is
-\* pipelined behind it" — never to a response (§3.3).
+\* pipelined behind it" — never to a response (§3.3). The pipelined arm is the READING
+\* PipeAnswered names (ConnCodes.tla).
 InScope411(ph, kd) ==
   /\ kd /= "responseRoot"
   /\ \/ ph = "est"
-     \/ (ph = "preEst" /\ kd \in {"auth", "pipelined"})
+     \/ (ph = "preEst" /\ kd = "auth")
+     \/ (ph = "preEst" /\ kd = "pipelined" /\ PipeAnswered)
+
+\* 0.8.4 §4.2: a frame refused before establishment for its size or nesting depth "ends the
+\* session with no byte, whatever the frame", and framing with it (ConnCodes.tla, Unreadable).
+UnreadablePreEst(ph, fs) ==
+  ph = "preEst" /\ ("oversize" \in fs \/ "depth" \in fs \/ "framing" \in fs)
+
+InScopeF(ph, kd, fs) == InScope411(ph, kd) /\ ~UnreadablePreEst(ph, fs)
 
 \* As ConnCodes.tla's WellFormed, without the cardinality bound.
 WellFormed(ph, kd, fs, wh, inf) ==
@@ -106,8 +121,8 @@ TableStatus(c) ==
   ELSE 400
 
 \* §4.11: "size → framing → nesting depth → non-canonical ECF → the closed wrapper → the entity
-\* test, over every entity → hash format, over every hash → the root's binding → the `included`
-\* key bindings"; malformed wins within hash format; connectAuth after §4.7's step 7.
+\* test, over every entity → hash format, over every `content_hash` and every `included` key
+\* (0.8.3.42) → the root's binding → the `included` key bindings"; malformed wins within hash format; connectAuth after §4.7's step 7.
 FirstCause(fs) ==
   IF "oversize" \in fs THEN "oversize"
   ELSE IF "framing" \in fs THEN "framing"
@@ -142,6 +157,8 @@ Wire(ph, kd, fs) ==
              ELSE IF ph = "est" THEN "nothing" ELSE "close_only")
   ELSE IF ph = "preFirst"
        THEN (IF CodedBeforeFirst THEN "coded" ELSE "close_only")
+  ELSE IF UnreadablePreEst(ph, fs)
+       THEN (IF BoundsAnswered /\ InScope411(ph, kd) THEN "coded" ELSE "close_only")
   ELSE IF ~InScope411(ph, kd) THEN "close_only"
   ELSE IF RefusalMode = "coded" THEN "coded"
   ELSE IF RefusalMode = "bare_close" THEN "close_only"
@@ -156,7 +173,7 @@ CloseChoices(wh, inf) ==
 
 \* ----- the current frame -----
 Refused == fails /= {}
-InScope == InScope411(phase, kind)
+InScope == InScopeF(phase, kind, fails)
 CurWire == Wire(phase, kind, fails)
 Coded == Refused /\ InScope /\ CurWire = "coded"
 
@@ -197,6 +214,14 @@ RequestCarriage ==
     /\ (pick = "connectAuth") => CarriesRequest(pick)
 
 NoCloseWithAdmittedInFlight == (Coded /\ whole /\ inFlight) => ~closes
+
+\* The two §4.11 sentences on a frame pipelined behind an accepted `authenticate`, each asserted
+\* on its own (ConnCodes.tla). Graded on TLC as FINDING rows; transcribed here for the port.
+PipelinedPreEstAnswered ==
+  (Refused /\ phase = "preEst" /\ kind = "pipelined" /\ ~UnreadablePreEst(phase, fails))
+    => (CurWire = "coded")
+PreEstNonAuthNoByte ==
+  (Refused /\ phase = "preEst" /\ kind /= "auth") => (CurWire /= "coded")
 
 \* `\in SUBSET` rather than `\subseteq`: Apalache reads `x \in S` in an init predicate as an
 \* ASSIGNMENT, and IndInit must assign every variable.
@@ -259,6 +284,8 @@ ConstInitOK ==
   /\ MapOrder = FALSE
   /\ RequestOnBoundary = FALSE
   /\ CloseInFlight = FALSE
+  /\ BoundsAnswered = FALSE
+  /\ PipeAnswered = TRUE
 
 \* NEG CONTROL: §4.11's first named non-conformance — an in-scope frame dropped.
 ConstInitBugDrop ==
@@ -269,6 +296,8 @@ ConstInitBugDrop ==
   /\ MapOrder = FALSE
   /\ RequestOnBoundary = FALSE
   /\ CloseInFlight = FALSE
+  /\ BoundsAnswered = FALSE
+  /\ PipeAnswered = TRUE
 
 \* NEG CONTROL: §4.11's second, DISTINCT from the first — an in-scope bare close.
 ConstInitBugBareClose ==
@@ -279,6 +308,8 @@ ConstInitBugBareClose ==
   /\ MapOrder = FALSE
   /\ RequestOnBoundary = FALSE
   /\ CloseInFlight = FALSE
+  /\ BoundsAnswered = FALSE
+  /\ PipeAnswered = TRUE
 
 \* NEG CONTROL: `non_canonical_ecf` on the framing arm.
 ConstInitBugEcf ==
@@ -289,6 +320,8 @@ ConstInitBugEcf ==
   /\ MapOrder = FALSE
   /\ RequestOnBoundary = FALSE
   /\ CloseInFlight = FALSE
+  /\ BoundsAnswered = FALSE
+  /\ PipeAnswered = TRUE
 
 \* NEG CONTROL: a coded frame before the responder's first frame — "a refusal there is a close
 \* with no byte (§4.0)".
@@ -300,6 +333,8 @@ ConstInitBugCodedBeforeFirst ==
   /\ MapOrder = FALSE
   /\ RequestOnBoundary = FALSE
   /\ CloseInFlight = FALSE
+  /\ BoundsAnswered = FALSE
+  /\ PipeAnswered = TRUE
 
 \* NEG CONTROL: first failing cause in map order, not cause-major.
 ConstInitBugMapOrder ==
@@ -310,6 +345,8 @@ ConstInitBugMapOrder ==
   /\ MapOrder = TRUE
   /\ RequestOnBoundary = FALSE
   /\ CloseInFlight = FALSE
+  /\ BoundsAnswered = FALSE
+  /\ PipeAnswered = TRUE
 
 \* NEG CONTROL: a response-rooted frame answered — "nothing is written back".
 ConstInitBugResponseRoot ==
@@ -320,6 +357,8 @@ ConstInitBugResponseRoot ==
   /\ MapOrder = FALSE
   /\ RequestOnBoundary = FALSE
   /\ CloseInFlight = FALSE
+  /\ BoundsAnswered = FALSE
+  /\ PipeAnswered = TRUE
 
 \* NEG CONTROL: a receive-boundary refusal carrying `request` — it "carries none".
 ConstInitBugRequest ==
@@ -330,6 +369,8 @@ ConstInitBugRequest ==
   /\ MapOrder = FALSE
   /\ RequestOnBoundary = TRUE
   /\ CloseInFlight = FALSE
+  /\ BoundsAnswered = FALSE
+  /\ PipeAnswered = TRUE
 
 \* NEG CONTROL: a close with an admitted request in flight — "MUST NOT close and MUST continue".
 ConstInitBugCloseInFlight ==
@@ -340,4 +381,31 @@ ConstInitBugCloseInFlight ==
   /\ MapOrder = FALSE
   /\ RequestOnBoundary = FALSE
   /\ CloseInFlight = TRUE
+  /\ BoundsAnswered = FALSE
+  /\ PipeAnswered = TRUE
+\* NEG CONTROL (0.8.4): the v0.8.3.41 behaviour — a coded answer to a frame refused before
+\* establishment for its size, nesting depth or framing, which §4.2 ends "with no byte, whatever
+\* the frame".
+ConstInitBugBoundsAnswered ==
+  /\ RefusalMode = "coded"
+  /\ EcfOnFraming = FALSE
+  /\ CodedBeforeFirst = FALSE
+  /\ AnswerResponseRoot = FALSE
+  /\ MapOrder = FALSE
+  /\ RequestOnBoundary = FALSE
+  /\ CloseInFlight = FALSE
+  /\ BoundsAnswered = TRUE
+  /\ PipeAnswered = TRUE
+
+\* CORRECT under the other reading of §4.11's pipelined arm (PipeAnswered = FALSE).
+ConstInitNoByteReading ==
+  /\ RefusalMode = "coded"
+  /\ EcfOnFraming = FALSE
+  /\ CodedBeforeFirst = FALSE
+  /\ AnswerResponseRoot = FALSE
+  /\ MapOrder = FALSE
+  /\ RequestOnBoundary = FALSE
+  /\ CloseInFlight = FALSE
+  /\ BoundsAnswered = FALSE
+  /\ PipeAnswered = FALSE
 ====

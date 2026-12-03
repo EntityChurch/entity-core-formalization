@@ -1,5 +1,5 @@
 ---- MODULE TokenReplace ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.41
+\* MODELING-PIN-OVERRIDE: v0.8.4
 \*
 \* A handshake token a fresh mint replaces is revoked (§4.2, 0.8.3.38, from proposal -P; rule
 \* re-keyed at 0.8.3.41, B1), at one granter, for one remote identity, over several CONCURRENT
@@ -26,7 +26,7 @@
 \* The last sentence of the first quote is a CONSEQUENCE the text draws ("So"), not a rule
 \* it states, and this model checks whether the rule delivers it. The rule names the
 \* tokens to revoke by DELIVERY ("previously delivered"), and fixes the moment of revocation
-\* at RECORDING ("when it records the new one"), which the first sentence puts BEFORE the
+\* at RECORDING (v0.8.3.39: "when it records the new one"), which the first sentence puts BEFORE the
 \* response that delivers it. Between the two, a concurrent session's token is recorded and
 \* not yet delivered, so it is not "previously delivered" and is not revoked.
 \*

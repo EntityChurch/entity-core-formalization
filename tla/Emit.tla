@@ -1,5 +1,5 @@
 ---- MODULE Emit ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.41
+\* MODELING-PIN-OVERRIDE: v0.8.4
 \*
 \* Phase 1 — increment 4: Emit pathway (§6.10), per PHASE1-SCOPE.md subsystem D.
 \* The emit primitive is the atomic state crossing of up to two steps — Store (write entity to
@@ -7,6 +7,7 @@
 \* when it does real work. This module checks the event-iff-real-work contract and the
 \* event_type derivation (including the v7.74 B2 deletion-marker carve-out).
 \*
+\* Re-validated against spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md (§6.10's unbind wording only).
 \* RE-TRANSCRIBED 2026-11-28 from spec-data/v0.8.2 to spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md,
 \* with tla/EmitApalache.tla and spin/emit.pml (one subject, one snapshot). Every sentence this
 \* model transcribes is byte-identical between the two snapshots:
@@ -60,7 +61,8 @@ Hashes == {"h1", "h2", "marker"}   \* "marker" stands for a system/deletion-mark
 NULL   == "null"
 
 \* The operations that drive emit: content_store.put (Store step only), tree_put (Store+Bind),
-\* tree:delete (Bind to null). Single path — event semantics are per-path; multi-path is trivial.
+\* and §6.10's "operational unbind — `system/tree:put` with `entity` absent or null (§3.9), or
+\* impl equivalent" (`tdel`). Single path — event semantics are per-path; multi-path is trivial.
 Ops == {[kind |-> "cput", h |-> x] : x \in Hashes}
          \cup {[kind |-> "tput", h |-> x] : x \in Hashes}
          \cup {[kind |-> "tdel"]}

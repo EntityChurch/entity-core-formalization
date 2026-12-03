@@ -1,6 +1,6 @@
 theory DeepChainN
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.41
+ * MODELING-PIN-OVERRIDE: v0.8.4
  *
  * Phase 2 / Inc 9 -- DEEP CHAIN (N=3, TWO foreign mids) + granter-frame in Tamarin, lockstep
  * cross-check of DeepChainN.pv. Re-pinned 2026-11-28 from v0.8.2.

@@ -1,6 +1,6 @@
 theory ChainTopology
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.41
+ * MODELING-PIN-OVERRIDE: v0.8.4
  *
  * §5.8 CONFORMANCE TOPOLOGY: a non-issuing third-party verifier. Tamarin, lockstep cross-check
  * of ChainTopology.pv. New at 0.8.2; re-pinned 2026-11-28 to v0.8.3.39.

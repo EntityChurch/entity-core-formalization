@@ -1,6 +1,6 @@
 theory RevokeLeafOnlyBug
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.41
+ * MODELING-PIN-OVERRIDE: v0.8.4
  *
  * NEGATIVE CONTROL for Revoke.spthy -- the verifier reads the marker of the presented leaf and
  * of no ancestor: it does not "read it at every link" and "fails open on delegated

@@ -1,5 +1,5 @@
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.41
+ * MODELING-PIN-OVERRIDE: v0.8.4
  *
  * store.pml — INDEPENDENT Promela re-encoding of the §4.8 / §4.9 / §4.10
  * store-safety / resilience / admission design. Cross-check #B for the TLA+
@@ -13,6 +13,7 @@
  * verdict TLA+ did, so that a shared transcription error is unlikely to survive
  * in both.
  *
+ * Re-validated against spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md; D11 gains two items, below.
  * RE-TRANSCRIBED 2026-11-28 to spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, with
  * tla/Store.tla and tla/StoreApalache.tla (one subject, one snapshot). §4.8 and §4.9 are
  * byte-identical; §4.10(b) is unchanged. §4.10(a)'s emission shape moved from "SHOULD emit a
@@ -25,6 +26,11 @@
  * pre-authentication bounds are not modeled; a refusal is an outcome, not a signed frame;
  * there is no close, so §4.11's "MUST NOT close" with admitted work in flight holds by
  * construction; depth-before-back-pressure is this encoding's choice, not the text's.
+ * v0.8.4 adds two, as in tla/Store.tla's (i) and (v): §4.10(i) "A dialer's establishment is
+ * bounded (MUST) (0.8.3.42)" is not modeled (no dialer, no establishment); and EVERY request
+ * here is on an established session, the only place rstate 1's coded 413 is conformant —
+ * §4.10(a): "before establishment a frame past this bound ends the session with no byte,
+ * whatever the frame". A pre-establishment frame is not represented.
  *
  * HISTORY — 0.8.2 RE-TARGET (spec-data/v0.8.2/). §4.8 "Store-safety under concurrent
  * dispatch" gained a normative sentence naming the content-store LIFETIME

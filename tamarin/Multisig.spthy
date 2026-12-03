@@ -1,6 +1,6 @@
 theory Multisig
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.41
+ * MODELING-PIN-OVERRIDE: v0.8.4
  *
  * Phase 1 / Lemma 4b -- MULTI-SIG ROOT (K-of-N) in Tamarin, lockstep cross-check of
  * Multisig.pv. Re-pinned 2026-11-28 from v0.8.2.

@@ -3,7 +3,7 @@
 \* two of its four surfaces: (2) chain attenuation per link, and (4) a mint at a caller's request.
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* MODELING-PIN-OVERRIDE: v0.8.3.41
+\* MODELING-PIN-OVERRIDE: v0.8.4
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* Same override as the TLC module, and the SUBJECT carries it: `frame-canon` is one subject in
 \* `docs/CORROBORATION.md`, so both of its files transcribe one snapshot. Two engines over two

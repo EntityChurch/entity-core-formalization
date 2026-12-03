@@ -1,5 +1,5 @@
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.41
+ * MODELING-PIN-OVERRIDE: v0.8.4
  *
  * bounds.pml — INDEPENDENT Promela re-encoding of V8 §5.9 Bounds Propagation and
  * §4.10(b) capability-chain depth. Cross-check #B for the TLA+ `Bounds` model
@@ -15,9 +15,11 @@
  * this model re-encodes. §4.10(b) is byte-identical; §5.9 dropped only the provenance clause
  * after "**Recommended default ratio: 8×** (seed **512** at the recommended ceiling 64)".
  * Every quotation below is verbatim at 0.8.3.39; no assertion, variant or -D flag changed.
+ * Re-validated against spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md: the quotations below are
+ * verbatim there too, and §4.10's new (i) (a dialer's establishment bound) joins D11's (a).
  *
- * D11 — same boundary as tla/Bounds.tla's header, items (a)-(d): §4.10's new nesting-depth
- * and pre-authentication bounds, the second 429 code (`rate_limited`), where the capability
+ * D11 — same boundary as tla/Bounds.tla's header, items (a)-(d): §4.10's new nesting-depth,
+ * pre-authentication and (0.8.4) dialer-establishment bounds, the second 429 code (`rate_limited`), where the capability
  * chain's refusal sits in the per-dispatch refusal order, and budget / visited / cycle
  * detection are not modeled.
  *
@@ -84,7 +86,9 @@
 
 byte depth      = 0;       /* §5.9 continuation causal depth */
 byte ttl        = TTLSEED; /* §5.9 the resource backstop; seeded once at chain origin */
-byte capDepth   = 0;       /* §4.10(b) presented capability-chain depth */
+byte capDepth   = 0;       /* §4.10(b) presented capability-chain depth, counted as §5.5's
+                            * walker counts it (v0.8.4): "depth = 0 ; counts delegations: a
+                            * root alone is depth 0" -- so 0 is a root alone */
 byte spent      = 0;       /* total TTL charged */
 byte dispatches = 0;       /* total dispatches performed */
 byte halt       = RUNNING;

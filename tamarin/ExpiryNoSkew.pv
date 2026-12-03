@@ -1,10 +1,11 @@
-(* MODELING-PIN-OVERRIDE: v0.8.3.41
+(* MODELING-PIN-OVERRIDE: v0.8.4
  *
  * TEMPORAL VALIDITY at S = 0 -- the companion of Expiry.pv with tm = tp = x2. Added at the
  * 2026-11-28 re-pin: it is the S = 0 case Expiry.pv's witness `Accepted(g, x0, x2)` depends on
  * S > 0 to reach, and here a cap with expires_at == t is never accepted.
  *
- * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from any summary of it:
+ * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md; re-validated against
+ * spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md, not from any summary of either:
  *
  * §5.5 Validity [MUST] (0.8.3.26): "A time-bounded statement with interval `[start, end)` is
  * valid at a verifier iff **`start < end` and `start − S ≤ now < end + S`**, with `now` the
@@ -12,17 +13,22 @@
  * else `created_at`; `end = expires_at` (absent: no end). Below `start − S` is not yet valid
  * (**403 `capability_not_yet_valid`**); at or past `end + S`, or an empty interval, is expired
  * (**403 `capability_expired`**)."
+ * §5.5 Validity, the fourth line (0.8.3.42): "A link whose `created_at` is later than `now + S`
+ * is 403 `capability_not_yet_valid`, whatever its `not_before` `[MUST]` (§5.7's rule, at the
+ * same step; 0.8.3.42), and this test is decided before the interval test."
  * §5.5 pseudocode, `t` "sampled once at function entry (v7.76; NOT re-sampled per link), S the
  * verifier's skew":
+ *     if current.data.created_at > t + S: return DENY       ; 403 capability_not_yet_valid (0.8.3.42)
  *     if end is not null and start >= end: return DENY      ; 403 capability_expired
  *     if t < start - S: return DENY                         ; 403 capability_not_yet_valid
  *     if end is not null and t >= end + S: return DENY      ; 403 capability_expired
  * §5.6: "A capability is expired at or past `expires_at + S` (§5.5 Validity)."
  *
  * THE ENCODING. Expiry.pv's, with S = 0: tm = tp = x2 = t, so the order is x0 < x2 < x4 and the
- * three DENY lines, negated, are lt(start, exp), le(start, x2), lt(x2, exp). At S = 0 §5.5 is
- * `start ≤ t < end`: a cap whose expires_at == t is expired (§5.6 "at or past `expires_at +
- * S`"), which the pin's `t <= expires_at` admitted. Non-recursive, so it terminates.
+ * four DENY lines, negated, are le(start, x2) for the `created_at` line (start = created_at,
+ * not_before absent: the same test as the lower bound, as in Expiry.pv's D11), lt(start, exp),
+ * le(start, x2), lt(x2, exp). At S = 0 §5.5 is `start ≤ t < end`: a cap whose expires_at == t
+ * is expired (§5.6 "at or past `expires_at + S`"), which the pin's `t <= expires_at` admitted. Non-recursive, so it terminates.
  *
  * D11 — as Expiry.pv.
  *)

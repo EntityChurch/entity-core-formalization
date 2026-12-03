@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.3.41
+(* MODELING-PIN-OVERRIDE: v0.8.4
  *
  * The session over `ecs`, ProVerif twin of EcsSession.spthy. Same transcription, from
  * spec-data/v0.8.3.39/ (ENTITY-CHANNEL-ECS.md §2, ENTITY-CORE-PROTOCOL.md §4.6, §4.7): read

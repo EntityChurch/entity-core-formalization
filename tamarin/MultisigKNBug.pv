@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.3.41
+(* MODELING-PIN-OVERRIDE: v0.8.4
  *
  * Phase 2 / Inc 10 -- NEGATIVE CONTROL for MultisigKN.pv (K=2/N=3 threshold), ProVerif.
  * The verifier accepts on a SINGLE signature (the local peer S1's), counting the threshold met

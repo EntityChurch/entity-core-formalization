@@ -1,24 +1,33 @@
 ---- MODULE CaveatDeny ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.41
+\* MODELING-PIN-OVERRIDE: v0.8.4
 \*
 \* §5.7's delegation caveats as `-39-B` B3 leaves them, folded at 0.8.3.41 (entity-core-protocol, docs/proposals/active/
 \* PROPOSAL-POST-0.8.3.39-B-..., DRAFT 2, §3): the [MUST] that an unknown key denies stands, and
 \* the open-typing sentence is deleted. One parent link carrying caveats, one child link, one
 \* verifier reading; every combination is an initial state.
-\* Transcribed from spec-data/v0.8.3.41/ENTITY-CORE-PROTOCOL.md, not from any summary of it.
-\* Every line quoted below is byte-identical at v0.8.3.39, apart from the one marked DELETED:
+\* Transcribed from spec-data/v0.8.3.41/ENTITY-CORE-PROTOCOL.md; re-validated against
+\* spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md, not from any summary of either. Every line quoted
+\* below is verbatim at v0.8.4, apart from the one marked DELETED; the `created_at` sentence is
+\* quoted as 0.8.4 extends it (0.8.3.42), and the paraphrase of check_delegation_caveats
+\* carries 0.8.4's non-map and type steps:
 \*
 \*   §5.7   "`delegation_caveats` is restriction-bearing [MUST] (§2.10, 0.8.3.26): an unknown key
 \*           in it denies the link, 403 capability_denied; a verifier cannot tell whether an
 \*           unknown key narrows."
-\*   §5.7   check_delegation_caveats(parent, child, depth): unknown key -> false; no_delegation ->
-\*           false; depth >= max_delegation_depth -> false; under max_delegation_ttl a child with
-\*           no expires_at -> false, and child_ttl = child.expires_at - min(child.created_at,
-\*           now + S) > max_delegation_ttl -> false.
-\*   §5.7   "A link whose `created_at` is later than `now + S` is 403 capability_not_yet_valid"
+\*   §5.7   check_delegation_caveats(parent, child, depth): a block that is not a map -> false
+\*           (0.8.3.42); unknown key -> false; a defined caveat not of its declared type ->
+\*           false (0.8.3.42); no_delegation -> false; depth >= max_delegation_depth -> false;
+\*           under max_delegation_ttl a child with no expires_at -> false, and child_ttl =
+\*           child.expires_at - min(child.created_at, now + S) > max_delegation_ttl -> false.
+\*           The non-map and type steps are ABSTRACTED: Inputs is typed (a record of BOOLEAN
+\*           and bounded Nat fields), so no input is a non-map block or an ill-typed caveat, and both
+\*           steps are vacuously passed (D11).
+\*   §5.7   "A link whose `created_at` is later than `now + S` is 403 capability_not_yet_valid,
+\*           whatever its `not_before`, emitted at validity's step (§5.5 Validity, §5.2;
+\*           0.8.3.42)"
 \*   §5.5   valid iff "start < end and start - S <= now < end + S, with now the verifier's clock
 \*           and S its skew"; start is created_at when there is no not_before.
-\*   §5.7   (at v0.8.3.39 only; DELETED at 0.8.3.41, B3) "Unknown fields in the `delegation_caveats` block follow standard open
+\*   §5.7   (through v0.8.3.40; DELETED at 0.8.3.41, B3) "Unknown fields in the `delegation_caveats` block follow standard open
 \*           type rules (§2.10): preserved on forwarding, not enforced by peers that do not
 \*           understand them."  -- the constant Open = TRUE is that sentence.
 \*
@@ -26,7 +35,9 @@
 \* narrowing the child either satisfies or violates (Sat). A verifier cannot read Sat: that is
 \* §5.7's own reason. The property asks whether a child that violates it can be accepted.
 \*
-\* D11 -- NOT IN THE MODEL. Signatures, linkage, attenuation and revocation pass. One caveat-
+\* D11 -- NOT IN THE MODEL. A non-map `delegation_caveats` and a defined caveat not of its
+\* declared type (§5.7, 0.8.3.42): the inputs are typed, so neither is expressible; each would
+\* only add a DENY. Signatures, linkage, attenuation and revocation pass. One caveat-
 \* bearing parent: a chain is this check applied per ancestor, and depth is given, not derived.
 \* not_before is absent, so start = created_at. The parent's own lifetime is long enough not to
 \* bind. Clocks: the verifier's reading is true time (A6 is not modeled here; S is the allowance).

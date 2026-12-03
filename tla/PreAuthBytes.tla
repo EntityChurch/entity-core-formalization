@@ -1,10 +1,11 @@
 ---- MODULE PreAuthBytes ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.41
+\* MODELING-PIN-OVERRIDE: v0.8.4
 \*
 \* §4.10 (g), the bytes a responder receives before establishment, read against §4.6's
 \* pipelining. One honest initiator, one responder, every schedule of the responder's reads
 \* against its decision on `authenticate`. Transcribed from
-\* spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from any summary of it:
+\* spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from any summary of it, and re-validated
+\* against spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md (the quotes below are verbatim at both):
 \*
 \*   §4.10  "(e)-(h) Pre-authentication bounds (MUST, each finite and declared; past each,
 \*           close with no byte) (0.8.3.26)." "(g) bytes received before establishment,
@@ -25,15 +26,21 @@
 \* any is left, and `Decide` may run at any point after the whole `authenticate` is read.
 \*
 \* The initiator cannot keep under G on purpose: §3.8's `hello` carries no member for any of
-\* (e)-(h) (it declares `skew_ms` and `once_max_ms`), so "declared" is the deployment's
+\* (e)-(h) (it declares `skew_ms`; `once_max_ms` left with `once`
+\* at 0.8.3.40), so "declared" is the deployment's
 \* declaration, and the close it meets carries no byte that would say why.
 \*
 \* Count (the reading of "received before establishment"):
 \*   "text"    every byte read before the decision, pipelined bytes included -- the text.
 \*   "toAuth"  bytes up to the end of `authenticate` only: a candidate remedy, measured.
 \*
-\* D11 -- NOT IN THE MODEL. The `authenticate` is accepted (a refused one is answered and closed,
-\* §4.2, and is RefusalOrder's). (e) concurrency, (f) the accept-to-verify timer and (h) the rate
+\* D11 -- NOT IN THE MODEL. The `authenticate` is accepted. §4.2: "A refused `authenticate` — one
+\* that fails a §4.11 cause included — is answered with §4.7's coded refusal", then drained and
+\* closed; that path is RefusalOrder's. A (g) overrun is the one refusal here, and it is
+\* §4.2's: "A frame refused before establishment for its size (§4.10(a), (g)) or its nesting
+\* depth (§4.10(d)) ends the session with no byte, whatever the frame" -- `Read`'s close
+\* carries no byte, whatever the frame. (i), "A dialer's establishment is bounded (MUST)
+\* (0.8.3.42)", bounds the initiator and is not modeled; the initiator here always sends. (e) concurrency, (f) the accept-to-verify timer and (h) the rate
 \* are other sessions' and other clocks' bounds; the timer is assumed not to fire. Bytes are
 \* units, the binding's framing overhead is folded into X, and the responder's own first frame
 \* is not counted (it is output, not "input"). Back-pressure is a schedule: a responder that

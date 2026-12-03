@@ -79,7 +79,7 @@ repl:
 # nothing modeled them at all (../docs/COVERAGE-MATRIX.md §3a). StoreLive is Store's liveness slice at a smaller bound — TLC's
 # liveness graph exhausts the 2g cap at Store's safety bound of NReq = 4, so the two are
 # separate configs rather than one that silently drops a property.
-TLC_GREEN := Reentry Conn Store Revoke Emit Register Core Authority Bounds \
+TLC_GREEN := Reentry Store Revoke Emit Register Core Authority Bounds \
               ConnCodes Bootstrap AuthoritySelect \
               AttestIndex AttestLive AttestRevoke \
               QuorumSignerSet QuorumTrust QuorumKofN \
@@ -114,6 +114,7 @@ TLC_WITNESS := \
   "RequestReach|RequestReachCarriedWitness|Invariant WitnessCarriedExecutes is violated" \
   "RequestReach|RequestReachProtectedWitness|Invariant WitnessProtectedNoDeadline is violated" \
   "RefusalOrder|RefusalOrderRateWitness|Invariant WitnessNoRenewPastRate is violated" \
+  "RefusalOrder|RefusalOrderBoundWitness|Invariant WitnessNoBoundPreEst is violated" \
   "RefusalOrder|RefusalOrder39CPipeWitness|Invariant WitnessNoPipelinedPreAdm is violated" \
   "PreAuthBytes|PreAuthBytesPipelinedWitness|Invariant WitnessNeverEstablished is violated" \
   "PreAuthBytes|PreAuthBytesOverWitness|Invariant WitnessNeverClosed is violated" \
@@ -154,7 +155,6 @@ TLC_WITNESS := \
   "Reentry|ReentryWitness3|Invariant WitnessBothComplete is violated" \
   "Core|CoreWitness3|Invariant WitnessExchangeComplete is violated" \
   "Store|StoreWitness|Invariant WitnessStoreLive is violated" \
-  "Conn|ConnWitness|Invariant WitnessDispatched is violated" \
   "Revoke|RevokeWitness|Invariant WitnessRevocationObserved is violated" \
   "Revoke|RevokeDeltaWitness|Invariant WitnessDeltaDivergence is violated" \
   "Revoke|RevokeLowerBoundWitness|Invariant WitnessLowerBoundary is violated" \
@@ -265,8 +265,6 @@ TLC_NEG := \
   "Store|StoreAdmitBug|Invariant ResourceBounded is violated" \
   "Store|StoreRefcountBug|Invariant NoUseAfterFree is violated" \
   "Store|StoreDropBug|Temporal properties Responsive and Recovers were violated" \
-  "Conn|ConnBug|Invariant NoEstablishWithoutNonce is violated" \
-  "Conn|ConnDropBug|Temporal property AllAnswered was violated" \
   "Revoke|RevokeIgnoreBug|Invariant RevokedNeverPasses is violated" \
   "Revoke|RevokeLeakBug|Invariant VerdictFnOfLayer1 is violated" \
   "Revoke|RevokeNoConvergeBug|Temporal property RevocationConverges was violated" \
@@ -311,6 +309,7 @@ TLC_NEG := \
   "ConnCodes|ConnCodesResponseRootAnsweredBug|Invariant ResponseRootIsDiscarded is violated" \
   "ConnCodes|ConnCodesRequestOnBoundaryBug|Invariant RequestCarriage is violated" \
   "ConnCodes|ConnCodesCloseInFlightBug|Invariant NoCloseWithAdmittedInFlight is violated" \
+  "ConnCodes|ConnCodesBoundsAnsweredBug|Invariant OutOfScopeIsNoByte is violated" \
   "Bootstrap|BootstrapEarlyIndexBug|Invariant BootAllOrNothing is violated" \
   "Bootstrap|BootstrapGateBug|Invariant NoRegistrationBeforeBootstrap is violated" \
   "Bootstrap|BootstrapConnectBug|Invariant ConnectPreAuthorized is violated" \
@@ -412,10 +411,13 @@ TLC_FINDING := \
   "RefusalOrder|RefusalOrderLiteral|Invariant OrderAgreesWithPreAuth is violated" \
   "RefusalOrder|RefusalOrderPipelined|Invariant PreAdmAgreesWithPreAuth is violated" \
   "RefusalOrder|RefusalOrderBeforeHello|Invariant NoByteBeforeHello is violated" \
+  "RefusalOrder|RefusalOrderBoundAnswered|Invariant PreAdmAgreesWithOrderAfterHello is violated" \
   "RequestReach|RequestReachRowAsWorded|Invariant OnlyBeforeExpiresAt is violated" \
   "RefusalOrder|RefusalOrderRenewRate|Invariant RenewRateAgreesWithOrder is violated" \
   "RefusalOrder|RefusalOrder39CRenewRate|Invariant RenewRateAgreesWithOrder is violated" \
   "RefusalOrder|RefusalOrder39CDiscarded|Invariant PreAdmAgreesWithOrder is violated" \
+  "ConnCodes|ConnCodesPipeAnswered|Invariant PreEstNonAuthNoByte is violated" \
+  "ConnCodes|ConnCodesPipeNoByte|Invariant PipelinedPreEstAnswered is violated" \
   "PreAuthBytes|PreAuthBytesPipelined|Invariant HonestFitNeverClosed is violated" \
   "CaveatDeny|CaveatDenyTtlAsLifetime|Invariant TtlAsLifetime is violated" \
   "RevokeChain|RevokeChainConfigRoot|Invariant RevokedNeverHonored is violated" \
@@ -488,6 +490,7 @@ tlc_asserts = grep -qE '^[[:space:]]*(INVARIANT|PROPERTY)' $(1).cfg || { \
 # meaning: the PRECONDITION that every mapped frame is in ConnCodes' type. Anyone reading the gate table should read them that way
 # round; each cfg says so in its own header.
 TLC_GREEN_PAIRS := \
+  "ConnCodes|ConnCodesNoByteReading" \
   "TokenReplace|TokenReplaceRecorded" \
   "TokenReplace|TokenReplaceB1Three" \
   "TokenReplace|TokenReplaceB1Split" \
@@ -718,7 +721,6 @@ APALACHE_GREEN := \
   "StoreApalache  ConstInitOK InvRace IndInitRace" \
   "StoreApalache  ConstInitOK InvBound IndInitBound" \
   "StoreApalache  ConstInitOK InvUAF IndInitUAF" \
-  "ConnApalache   ConstInitOK Inv IndInit" \
   "EmitApalache   ConstInitOK InvIff IndInitIff" \
   "EmitApalache   ConstInitOK InvType IndInitType" \
   "RegisterApalache ConstInitOK InvAuthz IndInitAuthz" \
@@ -773,6 +775,7 @@ APALACHE_GREEN := \
   "ConnCodesApalache ConstInitOK CauseMajorOrder IndInit" \
   "ConnCodesApalache ConstInitOK RequestCarriage IndInit" \
   "ConnCodesApalache ConstInitOK NoCloseWithAdmittedInFlight IndInit" \
+  "ConnCodesApalache ConstInitNoByteReading Inv IndInit" \
   "BootstrapApalache ConstInitOK InvAllOrNothing IndInitAllOrNothing" \
   "BootstrapApalache ConstInitOK InvRegGate IndInitRegGate" \
   "BootstrapApalache ConstInitOK InvConnect IndInitConnect" \
@@ -860,7 +863,6 @@ APALACHE_CLOSURE := \
   "StoreApalache ConstInitOK IndInitRace" \
   "StoreApalache ConstInitOK IndInitBound" \
   "StoreApalache ConstInitOK IndInitUAF" \
-  "ConnApalache ConstInitOK IndInit" \
   "EmitApalache ConstInitOK IndInitIff" \
   "EmitApalache ConstInitOK IndInitType" \
   "RegisterApalache ConstInitOK IndInitAuthz" \
@@ -880,6 +882,7 @@ APALACHE_CLOSURE := \
   "CoreApalache ConstInitOK IndInitComposed" \
   "CoreApalache ConstInitOK3 IndInitComposed" \
   "ConnCodesApalache ConstInitOK IndInit" \
+  "ConnCodesApalache ConstInitNoByteReading IndInit" \
   "BootstrapApalache ConstInitOK IndInitAllOrNothing" \
   "BootstrapApalache ConstInitOK IndInitRegGate" \
   "BootstrapApalache ConstInitOK IndInitConnect" \
@@ -964,7 +967,7 @@ APALACHE_ENUM_GREEN := \
   "RefusalOrderApalache ConstInitOK OrderAgreesWithPreAuth" \
   "RefusalOrderApalache ConstInitOK StillThe501And409" \
   "RefusalOrderApalache ConstInitOK SingleDimensionGetsItsRow" \
-  "RefusalOrderApalache ConstInitOK PreAdmAgreesWithOrderAfterHello" \
+  "RefusalOrderApalache ConstInitOK PreAdmAgreesWithOrderAfterHelloInBounds" \
   "RefusalOrderApalache ConstInit39C TypeOK" \
   "RefusalOrderApalache ConstInit39C OrderAgreesWithPreAuth" \
   "RefusalOrderApalache ConstInit39C PreAdmAgreesWithPreAuth" \
@@ -1087,6 +1090,7 @@ APALACHE_ENUM_NEG := \
   "RefusalOrderApalache ConstInitOK WitnessNoKeyRow" \
   "RefusalOrderApalache ConstInitOK WitnessNoPipelinedPreAdm" \
   "RefusalOrderApalache ConstInitOK WitnessNoRenewPastRate" \
+  "RefusalOrderApalache ConstInitOK WitnessNoBoundPreEst" \
   "RefusalOrderApalache ConstInit39C WitnessNoPipelinedPreAdm" \
   "RefusalOrderApalache ConstInit39CClassify WitnessNo501" \
   "CaveatDenyApalache ConstInitBugNoTtl TtlWindow" \
@@ -1177,6 +1181,7 @@ APALACHE_ENUM_FINDING := \
   "RefusalOrderApalache ConstInitLiteral OrderAgreesWithPreAuth" \
   "RefusalOrderApalache ConstInitOK PreAdmAgreesWithPreAuth" \
   "RefusalOrderApalache ConstInitOK NoByteBeforeHello" \
+  "RefusalOrderApalache ConstInitOK PreAdmAgreesWithOrderAfterHello" \
   "RefusalOrderApalache ConstInitOK RenewRateAgreesWithOrder" \
   "RefusalOrderApalache ConstInit39C RenewRateAgreesWithOrder" \
   "RefusalOrderApalache ConstInit39C PreAdmAgreesWithOrder" \
@@ -1432,6 +1437,7 @@ APALACHE_NEG := \
   "ConnCodesApalache ConstInitBugResponseRoot ResponseRootIsDiscarded Init 1" \
   "ConnCodesApalache ConstInitBugRequest RequestCarriage Init 1" \
   "ConnCodesApalache ConstInitBugCloseInFlight NoCloseWithAdmittedInFlight Init 1" \
+  "ConnCodesApalache ConstInitBugBoundsAnswered OutOfScopeIsNoByte Init 1" \
   "BootstrapApalache ConstInitBugEarlyIndex BootAllOrNothing             Init 6" \
   "BootstrapApalache ConstInitBugGate       NoRegistrationBeforeBootstrap Init 6" \
   "BootstrapApalache ConstInitBugConnect    ConnectPreAuthorized          Init 6" \

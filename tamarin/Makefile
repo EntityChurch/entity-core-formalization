@@ -62,19 +62,19 @@ tamarin-interactive:
 # kill switch, see PHASE2-FORMALIZATION-REPORT.md). Bug controls run separately.
 # Added at 0.8.2: Malformed (§5.6 CAP-6a unrepresentable-temporal-field ingest) and
 # ChainTopology (§5.8 conformance topology — a NON-ISSUING third-party verifier).
-# Added 2026-09-16: `Resolution` and `ResolutionDiscard` are the two conformant mechanisms
-# §1.8 item 1 offers for RESOLUTION INTEGRITY — the `included`-map indirection, the abstraction
-# every other theory in this directory makes and `docs/LEAN-SEAM.md` O23 books. They are the
-# first theories here that give the adversary the ADDRESS as well as the term. Both are pinned
-# to `spec-data/v0.8.2.25` (TRACKS.toml [track.core.model_pins]): the obligation on the
-# RECEIVER does not exist at the core pin, where §3.1 states only the envelope property.
-PV_GREEN := Binding BindingReplay Caveats ChainTopology DeepChain DeepChainN DepthBound \
+# Added 2026-09-16: `Resolution` (and `ResolutionDiscard`, its twin for §1.8 item 1's second
+# mechanism) — the `included`-map indirection, the abstraction every other theory in this
+# directory makes and `docs/LEAN-SEAM.md` O23 books; the first theories here that give the
+# adversary the ADDRESS as well as the term. `ResolutionDiscard` and its control were ARCHIVED at
+# the 0.8.4 re-pin (docs/archive/models/resolution-discard/): mechanism (b) left the text at
+# 0.8.3.27, and its results are retired with it, not retracted. `Resolution` transcribes v0.8.4.
+PV_GREEN := Binding Caveats ChainTopology DeepChain DeepChainN DepthBound \
             Expiry ExpiryNoSkew Malformed Multisig MultisigKN NoEscalation PersistentRecheck \
-            Resolution ResolutionDiscard Revoke Unforge EcsSession EcsSessionDialedPeer \
+            Resolution Revoke Unforge EcsSession EcsSessionDialedPeer \
             PlainSession PlainSessionDialedPeer CrossBinding CarriedRequest
 TM_GREEN := Binding Caveats ChainTopology DeepChain DeepChainN DepthBound \
             Expiry ExpiryNoSkew Malformed Multisig MultisigKN NoEscalation PersistentRecheck \
-            Resolution ResolutionDiscard Revoke Unforge EcsSession CarriedRequest \
+            Resolution Revoke Unforge EcsSession CarriedRequest \
             PlainSession PlainSessionDialedPeer
 
 # GRADED ONE LEMMA AT A TIME (added 2026-11-27 with tamarin/EcsSession.spthy). Each lemma of
@@ -94,23 +94,22 @@ TM_PERLEMMA := EcsSession EcsSessionBugNoPrologue EcsSessionBugDHOnly PlainSessi
 # NEGATIVE CONTROLS. Each is graded against its declared verdict table below (PV_NEG_EXPECT /
 # TM_NEG_EXPECT) — NOT against "did something fail", which is what the earlier criterion asked
 # and which the corresponding SECURE theory also satisfied. See the DECLARED VERDICTS header.
-PV_NEG := BindingBug BindingReplayBug CaveatsBug ChainTopologyBug DeepChainBug DeepChainNBug \
+PV_NEG := BindingBug CaveatsBug ChainTopologyBug DeepChainBug DeepChainNBug \
           DepthBoundBug ExpiryBug ExpiryBugNotYet ExpiryBugEmpty MalformedBug MultisigBug MultisigKNBug NoEscalationBug \
-          PersistentRecheckBug ResolutionBug ResolutionDiscardBug RevokeBug UnforgeBug \
+          PersistentRecheckBug ResolutionBug RevokeBug UnforgeBug \
           RevokeLeafOnlyBug RevokeLeafRootBug \
           EcsSessionBugNoBinding EcsSessionBugNoPrologue EcsSessionBugDHOnly \
           EcsSessionClearFrames EcsSessionBothBroken CrossBindingNoChannel \
           CarriedRequestDeputyBug CarriedRequestNoRequestBug
-# `BindingReplayBug` was on disk but in NO gate list until the second gate audit — so
-# `Binding.spthy`'s `no_replay` lemma, which the green slice counts and the reports quote, had
-# **no negative control running anywhere in the matrix**. Its control existed and worked; it
-# was simply never listed. (There is no `BindingReplay.spthy`: no-replay lives inside
-# `Binding.spthy` in Tamarin, via a linear consumed-nonce fact, whereas ProVerif needs a
-# separate challenge-response theory because its tables are not atomic under replication. The
-# "15 ProVerif / 14 Tamarin" split is that packaging difference, not a coverage gap.)
-TM_NEG := BindingBug BindingReplayBug CaveatsBug ChainTopologyBug DeepChainBug DeepChainNBug \
+# The replay subject is ARCHIVED (docs/archive/models/binding-replay/): `BindingReplay.pv`, its
+# controls, and `Binding.spthy`'s `no_replay` lemma and `NoReplay` restriction left at the 0.8.4
+# re-pin. At-most-once left the core with `once` at 0.8.3.40, and 0.8.4 §4.2a says a core peer
+# "MUST NOT refuse a request because it repeats one it has answered". Retired with the mechanism,
+# not retracted. (History worth keeping: `BindingReplayBug` once sat on disk in NO gate list, so
+# `no_replay` was a green lemma the reports quoted with no control running anywhere.)
+TM_NEG := BindingBug CaveatsBug ChainTopologyBug DeepChainBug DeepChainNBug \
           DepthBoundBug ExpiryBug ExpiryBugNotYet ExpiryBugEmpty MalformedBug MultisigBug MultisigKNBug NoEscalationBug \
-          PersistentRecheckBug ResolutionBug ResolutionDiscardBug RevokeBug UnforgeBug \
+          PersistentRecheckBug ResolutionBug RevokeBug UnforgeBug \
           RevokeLeafOnlyBug RevokeLeafRootBug \
           EcsSessionBugNoPrologue EcsSessionBugDHOnly
 # RevokeLeafOnlyBug and RevokeLeafRootBug (2026-11-28, v0.8.3.39, depth 3): a checker that reads
@@ -156,9 +155,6 @@ TM_NEG := BindingBug BindingReplayBug CaveatsBug ChainTopologyBug DeepChainBug D
 PV_EXPECT := \
   "Binding|^RESULT event\(AcceptedExec|true" \
   "Binding|^RESULT not event\(AcceptedExec|false" \
-  "BindingReplay|^RESULT inj-event\(AcceptedExec|true" \
-  "BindingReplay|^RESULT event\(AcceptedExec|true" \
-  "BindingReplay|^RESULT not event\(AcceptedExec|false" \
   "Caveats|AcceptedDeleg\([^,]*,nodeleg\)|true" \
   "Caveats|AcceptedDeleg\([^,]*,okdeleg\)|false" \
   "ChainTopology|pk\(skW\[\]\)|true" \
@@ -193,8 +189,6 @@ PV_EXPECT := \
   "PersistentRecheck|AcceptEarly|false" \
   "Resolution|^RESULT event\(AcceptedLeaf|true" \
   "Resolution|^RESULT not event\(AcceptedLeaf|false" \
-  "ResolutionDiscard|^RESULT event\(AcceptedLeaf|true" \
-  "ResolutionDiscard|^RESULT not event\(AcceptedLeaf|false" \
   "Revoke|Accept\(pk\(skGr\[\]\)\)|true" \
   "Revoke|Accept\(pk\(skGo\[\]\)\)|false" \
   "Revoke|Accept\(pk\(skGrr\[\]\)\)|true" \
@@ -235,10 +229,6 @@ PV_EXPECT := \
 # is a narrower control than the others and is recorded here rather than left to be inferred.
 PV_NEG_EXPECT := \
   "BindingBug|^RESULT event\(AcceptedExec|false" \
-  "BindingReplayBug|^RESULT inj-event\(AcceptedExec|false" \
-  "BindingReplayBug|^RESULT \(but event\(AcceptedExec|true" \
-  "BindingReplayBug|^RESULT event\(AcceptedExec|true" \
-  "BindingReplayBug|^RESULT not event\(AcceptedExec|false" \
   "CaveatsBug|AcceptedDeleg\([^,]*,nodeleg\)|false" \
   "CaveatsBug|AcceptedDeleg\([^,]*,okdeleg\)|false" \
   "ChainTopologyBug|pk\(skW\[\]\)|true" \
@@ -283,8 +273,6 @@ PV_NEG_EXPECT := \
   "PersistentRecheckBug|AcceptEarly|false" \
   "ResolutionBug|^RESULT event\(AcceptedLeaf|false" \
   "ResolutionBug|^RESULT not event\(AcceptedLeaf|false" \
-  "ResolutionDiscardBug|^RESULT event\(AcceptedLeaf|false" \
-  "ResolutionDiscardBug|^RESULT not event\(AcceptedLeaf|false" \
   "RevokeBug|Accept\(pk\(skGr\[\]\)\)|false" \
   "RevokeBug|Accept\(pk\(skGrr\[\]\)\)|false" \
   "RevokeBug|Accept\(pk\(skGrl\[\]\)\)|false" \
@@ -436,7 +424,6 @@ TM_EXPECT := \
   "PlainSessionDialedPeer|session_reachable|verified" \
   "PlainSessionDialedPeer|relay_substitute_reachable|falsified" \
   "Binding|binding|verified" \
-  "Binding|no_replay|verified" \
   "Binding|accepted_reachable|verified" \
   "Caveats|no_delegation_honored|verified" \
   "Caveats|accepted_reachable|verified" \
@@ -471,8 +458,6 @@ TM_EXPECT := \
   "PersistentRecheck|reused_twice|verified" \
   "Resolution|no_unissued_leaf|verified" \
   "Resolution|accepted_reachable|verified" \
-  "ResolutionDiscard|no_unissued_leaf|verified" \
-  "ResolutionDiscard|accepted_reachable|verified" \
   "Revoke|revoked_never_passes_any_link|verified" \
   "Revoke|revoked_leaf_never_passes|verified" \
   "Revoke|revoked_mid_never_passes|verified" \
@@ -498,9 +483,6 @@ TM_EXPECT := \
 # only the lemma their defect targets, with no reachability lemma to hold steady.
 TM_NEG_EXPECT := \
   "BindingBug|binding|falsified" \
-  "BindingReplayBug|binding|verified" \
-  "BindingReplayBug|no_replay|falsified" \
-  "BindingReplayBug|accepted_reachable|verified" \
   "CaveatsBug|no_delegation_honored|falsified" \
   "CaveatsBug|accepted_reachable|verified" \
   "ChainTopologyBug|no_escalation_to_verifier|verified" \
@@ -542,8 +524,6 @@ TM_NEG_EXPECT := \
   "PersistentRecheckBug|reused_twice|verified" \
   "ResolutionBug|no_unissued_leaf|falsified" \
   "ResolutionBug|accepted_reachable|verified" \
-  "ResolutionDiscardBug|no_unissued_leaf|falsified" \
-  "ResolutionDiscardBug|accepted_reachable|verified" \
   "RevokeBug|revoked_never_passes_any_link|falsified" \
   "RevokeBug|revoked_leaf_never_passes|falsified" \
   "RevokeBug|revoked_mid_never_passes|falsified" \

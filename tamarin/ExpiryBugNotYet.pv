@@ -1,11 +1,17 @@
-(* MODELING-PIN-OVERRIDE: v0.8.3.41
+(* MODELING-PIN-OVERRIDE: v0.8.4
  *
  * NEGATIVE CONTROL for Expiry.pv (exactly one change): the verifier drops the lower bound
  * `start − S ≤ t` (le(start, tp)) -- a cap is honored before it starts. not_yet_valid flips (at
  * start = x4, end = x5); everything else holds.
+ * At 0.8.4 the dropped guard is one of TWO lines that refuse a future-dated cap: under the
+ * model's start = created_at (D11), the text's new `created_at > t + S` line is the same test,
+ * so a verifier that follows the text and drops only `t < start - S` still refuses this
+ * control's trace. The defect this control seeds exists in the text only for a cap whose
+ * `not_before` is present (and later than `created_at`), which is outside the model.
  * Expected verdicts: tamarin/Makefile PV_NEG_EXPECT / TM_NEG_EXPECT.
  *
- * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from any summary of it:
+ * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md; re-validated against
+ * spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md, not from any summary of either:
  *
  * §5.5 Validity [MUST] (0.8.3.26): "A time-bounded statement with interval `[start, end)` is
  * valid at a verifier iff **`start < end` and `start − S ≤ now < end + S`**, with `now` the
@@ -13,8 +19,12 @@
  * else `created_at`; `end = expires_at` (absent: no end). Below `start − S` is not yet valid
  * (**403 `capability_not_yet_valid`**); at or past `end + S`, or an empty interval, is expired
  * (**403 `capability_expired`**)."
+ * §5.5 Validity, the fourth line (0.8.3.42): "A link whose `created_at` is later than `now + S`
+ * is 403 `capability_not_yet_valid`, whatever its `not_before` `[MUST]` (§5.7's rule, at the
+ * same step; 0.8.3.42), and this test is decided before the interval test."
  * §5.5 pseudocode, `t` "sampled once at function entry (v7.76; NOT re-sampled per link), S the
  * verifier's skew":
+ *     if current.data.created_at > t + S: return DENY       ; 403 capability_not_yet_valid (0.8.3.42)
  *     if end is not null and start >= end: return DENY      ; 403 capability_expired
  *     if t < start - S: return DENY                         ; 403 capability_not_yet_valid
  *     if end is not null and t >= end + S: return DENY      ; 403 capability_expired
@@ -30,7 +40,8 @@
  * x0 < tm < x2 < tp < x4, with x2 = t (the single sampled evaluation timestamp), tm = t − S and
  * tp = t + S for one S > 0, plus x5 > x4 so a start of x4 has an end above it. `lt` / `le` are
  * the strict / non-strict orders, seeded as reduc tables (the finite-order idiom of
- * NoEscalation). The three DENY lines, negated, are:
+ * NoEscalation). The four DENY lines, negated, are (start = created_at, not_before absent: D11):
+ *     created_at ≤ t + S    le(start, tp)       (the same test as the third line, here)
  *     start < end           lt(start, exp)
  *     start − S ≤ t         le(start, tp)       (start ≤ t + S)
  *     t < end + S           lt(tm, exp)         (t − S < end)
@@ -38,9 +49,12 @@
  * of points is presented. Non-recursive throughout (one issue, one verify), so it terminates.
  *
  * D11 — NOT IN THE MODEL. One link, not a chain (every link is judged by the same predicate,
- * §5.5); `start` stands for `not_before`-or-`created_at` without modelling which; no absent
- * `expires_at`; S's 300 s ceiling; the distinction between the two 403 codes (a verdict here is
- * accept / not); the cross-peer "different t near a boundary" question (tla/Revoke.tla).
+ * §5.5); `not_before`: `start` is `created_at` with `not_before` absent, under which the
+ * 0.8.4 line `created_at > t + S` is the same test as `t < start - S` and is checked once, as
+ * le(start, tp). A cap whose `not_before` is present -- where the two lines part, and a
+ * `not_before` before `created_at` leaves the created_at line the only bound on a
+ * future-dated cap -- is outside the model; no absent `expires_at`; S's 300 s ceiling; the
+ * distinction between the two 403 codes (a verdict here is accept / not); the cross-peer "different t near a boundary" question (tla/Revoke.tla).
  * expires_at arithmetic and ttl conversion are abstracted to the order (TtlCaveat / Lean).
  *)
 

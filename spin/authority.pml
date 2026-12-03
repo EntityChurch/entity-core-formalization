@@ -1,5 +1,5 @@
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.41
+ * MODELING-PIN-OVERRIDE: v0.8.4
  *
  * authority.pml — INDEPENDENT Promela re-encoding of V8 §5.2 dispatch authority and
  * resource binding. Cross-check #B for the TLA+ `Authority` model (tla/Authority.tla).

@@ -1,6 +1,6 @@
 theory MultisigBug
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.41
+ * MODELING-PIN-OVERRIDE: v0.8.4
  *
  * NEGATIVE CONTROL for Multisig.spthy -- THRESHOLD BYPASS: the verifier accepts on a single
  * valid signature (threshold effectively 1). EXPECT: `threshold` FALSIFIED (AcceptMulti without

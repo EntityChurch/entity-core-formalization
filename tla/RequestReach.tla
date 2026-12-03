@@ -1,12 +1,13 @@
 ---- MODULE RequestReach ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.41
+\* MODELING-PIN-OVERRIDE: v0.8.4
 \*
 \* §1.12 P-7, how far a signed request reaches: "A request executes only at its `audience`, and,
 \* unless sent on its author's own session over a secure binding, only before its author's
 \* `expires_at` (0.8.3.27)" -- against A2, A3, A4, by §3.2, §4.2a, §6.5.
 \* Every presentation of one authored request is an initial state: at any peer, by its author
 \* or by anyone holding its bytes, over a secure binding or not, at any verifier clock reading.
-\* Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from any summary of it:
+\* Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from any summary of it;
+\* re-validated against spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md (D11's `once` line only):
 \*
 \*   §3.2   "`audience` names the peer the request is for [MUST] (0.8.3.26) and is required on
 \*           every EXECUTE that carries `author`. ... §6.5's address gate refuses `audience` # the
@@ -24,8 +25,11 @@
 \*           deadline -> the chain ...
 \*
 \* D11 -- NOT IN THE MODEL. The signature verifies (the bytes are the author's, carried
-\* unaltered); everything after the deadline step (the chain, scope, revocation, `once`) passes,
-\* so "executes" means "reaches the handler". §4.0 C-2 is assumed: on the author's own session
+\* unaltered); everything after the deadline step (the chain, scope, revocation) passes, so
+\* "executes" means "reaches the handler". `once` is not among those steps: it left the core at
+\* 0.8.3.40, and §4.2a now says "a core peer MUST NOT refuse a request because it repeats one it
+\* has answered `[MUST]` (0.8.3.42), and at-most-once is `EXTENSION-ONCE`'s." A repeat inside
+\* `expires_at` at the `audience` therefore executes again, which is P-7's reach, not a gap. §4.0 C-2 is assumed: on the author's own session
 \* over a secure binding, only the author's own presentation arrives -- that is what "protected
 \* by the channel" means, and P-3 is its row, not this one. Clocks: the verifier's reading `now`
 \* is within Skew of true time `tru` (A6 is NOT in P-7's column, so the green config takes

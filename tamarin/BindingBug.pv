@@ -1,17 +1,22 @@
-(* MODELING-PIN-OVERRIDE: v0.8.3.41
+(* MODELING-PIN-OVERRIDE: v0.8.4
  *
- * NEGATIVE CONTROL for Binding.pv (exactly one change): the §5.2 step-3 grantee-binding test
- *     if not hash_equals(capability.data.grantee, execute.data.author): return AUTHZ_DENY
+ * NEGATIVE CONTROL for Binding.pv (exactly one change): the §5.2 step-3 grantee-binding test,
+ * at v0.8.4
+ *     if not hash_equals(grantee, execute.data.author):
+ *       return AUTHZ_DENY                                ; 403 capability_denied
  * is REMOVED. Expect the binding query to FALSIFY: an attacker authors its own execute
  * (author = attacker) wielding the honest grantee G's intercepted cap, and the verifier
  * accepts it — confused-deputy / capability theft. Expected verdicts: tamarin/Makefile
  * PV_NEG_EXPECT.
  *
- * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §5.2, which keeps the test the
- * pin had and adds where it runs: "At the chain step the leaf link's `grantee` is compared with
- * `author` by hash before anything is resolved: a well-formed `grantee` ... that is not the
- * author is 403 `capability_denied`". The insecure behaviour this control exhibits is the same
- * at both snapshots. Binding.pv's header carries the full transcription and the D11 boundary;
+ * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §5.2, re-validated against
+ * spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md, which keeps the test the pin had and adds where it
+ * runs: "At the chain step the leaf link's `grantee` is compared with `author` by hash before
+ * anything is resolved: a well-formed `grantee` ... that is not the author is 403
+ * `capability_denied`". At 0.8.4 three grantee tests precede it (absent / not decoding /
+ * `ZERO_HASH`, unsupported format, wrong width); none of them refuses a well-formed grantee
+ * that is not the author, so the removed test is still the only one that catches this trace.
+ * The insecure behaviour this control exhibits is the same at every snapshot. Binding.pv's header carries the full transcription and the D11 boundary;
  * nothing here adds to the claim.
  *)
 

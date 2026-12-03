@@ -1,10 +1,12 @@
 ---- MODULE Store ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.41
+\* MODELING-PIN-OVERRIDE: v0.8.4
 \*
 \* Phase 1 — increment 2: Store-safety / resilience / admission (§4.8, §4.9, §4.10),
 \* per PHASE1-SCOPE.md subsystem C. A single peer serving NReq concurrent per-request
 \* dispatch activities against a shared content store / tree index, with an admission gate.
 \*
+\* Re-validated against spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md: §4.10(a) scopes its coded 413 to
+\* an established session (below, and D11 (v)); §4.10(i) is new and not modeled (D11 (i)).
 \* RE-TRANSCRIBED 2026-11-28 from spec-data/v0.8.2 to spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md,
 \* with tla/StoreApalache.tla and spin/store.pml (one subject, one snapshot). §4.8 and §4.9 are
 \* byte-identical between the two snapshots — including the refcount sentence and (a)-(e) — and
@@ -18,6 +20,12 @@
 \*            (0.8.2.25)** — the peer MUST emit a signed `413` EXECUTE_RESPONSE, which carries
 \*            no `request` because the frame was never decoded [ref elided], as a
 \*            **best-effort coded frame**; whether it closes afterwards is its own choice."
+\*   §4.10(a) v0.8.4: "on an established session this is a **pre-admission refusal** and
+\*            **§4.11 governs it `[MUST]` (0.8.2.25)**; before establishment a frame past this
+\*            bound ends the session with no byte, whatever the frame, because its size is
+\*            judged before its `uri` and `operation` can be read (§4.2; 0.8.3.42). Where §4.11
+\*            governs, the peer MUST emit a signed `413` EXECUTE_RESPONSE, which carries no
+\*            `request` because the frame was never decoded"
 \*
 \* `rej413` was always "refused with the coded 413" — the model never had a silent or uncoded
 \* refusal — so the SHOULD-to-MUST strengthening moves the text onto the model, not the model.
@@ -69,8 +77,10 @@
 \* D11 — WHAT 0.8.3.39 HAS THAT THIS MODEL DOES NOT CARRY, OR NOT AS THE TEXT HAS IT:
 \*   (i)   NEW BOUNDS, NOT MODELED. §4.10(d) "Maximum received nesting depth (MUST) (0.8.3.24)"
 \*         (refused "**`400 invalid_request`**") and §4.10(e)-(h) "Pre-authentication bounds
-\*         (MUST, each finite and declared; past each, close with no byte) (0.8.3.26)". A
-\*         request here is over or under exactly two limits, size and chain depth.
+\*         (MUST, each finite and declared; past each, close with no byte) (0.8.3.26)", and
+\*         (0.8.4) §4.10(i) "A dialer's establishment is bounded (MUST) (0.8.3.42)" — this
+\*         model has no dialer and no establishment. A request here is over or under exactly
+\*         two limits, size and chain depth.
 \*   (ii)  THE REFUSAL FRAME IS AN OUTCOME, NOT A FRAME. Each `rej*` / `ref503` state is "the
 \*         coded refusal was put on the wire". That it is signed, carries no `request`, and is
 \*         best-effort are not modeled.
@@ -89,6 +99,12 @@
 \*         transcription. The back-pressure refusal is §4.9's shed-load mechanism; the
 \*         "§4.10(c)" beside `ref503` in the algorithm below is §4.10's connection-admission
 \*         clause and is the nearest section, not the one that states it.
+\*   (v)   EVERY REQUEST IN THIS MODEL IS ON AN ESTABLISHED SESSION. CleanReject's coded
+\*         `rej413` (and `rej400` for depth) is conformant ONLY there: v0.8.4 §6.5's dispatch
+\*         chain says "Before establishment (§4.2; 0.8.3.42), a frame past the size or ...
+\*         depth bound (§4.10(a), (d), (g)) ... end the session with no ... byte: no CLOSE,
+\*         the transport ends." A pre-establishment frame is not represented, so neither is
+\*         that no-byte arm; CleanReject is NOT a statement about it.
 \*
 \* Every state element cites the §ref it transcribes from spec-data/v0.8.3.39/.
 EXTENDS Naturals, FiniteSets

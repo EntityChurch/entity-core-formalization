@@ -1,8 +1,8 @@
-(* MODELING-PIN-OVERRIDE: v0.8.3.41
+(* MODELING-PIN-OVERRIDE: v0.8.4
  *
  * RESOLUTION INTEGRITY: the `included`-map indirection, with the ADDRESS in the adversary's
  * hands as well as the term. ProVerif. New theory 2026-09-16 at v0.8.2.25; re-pinned
- * 2026-11-28 from v0.8.2.25 to v0.8.3.39.
+ * 2026-11-28 from v0.8.2.25 to v0.8.3.39; re-validated against spec-data/v0.8.4.
  *
  *   The property does not exist at the core pin: `spec-data/v0.8.2` §3.1 states "The
  *   content_hash MUST match the map key" as a property of the ENVELOPE (still verbatim at
@@ -102,10 +102,19 @@
  *     (0.8.3.27), which are new DENYs at 0.8.3.39: assumed to pass. The presented-authority arm
  *     that calls verify_capability_chain with root trust relaxed (§5.5's precondition comment)
  *     is not modelled; only the locally-rooted call is.
- *   - The local CONTENT STORE arm of `check_creator_authority`'s resolver. §5.5 says the two
- *     arms "differ in trust ... the content store is content-addressed locally, so its address
- *     is verified by construction". Only the `included` arm is modeled, which is the arm that
- *     is not.
+ *   - (No content-store arm to abstract any more. Through v0.8.3.41 `check_creator_authority`'s
+ *     resolver had a local CONTENT STORE arm beside `included`, and this bullet excluded it;
+ *     G7 withdrew it at 0.8.3.42. v0.8.4 §5.5, check_creator_authority's resolver:
+ *         ctx.included[hash]
+ *         ; WHAT THE REQUEST CARRIES, AND NOTHING ELSE (0.8.3.42). The store is not
+ *         ; read: the writer's request carries the embedded capability's chain
+ *         ; (§5.8, §6.5), and a store arm would answer by whether the peer holds a
+ *         ; chain under a parent the writer named. The `included` address arrives
+ *         ; on the wire; it is covered by the §5.2 / §5.5 resolution-integrity
+ *         ; precondition.
+ *     And §5.8: "This is the sender's obligation, and the receiver reads the chain from
+ *     nowhere else `[MUST]` (0.8.3.42)". The `included` arm modeled here is now the only arm
+ *     the text has.)
  *
  * ROOT TRUST — the reading this file took at v0.8.2.25 is now the text. §5.5 at the pin wrote
  * `root_granter.data.peer_id != local_peer_id`, which had no referent: §3.5 declares

@@ -1,6 +1,6 @@
 theory Resolution
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.41
+ * MODELING-PIN-OVERRIDE: v0.8.4
  *
  * RESOLUTION INTEGRITY — the `included`-map indirection, every key bound (§1.8 item 1).
  * Tamarin, the lockstep cross-check of Resolution.pv. Re-pinned 2026-11-28 from v0.8.2.25.

@@ -2,10 +2,11 @@
 \* Apalache (SMT) second engine on tla/RevokeChain.tla -- revocation over EVERY link of a chain,
 \* through `minted_under`, and across a loss of state, at one peer.
 \*
-\* MODELING-PIN-OVERRIDE: v0.8.3.41
+\* MODELING-PIN-OVERRIDE: v0.8.4
 \*
-\* Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, read against the text and not
-\* against the first engine's paraphrase of it. Verbatim:
+\* Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, re-validated against
+\* spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md, read against the text and not against the first
+\* engine's paraphrase of it. Verbatim:
 \*
 \*   §5.1 "A capability is revoked when a marker exists at
 \*    `system/capability/revocations/{hex(h)}` for its content hash `h`, or for the content hash
@@ -26,9 +27,14 @@
 \*   §5.1 "Authority the peer derives from its own configuration at every start MAY omit it: that
 \*    act issues it again, under new records, and a revocation of it that must outlive a restart
 \*    belongs in the configuration. Losing state is then always safe (§1.12 P-12)." -- ConfigRoot.
-\*   §6.2 rule 3 "whatever reads it — dispatch reading a handler's grant, a mint reading a policy
-\*    entry — checks that link's validity and revocation (§5.1, §5.5). Revoking the caller's
-\*    token revokes what it minted." -- EntryHonored.
+\*   §6.2 rule 3 "whatever reads it — dispatch reading a handler's grant (§6.8 item 5), a mint
+\*    reading a policy entry — checks that link's validity and revocation (§5.1, §5.5). Revoking
+\*    the caller's token revokes what it minted." -- EntryHonored.
+\*   §6.8 item 5 (0.8.3.42), which says what that check reads: "What the check re-reads are the
+\*    facts about that chain that can change after the mint: that it is still held, every link's
+\*    revocation (§5.1 is_revoked), every link's validity interval (§5.5 Validity), and the
+\*    root's issuance record (§5.5 Root trust)." -- EntryHonored carries the revocation and
+\*    issuance-record halves; the other two are D11 below.
 \*   §1.12 P-6 "A request executes only under authority its author holds, through a chain none
 \*    of whose links is revoked or expired" ; P-12 "Losing state never widens what a peer
 \*    honors. ... honors at most what it honored before (0.8.3.34)".
@@ -91,6 +97,10 @@
 \* modeled further (as in the first engine). Re-issue of the configuration root does NOT
 \* re-index it -- the first engine does not either, and HonoredIsNameable is not claimed under
 \* ConfigRoot by either engine.
+\* ALSO NOT IN THE MODEL (0.8.4, §6.8 item 5): two of the facts the provenance check re-reads
+\* NARROW what is honored and are not carried. "A chain that is no longer held is not valid" --
+\* every chain here stays held -- and every link's validity interval (§5.5) is never read. Both
+\* can only add refusals; what the model honors is a superset of what the text would.
 EXTENDS Naturals
 
 CONSTANTS

@@ -1,6 +1,6 @@
 theory Unforge
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.41
+ * MODELING-PIN-OVERRIDE: v0.8.4
  *
  * Capability-chain UNFORGEABILITY in Tamarin (cross-check of Unforge.pv). Spike B; re-pinned
  * 2026-11-28. Unforge.pv's header carries the full transcription, what moved and the D11

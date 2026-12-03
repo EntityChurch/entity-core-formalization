@@ -1,11 +1,11 @@
-(* MODELING-PIN-OVERRIDE: v0.8.3.41
+(* MODELING-PIN-OVERRIDE: v0.8.4
  *
  * NEGATIVE CONTROL for CarriedRequest.pv (exactly one change): a response that does not name the
  * request it answers (no `request`, §3.3). Expected verdicts: tamarin/Makefile PV_NEG_EXPECT.
  *
  * A CARRIED request and its response (arch -27-h §4 item 6, first half): P-8, and §4.2a's
  * confused-deputy rule. Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from
- * any summary of it:
+ * any summary of it; re-validated against spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md:
  *
  *   §4.2a  "A carried request runs under its own `capability` and nothing else. The carrying
  *          session's grant, the floor and the policy entry for the session's peer never apply to
@@ -24,8 +24,9 @@
  * D11 -- NOT IN THE MODEL. The session itself (wave 2a/2c's theories): every message here is on
  * the open network, so the carrier is the attacker and every binding is `plain`'s worst case.
  * One-link capabilities (chains are RevokeChain's and Lean's); expiry and replay within
- * `expires_at` (P-7's time half, "Not provided" for a carried replay; Once.tla for `once`);
- * revocation; `deliver_to`. Scope is a name, compared exactly.
+ * `expires_at` (P-7's time half, "Not provided" for a carried replay; `once` left the core at
+ * 0.8.3.40 and at-most-once is `EXTENSION-ONCE`'s, v0.8.4 §4.2a); revocation; `deliver_to`.
+ * Scope is a name, compared exactly.
  *)
 
 set traceDisplay = long.

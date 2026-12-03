@@ -1,4 +1,4 @@
-(* MODELING-PIN-OVERRIDE: v0.8.3.41
+(* MODELING-PIN-OVERRIDE: v0.8.4
  *
  * NEGATIVE CONTROL for NoEscalation.pv -- the §5.6 per-link attenuation check is REMOVED: the
  * verifier accepts ANY child scope, not just <= parent. Differs from NoEscalation.pv only in the

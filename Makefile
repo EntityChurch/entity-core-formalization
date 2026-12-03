@@ -33,7 +33,7 @@ MAKE ?= make
 .PHONY: help build images smoke test lint fmt check check-tla check-spin \
         check-provers crosscheck matrix matrix-isolated specdrift specdrift-gate driftclaim leanseam \
         lean lean-image lean-smoke leanproof leanproof-neg leanlemma leanlemma-neg \
-        coverage runcount ledgercount enginecount retractcheck trackcheck specfreeze \
+        coverage runcount ledgercount enginecount retractcheck quotecheck trackcheck specfreeze \
         obligations floorgap clean caps
 
 # Where each track's live spec lives is DERIVED, per track, from TRACKS.toml's
@@ -86,6 +86,8 @@ help:
 	@echo "                  (D16 -- docs/CORROBORATION.md is the declaration)"
 	@echo "  make retractcheck does any live doc still state a claim we WITHDREW?"
 	@echo "                  (D14's grep-the-phrasing rule -- docs/RETRACTIONS.toml)"
+	@echo "  make quotecheck is every spec quote in a model verbatim in the snapshot THAT"
+	@echo "                  model is pinned to? Before a re-pin: tools/quotecheck.py --from A --to B"
 	@echo "  make clean    remove generated model-checker artifacts"
 	@echo "  make caps     print the active resource caps"
 	@echo
@@ -140,7 +142,7 @@ smoke:
 #        graded against a declared per-query / per-lemma verdict table.
 # Negative controls and non-vacuity witnesses are NOT in this target — see
 # `make matrix`, which is the honest full gate. See docs/PROPERTIES.md.
-check: specfreeze trackcheck coverage obligations runcount ledgercount enginecount retractcheck check-tla check-spin check-provers
+check: specfreeze trackcheck coverage obligations runcount ledgercount enginecount retractcheck quotecheck check-tla check-spin check-provers
 	@echo
 	@echo "GREEN matrix complete — every modeled property held. This certifies"
 	@echo "MODELS of the design at the pin (see docs/PROPERTIES.md for proven-vs-modeled)."
@@ -155,7 +157,7 @@ check: specfreeze trackcheck coverage obligations runcount ledgercount enginecou
 # A green-only run cannot distinguish a correct model from an inert one; the
 # witness slice is what closes that, and it was missing from the TLA+ track
 # entirely before 0.8.2 (docs/PROPERTIES.md §C.4).
-matrix: specfreeze trackcheck coverage obligations runcount ledgercount enginecount retractcheck
+matrix: specfreeze trackcheck coverage obligations runcount ledgercount enginecount retractcheck quotecheck
 	$(MAKE) -C tla     matrix
 	$(MAKE) -C spin    green
 	$(MAKE) -C spin    neg
@@ -352,6 +354,18 @@ leanlemma-neg:
 # nothing can derive the set of claims we have withdrawn, and the tool says so in its output.
 retractcheck:
 	@python3 tools/retractcheck.py
+
+# --- quotecheck: does each model quote the text it is pinned to? --------------
+# A re-pin moves a model's marker; nothing else here reads the quotes it carries. The scan was
+# a throwaway twice (11-28-e, the .41 re-pin) and was promoted on its third use, the 0.8.4 re-pin.
+#
+# D13 -- what does this assert? That no quoted fragment in a model is verbatim in another
+# snapshot of its family but not in its own pin, unless the comment names the version it is
+# quoted from; and, per run, that a known retired sentence IS caught (the positive control).
+# What it does NOT assert: anything about a paraphrase, or about a verbatim quote whose
+# surrounding rule moved. That is the fidelity read, and the tool prints how much it cannot see.
+quotecheck:
+	@python3 tools/quotecheck.py
 
 # --- coverage: does the coverage CLAIM match what the models actually cite? ---
 # Matrix A in docs/COVERAGE-MATRIX.md is DERIVED from the models' own §-citations so the

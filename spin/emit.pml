@@ -1,9 +1,10 @@
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.41
+ * MODELING-PIN-OVERRIDE: v0.8.4
  *
  * emit.pml — INDEPENDENT Promela re-encoding of the §6.10 emit pathway. Cross-check #B
  * for the TLA+ `Emit` model (tla/Emit.tla).
  *
+ * Re-validated against spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md (§6.10's unbind wording only).
  * RE-TRANSCRIBED 2026-11-28 to spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, with
  * tla/Emit.tla and tla/EmitApalache.tla (one subject, one snapshot). The §6.10 text this
  * encodes — "no event fires on re-put of an existing hash", "no event fires on re-bind to the
@@ -130,7 +131,8 @@ inline tput(h) {
   checkInv();
 }
 
-/* §6.10 Bind to null (tree:delete / operational unbind): event_type "deleted". */
+/* §6.10 Bind to null: "operational unbind — `system/tree:put` with `entity` absent or null
+ * (§3.9), or impl equivalent". event_type "deleted". */
 inline tdel() {
   hashNew  = false;
   changed  = (bound != NULLB);

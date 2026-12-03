@@ -1,6 +1,6 @@
 ---- MODULE CoreMapFreeApalache ----
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* MODELING-PIN-OVERRIDE: v0.8.3.41
+\* MODELING-PIN-OVERRIDE: v0.8.4
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* ⛔ THIS MODULE DOES NOT TRANSCRIBE THE TRACK PIN. It classifies tla/ConnCodes.tla's and
 \* tla/Store.tla's invariants — statements about spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md —

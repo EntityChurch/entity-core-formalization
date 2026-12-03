@@ -1,6 +1,6 @@
 theory Malformed
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.41
+ * MODELING-PIN-OVERRIDE: v0.8.4
  *
  * §5.6 CAP-6a: an unrepresentable temporal field makes the token MALFORMED, and the verifier
  * MUST NOT read it as absent. Tamarin (lockstep cross-check of Malformed.pv). New theory at

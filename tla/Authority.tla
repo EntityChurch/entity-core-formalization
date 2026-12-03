@@ -1,8 +1,9 @@
 ---- MODULE Authority ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.41
+\* MODELING-PIN-OVERRIDE: v0.8.4
 \*
 \* NEW MODULE at 0.8.2 — V7 §5.2 dispatch authority and resource binding.
-\* Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §5.2 (`check_permission`).
+\* Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §5.2 (`check_permission`),
+\* re-validated against spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md (D11 (b) gains one skip).
 \*
 \* RE-TRANSCRIBED 2026-11-28 from spec-data/v0.8.2 to spec-data/v0.8.3.39, together with
 \* tla/AuthorityApalache.tla and spin/authority.pml (one subject, one snapshot). A LIGHT pass:
@@ -28,7 +29,9 @@
 \*       before a resource is matched: "if not grant_readable(grant): ... continue" (section 3.6,
 \*       0.8.3.24 — "A grant the verifier cannot read grants nothing"), the FRAMES step
 \*       "frame = frame_of(capability, local_peer_id, ctx) / if frame is null: return DENY"
-\*       (0.8.3.32), the operations / handlers / peers dimensions, and
+\*       (0.8.3.32), the grant-constraints skip (section 5.6, 0.8.3.42; new at 0.8.4)
+\*       "if not constraints_declared(grant, handler_pattern, target_peer, local_peer_id): ...
+\*       continue", the operations / handlers / peers dimensions, and
 \*       "if not is_canonical_peer_id(target_peer): continue". Each of those can DENY a
 \*       dispatch that names no resource. So SELF in this model means "a caller capability
 \*       whose non-resource dimensions and preconditions check_permission accepts", and

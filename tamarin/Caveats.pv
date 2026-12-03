@@ -1,15 +1,28 @@
-(* MODELING-PIN-OVERRIDE: v0.8.3.41
+(* MODELING-PIN-OVERRIDE: v0.8.4
  *
  * DELEGATION CAVEAT: no_delegation (§5.7), ProVerif. Phase 2 / Inc 6; re-pinned 2026-11-28.
  *
- * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from any summary of it:
+ * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md; re-validated against
+ * spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md, not from any summary of either:
  *
- * §5.7 `check_delegation_caveats(parent, child, depth)`:
+ * §5.7 `check_delegation_caveats(parent, child, depth)`, v0.8.4, up to the consult this theory
+ * is about:
  *     caveats = parent.data.delegation_caveats
  *     if caveats is null:
  *       return true
+ *     ; Before any caveat is read (0.8.3.42): a value not understood is a
+ *     ; restriction not understood, and denies the link (§2.10).
+ *     if caveats is not a map:
+ *       return false               ; a container that is not a map denies
  *     if caveats has a key other than the three below:
- *       return false               ; unknown caveat denies [...]
+ *       return false               ; unknown caveat denies (§2.10)
+ *     if caveats.no_delegation is not null and is not a boolean:
+ *       return false               ; a caveat not of its declared type denies
+ *     if caveats.max_delegation_depth is not null and is not a primitive/uint:
+ *       return false
+ *     if caveats.max_delegation_ttl is not null and is not a primitive/uint:
+ *       return false
+ *
  *     if caveats.no_delegation == true:
  *       return false
  * §5.5, per link: "if not check_delegation_caveats(parent, current, i): return DENY".
@@ -18,21 +31,27 @@
  *
  * WHAT MOVED from v0.8.2. The `no_delegation` branch and its per-link call site are unchanged.
  * New at 0.8.3.26: "`delegation_caveats` is restriction-bearing `[MUST]` [...]: an unknown key
- * in it denies the link, **403 `capability_denied`**", with the pseudocode line above. Verdict for `no_delegation`: UNCHANGED.
+ * in it denies the link, **403 `capability_denied`**", with the unknown-key line above. New at
+ * 0.8.3.42: the non-map line and the three type lines, and §5.7's "So does a
+ * `delegation_caveats` that is present, not null and not a map, and a defined caveat present,
+ * not null and not of its declared type" -- "as an unknown key does `[MUST]` (0.8.3.42)". All of
+ * them deny, ahead of the consult. Verdict for `no_delegation`: UNCHANGED.
  *
- * §5.7 CONTRADICTS ITSELF, and this file takes the [MUST]. Its last paragraph, unchanged since
- * the pin, still says: "Unknown fields in the `delegation_caveats` block follow standard open
- * type rules [...]: preserved on forwarding, not enforced by peers that do not understand
- * them." Core sec. 2.10 (0.8.3.26) settles which sentence governs: "A restriction is fail-closed
- * `[MUST]` ... The open-type rule governs representation; it never widens a restriction.
- * `delegation_caveats` and `constraints` are restriction-bearing". "Preserved on forwarding" is
- * representation and stands. "Not enforced" is the widening sec. 2.10 forbids, and the pseudocode
- * denies. The contradiction, and the unknown-key property itself, are tla/CaveatDeny.tla's
- * (its `Open` constant is that sentence). This theory does not add a query for it.
- * The encoding below is already fail-closed on it: the verifier admits a delegation link
- * only when the parent's flag IS `okdeleg`, and P signs whatever flag the network asks for. So
- * a parent carrying any other value is denied, an unknown one included. Under the pin's
- * open-typing sentence that was stricter than the text. Under the live [MUST] it is the text.
+ * HISTORY: §5.7 CONTRADICTED ITSELF from the pin through v0.8.3.40, and this file took the
+ * [MUST]. Its last paragraph said, unchanged from the pin, at v0.8.3.40: "Unknown fields in the
+ * `delegation_caveats` block follow standard open type rules (§2.10): preserved on forwarding,
+ * not enforced by peers that do not understand them." That sentence was REMOVED at 0.8.3.41,
+ * and §5.7 now states only the [MUST]. Core sec. 2.10 (0.8.3.26) had already settled which
+ * sentence governed: "A restriction is fail-closed `[MUST]` ... The open-type rule governs
+ * representation; it never widens a restriction. `delegation_caveats` and `constraints` are
+ * restriction-bearing". "Not enforced" was the widening sec. 2.10 forbids, and the pseudocode
+ * denied. The contradiction, and the unknown-key property itself, are tla/CaveatDeny.tla's
+ * (its `Open` constant is that retired sentence). This theory does not add a query for it.
+ * The encoding below is fail-closed on it: the verifier admits a delegation link only when
+ * the parent's flag IS `okdeleg`, and P signs whatever flag the network asks for. So a parent
+ * carrying any other value is denied, an unknown one included. Under the pin's open-typing
+ * sentence that was stricter than the text. Under the [MUST], the only reading left, it is
+ * the text.
  *
  * The caveat lives on the PARENT cap and is checked against the parent's direct child. A cap
  * minted with no_delegation MUST NOT have an accepted delegated child. Nothing stops a delegator
@@ -40,9 +59,13 @@
  * exactly what CaveatsBug.pv removes.
  *
  * D11 — NOT IN THE MODEL. `scope` is one opaque constant (attenuation is NoEscalation's); the
- * `delegation_caveats` block is reduced to one flag: `okdeleg` = block absent, or only defined
- * keys with no_delegation unset; `nodeleg` = no_delegation true; any other term = a block this
- * verifier must deny. `max_delegation_depth` is DepthBound's; `max_delegation_ttl` and §5.7's
+ * `delegation_caveats` block is reduced to one flag: `okdeleg` = block absent, or a well-formed
+ * block -- a map, only defined keys, every defined caveat present of its declared type -- with
+ * no_delegation unset; `nodeleg` = no_delegation true; any other term = a block this verifier
+ * must deny (an unknown key, a non-map block, or a caveat not of its declared type: §5.7 "So
+ * does a `delegation_caveats` that is present, not null and not a map, and a defined caveat
+ * present, not null and not of its declared type"). The 0.8.3.42 lines are not separate tests
+ * here; they are three more ways to be a term other than `okdeleg`. `max_delegation_depth` is DepthBound's; `max_delegation_ttl` and §5.7's
  * new "A delegate cannot choose its own lifetime `[MUST]` (0.8.3.26)" (`created_at` later than
  * `now + S`, child `expires_at` later than its parent's, `child_ttl` from `min(created_at,
  * now + S)`) are tla/CaveatDeny.tla's and are NOT modelled in either prover. Two links, single-sig;

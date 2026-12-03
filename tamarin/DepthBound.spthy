@@ -1,6 +1,6 @@
 theory DepthBound
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.41
+ * MODELING-PIN-OVERRIDE: v0.8.4
  *
  * DELEGATION CAVEAT: max_delegation_depth (§5.7) in Tamarin — lockstep cross-check of
  * DepthBound.pv. Phase 2 / Inc 7; re-pinned 2026-11-28. DepthBound.pv's header carries the

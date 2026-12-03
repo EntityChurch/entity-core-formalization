@@ -1,12 +1,12 @@
 ---- MODULE RevokeApalache ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.41
+\* MODELING-PIN-OVERRIDE: v0.8.4
 \*
 \* Apalache (SMT) cross-check of the Revoke module (tla/Revoke.tla), cross-check #A per
 \* docs/HANDOFF-CROSSCHECK.md Track A. A typed HAND-PORT of Revoke's data layer (markerWritten,
 \* revObserved, t, banned, skew) + the §5.10 Verdict1 definition, with §5.5's validity predicate
 \* as its temporal input, + the safety invariants. Re-transcribed with tla/Revoke.tla on
-\* 2026-11-28 to spec-data/v0.8.3.39/ — what moved is stated in that module's header and not
-\* repeated here. The pc/control structure is abstracted to the underlying data transitions
+\* 2026-11-28 to spec-data/v0.8.3.39/, and re-validated with it against spec-data/v0.8.4/ —
+\* what moved is stated in that module's header and not repeated here. The pc/control structure is abstracted to the underlying data transitions
 \* (Sample / Observe / Write) — the invariants are state predicates over the data.
 \*
 \* What this buys over TLC: TLC ENUMERATES states at the bound; Apalache proves the invariants
@@ -17,7 +17,8 @@
 \* ConstInits make Apalache report a counterexample where TLC's controls do.
 \*
 \* D11 — as tla/Revoke.tla: one cap, interval [NotBefore, ExpiresAt), structure abstracted
-\* (ChainValid). The propagation clock and the liveness property are not ported (TLC + Spin).
+\* (ChainValid), and `created_at` ≤ `start` assumed, so 0.8.4's `created_at > t + S` DENY line
+\* is absorbed by the `start − S ≤ now` conjunct (Revoke.tla's PseudocodeAgrees comment). The propagation clock and the liveness property are not ported (TLC + Spin).
 EXTENDS Integers
 
 CONSTANTS
@@ -50,6 +51,8 @@ vars == << markerWritten, revObserved, t, banned, skew >>
 \* ----- §5.10 verdict (transcribed from Revoke.tla) -----
 ChainValid == TRUE
 \* §5.5 Validity: "valid at a verifier iff `start < end` and `start − S ≤ now < end + S`".
+\* 0.8.4's fourth line, "if current.data.created_at > t + S: return DENY", needs no conjunct of
+\* its own: NotBefore is `start` = `created_at` here (D11), so it is the second conjunct's test.
 NotBefore  == 1
 TTLok(p)   == /\ (IF IntervalGuard THEN NotBefore < ExpiresAt ELSE TRUE)
               /\ NotBefore <= t[p] + skew[p]

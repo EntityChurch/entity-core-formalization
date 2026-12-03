@@ -1,6 +1,6 @@
 theory BindingBug
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.41
+ * MODELING-PIN-OVERRIDE: v0.8.4
  *
  * NEGATIVE CONTROL for Binding.spthy (exactly one change): the §5.2 step-3 grantee-binding
  * check Eq(cg, author) is REMOVED. Expect `binding` to FALSIFY: an attacker authors its own
@@ -8,10 +8,13 @@ theory BindingBug
  * verifier accepts it — confused-deputy / capability theft. Tamarin cross-check of
  * BindingBug.pv; expected verdicts: tamarin/Makefile TM_NEG_EXPECT.
  *
- * spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §5.2 keeps the removed test unchanged:
- *     if not hash_equals(capability.data.grantee, execute.data.author): return AUTHZ_DENY
- * The `NoReplay` restriction is carried byte-identical from Binding.spthy so the control
- * differs by the one defect; it is not a 0.8.3.39 transcription (see Binding.spthy's header).
+ * spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md §5.2 keeps the removed test, last of the leaf's
+ * four grantee tests (0.8.3.42):
+ *     if not hash_equals(grantee, execute.data.author):
+ *       return AUTHZ_DENY                                ; 403 capability_denied
+ * The `NoReplay` restriction (and `Used(n)` in Verify) left this control with its green twin's
+ * at the 0.8.4 re-pin (G3), so the two differ by the defect alone. Dropping a restriction only
+ * adds traces, so the expected `binding` falsification cannot be lost by it.
  */
 begin
 
@@ -20,7 +23,6 @@ builtins: signing
 restriction Equality: "All x y #i. Eq(x,y) @ i ==> x = y"
 restriction OneP:     "All #i #j. OnlyP() @ i & OnlyP() @ j ==> #i = #j"
 restriction OneG:     "All #i #j. OnlyG() @ i & OnlyG() @ j ==> #i = #j"
-restriction NoReplay: "All n #i #j. Used(n) @ i & Used(n) @ j ==> #i = #j"
 
 rule Setup_P:
     [ Fr(~skP) ] --[ OnlyP() ]-> [ !LtkP(~skP), !PkP(pk(~skP)), Out(pk(~skP)) ]
@@ -44,7 +46,6 @@ rule Verify:
     [ !PkP(pkP), In(<author, cg, 'capTag', csig, n, esig>) ]
   --[ Eq(verify(csig, <cg, 'capTag'>, pkP), true),
       Eq(verify(esig, <n, cg>, author), true),
-      Used(n),
       AcceptedExec(cg, n) ]->                          // records the cap's grantee (theft: cg=G, author=attacker)
     [ ]
 

@@ -1,18 +1,19 @@
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.41
+ * MODELING-PIN-OVERRIDE: v0.8.4
  *
  * revoke.pml — INDEPENDENT Promela re-encoding of the §5.1 / §5.10 revocation + cross-peer
  * verdict-determinism design, with §5.5's validity predicate as the temporal input.
  * Cross-check #B for the TLA+ `Revoke` model (tla/Revoke.tla). It corroborates the §5.1/§5.10
  * safety invariants AND the §5.10 RevocationConverges liveness property that Apalache
- * (safety-only) cannot reach. Re-transcribed 2026-11-28 to spec-data/v0.8.3.39/.
+ * (safety-only) cannot reach. Re-transcribed 2026-11-28 to spec-data/v0.8.3.39/; re-validated
+ * against spec-data/v0.8.4/.
  *
  * DISCIPLINE (docs/HANDOFF-CROSSCHECK.md, Track B): written FROM the spec text — two
  * conformant peers evaluating the same capability chain, a revoker writing the marker, each
  * peer sampling its per-verdict timestamp `t`, its declared skew `S` and a (Layer-2) local
  * banlist bit and asynchronously observing the marker — NOT translated from the .tla.
  *
- * THE TEXT, v0.8.3.39:
+ * THE TEXT, v0.8.3.39, unchanged at v0.8.4 except the one §5.5 addition quoted at nb below:
  *   §5.5 "A time-bounded statement with interval `[start, end)` is valid at a verifier iff
  *        **`start < end` and `start − S ≤ now < end + S`** ... Below `start − S` is not yet
  *        valid ...; at or past `end + S`, or an empty interval, is expired".
@@ -28,7 +29,9 @@
  * tla/RevokeChain.tla's. This file keeps §5.10: Layer-1/Layer-2 determinism, the convergent
  * marker, and liveness. The chain's STRUCTURE (§5.5 linkage, §5.6 attenuation, signatures) is
  * Lean's — abstracted to an always-true chain. One cap, interval [NB, EA) = [1, 2); `t` in
- * {0..3}, S in {0, 1}. The propagation-bound clock is TLC's only (tla/Revoke.tla).
+ * {0..3}, S in {0, 1}. `created_at` ≤ `start` is ASSUMED (nb is `created_at`, `not_before`
+ * absent), so 0.8.4's `created_at` DENY line is the lower-bound test and adds no verdict; a cap
+ * whose `not_before` is earlier than its `created_at` is outside this file (see nb below). The propagation-bound clock is TLC's only (tla/Revoke.tla).
  *
  * PROPERTIES checked:
  *   SAFETY   RevokedNeverPasses       revObserved[p] => !verdict(p)               (§5.1)
@@ -87,7 +90,16 @@ byte skew[2] = 0;             /* §5.5/§6.2: each verifier's DECLARED skew S �
                                * the antecedent below. */
 
 /* §5.5: "`start = not_before` if present else `created_at`; `end = expires_at`". Globals that
- * never change, so the assertions print by name (nb, ea) — spin/Makefile's neg signatures. */
+ * never change, so the assertions print by name (nb, ea) — spin/Makefile's neg signatures.
+ * §5.5's pseudocode at v0.8.4 has four DENY lines:
+ *     if current.data.created_at > t + S: return DENY       ; 403 capability_not_yet_valid (0.8.3.42)
+ *     if end is not null and start >= end: return DENY      ; 403 capability_expired
+ *     if t < start - S: return DENY                         ; 403 capability_not_yet_valid
+ *     if end is not null and t >= end + S: return DENY      ; 403 capability_expired
+ * nb is `start` and is also `created_at` (no `not_before`), so the first line is the third's
+ * test and ttlok below has three conjuncts for four lines. That holds whenever `created_at` ≤
+ * `start`; with a `not_before` earlier than `created_at` the first line refuses what the
+ * interval admits, and the predicate and the pseudocode stop being one rule — not modelled. */
 byte nb = 1;
 #ifdef EMPTYINTERVAL
 byte ea = 1;                  /* start == end: an empty interval */

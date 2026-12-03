@@ -1,6 +1,6 @@
 theory ChainTopologyBug
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.41
+ * MODELING-PIN-OVERRIDE: v0.8.4
  *
  * NEGATIVE CONTROL for ChainTopology.spthy -- §5.8 CONFORMANCE TOPOLOGY. Tamarin, lockstep
  * cross-check of ChainTopologyBug.pv. Re-pinned 2026-11-28 to v0.8.3.39.

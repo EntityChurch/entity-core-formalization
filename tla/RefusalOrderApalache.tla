@@ -3,31 +3,37 @@
 \* path, read against §4.2, §4.10 (h) and §4.11.
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* MODELING-PIN-OVERRIDE: v0.8.3.41
+\* MODELING-PIN-OVERRIDE: v0.8.4
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* Same override as the TLC module, and the SUBJECT carries it: `docs/CORROBORATION.md` holds
 \* `refusal-order` with BOTH of its files at one snapshot. Two engines on two texts would be
 \* one reading per snapshot presented as agreement, which is the failure AGENTS.md's retarget
-\* rule names. Transcribes spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not any summary of it.
+\* rule names. Transcribes spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md (first at v0.8.3.39), not any
+\* summary of it. 0.8.4's `bound` input and its finding are RefusalOrder.tla's "WHAT MOVED AT
+\* v0.8.3.41 -> v0.8.4", ported here.
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \*
 \* THE TEXT, verbatim from the pinned snapshot (the TLC module carries the same quotes):
 \*
 \*   §4.2   "Before establishment the responder accepts only `authenticate` and what is
-\*           pipelined behind it (0.8.3.26). Anything else ends the session with no frame. A
-\*           refused `authenticate` is answered, then the responder drains and closes; EXECUTEs
-\*           pipelined behind it are discarded, never admitted."
+\*           pipelined behind it (0.8.3.26). Anything else ends the session with no byte: no
+\*           `CLOSE` and no frame is sent, and the transport ends (0.8.3.42)." … "A frame refused
+\*           before establishment for its size (§4.10(a), (g)) or its nesting depth (§4.10(d))
+\*           ends the session with no byte, whatever the frame (0.8.3.42): both are judged
+\*           before its `uri` and `operation` can be read. A refused `authenticate` — one that
+\*           fails a §4.11 cause included — is answered with §4.7's coded refusal, then the
+\*           responder drains and closes; EXECUTEs pipelined behind it are discarded, never
+\*           admitted."
 \*   §4.7   "Refusal order across rows [MUST] (0.8.3.5). An input that fails more than one row is
-\*           refused by the first failure in this order": 1 pre-admission ("every §4.11 cause,
-\*           including `non_canonical_ecf`; and an entity whose `content_hash` names a format the
-\*           responder does not support, `400 unsupported_content_hash_format`"); 1a member
-\*           types, 400 invalid_request -- "Before establishment, a frame is an `authenticate`
-\*           when its `uri` and `operation` say so; every other member is judged by member types,
-\*           and an `authenticate` refused there is refused as this section refuses an
-\*           `authenticate`. A frame whose `uri` or `operation` is not text is anything else, and
-\*           ends the session (§4.2)."; 2 operation, "`501 unsupported_operation` (§3.3, §4.2),
-\*           on an established session. Before establishment no operation but `authenticate` is
-\*           answered: any other ends the session with no frame (§4.2)"; 3 session state, 409
+\*           refused by the first failure in this order": 1 pre-admission (every §4.11 cause);
+\*           1a member types, 400 invalid_request -- "Before establishment, a frame is an
+\*           `authenticate` when its `uri` and `operation` say so; every other member is judged
+\*           by member types, and an `authenticate` refused there is refused as this section
+\*           refuses an `authenticate`. A frame whose `uri` or `operation` is not text is anything
+\*           else, and ends the session with no byte (§4.2)."; 2 operation, 501
+\*           unsupported_operation on an established session, and "Before establishment no
+\*           operation but `authenticate` is answered: any other ends the session with no byte
+\*           (§4.2)"; 3 session state, 409
 \*           connection_already_established; 4 structure, 400 invalid_request; 5 protocols, 400
 \*           incompatible_protocol; 6 hash_formats, 400 incompatible_hash_format; 7 key types,
 \*           400 unsupported_key_type.
@@ -35,16 +41,23 @@
 \*           and a second `authenticate` still `409`, whatever these members hold."
 \*          "A conformance check asserting a negotiation row -- rather than this order -- MUST
 \*           present a declaration that fails that dimension only."
-\*          "The responder MUST emit the coded error EXECUTE_RESPONSE before closing on any of
-\*           the above (§4.6 status boundary)."
+\*          "The responder MUST emit the coded error EXECUTE_RESPONSE before any close it chooses
+\*           on any of the above (§4.6 status boundary). This orders the response before a close;
+\*           it obliges no close (0.8.3.42). A refusal on an established session (`409`, `501`)
+\*           ends nothing." -- the rows above include every §4.11 cause (step 1), size and nesting
+\*           depth among them, all pre-admission.
 \*   §4.10  "(h) handshakes begun per second, SHOULD also per source. `connect:renew` counts
 \*           against (h) and is refused 429 `rate_limited` past it." Its error-code table:
 \*           "`rate_limited` | 429 | `connect:renew` past the handshake-rate bound (§4.10(h))".
 \*           §4.7's order and its table carry no 429 and no rate step.
 \*   §4.11  "This section's coded-frame obligation applies on an established session, and to
-\*           `authenticate` and what is pipelined behind it. Before the responder's first frame
-\*           has been sent no frame can be authenticated, so a refusal there is a close with no
-\*           byte (§4.0)." and "A peer that refuses a frame pre-admission MUST put a coded,
+\*           `authenticate` and what is pipelined behind it. Before establishment a frame is an
+\*           `authenticate` when its `uri` and `operation` say so (§4.7 step 1a), and one refused
+\*           for its size or nesting depth (§4.10(a), (d), (g)) is not answered: every frame
+\*           before establishment other than an `authenticate` within those bounds ends the
+\*           session with no byte (§4.2; 0.8.3.42). Before the responder's first frame has been
+\*           sent no frame can be authenticated, so a refusal there is a close with no byte
+\*           (§4.0)." and "A peer that refuses a frame pre-admission MUST put a coded,
 \*           signed EXECUTE_RESPONSE on the wire [MUST]".
 \*
 \* "39C" is the landed text with -39-C DRAFT 1's C4-C6 in place, exactly as RefusalOrder.tla
@@ -115,6 +128,8 @@ VARIABLES
   behind,     \* pipelined behind an `authenticate` this responder refused
   \* @type: Bool;
   preAdm,     \* fails a §4.11 cause; decoded and consumed whole
+  \* @type: Bool;
+  bound,      \* that cause is size / nesting depth / unreadable `uri`-`operation` (0.8.4 §4.2)
   \* @type: Str;
   op,
   \* @type: Bool;
@@ -130,22 +145,23 @@ VARIABLES
   \* @type: Bool;
   rate        \* a `connect:renew` past §4.10 (h)'s handshake-rate bound
 
-vars == << phase, behind, preAdm, op, member, struct, proto, hash, key, rate >>
+vars == << phase, behind, preAdm, bound, op, member, struct, proto, hash, key, rate >>
 
 Phases == {"preHello", "preEst", "est"}
 \* What the frame's `uri` and `operation` say. "notText": either is not a text string.
 Ops == {"authenticate", "implemented", "unimplemented", "notText"}
 
 \* The TLC module's `inp`, rebuilt from the ten variables (rewrite 1).
-\* @type: { phase: Str, behind: Bool, preAdm: Bool, op: Str, member: Bool, struct: Bool, proto: Bool, hash: Bool, key: Bool, rate: Bool };
-inp == [phase |-> phase, behind |-> behind, preAdm |-> preAdm, op |-> op, member |-> member,
+\* @type: { phase: Str, behind: Bool, preAdm: Bool, op: Str, member: Bool, struct: Bool, proto: Bool, hash: Bool, key: Bool, rate: Bool, bound: Bool };
+inp == [phase |-> phase, behind |-> behind, preAdm |-> preAdm, bound |-> bound, op |-> op, member |-> member,
         struct |-> struct, proto |-> proto, hash |-> hash, key |-> key, rate |-> rate]
 
 \* Pipelining is a pre-establishment fact, and a refused `authenticate` is one at preEst.
 \* (h)'s 429 is defined for `renew`, an implemented connect operation on an established session.
-\* @type: ({ phase: Str, behind: Bool, preAdm: Bool, op: Str, member: Bool, struct: Bool, proto: Bool, hash: Bool, key: Bool, rate: Bool }) => Bool;
+\* @type: ({ phase: Str, behind: Bool, preAdm: Bool, op: Str, member: Bool, struct: Bool, proto: Bool, hash: Bool, key: Bool, rate: Bool, bound: Bool }) => Bool;
 WellFormed(i) ==
   /\ i.behind => i.phase = "preEst"
+  /\ i.bound => i.preAdm
   /\ i.rate => (i.phase = "est" /\ i.op = "implemented")
 
 \* ENCODING REWRITE 2. The TLC module's `Init == inp \in {i \in Inputs : WellFormed(i)}` is
@@ -155,6 +171,7 @@ Init ==
   /\ phase \in Phases
   /\ behind \in BOOLEAN
   /\ preAdm \in BOOLEAN
+  /\ bound \in BOOLEAN
   /\ op \in Ops
   /\ member \in BOOLEAN
   /\ struct \in BOOLEAN
@@ -173,7 +190,7 @@ SERVED == "served"
 
 \* ---------------- §4.7: the order, to a code ----------------
 \* The first failing step's code, or SILENT where the step itself ends the session with no frame.
-\* @type: ({ phase: Str, behind: Bool, preAdm: Bool, op: Str, member: Bool, struct: Bool, proto: Bool, hash: Bool, key: Bool, rate: Bool }) => Str;
+\* @type: ({ phase: Str, behind: Bool, preAdm: Bool, op: Str, member: Bool, struct: Bool, proto: Bool, hash: Bool, key: Bool, rate: Bool, bound: Bool }) => Str;
 Order(i) ==
   IF i.preAdm THEN "preadmission"
   ELSE IF i.op = "notText" /\ i.phase # "est" THEN SILENT
@@ -192,31 +209,33 @@ Order(i) ==
   ELSE SERVED
 
 \* §4.7's emission sentence: every coded row is put on the wire before closing.
-\* @type: ({ phase: Str, behind: Bool, preAdm: Bool, op: Str, member: Bool, struct: Bool, proto: Bool, hash: Bool, key: Bool, rate: Bool }) => Bool;
+\* @type: ({ phase: Str, behind: Bool, preAdm: Bool, op: Str, member: Bool, struct: Bool, proto: Bool, hash: Bool, key: Bool, rate: Bool, bound: Bool }) => Bool;
 Answered47(i) ==
   /\ Order(i) \notin {SILENT, SERVED}
   /\ ~(Text = "39C" /\ i.phase = "preHello")                      \* C5: "Before it, ... no byte"
 
 \* ---------------- §4.2: answered or not, before establishment ----------------
 \* Defined only before establishment, where §4.2 speaks.
-\* @type: ({ phase: Str, behind: Bool, preAdm: Bool, op: Str, member: Bool, struct: Bool, proto: Bool, hash: Bool, key: Bool, rate: Bool }) => Bool;
+\* @type: ({ phase: Str, behind: Bool, preAdm: Bool, op: Str, member: Bool, struct: Bool, proto: Bool, hash: Bool, key: Bool, rate: Bool, bound: Bool }) => Bool;
 Answered42(i) ==
-  IF i.behind THEN FALSE                       \* "discarded, never admitted"
-  ELSE IF i.op # "authenticate" THEN FALSE     \* "Anything else ends the session with no frame"
-  ELSE Order(i) # SERVED                       \* "A refused `authenticate` is answered"
+  IF i.bound /\ Text = "landed" THEN FALSE     \* "with no byte, whatever the frame" (0.8.3.42)
+  ELSE IF i.behind THEN FALSE                  \* "discarded, never admitted"
+  ELSE IF i.op # "authenticate" THEN FALSE     \* "Anything else ends the session with no byte"
+  ELSE Order(i) # SERVED                       \* "A refused `authenticate` ... is answered"
 
 \* ---------------- §4.11: answered or not, for a pre-admission refusal ----------------
 \* "yes" / "no" where §4.11 says; "none" where its obligation does not reach the frame.
-\* @type: ({ phase: Str, behind: Bool, preAdm: Bool, op: Str, member: Bool, struct: Bool, proto: Bool, hash: Bool, key: Bool, rate: Bool }) => Str;
+\* @type: ({ phase: Str, behind: Bool, preAdm: Bool, op: Str, member: Bool, struct: Bool, proto: Bool, hash: Bool, key: Bool, rate: Bool, bound: Bool }) => Str;
 Answered411(i) ==
   IF i.phase = "preHello" THEN "no"                                  \* "a close with no byte"
   ELSE IF i.phase = "est" THEN "yes"
+  ELSE IF i.bound /\ Text = "landed" THEN "no"                      \* "is not answered" (0.8.3.42)
   ELSE IF i.behind THEN (IF Text = "39C" THEN "no" ELSE "yes")     \* C4: "discarded unanswered"
   ELSE IF i.op = "authenticate" THEN "yes"
   ELSE "none"
 
 \* ---------------- §4.10 (h): the renew past the rate bound ----------------
-\* @type: ({ phase: Str, behind: Bool, preAdm: Bool, op: Str, member: Bool, struct: Bool, proto: Bool, hash: Bool, key: Bool, rate: Bool }) => Str;
+\* @type: ({ phase: Str, behind: Bool, preAdm: Bool, op: Str, member: Bool, struct: Bool, proto: Bool, hash: Bool, key: Bool, rate: Bool, bound: Bool }) => Str;
 Answer410h(i) == "429 rate_limited"
 
 \* ---------------- the properties (same names, same expressions as RefusalOrder.tla) ----------------
@@ -226,6 +245,7 @@ TypeOK ==
   /\ phase \in Phases
   /\ behind \in BOOLEAN
   /\ preAdm \in BOOLEAN
+  /\ bound \in BOOLEAN
   /\ op \in Ops
   /\ member \in BOOLEAN
   /\ struct \in BOOLEAN
@@ -252,6 +272,11 @@ PreAdmAgreesWithOrder ==
 \* C'. The same, after the responder's first frame: the disagreement in C is confined to before it.
 PreAdmAgreesWithOrderAfterHello ==
   (inp.phase # "preHello" /\ inp.preAdm /\ Answered411(inp) # "none")
+    => ((Answered411(inp) = "yes") = Answered47(inp))
+
+\* C'Bounds. C' without the size / depth / unreadable class (0.8.4): green; C' is the FINDING.
+PreAdmAgreesWithOrderAfterHelloInBounds ==
+  (inp.phase # "preHello" /\ inp.preAdm /\ ~inp.bound /\ Answered411(inp) # "none")
     => ((Answered411(inp) = "yes") = Answered47(inp))
 
 \* C''. C with the frames §4.2 discards left out (pipelined behind a refused `authenticate`).
@@ -291,6 +316,7 @@ WitnessNo501 == Order(inp) # "501 unsupported_operation"
 WitnessNoKeyRow == Order(inp) # "400 unsupported_key_type"
 WitnessNoPipelinedPreAdm == ~(inp.behind /\ inp.preAdm)
 WitnessNoRenewPastRate == ~inp.rate
+WitnessNoBoundPreEst == ~(inp.bound /\ inp.phase = "preEst")
 
 \* ---------------- constant inits, one per distinct TLC cfg constant triple ----------------
 \* GREEN under the classification reading, landed text. RefusalOrder.cfg's constants, and those

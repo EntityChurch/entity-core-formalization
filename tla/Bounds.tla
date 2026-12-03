@@ -1,8 +1,9 @@
 ---- MODULE Bounds ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.41
+\* MODELING-PIN-OVERRIDE: v0.8.4
 \*
 \* NEW MODULE at 0.8.2 — V7 §5.9 Bounds Propagation and §4.10(b) capability-chain depth.
-\* Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §5.9 and §4.10.
+\* Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §5.9 and §4.10; re-validated
+\* against spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md.
 \*
 \* RE-TRANSCRIBED 2026-11-28 from spec-data/v0.8.2 to spec-data/v0.8.3.39, together with
 \* tla/BoundsApalache.tla and spin/bounds.pml (one subject, one snapshot). A LIGHT pass: every
@@ -18,10 +19,12 @@
 \*
 \* No property, constant or control changed meaning; none retired.
 \*
-\* D11 — NOT IN THE MODEL, OR NOT AS THE TEXT HAS IT (0.8.3.39), beyond MODEL SHAPE below:
-\*   (a) THE NEW §4.10 BOUNDS. 0.8.3.39's §4.10 adds "(d) Maximum received nesting depth
-\*       (MUST) (0.8.3.24)" and "(e)–(h) Pre-authentication bounds" and says "(a), (b), (d)
-\*       and (e)–(h) are MUSTs". None is a brake on a causal chain; none is modeled here. In
+\* D11 — NOT IN THE MODEL, OR NOT AS THE TEXT HAS IT (0.8.3.39, re-read at 0.8.4), beyond MODEL
+\* SHAPE below:
+\*   (a) THE NEW §4.10 BOUNDS. 0.8.3.39's §4.10 added "(d) Maximum received nesting depth
+\*       (MUST) (0.8.3.24)" and "(e)–(h) Pre-authentication bounds"; 0.8.4 adds "(i) A
+\*       dialer's establishment is bounded (MUST) (0.8.3.42)" and says "(a), (b), (d), (e)–(h)
+\*       and (i) are MUSTs." None is a brake on a causal chain; none is modeled here. In
 \*       particular the nesting-depth bound (d) refuses with `400 invalid_request`, a THIRD
 \*       depth-shaped limit, and `ReasonCodesDistinct` says nothing about it.
 \*   (b) A SECOND 429. §4.10's error table now carries "`rate_limited` | 429 | `connect:renew`
@@ -89,7 +92,9 @@ MaxSpend == TtlSeed + (2 * MaxFanout) + 2
 VARIABLES
   depth,       \* §5.9 continuation causal depth — inherited + incremented per causal advancement
   ttl,         \* §5.9 the resource backstop, decremented per dispatch, never refilled
-  capDepth,    \* §4.10(b) depth of the capability chain presented on the current dispatch
+  capDepth,    \* §4.10(b) depth of the capability chain presented on the current dispatch.
+               \* It counts as §5.5's walker does: "depth = 0                      ; counts
+               \* delegations: a root alone is depth 0" (v0.8.4), so Init's 0 is a root alone.
   spent,       \* total TTL charged so far (for the double-count check)
   dispatches,  \* total dispatches performed so far (ditto)
   halt,        \* "running" | "depth" (continuation brake) | "ttl" | "capdepth"

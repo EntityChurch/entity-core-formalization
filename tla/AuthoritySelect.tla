@@ -1,12 +1,13 @@
 ---- MODULE AuthoritySelect ----
 \* §6.8 HANDLER AUTHORITY MODEL — *WHICH* AUTHORITY THE HANDLER-LEVEL CHECK RUNS AGAINST.
-\* Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §6.8 (the three-row selection
+\* Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, re-validated against
+\* spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md: §6.8 (the three-row selection
 \* table, the serve-bound ceiling paragraph, the misclassification paragraph), §6.3
 \* (`check_path_permission`, `serve_bound`, `check_caller_path`, "Row 1 has one algorithm",
 \* the listing filter) and §6.7 (the execution context).
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* MODELING-PIN-OVERRIDE: v0.8.3.41
+\* MODELING-PIN-OVERRIDE: v0.8.4
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* ⛔ THIS MODULE DOES NOT TRANSCRIBE THE TRACK PIN, AND THE REASON IS NOT A PREFERENCE:
 \* THE RULE IT MODELS DOES NOT EXIST AT `spec-data/v0.8.2`. At the pin, §6.8 carries exactly
@@ -16,7 +17,7 @@
 \* rule. Every one of those arrived after the pin:
 \*
 \*   0.8.2.20  the caller-specified-path check is promoted from defence-in-depth to THE
-\*             enforcement, and made act-neutral (the measured harm was a `get`, not a write)
+\*             enforcement, and made act-neutral (0.8.4: "the harm reaches a `get`")
 \*   0.8.2.21  the three-row table lands as a MUST; the discriminator is "who NAMED the path"
 \*   0.8.2.22  THE DISCRIMINATOR IS CORRECTED to "whether the access SERVES A LIVE CALLER'S
 \*             REQUEST"; derivation is explicitly named as NOT the test; row 1's converse is
@@ -50,10 +51,11 @@
 \* vector grades a response, so the section states that no wire probe can decide it.
 \*
 \* And the discriminator is a MULTI-STEP STATE question rather than a property of any single
-\* value. §6.8's own measurement, verbatim: "on a continuation's standing leg the value
-\* arriving at `system/tree:put` was the **inbox deliver token** (`handlers:[system/inbox]`,
+\* value. §6.8, verbatim: "On a continuation's standing leg the value arriving at
+\* `system/tree:put` is the **inbox deliver token** (`handlers:[system/inbox]`,
 \* `operations:[receive]`), four hops after the delivery that minted it, because
-\* `caller_capability` propagates unchanged **for attribution**."
+\* `caller_capability` propagates unchanged **for attribution**, so the ambiguity is
+\* structural rather than local."
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* WHAT §6.8 SAYS AT v0.8.3.39 — the table, verbatim (one sigil elided, marked [s]):
@@ -156,6 +158,10 @@
 \*     — §5.2 steps 1-4 and the frame rule are Tamarin's, Lean's, or `P-6`'s. This module
 \*     starts after them, and `frame_of` returning null (a DENY) is not represented.
 \*   - `handler_pattern`, the §6.3 frame. A DIFFERENT question about the same call.
+\*   - grant CONSTRAINTS (§5.6). At v0.8.4 §6.3's `check_path_permission` skips a grant
+\*     before any dimension is matched: "if not constraints_declared(grant, handler_pattern,
+\*     local_peer_id, local_peer_id): continue". `Covers` stands for coverage AFTER that
+\*     skip, i.e. by a grant that survived it; constraints themselves are not modelled.
 \*   - the dispatch-level check (§5.2 `check_permission`). `tla/Authority.tla`, at the pin.
 \*   - ABSENT vs EMPTY. `serve_bound` returns `{data: {grants: []}}` for an absent grant, and
 \*     `check_path_permission` returns DENY on a null authority ("an absent authority has no
@@ -184,8 +190,10 @@ CONSTANTS
                      \* "selected"   = §6.8: selected per hop by the three-row rule. CORRECT.
                      \* "propagated" = neg control: `authority := ctx.caller_capability`,
                      \*                always. §6.3: "The parameter was called `capability`
-                     \*                through 0.8.2.20 and two seats filled it from the
-                     \*                propagated caller_capability, which is ATTRIBUTION".
+                     \*                through 0.8.2.20, a name that admits ... filling it
+                     \*                from the propagated caller_capability, which is
+                     \*                ATTRIBUTION and ... can be a token four hops old with
+                     \*                unrelated scopes"
                      \* "grant"      = neg control: `authority := ctx.handler_grant`, always —
                      \*                §6.8: "Flattening the intersection made a handler grant
                      \*                — broad by construction — the authority for listing
@@ -250,7 +258,7 @@ H == 1..3
 \*                  gets a fresh chain_id and records its parent here") — WHEN it exercises
 \*                  no principal's authority; one exercising an armed capability is "armed".
 \*                  `ctx.caller_capability` holds whatever token triggered it — §6.8's
-\*                  measured inbox deliver token.
+\*                  inbox deliver token.
 \*   "peerroot"   — the peer acting as tree owner, outside the dispatch chain. Row 3.
 Origins == {"unused", "caller", "armed", "standing", "autonomous", "peerroot"}
 

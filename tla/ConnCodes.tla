@@ -5,12 +5,12 @@
 \* modeled. See COVERAGE-MATRIX.md section 3a-b.
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* MODELING-PIN-OVERRIDE: v0.8.3.41
+\* MODELING-PIN-OVERRIDE: v0.8.4
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* ⛔ THIS MODULE DOES NOT TRANSCRIBE THE TRACK PIN. `spec-data/MODELING-PIN` names `v0.8.2`
 \* and every other core model here is a statement about it. This one is a statement about
-\* `spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md` and nothing else: §4.11 does not exist at
-\* the pin. Declared in `TRACKS.toml` under `[track.core.model_pins]`, gated by `make
+\* `spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md` and nothing else: §4.11 does not exist at
+\* the pin. (Transcribed at v0.8.3.39; re-validated at v0.8.3.41 and v0.8.4.) Declared in `TRACKS.toml` under `[track.core.model_pins]`, gated by `make
 \* trackcheck` in BOTH directions, and moved TOGETHER with tla/ConnCodesApalache.tla and
 \* spin/conncodes.pml — one subject, one text, three engines.
 \* ══════════════════════════════════════════════════════════════════════════════════════
@@ -30,15 +30,39 @@
 \* is answered are tla/RefusalOrder.tla's subject, NOT this module's. In particular the two
 \* places those sections disagree — a frame pipelined behind a REFUSED `authenticate`, and a
 \* refusal before the responder's first frame — are carried there as finding rows. This module
-\* does not pick a side on either (see `pipelined` below) and does not restate them.
+\* does not pick a side on either and does not restate them.
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* WHAT §4.11 SAYS, verbatim (spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §4.11)
+\* WHAT MOVED AT v0.8.3.41 -> v0.8.4 (the 0.8.3.42 fold), AND WHAT IT COST THIS MODULE
+\* ══════════════════════════════════════════════════════════════════════════════════════
+\* (1) THE SCOPE NARROWED. Before establishment, a frame failing size, nesting depth or
+\*     framing is no longer answered, whatever its kind: §4.2 "A frame refused before
+\*     establishment for its size (§4.10(a), (g)) or its nesting depth (§4.10(d)) ends the
+\*     session with no byte, whatever the frame". At v0.8.3.41 this module asserted a coded
+\*     413/400 there. `InScope` now excludes `UnreadablePreEst`, OutOfScopeIsNoByte covers it,
+\*     and ConnCodesBoundsAnsweredBug is the v0.8.3.41 behaviour, caught.
+\* (2) A FRAME PIPELINED BEHIND AN ACCEPTED `authenticate` IS NOW TWO-WAYS. §4.11's scope
+\*     sentence still covers "what is pipelined behind it", and the sentence after it ends
+\*     "every frame before establishment other than an `authenticate` within those bounds"
+\*     with no byte. A pipelined EXECUTE is not an `authenticate`. The reading is the constant
+\*     PipeAnswered (TRUE in the green cfg, the transcription since 0.8.3.26), and each
+\*     sentence is its own invariant, so each reading is shown to violate the other:
+\*     ConnCodesPipeAnswered.cfg and ConnCodesPipeNoByte.cfg are FINDING rows, routed.
+\* (3) G4 scoped the hash-format cause to "every `content_hash` and every `included` key". The
+\*     cause is one boolean over the frame's union here, so nothing asserted moves.
+\* G1 (a refused `authenticate`, one failing a §4.11 cause included, is answered) is what this
+\* module already did, and OutOfScopeIsNoByte's formula is unchanged: its domain grew by (1).
+\*
+\* ══════════════════════════════════════════════════════════════════════════════════════
+\* WHAT §4.11 SAYS, verbatim (spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md §4.11)
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \*   SCOPE: "This section's coded-frame obligation applies on an established session, and to
-\*   `authenticate` and what is pipelined behind it. Before the responder's first frame has
-\*   been sent no frame can be authenticated, so a refusal there is a close with no byte
-\*   (§4.0)."
+\*   `authenticate` and what is pipelined behind it. Before establishment a frame is an
+\*   `authenticate` when its `uri` and `operation` say so (§4.7 step 1a), and one refused for
+\*   its size or nesting depth (§4.10(a), (d), (g)) is not answered: every frame before
+\*   establishment other than an `authenticate` within those bounds ends the session with no
+\*   byte (§4.2; 0.8.3.42). Before the responder's first frame has been sent no frame can be
+\*   authenticated, so a refusal there is a close with no byte (§4.0)."
 \*   NOT A RESPONSE: "A frame that decodes as CBOR, whose root `type` is
 \*   `system/protocol/execute/response`, and that fails the boundary is discarded and counted,
 \*   and nothing is written back (§3.3). Anything that does not decode that far keeps this
@@ -58,9 +82,10 @@
 \*   ORDER: "One frame, one code: the boundary's causes are judged cause-major [MUST]
 \*   (0.8.3.29). When a frame fails more than one cause, the first failing cause in this order
 \*   is emitted: size → framing → nesting depth → non-canonical ECF → the closed wrapper → the
-\*   entity test, over every entity → hash format, over every hash → the root's binding → the
-\*   `included` key bindings." and "Within hash format, malformed wins: … Across the hashes of
-\*   one frame the cause answers `400 invalid_request` if any hash is malformed, and `400
+\*   entity test, over every entity → hash format, over every `content_hash` and every
+\*   `included` key (0.8.3.42) → the root's binding → the `included` key bindings." and "Within
+\*   hash format, malformed wins: … Across the `content_hash`es and `included` keys of one frame
+\*   the cause answers `400 invalid_request` if any hash is malformed, and `400
 \*   unsupported_content_hash_format` otherwise."
 \*
 \* ⛔ AND THE PREVIOUS VERSION OF THIS MODULE FORBADE A CONFORMANT CLOSE. Its
@@ -76,13 +101,17 @@
 \* presents ONE inbound frame, described by: the receiver's phase; the frame's kind; the set
 \* of §4.11 causes it fails; whether its length prefix completed; whether an admitted request
 \* is in flight. The responder answers per §4.11. No FIFO, no interleaving, no time.
-\*   - `kind` is the frame's ROLE, taken as given. How a responder classifies a frame it
-\*     cannot decode before establishment (is undecodable bytes in the authenticate position an
-\*     `authenticate`?) is not decided here; §4.7 step 1a's classification is RefusalOrder's.
+\*   - `kind` is the frame's ROLE, taken as given, EXCEPT where 0.8.4 decides it: §4.2 "A frame
+\*     is an `authenticate` when its `uri` and `operation` say so", and a frame failing size,
+\*     depth or framing before establishment ends with no byte "whatever the frame". So `kind`
+\*     is never consulted for those (UnreadablePreEst). A root that fails the entity test
+\*     (`notEntity`) is NOT in Unreadable: `fails` is the union over the frame's entities, and
+\*     it cannot separate a root whose `uri` cannot be read from an `included` entity that fails
+\*     the test. Not modelled.
 \*   - `pipelined` means pipelined behind an ACCEPTED `authenticate`, ONLY. Behind a REFUSED
 \*     one §4.2 says "EXECUTEs pipelined behind it are discarded, never admitted" while §4.11's
-\*     scope sentence covers "what is pipelined behind it": the two disagree and this model does
-\*     not choose. RefusalOrder.tla carries that disagreement.
+\*     scope sentence covers "what is pipelined behind it": RefusalOrder.tla carries that
+\*     disagreement. Behind an accepted one, §4.11 now disagrees with itself: PipeAnswered.
 \*   - `fails` is the UNION over every entity and hash in the frame. "Each cause is judged over
 \*     every entity or hash it reaches before the next cause is judged" is exactly the claim
 \*     that the answer depends only on that union; map order is modelled only as the defect
@@ -96,6 +125,9 @@
 \*   - The bad-root row's exception — "except the responder's first frame, whose root is its
 \*     `hello` (§4.1)" — is the INITIATOR's receipt of the hello, a frame outside every in-scope
 \*     (phase, kind) here; it is transcribed in this comment and is not an input.
+\*   - A frame CUT BY A `CLOSE` is not an input: "a frame cut by a `CLOSE` is §4.0's malformed
+\*     message and ends the session with no byte (0.8.3.42)". `~whole` is the transport ending
+\*     mid-frame only.
 \*   - A response-rooted frame never fails size or framing: "decodes as CBOR" is the premise of
 \*     that sentence, and whether an oversize frame was decoded is not observable.
 \*   - Out-of-scope dispositions other than "no byte" (does the session end, at preEst, for a
@@ -133,6 +165,15 @@ CONSTANTS
                       \*        `request`, which §4.11 says it "carries none".
   CloseInFlight,      \* TRUE = neg control: close after the coded frame although an admitted
                       \*        request is in flight — §4.11 "MUST NOT close and MUST continue".
+  BoundsAnswered,     \* TRUE = neg control: a coded answer to a frame refused before
+                      \*        establishment for its size, nesting depth or framing — the
+                      \*        v0.8.3.41 reading, which 0.8.4 §4.2 ends "with no byte, whatever
+                      \*        the frame".
+  PipeAnswered,       \* READING, not a control. TRUE = §4.11's scope sentence ("and to
+                      \*        `authenticate` and what is pipelined behind it"); FALSE = its next
+                      \*        sentence ("every frame before establishment other than an
+                      \*        `authenticate` within those bounds ends the session with no byte").
+                      \*        The text says both; see the two FINDING cfgs.
   MaxFails            \* bound on |fails|; 2 in every cfg (see D11 above)
 
 \* Receiver phases. "preFirst": the responder's first frame (§4.1: "As soon as the channel is
@@ -175,13 +216,24 @@ vars == << frm, pick, closes, seen >>
 Refused(f) == f.fails # {}
 
 \* §4.11 SCOPE: "applies on an established session, and to `authenticate` and what is
-\* pipelined behind it" — and never to a response (§3.3).
+\* pipelined behind it" — and never to a response (§3.3). The pipelined arm is the READING
+\* PipeAnswered names: §4.11's next sentence ends that frame with no byte.
 InScope411(ph, kd) ==
   /\ kd # "responseRoot"
   /\ \/ ph = "est"
-     \/ ph = "preEst" /\ kd \in {"auth", "pipelined"}
+     \/ ph = "preEst" /\ kd = "auth"
+     \/ ph = "preEst" /\ kd = "pipelined" /\ PipeAnswered
 
-InScope(f) == InScope411(f.phase, f.kind)
+\* 0.8.4 §4.2: "A frame refused before establishment for its size (§4.10(a), (g)) or its nesting
+\* depth (§4.10(d)) ends the session with no byte, whatever the frame (0.8.3.42): both are judged
+\* before its `uri` and `operation` can be read." And "a frame whose `uri` and `operation` cannot
+\* be read (bytes that do not decode, a root that is not an EXECUTE)" ends it the same way, which
+\* is the framing arm: CBOR that never becomes an Envelope has no `uri` to read. §4.11: "one
+\* refused for its size or nesting depth (§4.10(a), (d), (g)) is not answered".
+Unreadable == {"oversize", "depth", "framing"}
+UnreadablePreEst(f) == f.phase = "preEst" /\ f.fails \cap Unreadable # {}
+
+InScope(f) == InScope411(f.phase, f.kind) /\ ~UnreadablePreEst(f)
 
 WellFormed(f) ==
   /\ Cardinality(f.fails) <= MaxFails
@@ -220,8 +272,8 @@ TableStatus(c) ==
 
 \* ───────────────────────── §4.11: the cause-major order ─────────────────────────
 \* "size → framing → nesting depth → non-canonical ECF → the closed wrapper → the entity test,
-\* over every entity → hash format, over every hash → the root's binding → the `included` key
-\* bindings". hashMalformed before hashUnsupported is "Within hash format, malformed wins".
+\* over every entity → hash format, over every `content_hash` and every `included` key
+\* (0.8.3.42) → the root's binding → the `included` key bindings". hashMalformed before hashUnsupported is "Within hash format, malformed wins".
 \* connectAuth last: "ordered by §4.6, after §4.7's step 7". badRoot occurs alone (D11).
 FirstCause(F) ==
   IF "oversize" \in F THEN "oversize"
@@ -262,7 +314,9 @@ Wire(f) ==
              ELSE IF f.phase = "est" THEN "nothing" ELSE "close_only")
   ELSE IF f.phase = "preFirst"
        THEN (IF CodedBeforeFirst THEN "coded" ELSE "close_only")
-  ELSE IF ~InScope(f) THEN "close_only"      \* §4.2: "ends the session with no frame"
+  ELSE IF UnreadablePreEst(f)                \* §4.2: "with no byte, whatever the frame"
+       THEN (IF BoundsAnswered /\ InScope411(f.phase, f.kind) THEN "coded" ELSE "close_only")
+  ELSE IF ~InScope(f) THEN "close_only"      \* §4.2: "ends the session with no byte"
   ELSE CASE RefusalMode = "coded"      -> "coded"
          [] RefusalMode = "bare_close" -> "close_only"
          [] OTHER                      -> "nothing"   \* "drop"
@@ -284,7 +338,7 @@ Coded(f) == Refused(f) /\ InScope(f) /\ Wire(f) = "coded"
 WitnessCauses == << "oversize", "framing", "depth", "nonCanonical", "wrapper", "notEntity",
                     "hashMalformed", "hashUnsupported", "rootHash", "includedKey",
                     "badRoot", "connectAuth" >>
-NGoals == 16
+NGoals == 17
 
 Goal(k, f, p, cl) ==
   CASE k <= 12 -> Coded(f) /\ p = WitnessCauses[k]
@@ -292,7 +346,10 @@ Goal(k, f, p, cl) ==
                   /\ Wire(f) = "close_only"
     [] k = 14  -> Counted(f) /\ Wire(f) # "coded"
     [] k = 15  -> Coded(f) /\ f.whole /\ f.inFlight /\ ~cl
-    [] OTHER   -> Coded(f) /\ ~f.whole /\ cl
+    [] k = 16  -> Coded(f) /\ ~f.whole /\ cl
+    \* 0.8.4: an `authenticate` refused for its size before establishment, ended with no byte.
+    [] OTHER   -> Refused(f) /\ f.phase = "preEst" /\ f.kind = "auth" /\ "oversize" \in f.fails
+                  /\ Wire(f) = "close_only"
 
 \* ===== transitions =====
 Init ==
@@ -329,7 +386,8 @@ PreAdmissionRefusalIsCoded ==
 NoSilentDrop    == (Refused(frm) /\ InScope(frm)) => (Wire(frm) # "nothing")
 NoBareCloseOnly == (Refused(frm) /\ InScope(frm)) => (Wire(frm) # "close_only")
 
-\* SAFETY — "Before the responder's first frame has been sent no frame can be authenticated,
+\* SAFETY — before establishment, a frame refused for size or nesting depth "is not answered"
+\* (§4.11, 0.8.3.42), and framing with it (see Unreadable). And: "Before the responder's first frame has been sent no frame can be authenticated,
 \* so a refusal there is a close with no byte (§4.0)", and a response-rooted frame is answered
 \* by "nothing is written back". Outside the scope, no coded frame.
 OutOfScopeIsNoByte ==
@@ -384,10 +442,29 @@ RequestCarriage ==
 NoCloseWithAdmittedInFlight ==
   (Coded(frm) /\ frm.whole /\ frm.inFlight) => ~closes
 
+\* ───────────────────────── the two §4.11 sentences, each on its own ─────────────────────────
+\* Neither reads PipeAnswered: each is one sentence of the text, asserted as written, so a
+\* responder following the other sentence is caught. 0.8.4 §4.11, in one paragraph: "This
+\* section's coded-frame obligation applies on an established session, and to `authenticate` and
+\* what is pipelined behind it. Before establishment a frame is an `authenticate` when its `uri`
+\* and `operation` say so (§4.7 step 1a), and one refused for its size or nesting depth (§4.10(a),
+\* (d), (g)) is not answered: every frame before establishment other than an `authenticate`
+\* within those bounds ends the session with no byte (§4.2; 0.8.3.42)."
+\* FINDING (ConnCodesPipeNoByte.cfg, PipeAnswered = FALSE): the first sentence, for a pipelined
+\* frame that fails a cause the second sentence does not carve out.
+PipelinedPreEstAnswered ==
+  (Refused(frm) /\ frm.phase = "preEst" /\ frm.kind = "pipelined" /\ ~UnreadablePreEst(frm))
+    => (Wire(frm) = "coded")
+
+\* FINDING (ConnCodesPipeAnswered.cfg, PipeAnswered = TRUE): the second sentence.
+PreEstNonAuthNoByte ==
+  (Refused(frm) /\ frm.phase = "preEst" /\ frm.kind # "auth") => (Wire(frm) # "coded")
+
 \* NON-VACUITY WITNESS (ConnCodesWitness.cfg). MUST FAIL: a violation is a behaviour in which
 \* every cause in the table has been answered as a coded, in-scope refusal under its own cause,
 \* then a close with no byte before the first frame, a discarded-and-counted response, a
-\* continue with an admitted request in flight, and a forced close on a truncated frame — so
+\* continue with an admitted request in flight, a forced close on a truncated frame, and an
+\* oversized `authenticate` before establishment ended with no byte (0.8.4) — so
 \* every guard above has both sides reached. Expected verdict: VIOLATION.
 WitnessAllCausesEmitted == seen < NGoals
 ====

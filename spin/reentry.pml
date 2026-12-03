@@ -1,5 +1,5 @@
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.41
+ * MODELING-PIN-OVERRIDE: v0.8.4
  *
  * reentry.pml — INDEPENDENT Promela re-encoding of the §6.11 Transport Reentry
  * Contract (Class-G deadlock surface, plus §6.11(a′) frame-write atomicity).
@@ -11,9 +11,11 @@
  * translating the .tla. The point is an independent paradigm (Promela channels/atomics
  * vs PlusCal) reaching the SAME verdict, so a shared transcription error is unlikely.
  *
+ * Re-validated against spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md: §6.11(a′)'s body is unchanged;
+ * its heading's provenance tag now reads "(0.8.1; 0.8.3.26)", the RT-13b label dropped.
  * RE-TRANSCRIBED 2026-11-28 from spec-data/v0.8.2 to spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md,
  * with tla/Reentry.tla and tla/ReentryApalache.tla (one subject, one snapshot). §6.11(a) is
- * byte-identical. §6.11(a′) (0.8.1, RT-13b; 0.8.3.26) now reads, cross-references elided:
+ * byte-identical. §6.11(a′) Frame-write atomicity (0.8.1; 0.8.3.26) now reads, cross-references elided:
  * "each wire frame MUST be written to the connection atomically with respect to other frames,
  * and each write to the channel is atomic and in the channel's order — the bytes of two
  * distinct frames MUST NOT interleave on the connection... the write serialization is held

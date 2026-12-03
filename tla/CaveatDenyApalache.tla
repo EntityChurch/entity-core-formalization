@@ -2,18 +2,28 @@
 \* Apalache (SMT) second engine on tla/CaveatDeny.tla -- §5.7's delegation caveats as `-39-B` B3
 \* leaves them (an unknown key denies), with §5.5's validity predicate.
 \*
-\* MODELING-PIN-OVERRIDE: v0.8.3.41
+\* MODELING-PIN-OVERRIDE: v0.8.4
 \*
 \* Same override, same reason, and the SUBJECT carries it: `caveat-deny` holds both of its files
-\* at one snapshot. Transcribed from spec-data/v0.8.3.41/ENTITY-CORE-PROTOCOL.md, verbatim, the
-\* same lines tla/CaveatDeny.tla quotes (byte-identical at v0.8.3.39 apart from the DELETED one):
+\* at one snapshot. Transcribed from spec-data/v0.8.3.41/ENTITY-CORE-PROTOCOL.md and re-validated
+\* against spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md, verbatim, the same lines tla/CaveatDeny.tla
+\* quotes (verbatim at v0.8.4 apart from the DELETED one):
 \*
 \*   §5.7   "`delegation_caveats` is restriction-bearing [MUST] (§2.10, 0.8.3.26): an unknown key
 \*           in it denies the link, 403 capability_denied; a verifier cannot tell whether an
 \*           unknown key narrows."
 \*   §5.7   check_delegation_caveats(parent, child, depth):
+\*             if caveats is not a map:
+\*               return false               ; a container that is not a map denies
 \*             if caveats has a key other than the three below:
 \*               return false               ; unknown caveat denies (§2.10)
+\*             if caveats.no_delegation is not null and is not a boolean:
+\*               return false               ; a caveat not of its declared type denies
+\*             if caveats.max_delegation_depth is not null and is not a primitive/uint:
+\*               return false
+\*             if caveats.max_delegation_ttl is not null and is not a primitive/uint:
+\*               return false
+\*
 \*             if caveats.no_delegation == true:
 \*               return false
 \*             if caveats.max_delegation_depth is not null:
@@ -23,12 +33,14 @@
 \*                 return false             ; Infinite lifetime exceeds any finite limit
 \*               child_ttl = child.data.expires_at - min(child.data.created_at, now + S)
 \*               if child_ttl > caveats.max_delegation_ttl: return false
-\*   §5.7   "A link whose `created_at` is later than `now + S` is 403 capability_not_yet_valid"
+\*   §5.7   "A link whose `created_at` is later than `now + S` is 403 capability_not_yet_valid,
+\*           whatever its `not_before`, emitted at validity's step (§5.5 Validity, §5.2;
+\*           0.8.3.42)"
 \*   §5.5   "A time-bounded statement with interval [start, end) is valid at a verifier iff
 \*           start < end and start − S ≤ now < end + S, with now the verifier's clock and S its
 \*           skew: at most 300 s (a protocol constant)" ... "A capability or link: start =
 \*           not_before if present else created_at; end = expires_at (absent: no end)."
-\*   §5.7   (present at v0.8.3.39; DELETED at 0.8.3.41, B3) "Unknown fields in the
+\*   §5.7   (present through v0.8.3.40; DELETED at 0.8.3.41, B3) "Unknown fields in the
 \*           `delegation_caveats` block follow standard open type rules (§2.10): preserved on
 \*           forwarding, not enforced by peers that do not understand them."  -- Open = TRUE.
 \*   §5.7   field table: max_delegation_depth / max_delegation_ttl are "primitive/uint", and
@@ -53,12 +65,13 @@
 \* WHAT IT DOES NOT BUY: independence from the transcription. Same author, same reading of §5.7
 \* as the TLC module; a shared misreading survives both (the 5th wall, docs/ASSURANCE-MAP.md).
 \*
-\* D11 -- IN THE MODEL: the four caveat checks of check_delegation_caveats (unknown key,
+\* D11 -- IN THE MODEL: four of the caveat checks of check_delegation_caveats (unknown key,
 \* no_delegation, max_delegation_depth, max_delegation_ttl incl. the null-expires_at branch and
 \* the min(created_at, now + S) measure); §5.5's validity of the child link with no not_before
 \* (created_at <= now + S; created_at < expires_at and now < expires_at + S when expires_at is
 \* present); the unknown key's issuer-intended narrowing as an unreadable bit `sat`.
-\* D11 -- NOT IN THE MODEL (tla/CaveatDeny.tla's boundary, unchanged). Signatures, linkage,
+\* D11 -- NOT IN THE MODEL (tla/CaveatDeny.tla's boundary). The 0.8.3.42 non-map and type
+\* denials: the inputs are typed, so neither failure is expressible. Signatures, linkage,
 \* attenuation and revocation pass. One caveat-bearing parent: a chain is this check applied per
 \* ancestor, and depth is given, not derived. not_before is absent, so start = created_at. The
 \* parent's own lifetime is long enough not to bind (the "expires_at later than its parent's"

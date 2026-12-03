@@ -1,13 +1,16 @@
 ---- MODULE Reentry ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.41
+\* MODELING-PIN-OVERRIDE: v0.8.4
 \*
 \* Spike A — §6.11 Transport Reentry Contract, modeled as a small message-passing
 \* state machine over 2 peers sharing pooled connections. See DESIGN-REENTRY-MODEL.md.
 \*
+\* Re-validated against spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md: §6.11(a′)'s body is unchanged;
+\* its heading's provenance tag now reads "(0.8.1; 0.8.3.26)", the RT-13b label dropped.
 \* RE-TRANSCRIBED 2026-11-28 from spec-data/v0.8.2 to spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md,
 \* with tla/ReentryApalache.tla and spin/reentry.pml (one subject, one snapshot). §6.11(a), the
 \* clause the Class-G result is about, is byte-identical. §6.11(a′) — the clause this model was
-\* re-targeted for at 0.8.2 — now reads (0.8.1, RT-13b; 0.8.3.26; cross-references elided):
+\* re-targeted for at 0.8.2 — now reads ((a′) Frame-write atomicity (0.8.1; 0.8.3.26);
+\* cross-references elided):
 \*
 \*   "While outbound dispatch on a shared/pooled connection proceeds concurrently (a), each
 \*    wire frame [ref elided] MUST be written to the connection atomically with respect to
@@ -395,7 +398,7 @@ Termination == <>(\A self \in ProcSet: pc[self] = "Done")
 \* SAFETY — §6.5: a handler is only ever invoked after its dispatch gate held.
 NoDispatchWithoutGate == \A p \in Peers : (sstate[p] # "idle") => Gate(p)
 
-\* SAFETY — §6.11(a′) (NEW at 0.8.2, 0.8.1 RT-13b): the bytes of two distinct frames never
+\* SAFETY — §6.11(a′) Frame-write atomicity (0.8.1; 0.8.3.26; NEW to this model at 0.8.2): the bytes of two distinct frames never
 \* interleave on a shared/pooled connection. Holds in the green config SIMULTANEOUSLY with
 \* EventuallyResolved below, which is the joint-satisfiability claim §6.11(a′) makes.
 FramesNotInterleaved == ~interleaved

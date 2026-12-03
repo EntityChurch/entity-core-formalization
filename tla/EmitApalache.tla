@@ -1,5 +1,5 @@
 ---- MODULE EmitApalache ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.41
+\* MODELING-PIN-OVERRIDE: v0.8.4
 \*
 \* Apalache (SMT) cross-check of the Emit module (tla/Emit.tla), cross-check #A per
 \* docs/HANDOFF-CROSSCHECK.md Track A. A typed HAND-PORT of the §6.10 emit data layer — the
@@ -13,6 +13,7 @@
 \* TypeOK is the only strengthening needed. The neg controls (Fire=FALSE / MarkerDeletes=TRUE) are
 \* caught symbolically exactly where TLC's EmitFireBug / EmitMarkerBug are.
 \*
+\* Re-validated against spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md (§6.10's unbind wording only).
 \* RE-TRANSCRIBED 2026-11-28 to spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, with tla/Emit.tla
 \* and spin/emit.pml (one subject, one snapshot). The §6.10 sentences this port transcribes —
 \* the Store/Bind firing rule, the created/deleted/modified derivation and "**Bind to a
@@ -113,7 +114,8 @@ TPut(h) ==
   /\ store' = store \cup {h}
   /\ bound' = h
 
-\* §6.10 Bind to null (operational unbind): event_type "deleted".
+\* §6.10 Bind to null: "operational unbind — `system/tree:put` with `entity` absent or null
+\* (§3.9), or impl equivalent". event_type "deleted".
 TDel ==
   /\ hashNew' = FALSE
   /\ changed' = (bound # NULL)

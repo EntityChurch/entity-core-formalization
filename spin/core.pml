@@ -3,7 +3,7 @@
  * Cross-check #B for the TLA+ `Core` model (tla/Core.tla).
  *
  * ══════════════════════════════════════════════════════════════════════════════════════
- * MODELING-PIN-OVERRIDE: v0.8.3.41
+ * MODELING-PIN-OVERRIDE: v0.8.4
  * ══════════════════════════════════════════════════════════════════════════════════════
  * ⛔ THIS FILE DOES NOT TRANSCRIBE THE TRACK PIN. It is a statement about
  * `spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md`, moved TOGETHER with tla/Core.tla and

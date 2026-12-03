@@ -1,14 +1,24 @@
 theory Caveats
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.41
+ * MODELING-PIN-OVERRIDE: v0.8.4
  *
  * DELEGATION CAVEAT: no_delegation (§5.7) in Tamarin — lockstep cross-check of Caveats.pv.
  * Phase 2 / Inc 6; re-pinned 2026-11-28. Caveats.pv's header carries the full transcription,
- * the §5.7 self-contradiction and the D11 boundary.
+ * the history of the §5.7 self-contradiction (removed at 0.8.3.41) and the D11 boundary.
  *
- * spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §5.7 check_delegation_caveats:
+ * spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md §5.7 check_delegation_caveats (first transcribed
+ * from spec-data/v0.8.3.39), the denials ahead of the consult and the consult:
+ *     if caveats is not a map:
+ *       return false               ; a container that is not a map denies
  *     if caveats has a key other than the three below:
- *       return false               ; unknown caveat denies [...]
+ *       return false               ; unknown caveat denies (§2.10)
+ *     if caveats.no_delegation is not null and is not a boolean:
+ *       return false               ; a caveat not of its declared type denies
+ *     if caveats.max_delegation_depth is not null and is not a primitive/uint:
+ *       return false
+ *     if caveats.max_delegation_ttl is not null and is not a primitive/uint:
+ *       return false
+ *
  *     if caveats.no_delegation == true:
  *       return false
  * enforced per link in the §5.5 walk ("if not check_delegation_caveats(parent, current, i):
@@ -16,11 +26,12 @@ theory Caveats
  * consult is the sole defense (CaveatsBug.spthy removes it). Verdict for no_delegation:
  * UNCHANGED from v0.8.2.
  *
- * Flags are public constants: 'nodeleg' (no_delegation==true) / 'okdeleg' (block absent or
- * only defined keys, no_delegation unset). The attacker knows both and may ask the honest
- * minter P for any flag term. Verify_Deleg matches 'okdeleg' only, so every other flag (an
- * unknown key included) is denied: the sec. 2.10 fail-closed reading, which this file takes over
- * §5.7's last-paragraph "not enforced" sentence. Symbolic sign/verify is the §7.3 crypto
+ * Flags are public constants: 'nodeleg' (no_delegation==true) / 'okdeleg' (block absent, or a
+ * well-formed block -- a map, only defined keys, every defined caveat of its declared type --
+ * with no_delegation unset). The attacker knows both and may ask the honest minter P for any
+ * flag term. Verify_Deleg matches 'okdeleg' only, so every other flag (an unknown key, a
+ * non-map block, a caveat not of its declared type) is denied: the sec. 2.10 fail-closed
+ * reading, the only one §5.7 states since v0.8.3.41 removed its "not enforced" sentence. Symbolic sign/verify is the §7.3 crypto
  * wall; `scope` opaque (NoEscalation owns the order).
  */
 begin

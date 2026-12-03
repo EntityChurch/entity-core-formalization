@@ -1,26 +1,33 @@
 ---- MODULE RefusalOrder ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.41
+\* MODELING-PIN-OVERRIDE: v0.8.4
 \*
 \* §4.7's refusal order on the connect path, read against the three other sections that say
 \* whether a refused frame is ANSWERED: §4.2 (before establishment), §4.11 (pre-admission) and
 \* §4.7's own emission sentence. Each section's rule is transcribed on its own, as an operator
 \* from one input to one observable outcome, and the invariants ask whether they agree on every
 \* input. A model of ONE section would only restate it; the disagreements are between sections.
-\* Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from any summary of it:
+\* Transcribed from spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md (first at v0.8.3.39), not from any
+\* summary of it:
 \*
 \*   §4.2   "Before establishment the responder accepts only `authenticate` and what is
-\*           pipelined behind it (0.8.3.26). Anything else ends the session with no frame. A
-\*           refused `authenticate` is answered, then the responder drains and closes; EXECUTEs
-\*           pipelined behind it are discarded, never admitted."
+\*           pipelined behind it (0.8.3.26). Anything else ends the session with no byte: no
+\*           `CLOSE` and no frame is sent, and the transport ends (0.8.3.42)." … "A frame refused
+\*           before establishment for its size (§4.10(a), (g)) or its nesting depth (§4.10(d))
+\*           ends the session with no byte, whatever the frame (0.8.3.42): both are judged
+\*           before its `uri` and `operation` can be read. A refused `authenticate` — one that
+\*           fails a §4.11 cause included — is answered with §4.7's coded refusal, then the
+\*           responder drains and closes; EXECUTEs pipelined behind it are discarded, never
+\*           admitted."
 \*   §4.7   "Refusal order across rows [MUST] (0.8.3.5). An input that fails more than one row is
 \*           refused by the first failure in this order": 1 pre-admission (every §4.11 cause);
 \*           1a member types, 400 invalid_request -- "Before establishment, a frame is an
 \*           `authenticate` when its `uri` and `operation` say so; every other member is judged
 \*           by member types, and an `authenticate` refused there is refused as this section
 \*           refuses an `authenticate`. A frame whose `uri` or `operation` is not text is anything
-\*           else, and ends the session (§4.2)."; 2 operation, 501 unsupported_operation on an
-\*           established session, and "Before establishment no operation but `authenticate` is
-\*           answered: any other ends the session with no frame (§4.2)"; 3 session state, 409
+\*           else, and ends the session with no byte (§4.2)."; 2 operation, 501
+\*           unsupported_operation on an established session, and "Before establishment no
+\*           operation but `authenticate` is answered: any other ends the session with no byte
+\*           (§4.2)"; 3 session state, 409
 \*           connection_already_established; 4 structure, 400 invalid_request; 5 protocols, 400
 \*           incompatible_protocol; 6 hash_formats, 400 incompatible_hash_format; 7 key types,
 \*           400 unsupported_key_type.
@@ -28,18 +35,36 @@
 \*           and a second `authenticate` still `409`, whatever these members hold."
 \*          "A conformance check asserting a negotiation row -- rather than this order -- MUST
 \*           present a declaration that fails that dimension only."
-\*          "The responder MUST emit the coded error EXECUTE_RESPONSE before closing on any of
-\*           the above (§4.6 status boundary)." -- the rows above include non_canonical_ecf and
-\*           unsupported_content_hash_format, both pre-admission.
+\*          "The responder MUST emit the coded error EXECUTE_RESPONSE before any close it chooses
+\*           on any of the above (§4.6 status boundary). This orders the response before a close;
+\*           it obliges no close (0.8.3.42). A refusal on an established session (`409`, `501`)
+\*           ends nothing." -- the rows above include every §4.11 cause (step 1), size and nesting
+\*           depth among them, all pre-admission.
 \*   §4.10  "(h) handshakes begun per second, SHOULD also per source. `connect:renew` counts
 \*           against (h) and is refused 429 `rate_limited` past it." Its error-code table:
 \*           "`rate_limited` | 429 | `connect:renew` past the handshake-rate bound (§4.10(h))".
 \*           §4.7's order and its table carry no 429 and no rate step.
 \*   §4.11  "This section's coded-frame obligation applies on an established session, and to
-\*           `authenticate` and what is pipelined behind it. Before the responder's first frame
-\*           has been sent no frame can be authenticated, so a refusal there is a close with no
-\*           byte (§4.0)." and "A peer that refuses a frame pre-admission MUST put a coded,
+\*           `authenticate` and what is pipelined behind it. Before establishment a frame is an
+\*           `authenticate` when its `uri` and `operation` say so (§4.7 step 1a), and one refused
+\*           for its size or nesting depth (§4.10(a), (d), (g)) is not answered: every frame
+\*           before establishment other than an `authenticate` within those bounds ends the
+\*           session with no byte (§4.2; 0.8.3.42). Before the responder's first frame has been
+\*           sent no frame can be authenticated, so a refusal there is a close with no byte
+\*           (§4.0)." and "A peer that refuses a frame pre-admission MUST put a coded,
 \*           signed EXECUTE_RESPONSE on the wire [MUST]".
+\*
+\* WHAT MOVED AT v0.8.3.41 -> v0.8.4 (the 0.8.3.42 fold). §4.2 and §4.11 now end a frame refused
+\* before establishment for its size or nesting depth with no byte, "whatever the frame", and a
+\* frame whose `uri` and `operation` cannot be read with it. §4.7's step 1 is still "every §4.11
+\* cause" and its emission sentence still covers "any of the above". The input `bound` is that
+\* class of §4.11 cause. So C' (PreAdmAgreesWithOrderAfterHello), green at v0.8.3.41, is now a
+\* FINDING (RefusalOrderBoundAnswered.cfg): the same shape as RefusalOrderBeforeHello, §4.7's
+\* emission sentence reaching a frame another section ends with no byte. C'Bounds is C' without
+\* `bound`, and is the green row. The pipelined arm still reads §4.11's scope sentence ("and to
+\* `authenticate` and what is pipelined behind it"); §4.11's next sentence disagrees with it,
+\* and tla/ConnCodes.tla carries that (ConnCodesPipeAnswered / ConnCodesPipeNoByte). The "39C"
+\* text is the v0.8.3.39 base with -39-C's drafts, so `bound` has no carve-out under it.
 \*
 \* THE ONE READING THE MODEL HAS TO CHOOSE, and it carries both as a constant:
 \*   Classify = TRUE   before establishment, the frame is classified by `uri`/`operation` first,
@@ -79,6 +104,8 @@ Ops == {"authenticate", "implemented", "unimplemented", "notText"}
 Inputs == [phase : Phases,
            behind : BOOLEAN,     \* pipelined behind an `authenticate` this responder refused
            preAdm : BOOLEAN,     \* fails a §4.11 cause; decoded and consumed whole
+           bound : BOOLEAN,      \* that cause is size or nesting depth, or `uri`/`operation`
+                                 \* cannot be read (0.8.4 §4.2's "whatever the frame" class)
            op : Ops,
            member : BOOLEAN,     \* a member not of its declared type (step 1a)
            struct : BOOLEAN,     \* step 4
@@ -91,6 +118,7 @@ Inputs == [phase : Phases,
 \* (h)'s 429 is defined for `renew`, an implemented connect operation on an established session.
 WellFormed(i) ==
   /\ i.behind => i.phase = "preEst"
+  /\ i.bound => i.preAdm
   /\ i.rate => (i.phase = "est" /\ i.op = "implemented")
 
 VARIABLE inp
@@ -128,15 +156,17 @@ Answered47(i) ==
 \* ---------------- §4.2: answered or not, before establishment ----------------
 \* Defined only before establishment, where §4.2 speaks.
 Answered42(i) ==
-  IF i.behind THEN FALSE                       \* "discarded, never admitted"
-  ELSE IF i.op # "authenticate" THEN FALSE     \* "Anything else ends the session with no frame"
-  ELSE Order(i) # SERVED                       \* "A refused `authenticate` is answered"
+  IF i.bound /\ Text = "landed" THEN FALSE     \* "with no byte, whatever the frame" (0.8.3.42)
+  ELSE IF i.behind THEN FALSE                  \* "discarded, never admitted"
+  ELSE IF i.op # "authenticate" THEN FALSE     \* "Anything else ends the session with no byte"
+  ELSE Order(i) # SERVED                       \* "A refused `authenticate` ... is answered"
 
 \* ---------------- §4.11: answered or not, for a pre-admission refusal ----------------
 \* TRUE / FALSE where §4.11 says; "none" where its obligation does not reach the frame.
 Answered411(i) ==
   IF i.phase = "preHello" THEN "no"                                  \* "a close with no byte"
   ELSE IF i.phase = "est" THEN "yes"
+  ELSE IF i.bound /\ Text = "landed" THEN "no"                      \* "is not answered" (0.8.3.42)
   ELSE IF i.behind THEN (IF Text = "39C" THEN "no" ELSE "yes")     \* C4: "discarded unanswered"
   ELSE IF i.op = "authenticate" THEN "yes"
   ELSE "none"
@@ -163,6 +193,12 @@ PreAdmAgreesWithOrder ==
 \* C'. The same, after the responder's first frame: the disagreement in C is confined to before it.
 PreAdmAgreesWithOrderAfterHello ==
   (inp.phase # "preHello" /\ inp.preAdm /\ Answered411(inp) # "none")
+    => ((Answered411(inp) = "yes") = Answered47(inp))
+
+\* C'Bounds. C' without the size / depth / unreadable class (0.8.4): green. With C' a FINDING
+\* (RefusalOrderBoundAnswered.cfg), the pair confines the disagreement to that class.
+PreAdmAgreesWithOrderAfterHelloInBounds ==
+  (inp.phase # "preHello" /\ inp.preAdm /\ ~inp.bound /\ Answered411(inp) # "none")
     => ((Answered411(inp) = "yes") = Answered47(inp))
 
 \* C''. C with the frames §4.2 discards left out (pipelined behind a refused `authenticate`). Under
@@ -201,4 +237,5 @@ WitnessNo501 == Order(inp) # "501 unsupported_operation"
 WitnessNoKeyRow == Order(inp) # "400 unsupported_key_type"
 WitnessNoPipelinedPreAdm == ~(inp.behind /\ inp.preAdm)
 WitnessNoRenewPastRate == ~inp.rate
+WitnessNoBoundPreEst == ~(inp.bound /\ inp.phase = "preEst")
 ====

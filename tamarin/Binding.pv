@@ -1,9 +1,10 @@
-(* MODELING-PIN-OVERRIDE: v0.8.3.41
+(* MODELING-PIN-OVERRIDE: v0.8.4
  *
  * GRANTEE-BINDING — the wielder of a capability is its grantee (§5.2), ProVerif. Phase 1 /
  * Lemma 3; re-pinned 2026-11-28.
  *
- * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from any summary of it:
+ * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md; re-validated against
+ * spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md, not from any summary of either:
  *
  * §5.2 pseudocode, step 2: "ANY signature over the root by the author that verifies suffices;
  * other signatures over the root are ignored (0.8.3.29) ... no verifying signature by the
@@ -12,9 +13,16 @@
  *     if author is null: return AUTH_DENY
  *     if not signature_verifies(execute.content_hash, execute.data.author, author, included):
  *       return AUTH_DENY
- * §5.2 pseudocode, step 3:
- *     if not hash_equals(capability.data.grantee, execute.data.author):
- *       return AUTHZ_DENY
+ * §5.2 pseudocode, step 3 (v0.8.4):
+ *     grantee = capability.data.grantee
+ *     if grantee is absent or not decodes(grantee) or grantee == ZERO_HASH:
+ *       return AUTHZ_DENY(unresolvable_grantee)          ; 401, the carve-out (below)
+ *     if unsupported_format(grantee):
+ *       return INVALID(unsupported_content_hash_format)  ; 400
+ *     if not width_matches(grantee):                     ; a wrong width for its format (§1.2)
+ *       return AUTHZ_DENY(unresolvable_grantee)          ; 401
+ *     if not hash_equals(grantee, execute.data.author):
+ *       return AUTHZ_DENY                                ; 403 capability_denied
  *     ...
  *     if not verify_capability_chain(capability, included, local_peer_id):
  *       return AUTHZ_DENY
@@ -27,10 +35,15 @@
  * candidate with this target AND this signer that verifies (§5.2, 0.8.3.30). The attacker here
  * presents the single candidate it likes, so "the one presented verifies" and "some candidate
  * verifies" admit the same executes: the safety query is unaffected. The grantee == author
- * comparison is unchanged in meaning; the live text adds where it runs (first at the chain
- * step) and its code (403 `capability_denied`, `401 unresolvable_grantee` otherwise). The
- * Verifier below tests the cap's root signature before grantee == author; the order of two
- * DENY tests does not change an accept / not verdict, only which code would be emitted.
+ * comparison is unchanged in meaning; the text adds where it runs (first at the chain step)
+ * and, at 0.8.4, the order of the tests that precede it: "The chain step runs in one order
+ * `[MUST]` (0.8.3.42). First the leaf's `grantee` tests, which read only the leaf: absent, does
+ * not decode, or `ZERO_HASH` → `401 unresolvable_grantee`; under a format the peer does not
+ * run → `400 unsupported_content_hash_format`; otherwise not well-formed (a wrong width for its
+ * format) → `401 unresolvable_grantee`; not the author → `403 capability_denied`." The
+ * pin's single `hash_equals(capability.data.grantee, ...)` line is now the last of four. The
+ * Verifier below tests the cap's root signature before grantee == author; the order of DENY
+ * tests does not change an accept / not verdict, only which code would be emitted.
  * Verdict: REWORDED, SAME MEANING for every check this file makes.
  *
  * Security content: a capability is bound to its grantee — only the holder of the grantee's
@@ -42,18 +55,22 @@
  * session is the channel's to refuse, and replay of any other request is bounded by its
  * `expires_at` and `audience`. (At v0.8.3.39 the sentence read "... no record of requests that
  * no author asked for", and at-most-once was "the author's to ask for" through the `once` flag.
- * 0.8.3.40 removed `once` from the core.) `BindingReplay.pv` and `Binding.spthy`'s `no_replay`
- * lemma are retired separately.
+ * 0.8.3.40 removed `once` from the core.) At 0.8.4 sec. 4.2a adds "a core peer MUST NOT refuse
+ * a request because it repeats one it has answered `[MUST]` (0.8.3.42)". `BindingReplay.pv` is
+ * retired separately; `Binding.spthy`'s `no_replay` lemma and `NoReplay` restriction were
+ * retired at the 0.8.4 re-pin (G3).
  *
  * D11 — NOT IN THE MODEL. Chain verification is abstracted to "cap signed by root P"
  * (Unforge / Resolution / the chain theories own the interior, sec. 5.5); content hashes are
  * abstracted to public keys (grantee and author are compared as keys, not as hashes of
- * `system/peer`, so `401 unresolvable_grantee` and the zero-hash grantee are not modelled);
+ * `system/peer`, so `401 unresolvable_grantee` and the `ZERO_HASH` (§1.2) grantee are not
+ * modelled); the ORDER of §5.2's grantee tests (0.8.3.42) -- the model decides accept / deny
+ * only, and the three tests ahead of grantee == author each only add a DENY;
  * `included` resolution is the term on the wire (Resolution.pv makes the address adversarial);
  * every status code (a verdict here is accept / not); the steps of §5.2's order before and after
  * the chain step — member types, structure, the author's deadline (`403 request_expired`),
- * `audience`, validity, revocation, the issuance record, `minted_under`, the handler's grant and
- * `once` — each of which only adds a DENY; the channel (sec. 4.0) and carried requests
+ * `audience`, validity, revocation, the issuance record, `minted_under` and the handler's
+ * grant — each of which only adds a DENY; the channel (sec. 4.0) and carried requests
  * (sec. 4.2a, CarriedRequest.pv). Symbolic sign/verify is the §7.3 crypto wall; §7.3 "Strict verification"
  * (0.8.3.31) is what makes that wall's "no malleable second signature" match the text.
  *)

@@ -1,6 +1,6 @@
 ---- MODULE RefMap ----
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* MODELING-PIN-OVERRIDE: v0.8.3.41
+\* MODELING-PIN-OVERRIDE: v0.8.4
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* ⛔ THIS MODULE DOES NOT TRANSCRIBE THE TRACK PIN. It maps Core onto tla/ConnCodes.tla and
 \* tla/Store.tla, both statements about spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, and moves

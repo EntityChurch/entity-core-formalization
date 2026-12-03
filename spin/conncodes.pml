@@ -3,7 +3,7 @@
  * Cross-check #B for the TLA+ `ConnCodes` model.
  *
  * ══════════════════════════════════════════════════════════════════════════════════════
- * MODELING-PIN-OVERRIDE: v0.8.3.41
+ * MODELING-PIN-OVERRIDE: v0.8.4
  * ══════════════════════════════════════════════════════════════════════════════════════
  * ⛔ THIS FILE DOES NOT TRANSCRIBE THE TRACK PIN. `spec-data/MODELING-PIN` names `v0.8.2`;
  * this is a statement about `spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md` §4.11, which does not
@@ -24,17 +24,21 @@
  *
  * THE TEXT UNDER TEST, verbatim from §4.11:
  *   "This section's coded-frame obligation applies on an established session, and to
- *    `authenticate` and what is pipelined behind it. Before the responder's first frame has
- *    been sent no frame can be authenticated, so a refusal there is a close with no byte
- *    (§4.0)."
+ *    `authenticate` and what is pipelined behind it. Before establishment a frame is an
+ *    `authenticate` when its `uri` and `operation` say so (§4.7 step 1a), and one refused for
+ *    its size or nesting depth (§4.10(a), (d), (g)) is not answered: every frame before
+ *    establishment other than an `authenticate` within those bounds ends the session with no
+ *    byte (§4.2; 0.8.3.42). Before the responder's first frame has been sent no frame can be
+ *    authenticated, so a refusal there is a close with no byte (§4.0)."
  *   "A frame that decodes as CBOR, whose root `type` is `system/protocol/execute/response`,
  *    and that fails the boundary is discarded and counted, and nothing is written back (§3.3)."
  *   "A peer that refuses a frame pre-admission MUST put a coded, signed EXECUTE_RESPONSE on the
  *    wire [MUST]"
  *   "When a frame fails more than one cause, the first failing cause in this order is emitted:
  *    size → framing → nesting depth → non-canonical ECF → the closed wrapper → the entity test,
- *    over every entity → hash format, over every hash → the root's binding → the `included`
- *    key bindings." — and "Within hash format, malformed wins".
+ *    over every entity → hash format, over every `content_hash` and every `included` key
+ *    (0.8.3.42) → the root's binding → the `included` key bindings." — and "Within hash
+ *    format, malformed wins".
  *   "every cause at the receive boundary … carries none; a cause after it names the envelope."
  *   "where any admitted request is in flight on that connection, … the peer MUST NOT close
  *    and MUST continue after emitting the coded frame."
@@ -49,6 +53,13 @@
  *
  * `pipelined` is pipelined behind an ACCEPTED `authenticate` only. Behind a refused one §4.2
  * ("discarded, never admitted") and §4.11's scope sentence disagree; this file does not pick.
+ * Behind an accepted one, §4.11's two sentences above disagree (0.8.4): the default answers it
+ * (the scope sentence), -DPIPENOBYTE ends it with no byte (the next one). Both are green here;
+ * the disagreement itself is graded on TLC (ConnCodesPipeAnswered / ConnCodesPipeNoByte).
+ *
+ * 0.8.4 NARROWED THE SCOPE: before establishment a frame failing size, nesting depth or framing
+ * ends with no byte, "whatever the frame" (§4.2). `unread` below; -DBOUNDSANSWERED is the
+ * v0.8.3.41 behaviour (a coded 413/400 there), caught by the out-of-scope assertion.
  *
  * NOT ENCODED: signatures (the crypto wall — Tamarin's); the MAY bound on consecutive refusals,
  * which "is NOT a conformance surface — a check set MUST NOT assert a particular limit and MUST
@@ -66,6 +77,9 @@
  *   -DANSWERRESPONSE   coded answer to a response-rooted frame  -> ResponseRootIsDiscarded
  *   -DREQONBOUNDARY    `request` on a receive-boundary refusal  -> RequestCarriage
  *   -DCLOSEINFLIGHT    close with an admitted request in flight -> NoCloseWithAdmittedInFlight
+ *   -DBOUNDSANSWERED   coded answer before establishment to a frame failing size, depth or
+ *                      framing (the v0.8.3.41 reading)      -> OutOfScopeIsNoByte
+ *   -DPIPENOBYTE       a READING, not a defect: all assertions hold.
  *
  * Build / run (from spin/, image entity-spin):
  *   safety: make verify MODEL=conncodes [DEFS=-DMAPORDER]   (expect errors: 0 / assertion)
@@ -141,7 +155,7 @@ inline norm_status(x, out) {
 
 active proctype responder()
 {
-  bool wf, refused, insc, outsc, rroot, counted, coded, framed, bnd, aftr, keep, req;
+  bool wf, refused, unread, sent411, insc, outsc, rroot, counted, coded, framed, bnd, aftr, keep, req;
   byte first, pick, wire, rc, tc, want;
   short rs, ts;
 
@@ -187,8 +201,14 @@ active proctype responder()
        :: !wf -> skip
        :: else ->
          refused = (c1 != X_NONE || c2 != X_NONE);
-         insc = (refused && kd != K_RESP
-                && (ph == P_EST || (ph == P_PREEST && (kd == K_AUTH || kd == K_PIPE))));
+         /* 0.8.4 §4.2: "with no byte, whatever the frame" */
+         unread = (ph == P_PREEST && (has(X_SIZE) || has(X_FRAMING) || has(X_DEPTH)));
+#ifdef PIPENOBYTE
+         sent411 = (ph == P_EST || (ph == P_PREEST && kd == K_AUTH));
+#else
+         sent411 = (ph == P_EST || (ph == P_PREEST && (kd == K_AUTH || kd == K_PIPE)));
+#endif
+         insc = (refused && kd != K_RESP && sent411 && !unread);
          outsc = (refused && !insc);
          rroot = (refused && kd == K_RESP);
 
@@ -219,7 +239,12 @@ active proctype responder()
 #else
               wire = W_CLOSE;
 #endif
-         :: refused && kd != K_RESP && ph != P_FIRST && !insc -> wire = W_CLOSE;
+         :: refused && kd != K_RESP && ph != P_FIRST && !insc ->
+#ifdef BOUNDSANSWERED
+              wire = (unread && sent411 -> W_CODED : W_CLOSE);  /* DEFECT: the .41 reading */
+#else
+              wire = W_CLOSE;
+#endif
          :: insc ->
 #ifdef DROP
               wire = W_NOTHING;                /* DEFECT: no response and no close */

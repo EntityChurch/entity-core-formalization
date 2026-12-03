@@ -1,11 +1,12 @@
 ---- MODULE StoreApalache ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.41
+\* MODELING-PIN-OVERRIDE: v0.8.4
 \*
 \* Apalache (SMT) cross-check of the Store module (tla/Store.tla), cross-check #A per
 \* docs/HANDOFF-CROSSCHECK.md Track A. A typed HAND-PORT of Store's data layer — the
 \* per-request lifecycle (rstate), the in-flight accounting (pending), the shared content
 \* store (store) and, new at 0.8.2, the §4.8 content-store LIFETIME REFCOUNT (rc/holders).
 \*
+\* Re-validated against spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md; D11 gains (v) and §4.10(i), below.
 \* RE-TRANSCRIBED 2026-11-28 to spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, with tla/Store.tla
 \* and spin/store.pml (one subject, one snapshot). §4.8 and §4.9 are byte-identical; §4.10(b) is
 \* unchanged. §4.10(a)'s emission shape moved from "SHOULD emit a `413` ... and otherwise MAY close
@@ -18,6 +19,11 @@
 \* §4.10(d) nesting depth and (e)-(h) pre-authentication bounds are not modeled; a refusal is
 \* an outcome, not a signed frame; there is no close, so §4.11's "MUST NOT close" with admitted
 \* work in flight holds by construction; depth-before-back-pressure is this model's choice.
+\* v0.8.4 adds two, as in tla/Store.tla's (i) and (v): §4.10(i) "A dialer's establishment is
+\* bounded (MUST) (0.8.3.42)" is not modeled (no dialer, no establishment); and EVERY request
+\* here is on an established session, the only place the coded `rej413` is conformant — §4.10(a):
+\* "before establishment a frame past this bound ends the session with no byte, whatever the
+\* frame". A pre-establishment frame is not represented.
 \*
 \* HISTORY — 0.8.2 RE-TARGET (spec-data/v0.8.2/). Two changes, mirroring tla/Store.tla:
 \*   (1) §4.8 gained the refcount sentence (0.8.1, RT-13a): "an unsynchronized refcount

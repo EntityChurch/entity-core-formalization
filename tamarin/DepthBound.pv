@@ -1,9 +1,10 @@
-(* MODELING-PIN-OVERRIDE: v0.8.3.41
+(* MODELING-PIN-OVERRIDE: v0.8.4
  *
  * DELEGATION CAVEAT: max_delegation_depth (§5.7), ProVerif. Phase 2 / Inc 7; re-pinned
  * 2026-11-28.
  *
- * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from any summary of it:
+ * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md; re-validated against
+ * spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md, not from any summary of either:
  *
  * §5.7 `check_delegation_caveats(parent, child, depth)`:
  *     if caveats has a key other than the three below:
@@ -23,7 +24,9 @@
  * one link deeper: "check at depth=1: 1 >= 1? Yes → DENY").
  *
  * WHAT MOVED from v0.8.2. The depth branch and its call site are byte-identical. New before it
- * is the unknown-key denial (0.8.3.26), which can only add a DENY. Verdict: UNCHANGED.
+ * are the unknown-key denial (0.8.3.26) and, at 0.8.3.42, the non-map denial and the three
+ * type tests ("if caveats.max_delegation_depth is not null and is not a primitive/uint:" among
+ * them), each of which can only add a DENY. Verdict: UNCHANGED.
  *
  * RE-TRANSCRIBED ON THIS PASS (D12). `depth` is `i`, the CHILD's index counted from the LEAF,
  * and a parent's caveats are checked only against its direct child. The v0.8.2 file instead

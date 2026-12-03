@@ -1,6 +1,6 @@
 theory DeepChainBug
 /*
- * MODELING-PIN-OVERRIDE: v0.8.3.41
+ * MODELING-PIN-OVERRIDE: v0.8.4
  *
  * NEGATIVE CONTROL for DeepChain.spthy -- the §5.5a dispatch canonicalization uses the VERIFIER
  * frame (pkV) instead of the LEAF granter frame (gA): Eq(reqns, pkV). EXPECT: no_xpeer_escalation

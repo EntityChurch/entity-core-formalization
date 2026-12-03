@@ -1,5 +1,5 @@
 ---- MODULE ReentryApalache ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.41
+\* MODELING-PIN-OVERRIDE: v0.8.4
 \*
 \* RE-TRANSCRIBED 2026-11-28 to spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, with tla/Reentry.tla
 \* and spin/reentry.pml (one subject, one snapshot). §6.11(a) is byte-identical; §6.11(a′) adds

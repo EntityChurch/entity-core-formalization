@@ -4,7 +4,7 @@
 \* B-ONE-LIVE-HANDSHAKE-TOKEN-IS-KEYED-ON-THE-RECORD-AND-ONCE-SURVIVES-A-CLOCK-THAT-STEPS-BACK.md,
 \* DRAFT 1 of 2026-11-27). B1 is folded at 0.8.3.41, so ConstInitOK is the text as written.
 \*
-\* MODELING-PIN-OVERRIDE: v0.8.3.41
+\* MODELING-PIN-OVERRIDE: v0.8.4
 \*
 \* WHAT IT PROVES (ConstInitOK, ConstInitSplit). Under B1's rule -- revoke every live RECORDED
 \* token for the identity -- at most one delivered token is live, as an INDUCTIVE invariant: from

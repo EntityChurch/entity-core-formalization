@@ -1,10 +1,10 @@
 ---- MODULE PreAuthBytesApalache ----
-\* MODELING-PIN-OVERRIDE: v0.8.3.41
+\* MODELING-PIN-OVERRIDE: v0.8.4
 \*
 \* Apalache (SMT) second engine on tla/PreAuthBytes.tla -- §4.10 (g), the bytes a responder
 \* receives before establishment, read against §4.6's pipelining. Transcribed from
-\* spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from any summary of it, and from the TLC
-\* twin, whose transitions are carried over unchanged (every rewrite is commented at its site):
+\* spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md (re-validated against spec-data/v0.8.4), not
+\* from any summary of it, and from the TLC twin, whose transitions are carried over unchanged (every rewrite is commented at its site):
 \*
 \*   §4.10  "(e)–(h) Pre-authentication bounds (MUST, each finite and declared; past each,
 \*           close with no byte) (0.8.3.26)." "(g) bytes received before establishment,
@@ -50,8 +50,12 @@
 \* therefore proved for a SUPERSET of the responders the ruling admits (it also covers one that
 \* reads, but does not count, pipelined bytes before deciding), which is the stronger statement.
 \*
-\* D11 -- NOT IN THE MODEL (the twin's list, unchanged). The `authenticate` is accepted (a
-\* refused one is answered and closed, §4.2, and is RefusalOrder's). (e) concurrency, (f) the
+\* D11 -- NOT IN THE MODEL (the twin's list, re-read against spec-data/v0.8.4). The
+\* `authenticate` is accepted. §4.2: "A refused `authenticate` — one that fails a §4.11 cause
+\* included — is answered with §4.7's coded refusal", then drained and closed; that path is
+\* RefusalOrder's. A (g) overrun "ends the session with no byte, whatever the frame" (§4.2),
+\* which is `Read`'s close. (i), "A dialer's establishment is bounded (MUST) (0.8.3.42)",
+\* bounds the initiator and is not modeled. (e) concurrency, (f) the
 \* accept-to-verify timer and (h) the rate are other sessions' and other clocks' bounds; the
 \* timer is assumed not to fire. Bytes are units, the binding's framing overhead is folded into
 \* X, and the responder's own first frame is not counted (it is output, not "input").
