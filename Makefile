@@ -33,7 +33,7 @@ MAKE ?= make
 .PHONY: help build images smoke test lint fmt check check-tla check-spin \
         check-provers crosscheck matrix matrix-isolated specdrift specdrift-gate driftclaim leanseam \
         lean lean-image lean-smoke leanproof leanproof-neg leanlemma leanlemma-neg \
-        coverage runcount ledgercount enginecount retractcheck quotecheck trackcheck specfreeze \
+        coverage runcount ledgercount enginecount enginecount-neg retractcheck quotecheck trackcheck specfreeze \
         obligations floorgap clean caps
 
 # Where each track's live spec lives is DERIVED, per track, from TRACKS.toml's
@@ -84,6 +84,8 @@ help:
 	@echo "  make runcount   is the published run total still what the gate tables produce?"
 	@echo "  make enginecount how many ENGINES carry each subject, and which rest on one?"
 	@echo "                  (D16 -- docs/CORROBORATION.md is the declaration)"
+	@echo "    make enginecount-neg  its controls: in CHANGELOG.md only the topmost section"
+	@echo "                  stating the figure is read; released sections are never read"
 	@echo "  make retractcheck does any live doc still state a claim we WITHDREW?"
 	@echo "                  (D14's grep-the-phrasing rule -- docs/RETRACTIONS.toml)"
 	@echo "  make quotecheck is every spec quote in a model verbatim in the snapshot THAT"
@@ -157,7 +159,7 @@ check: specfreeze trackcheck coverage obligations runcount ledgercount enginecou
 # A green-only run cannot distinguish a correct model from an inert one; the
 # witness slice is what closes that, and it was missing from the TLA+ track
 # entirely before 0.8.2 (docs/PROPERTIES.md §C.4).
-matrix: specfreeze trackcheck coverage obligations runcount ledgercount enginecount retractcheck quotecheck
+matrix: specfreeze trackcheck coverage obligations runcount ledgercount enginecount enginecount-neg retractcheck quotecheck
 	$(MAKE) -C tla     matrix
 	$(MAKE) -C spin    green
 	$(MAKE) -C spin    neg
@@ -479,6 +481,15 @@ ledgercount:
 # In `check` and `matrix`: its inputs are entirely inside this repo. Host python3 only.
 enginecount:
 	@python3 tools/enginecount.py
+
+# The controls for the one part of `enginecount` whose input is our own PROSE: which lines of a
+# sectioned file (CHANGELOG.md) are read. A released changelog section is history and is never
+# read, so a moved figure is stated in the section being prepared and nothing released is
+# rewritten. Each case is a perturbation in memory with a declared outcome, including the three
+# refusals -- no file, no section heading, no anchor in any section -- which must never pass.
+# In `matrix` with the other controls, not in `check`. Host python3 only.
+enginecount-neg:
+	@python3 tools/enginecount.py --selftest
 
 # --- trackcheck: which PROTOCOL is each model file about? --------------------------------
 # Until 2026-09-06 this repo had one subject and every artifact assumed it. Extension

@@ -310,6 +310,14 @@ text retired at 0.8.3.27, and `Register`'s `NoUserAtSystem` has contradicted §6
 statement about `0.8.2`. The three extension specs are Draft and under redesign upstream; their
 drift is now stated, and their models are not being re-targeted.
 
+### Changed — the corroboration figure, re-derived
+
+It is now **48 of 49** subjects on two or more engines, and **9 of 9** on the three extension
+protocols: every modeled subject but one has a passing result from at least two structurally
+different verification engines. By track, that is 39 of 40 on the core and 3 of 3 on each of
+attestation, quorum and identity. `docs/CORROBORATION.md` names the one subject that rests on a
+single engine, and why.
+
 ### Changed in ways that can break an existing caller
 
 - **A published claim is withdrawn: §6.6 longest-prefix dispatch was never verified.** The
@@ -816,7 +824,7 @@ to be carried by **at least two structurally different engines**, and a result c
 must say so by name. **`docs/CORROBORATION.md`** is the ledger — per modeled subject, which
 engines have a *green* result on it, and every subject that rests on a single engine listed
 individually with the reason — and **`make enginecount`** derives the whole thing from the gate
-tables and fails when any published figure disagrees. It is **48 of 49** subjects on two or more
+tables and fails when any published figure disagrees. It is **35 of 37** subjects on two or more
 engines, **9 of 9** on the three extension protocols.
 
 The ledger says in its own text what a second engine does **not** buy, because the number is
