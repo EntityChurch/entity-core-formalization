@@ -5,9 +5,11 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-**This repository's version is its own; it does not name a protocol version.** The first
-releases here lined up with the protocol's number by choice, and that reading is no longer
-available: the four proof tracks pin to four separately-versioned spec snapshots, so no
+**This repository's release number follows the protocol's release line, and still names no
+spec text.** From `0.8.4` on, a release here takes the number of the Entity Core Protocol
+release it was cut beside (the `0.8.3` release said the number was this repository's own; that
+is revisited here, in the cut that changes it). The number says *when*; it does not say *what
+was verified*: the four proof tracks pin to four separately-versioned spec snapshots, so no
 single number on this repository could name the text any of them is about. **Which spec
 text a result is a statement *about* is named by a pin, never by the number on `VERSION`.**
 
@@ -20,19 +22,43 @@ whole 0.8.3 line. `docs/SPEC-DRIFT-ASSESSMENT.md` measures the distance section 
 
 ## [Unreleased]
 
+## [0.8.4] — 2026-12-03
+
+### Changed — one spec snapshot per pin; superseded copies removed
+
+`spec-data/` now holds exactly the snapshots a pin names: `v0.8.4` (the core), `v0.8.2` (held by
+`tamarin/RevokeMech.spthy` alone) and the three extension snapshots. `v0.8.0`, `v0.8.2.24`,
+`v0.8.2.25`, `v0.8.3.39`, `v0.8.3.40`, `v0.8.3.41` and the copy labelled `v0.8.4-prefold` are
+removed: no model is pinned to any of them, and each is the protocol's own text at that version,
+which its history carries. From here on, moving a pin removes the snapshot it leaves in the same
+change. `spec-data/README.md` says which pin holds each directory.
+
+- **There is no "pre-fold 0.8.4".** The text the 0.8.4 amendment folded into is **0.8.3.42**
+  with only its header changed. The value of `ConnCodes`' and `RefusalOrder`'s `Text` constant that
+  reads it is renamed from `"prefold"` to **`"0.8.3.42"`**, in both modules, their Apalache ports
+  and every configuration; comments in `PreAuthBytes`, `RefusedClose`, `Core` and `Store`, and
+  `spin/conncodes.pml`'s default text, are relabelled the same way. No verdict moved: every TLC
+  and Apalache row of both subjects, and both `conncodes` Spin texts, were re-run after the rename.
+- **`make quotecheck`'s built-in control** now compares the core pin against `v0.8.2` (both kept);
+  it compared two of the removed snapshots. Three model comments quoting §5.7's deleted sentence
+  now name `v0.8.2`, where that sentence is still vendored.
+- **The retired models publish, with their index.** `docs/archive/models/` (see the 0.8.4 re-pin
+  below) is declared published, and its `INDEX.md` now says which spec versions are no longer
+  vendored and where each model lived in the 0.8.3 release.
+
 ### Changed — 0.8.4 as released: the pre-establishment amendment folded into it
 
 0.8.4's release text includes an amendment to its pre-establishment rule (*before establishment,
 only an `authenticate` the responder can read is answered*) that folded after the number was
 first cut, without the version line moving. `spec-data/v0.8.4/` is now the release text; the
-bytes that bore the number first are kept, unchanged and still hash-checked, at
-`spec-data/v0.8.4-prefold/`, and both `MANIFEST.md` files say so. Every model citing a moved
+text the amendment folded into (0.8.3.42, vendored for a while under the label `v0.8.4-prefold`,
+now removed — see above) is what the earlier rows read. Every model citing a moved
 section was read against the release text, and every verbatim quote is re-transcribed or
 labelled with the snapshot it is quoted from. 1202 of 1202 rows ran clean: every TLC, Apalache and Spin row in one full matrix, and the Tamarin and ProVerif rows in a re-run of that stage, after the prover crashed without a verdict on one lemma of a theory this change did not touch (the lemma verified on its own, three times).
 
 - **`ConnCodes`, `RefusalOrder`, `PreAuthBytes`: `Text = "42A"` is the pin's text.** It was
   written as an overlay while the amendment was a draft, and now transcribes 0.8.4 as released;
-  `Text = "landed"` is renamed **`"prefold"`** and reads `v0.8.4-prefold`, whose finding rows
+  `Text = "landed"` is renamed (now **`"0.8.3.42"`**, see above) and reads 0.8.3.42, whose finding rows
   stay as the evidence that each reading the amendment removed existed. Under the pin those
   findings no longer hold, and no answer of these three models moved from the draft they were
   last run on. The composed model (`CoreMapFree`) now instantiates `ConnCodes` at the pin.
@@ -61,7 +87,7 @@ labelled with the snapshot it is quoted from. 1202 of 1202 rows ran clean: every
   still running into the drain.
 - **`RefusalOrder` reads a `CLOSE` received before the `authenticate`.** Two sections answer it:
   §4.0 *Close* (3) and §4.2. In the release text they agree, no byte
-  (`CloseBeforeAuthOneAnswer`, `CloseBeforeAuthNoByte`, both engines). In `v0.8.4-prefold` they
+  (`CloseBeforeAuthOneAnswer`, `CloseBeforeAuthNoByte`, both engines). In 0.8.3.42 they
   did not: §4.0 (3) answered with the responder's own `CLOSE` while §4.2 sent none. That is a new
   finding row on the earlier text, which the release text resolves.
 - **`ConnCodesApalache` requires a new constant, `Text`;** `RefusalOrder`'s
@@ -108,11 +134,17 @@ module names, property and lemma names and which config asserts which, the `make
 result is withdrawn or weakened — each archived model's results stay true of the snapshot it
 named — so nothing enters `docs/RETRACTIONS.toml`.*
 
+*The protocol's 0.8.4 is itself a wire break. That is not what makes this release breaking: this
+repository has no wire format, and its models moving to the new text is item 3. What a caller of
+this repository can notice is listed here and in the second section of this kind below, and the
+answer for 0.8.4 as a whole is **yes**.*
+
 1. **Removed:** `tla/Conn.tla`, `tla/ConnApalache.tla`, `spin/conn.pml` (with their configs),
    `tamarin/BindingReplay.pv`, `tamarin/BindingReplayBug.{pv,spthy}`,
    `tamarin/ResolutionDiscard{,Bug}.{pv,spthy}`, and the lemma `no_replay` and restriction
    `NoReplay` in `tamarin/Binding.spthy`. A reader re-deriving one of them takes it from
-   `docs/archive/models/` with the snapshot it names (`v0.8.2` or `v0.8.2.25`).
+   `docs/archive/models/` with the spec version it names (`v0.8.2`, vendored here; or `v0.8.2.25`,
+   no longer vendored — the protocol's history has it).
 2. **Re-graded:** `tla/RefusalOrder.cfg` no longer asserts `PreAdmAgreesWithOrderAfterHello`
    green; at 0.8.4 it is the finding row `RefusalOrderBoundAnswered`, and the green row asserts
    `PreAdmAgreesWithOrderAfterHelloInBounds`. `tla/ConnCodes.tla` gains two required constants
@@ -120,6 +152,12 @@ named — so nothing enters `docs/RETRACTIONS.toml`.*
 3. **The pin moved:** every core result is now a statement about `spec-data/v0.8.4`, not
    `v0.8.2`. A reader quoting a result against `v0.8.2` takes it from the `v0.8.2` snapshot and
    an earlier release of this repository.
+4. **Spec snapshots removed:** `spec-data/v0.8.0/`, `spec-data/v0.8.2.24/` and
+   `spec-data/v0.8.2.25/`, published until now, are gone (no pin names them). A script that reads
+   one, or verifies its digests, finds nothing; the bytes are the protocol's own at that version.
+5. **A constant's value renamed:** in `ConnCodes`, `ConnCodesApalache`, `RefusalOrder` and
+   `RefusalOrderApalache`, the `Text` value `"prefold"` is now `"0.8.3.42"`. A configuration of
+   your own that sets `Text = "prefold"` fails `TextOK` / `TypeOK`; set `"0.8.3.42"`.
 
 ### Added — the `0.8.3.39` text is vendored, and the first two models of it each find something
 

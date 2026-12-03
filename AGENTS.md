@@ -27,8 +27,8 @@ change without notice.
 | model **file paths and module names** (`tla/*.tla`, `tla/*.cfg`, `spin/*.pml`, `tamarin/*.pv`, `*.spthy`) | `tools/*.py` — their flags, their output text, their internals. They are reached through `make`, and only `make` is promised |
 | the **`CONSTANTS` a module requires** and the **property / invariant / lemma names** it defines, plus which config asserts which | the podman images, `Containerfile*`, `caps.mk` values, `lean/_work/` |
 | the **`make` verbs** in `make help` and what each asserts | which engine happens to carry a subject, and every intermediate artifact under `tla/`, `spin/`, `tamarin/` |
-| **`TRACKS.toml`** — the track names and the field names a reader parses | anything under `docs/status/`, `docs/outbox/`, `docs/archive/` — undeclared, never published |
-| **`spec-data/<pin>/` bytes and `spec-data/MODELING-PIN`** — frozen by contract, and the thing every result is quoted against | `spec-data/` snapshots **added** beside the existing ones — additive, never a break |
+| **`TRACKS.toml`** — the track names and the field names a reader parses | anything under `docs/status/`, `docs/outbox/`, `docs/archive/status/` — never published. (`docs/archive/models/` *does* publish, as a record: retired models, not re-run, and no promise about them) |
+| **`spec-data/<pin>/` bytes for every snapshot a pin names** (`spec-data/MODELING-PIN*`, `TRACKS.toml` `model_pins`) — frozen by contract, and the thing every result is quoted against | a snapshot **no pin names** — removed in the commit that moves the pin off it, and recorded in `.release-removals` if it was published |
 | the documents declared in **`CANONICAL-DOCS.toml`**, and the results stated in them | |
 
 ⛔ **A derived number moving is NOT a breaking change.** The run total, the coverage pair, the
@@ -119,8 +119,8 @@ is the learning on-ramp; `docs/PROPERTIES.md` is the PROVEN/MODELED scorecard, a
 **`docs/CORROBORATION.md` is the per-subject engine ledger** — read it before quoting any
 single result, because it is the file that says which claims rest on one engine.
 
-- `spec-data/` — vendored, SHA-pinned, byte-for-byte spec snapshots. Currently `v0.8.0/`,
-  `v0.8.2/`, `v0.8.2.24/`, `v0.8.2.25/`, `v0.8.3.39/`, `v0.8.3.40/`, `v0.8.3.41/` and `v0.8.4/`; **`spec-data/MODELING-PIN` names the one the models actually transcribe**
+- `spec-data/` — vendored, SHA-pinned, byte-for-byte spec snapshots, **one per pin and no
+  more**: core `v0.8.4/`, `v0.8.2/` (held by `RevokeMech` alone) and the three `ext-*` snapshots; **`spec-data/MODELING-PIN` names the one the models actually transcribe**
   (`v0.8.4`) and therefore the one every published result is about. Do not restate it
   here — read the file. `make specdrift` reports the distance from that pin to the live spec.
 - `tla/`, `spin/`, `tamarin/` — per-engine workspaces and reports.
@@ -137,10 +137,11 @@ are in `docs/agents/memory/GATES-AND-DERIVED-NUMBERS.md` and the disciplines the
 (D15, D20) are in `docs/DISCIPLINE-CHARTER.md`.
 
 **Status:** pinned at `v0.8.4`, **0.8.4 as released**; `make specdrift` reports **no drift**.
-`PROPOSAL-POST-0.8.3.42-A` folded into 0.8.4 as DRAFT 9 *without the version line moving*, so the
-text that bore the number first is kept, byte-unchanged, as `spec-data/v0.8.4-prefold/`. In
-`ConnCodes`, `RefusalOrder` and `PreAuthBytes`, `Text = "42A"` is the pin's text and `"prefold"`
-the earlier one (its finding rows are the evidence the fold removed two readings); `RefusedClose`
+`PROPOSAL-POST-0.8.3.42-A` folded into 0.8.4 as DRAFT 9 *without the version line moving*; the
+text it amended is **0.8.3.42** (there is no "pre-fold 0.8.4"), and it is not vendored. In
+`ConnCodes` and `RefusalOrder`, `Text = "42A"` is the pin's text and `Text = "0.8.3.42"` the earlier
+one (its finding rows are the evidence the fold removed two readings; `PreAuthBytes`' `"text"`
+reading is the same history); `RefusedClose`
 carries the fold's required drain deadline. Every live core model was read against 0.8.4
 (`docs/status/SIGNOFF-0.8.3.39.md` §`0.8.4` and §`0.8.4 as released` are the per-model verdicts), and every verbatim
 quote is gated by `make quotecheck`. **Retired with their mechanisms, not retracted**, in
@@ -236,12 +237,15 @@ directory publishes and every reference in this one points into somebody else's 
   `spec-data/vX.Y.Z/` beside the old — this repo does that itself, because the source is
   the public `entity-core-protocol` `specs/` and the operation is mechanical and
   hash-verifiable (copy byte-for-byte, recompute SHA-256, record provenance and what
-  moved). Prior snapshots stay in place as point-in-time pins. Procedure:
-  `spec-data/<pin>/MANIFEST.md` §"Re-vendor discipline".
+  moved). Procedure: `spec-data/<pin>/MANIFEST.md` §"Re-vendor discipline".
+  **Vendor one released text per pin, pinned by digest. Moving a pin removes the old copy in
+  the same commit**, unless something still reads it — and then say what (today: `v0.8.2`,
+  for `RevokeMech`). Grep `tools/`, the Makefiles and `TRACKS.toml` before each removal. The
+  protocol repository's history is the archive of superseded text; a model comment may still
+  name an old version, and `make quotecheck` reads that as an attribution.
   **A fold can land under a version number already vendored** (0.8.4 did): the bytes moved and the
-  number did not, so `vendor-spec` refuses. Then `git mv` the old snapshot to `vX-prefold/`
-  unchanged, vendor the new text at `vX/`, and say so in both MANIFESTs; `make specfreeze` still
-  checks the old bytes and `make quotecheck` reads `vX-prefold` as a version label.
+  number did not, so `vendor-spec` refuses. The old bytes are superseded text, not a version:
+  remove them and vendor the release text in their place, in one commit.
   **Vendor each spec from the repo that owns it.** `entity-core-protocol/specs/` owns the
   three core specs. **The extension specs are owned by `entity-system-architecture`**, in
   `../entity-system-architecture/specs/extensions/` — following a rule that names only the

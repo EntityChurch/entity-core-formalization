@@ -6,7 +6,7 @@
 \* whose transitions are carried over unchanged (every rewrite is commented at its site), and
 \* whose header quotes §4.10(g), §4.2 and §4.0 verbatim at the pin (spec-data/v0.8.4: 0.8.4 as
 \* released, into which PROPOSAL-POST-0.8.3.42-A folded as DRAFT 9) and says what each moved
-\* from spec-data/v0.8.4-prefold. Not from any summary of either. Two sentences this port leans on:
+\* from 0.8.3.42. Not from any summary of either. Two sentences this port leans on:
 \*   §4.10  "(e)–(h) Pre-authentication bounds (MUST, each finite and declared; past each,
 \*           close with no byte) (0.8.3.26)."
 \*   §4.1   "then sends `authenticate` (§4.6) and MAY pipeline EXECUTEs behind it. The session
@@ -25,14 +25,13 @@
 \*     Init at an instance the SOLVER chooses inside that constraint, and also at the twin's own
 \*     instance (2, 2, 3, 5), where the witness that the same input is ALSO established lives.
 \*
-\* THE RULING. Architecture's packet
-\* `ROUTING-2026-11-28-j-entity-core-formalization-W-1-TO-W-3-ARE-RULED-INTO-39-C-DRAFT-2-G-COUNTS-TO-THE-END-OF-AUTHENTICATE-AND-P-6-CLOSES`,
-\* W-3: "(g)
+\* THE RULING. The protocol architecture's ruling of 2026-11-28 on a draft of the
+\* pre-establishment amendment, item W-3: "(g)
 \* counts the input up to the end of the first `authenticate` frame, and the responder decides
 \* that `authenticate` before it acts on, or counts, any byte past it." Its "Your
 \* `PreAuthBytesToAuth` is this ruling" names the "toAuth" reading. It is a ruling into a DRAFT
 \* (-39-C DRAFT 2), not text at this module's pin: "text" remains the reading of the pinned
-\* words, and its finding row stays a finding row: the "text" rows read v0.8.4-prefold's (g), which
+\* words, and its finding row stays a finding row: the "text" rows read v0.8.3.42's (g), which
 \* ends at "so that the bound means the same to a responder under every binding". The pin's (g) is
 \* "toMsg", below.
 \*

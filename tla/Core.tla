@@ -80,7 +80,7 @@
 \*     closes; EXECUTEs pipelined behind it are discarded, never admitted."
 \*   - at spec-data/v0.8.4 §4.1 is unchanged on this, and §4.2 now says it outright: "the
 \*     responder decides the `authenticate` before it acts on any byte past it", and "if it is
-\*     refused, what follows is discarded unanswered, never admitted." (v0.8.4-prefold read: "A
+\*     refused, what follows is discarded unanswered, never admitted." (v0.8.3.42 read: "A
 \*     refused `authenticate` — one that fails a §4.11 cause included — is answered with §4.7's
 \*     coded refusal, then the responder drains and closes; EXECUTEs pipelined behind it are
 \*     discarded, never admitted.") The reading below is the same at every one of them.

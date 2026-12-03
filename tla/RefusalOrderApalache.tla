@@ -9,13 +9,13 @@
 \* `refusal-order` with BOTH of its files at one snapshot. Two engines on two texts would be
 \* one reading per snapshot presented as agreement, which is the failure AGENTS.md's retarget
 \* rule names. Transcribes spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md (Text = "42A": 0.8.4 as
-\* released, into which PROPOSAL-POST-0.8.3.42-A folded as DRAFT 9) and spec-data/v0.8.4-prefold
-\* (Text = "prefold": the text that bore the number first), not any summary of either.
+\* released, into which PROPOSAL-POST-0.8.3.42-A folded as DRAFT 9) and 0.8.3.42
+\* (Text = "0.8.3.42": the text -42-A amended), not any summary of either.
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \*
 \* THE TEXT. RefusalOrder.tla's header quotes every sentence this module reads, verbatim, at both
 \* snapshots, and is the one copy `make quotecheck` gates; this port takes them from there and
-\* does not restate them. Its "WHAT MOVED AT v0.8.3.41 -> v0.8.4-prefold" (the `bound` input and
+\* does not restate them. Its "WHAT MOVED AT v0.8.3.41 -> v0.8.3.42" (the `bound` input and
 \* its finding) and its "P7" (a `CLOSE` before the `authenticate`) are ported here.
 \*
 \* "39C" is the v0.8.3.39 text with -39-C DRAFT 1's C4-C6 in place, exactly as RefusalOrder.tla
@@ -84,7 +84,7 @@ CONSTANTS
   \* @type: Bool;
   StructFirst,  \* NEG CONTROL when TRUE: step 4 judged before steps 2 and 3
   \* @type: Str;
-  Text          \* "prefold" (the pin), "39C" (0.8.3.39 with -39-C C4-C6), or
+  Text          \* "0.8.3.42" (the pin), "39C" (0.8.3.39 with -39-C C4-C6), or
                 \* "42A" (the pin with -42-A in place; DRAFT 5, DRAFT 3's obligations)
 
 \* ENCODING REWRITE 1. RefusalOrder.tla has ONE state variable `inp`, a record drawn from the
@@ -196,7 +196,7 @@ Answered47(i) ==
 \* @type: ({ phase: Str, behind: Bool, preAdm: Bool, op: Str, member: Bool, struct: Bool, proto: Bool, hash: Bool, key: Bool, rate: Bool, bound: Bool }) => Bool;
 Answered42(i) ==
   IF i.phase = "preHello" THEN FALSE           \* §4.2: "any frame received before the responder's first frame"
-  ELSE IF i.bound /\ Text \in {"prefold", "42A"} THEN FALSE     \* no byte, "whatever the frame" (0.8.3.42)
+  ELSE IF i.bound /\ Text \in {"0.8.3.42", "42A"} THEN FALSE     \* no byte, "whatever the frame" (0.8.3.42)
   ELSE IF i.behind THEN FALSE                  \* "discarded unanswered, never admitted"
   ELSE IF i.op # "authenticate" THEN FALSE     \* "a frame that is not an `authenticate`" ends it
   ELSE Order(i) # SERVED                       \* "A refused `authenticate` ... is answered"
@@ -205,9 +205,9 @@ Answered42(i) ==
 \* "yes" / "no" where §4.11 says; "none" where its obligation does not reach the frame.
 \* @type: ({ phase: Str, behind: Bool, preAdm: Bool, op: Str, member: Bool, struct: Bool, proto: Bool, hash: Bool, key: Bool, rate: Bool, bound: Bool }) => Str;
 Answered411(i) ==
-  IF i.phase = "preHello" THEN "no"                                  \* prefold: no byte; pin: §4.2
+  IF i.phase = "preHello" THEN "no"                                  \* 0.8.3.42: no byte; pin: §4.2
   ELSE IF i.phase = "est" THEN "yes"
-  ELSE IF i.bound /\ Text \in {"prefold", "42A"} THEN "no"           \* "is not answered" (0.8.3.42)
+  ELSE IF i.bound /\ Text \in {"0.8.3.42", "42A"} THEN "no"           \* "is not answered" (0.8.3.42)
   ELSE IF i.behind THEN (IF Text \in {"39C", "42A"} THEN "no" ELSE "yes") \* C4; -42-A "discarded unanswered"
   ELSE IF i.op = "authenticate" THEN "yes"
   ELSE IF Text = "42A" THEN "no"                                     \* "§4.2 governs every other frame"
@@ -233,7 +233,7 @@ TypeOK ==
   /\ key \in BOOLEAN
   /\ rate \in BOOLEAN
   /\ WellFormed(inp)
-  /\ Text \in {"prefold", "39C", "42A"}
+  /\ Text \in {"0.8.3.42", "39C", "42A"}
 
 \* A. §4.7 and §4.2 agree, before establishment, on a frame NOT pipelined behind a refusal.
 OrderAgreesWithPreAuth ==
@@ -253,7 +253,7 @@ PreAdmAgreesWithOrderAfterHello ==
   (inp.phase # "preHello" /\ inp.preAdm /\ Answered411(inp) # "none")
     => ((Answered411(inp) = "yes") = Answered47(inp))
 
-\* C'Bounds. C' without the size / depth / unreadable class: green; C' is the FINDING at prefold.
+\* C'Bounds. C' without the size / depth / unreadable class: green; C' is the FINDING at 0.8.3.42.
 PreAdmAgreesWithOrderAfterHelloInBounds ==
   (inp.phase # "preHello" /\ inp.preAdm /\ ~inp.bound /\ Answered411(inp) # "none")
     => ((Answered411(inp) = "yes") = Answered47(inp))
@@ -264,7 +264,7 @@ PreAdmAgreesWithOrderAfterHelloInBounds ==
 PreAdmAgreesWithOrderUnlessDiscarded ==
   (inp.preAdm /\ ~inp.behind /\ Answered411(inp) # "none") => ((Answered411(inp) = "yes") = Answered47(inp))
 
-\* F. v0.8.4-prefold §4.11's "a refusal there is a close with no byte" (the pin: §4.2's "any frame
+\* F. v0.8.3.42 §4.11's "a refusal there is a close with no byte" (the pin: §4.2's "any frame
 \* received before the responder's first frame"), before the responder's first frame, read
 \* against §4.7's emission sentence for every refusal, not only a pre-admission one.
 NoByteBeforeHello == inp.phase = "preHello" => ~Answered47(inp)
@@ -320,25 +320,25 @@ WitnessNoRenewPastRate == ~inp.rate
 WitnessNoBoundPreEst == ~(inp.bound /\ inp.phase = "preEst")
 
 \* ---------------- constant inits, one per distinct TLC cfg constant triple ----------------
-\* GREEN under the classification reading, v0.8.4-prefold text. RefusalOrder.cfg's constants, and those
-\* of the prefold witnesses and of the BeforeHello / Pipelined / RenewRate findings: those
+\* GREEN under the classification reading, v0.8.3.42 text. RefusalOrder.cfg's constants, and those
+\* of the 0.8.3.42 witnesses and of the BeforeHello / Pipelined / RenewRate findings: those
 \* findings change NOTHING, so they run on this cinit (the enumeration tables' shape 1).
 ConstInitOK ==
   /\ Classify = TRUE
   /\ StructFirst = FALSE
-  /\ Text = "prefold"
+  /\ Text = "0.8.3.42"
 
-\* FINDING (reading): the order read literally, v0.8.4-prefold text. RefusalOrderLiteral.cfg.
+\* FINDING (reading): the order read literally, v0.8.3.42 text. RefusalOrderLiteral.cfg.
 ConstInitLiteral ==
   /\ Classify = FALSE
   /\ StructFirst = FALSE
-  /\ Text = "prefold"
+  /\ Text = "0.8.3.42"
 
-\* NEG CONTROL: step 4 judged before steps 2 and 3, v0.8.4-prefold text. RefusalOrderStructFirstBug.cfg.
+\* NEG CONTROL: step 4 judged before steps 2 and 3, v0.8.3.42 text. RefusalOrderStructFirstBug.cfg.
 ConstInitBugStructFirst ==
   /\ Classify = TRUE
   /\ StructFirst = TRUE
-  /\ Text = "prefold"
+  /\ Text = "0.8.3.42"
 
 \* GREEN under -39-C C4-C6, read literally. RefusalOrder39C.cfg, and the constants of
 \* RefusalOrder39CDiscarded / 39CPipeWitness / 39CRenewRate.
@@ -376,10 +376,10 @@ ConstInit42ABugStructFirst ==
   /\ Classify = FALSE
   /\ StructFirst = TRUE
   /\ Text = "42A"
-\* FINDING (v0.8.4-prefold; -42-A P7): a `CLOSE` before the `authenticate`, two homes, two answers.
+\* FINDING (v0.8.3.42; -42-A P7): a `CLOSE` before the `authenticate`, two homes, two answers.
 \* RefusalOrderCloseBeforeAuth.cfg.
 ConstInitCloseBeforeAuth ==
   /\ Classify = TRUE
   /\ StructFirst = FALSE
-  /\ Text = "prefold"
+  /\ Text = "0.8.3.42"
 ====

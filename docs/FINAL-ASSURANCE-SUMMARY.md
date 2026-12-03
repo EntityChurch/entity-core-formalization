@@ -189,9 +189,9 @@ corroboration the TLA+ track had been missing — an independent re-encoding (Sp
 unbounded proof (Apalache) for every modeled subsystem, not a re-run of an existing result.
 
 **1202 runs in one `make matrix`**, at the `v0.8.4` pin, which is 0.8.4 as released. 1202 of 1202 rows ran clean: every TLC, Apalache and Spin row in one full matrix, and the Tamarin and ProVerif rows in a re-run of that stage, after the prover crashed without a verdict on one lemma of a theory this change did not touch (the lemma verified on its own, three times). The release text
-includes an amendment to the pre-establishment rule that folded after the number was first cut; the
-bytes that bore the number first are kept as `spec-data/v0.8.4-prefold/`, and rows that read them
-(`Text = "prefold"`) stay in the matrix as the evidence that each reading the amendment removed existed.
+includes an amendment to the pre-establishment rule that folded after the number was first cut. The
+text it amended is 0.8.3.42; it is not vendored here (only the released text is), and rows that read
+it (`Text = "0.8.3.42"`) stay in the matrix as the evidence that each reading the amendment removed existed.
 Under the release text, `PreAuthBytes` counts the §4.10 (g) bound through the unit the binding reads
 whole and its Apalache twin proves its four properties inductive for every size and either decision;
 `RefusedClose` models a refused `authenticate`'s close, `CLOSE` and then the drain, and the deadline the

@@ -27,7 +27,7 @@
 \*           after a refused `authenticate` §4.2 requires one."
 \*   §4.10  "(f) time from accept to the session's first `authenticate` (§4.2; RECOMMENDED 10 s)"
 \*   §4.6   the initiator "MAY pipeline EXECUTEs behind it".
-\* v0.8.4-prefold read, for each: §4.2 "A refused `authenticate` — one that fails a §4.11 cause
+\* v0.8.3.42 read, for each: §4.2 "A refused `authenticate` — one that fails a §4.11 cause
 \* included — is answered with §4.7's coded refusal, then the responder drains and closes"; §4.0
 \* (4) "A drain MAY be cut off after a declared deadline (RECOMMENDED 30 s)." and no more; §4.10(f)
 \* "time from accept to a verified `authenticate` (RECOMMENDED 10 s)", which a refused
@@ -56,14 +56,14 @@
 \*
 \* CONSTANTS (the responder's choices):
 \*   Order        "closeFirst": the pin, "it sends `CLOSE`, then drains". "drainFirst": the
-\*                prefold "drains and closes" read as drain, then `CLOSE`. NEGATIVE CONTROL.
+\*                0.8.3.42 "drains and closes" read as drain, then `CLOSE`. NEGATIVE CONTROL.
 \*   DeadlineFrom where the drain deadline is armed. "decision": the latest the pin allows ("no
 \*                later than the responder's decision"). "afterRefusal": after the refusal's write
 \*                (rust's shape, -42-A §8). "afterClose": after the `CLOSE`'s write (py's shape).
 \*                "none": no deadline (DRAFT 8, where §4.0's MAY was the only word). The last
 \*                three are NEGATIVE CONTROLS.
 \*   FRuns        FALSE: the pin, "§4.10(f) does not end it". TRUE: a (f) timer still running into
-\*                the drain, as prefold's "to a verified `authenticate`" kept it. NEGATIVE CONTROL.
+\*                the drain, as 0.8.3.42's "to a verified `authenticate`" kept it. NEGATIVE CONTROL.
 \*   N            requests the initiator pipelined behind the `authenticate`.
 \*   D            the declared drain deadline, in ticks (D >= 1).
 \*

@@ -33,27 +33,27 @@
 \* does not pick a side on either and does not restate them.
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* THE TWO TEXTS: Text = "42A" IS THE PIN; Text = "prefold" IS THE 0.8.4 TEXT BEFORE -42-A
+\* THE TWO TEXTS: Text = "42A" IS THE PIN; Text = "0.8.3.42" IS THE TEXT -42-A AMENDED
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* `spec-data/v0.8.4/` is 0.8.4 as released. `PROPOSAL-POST-0.8.3.42-A` folded into it as DRAFT
-\* 9 after the number was first cut, without the version line moving; the text that bore the
-\* number first is `spec-data/v0.8.4-prefold/`. This module carried -42-A as a draft overlay
+\* 9, without the version line moving; the text it amended is 0.8.3.42, which is not vendored
+\* here (the protocol repository's history carries it). This module carried -42-A as a draft overlay
 \* (`Text = "42A"`, written at DRAFT 3, re-read at DRAFT 5) before the fold, and keeps the value's
-\* name: under "42A" it now transcribes the pin. "prefold" keeps the rows that read the earlier
+\* name: under "42A" it now transcribes the pin. "0.8.3.42" keeps the rows that read the earlier
 \* text, and their FINDING rows are the evidence that both readings the fold removes existed.
 \*
-\* "prefold": WHAT MOVED AT v0.8.3.41 -> v0.8.4-prefold (the 0.8.3.42 fold).
+\* "0.8.3.42": WHAT MOVED AT v0.8.3.41 -> v0.8.3.42.
 \* (1) THE SCOPE NARROWED. Before establishment, a frame failing size, nesting depth or
-\*     framing is no longer answered, whatever its kind. v0.8.4-prefold §4.2: "A frame refused
+\*     framing is no longer answered, whatever its kind. v0.8.3.42 §4.2: "A frame refused
 \*     before establishment for its size (§4.10(a), (g)) or its nesting depth (§4.10(d)) ends the
 \*     session with no byte, whatever the frame". At v0.8.3.41 this module asserted a coded
 \*     413/400 there. `InScope` excludes `UnreadablePreEst`, OutOfScopeIsNoByte covers it,
 \*     and ConnCodesBoundsAnsweredBug is the v0.8.3.41 behaviour, caught.
-\* (2) A FRAME PIPELINED BEHIND AN ACCEPTED `authenticate` WAS TWO-WAYS. v0.8.4-prefold §4.11's
+\* (2) A FRAME PIPELINED BEHIND AN ACCEPTED `authenticate` WAS TWO-WAYS. v0.8.3.42 §4.11's
 \*     scope sentence covers "what is pipelined behind it", and the sentence after it ends
 \*     "every frame before establishment other than an `authenticate` within those bounds"
 \*     with no byte. A pipelined EXECUTE is not an `authenticate`. The reading is the constant
-\*     PipeAnswered (TRUE in the "prefold" green cfg, the transcription since 0.8.3.26), and each
+\*     PipeAnswered (TRUE in the "0.8.3.42" green cfg, the transcription since 0.8.3.26), and each
 \*     sentence is its own invariant, so each reading is shown to violate the other:
 \*     ConnCodesPipeAnswered.cfg and ConnCodesPipeNoByte.cfg are FINDING rows; -42-A's P1.
 \* (3) G4 scoped the hash-format cause to "every `content_hash` and every `included` key". The
@@ -97,7 +97,7 @@
 \*   session, and before establishment to the frame §4.2 answers; §4.2 governs every other frame
 \*   before establishment." The frame §4.2 answers is "the session's first `authenticate`, if it
 \*   arrives after the responder's first frame and within the size and nesting-depth bounds".
-\*   SCOPE, v0.8.4-prefold: "This section's coded-frame obligation applies on an established
+\*   SCOPE, v0.8.3.42: "This section's coded-frame obligation applies on an established
 \*   session, and to `authenticate` and what is pipelined behind it. Before establishment a frame
 \*   is an `authenticate` when its `uri` and `operation` say so (§4.7 step 1a), and one refused
 \*   for its size or nesting depth (§4.10(a), (d), (g)) is not answered: every frame before
@@ -132,7 +132,7 @@
 \* ⛔ AND THE PREVIOUS VERSION OF THIS MODULE FORBADE A CONFORMANT CLOSE. Its
 \* PreAdmissionRefusalIsCoded / NoSilentDrop / NoBareCloseOnly had premise `refused # {}` and
 \* nothing else, so they required a coded frame BEFORE THE RESPONDER'S FIRST FRAME — exactly
-\* where v0.8.4-prefold §4.11 said "a refusal there is a close with no byte", and the pin's §4.2
+\* where v0.8.3.42 §4.11 said "a refusal there is a close with no byte", and the pin's §4.2
 \* ends "any frame received before the responder's first frame" with no byte — and in answer to a
 \* response-rooted frame, which §4.11 says is "discarded and counted, and nothing is written
 \* back". Every emission property below is guarded by InScope411(phase, kind), and the
@@ -153,9 +153,9 @@
 \*     the test. Not modelled.
 \*   - `pipelined` means pipelined behind an ACCEPTED `authenticate`, ONLY. Behind a REFUSED
 \*     one the pin's §4.2 says "what follows is discarded unanswered, never admitted", and that is
-\*     RefusalOrder.tla's input `behind` (at v0.8.4-prefold, §4.2 said "EXECUTEs pipelined behind
+\*     RefusalOrder.tla's input `behind` (at v0.8.3.42, §4.2 said "EXECUTEs pipelined behind
 \*     it are discarded, never admitted" while §4.11's scope sentence covered "what is pipelined
-\*     behind it"). Behind an accepted one, v0.8.4-prefold §4.11 disagreed with itself: PipeAnswered.
+\*     behind it"). Behind an accepted one, v0.8.3.42 §4.11 disagreed with itself: PipeAnswered.
 \*   - `fails` is the UNION over every entity and hash in the frame. "Each cause is judged over
 \*     every entity or hash it reaches before the next cause is judged" is exactly the claim
 \*     that the answer depends only on that union; map order is modelled only as the defect
@@ -212,10 +212,10 @@ CONSTANTS
                       \*        request is in flight — §4.11 "MUST NOT close and MUST continue".
   BoundsAnswered,     \* TRUE = neg control: a coded answer to a frame refused before
                       \*        establishment for its size, nesting depth or framing — the
-                      \*        v0.8.3.41 reading, which v0.8.4-prefold §4.2 ends "with no byte,
+                      \*        v0.8.3.41 reading, which v0.8.3.42 §4.2 ends "with no byte,
                       \*        whatever the frame", as the pin's §4.2 does.
-  Text,               \* "42A" (the pin: 0.8.4 as released) or "prefold" (v0.8.4-prefold); header
-  PipeAnswered,       \* Under "prefold", a READING, not a control. TRUE = v0.8.4-prefold
+  Text,               \* "42A" (the pin: 0.8.4 as released) or "0.8.3.42" (v0.8.3.42); header
+  PipeAnswered,       \* Under "0.8.3.42", a READING, not a control. TRUE = v0.8.3.42
                       \*        §4.11's scope sentence ("and to `authenticate` and what is pipelined
                       \*        behind it"); FALSE = its next sentence ("every frame before
                       \*        establishment other than an `authenticate` within those bounds
@@ -264,17 +264,17 @@ Refused(f) == f.fails # {}
 
 \* §4.11 SCOPE. The pin: "applies on an established session, and before establishment to the
 \* frame §4.2 answers" (a pipelined frame is judged at "est" by JPhase, so it never meets the
-\* "preEst" arms). v0.8.4-prefold: "applies on an established session, and to `authenticate` and
+\* "preEst" arms). v0.8.3.42: "applies on an established session, and to `authenticate` and
 \* what is pipelined behind it", where the pipelined arm is the READING PipeAnswered names (the
 \* next sentence ended that frame with no byte). Never to a response (§3.3), under either.
 InScope411(ph, kd) ==
   /\ kd # "responseRoot"
   /\ \/ ph = "est"
      \/ ph = "preEst" /\ kd = "auth"
-     \/ ph = "preEst" /\ kd = "pipelined" /\ PipeAnswered /\ Text = "prefold"
+     \/ ph = "preEst" /\ kd = "pipelined" /\ PipeAnswered /\ Text = "0.8.3.42"
 
 \* The phase a frame is JUDGED at. The pin: what is pipelined behind an accepted `authenticate`
-\* "is a frame on the established session". Under "prefold", the phase it arrives in.
+\* "is a frame on the established session". Under "0.8.3.42", the phase it arrives in.
 \* Only from "preEst": before the responder's first frame §4.2 answers nothing (it answers an
 \* `authenticate` "if it arrives after the responder's first frame"), so none there is accepted
 \* and nothing is behind an accepted one.
@@ -286,7 +286,7 @@ JPhase(f) ==
 \* nesting-depth bound (§4.10(d)), whatever the frame, since both are judged before its `uri` and
 \* `operation` can be read"; and a frame is an `authenticate` only when they say so, "a frame whose
 \* `uri` or `operation` cannot be read, or is not text, is not one", which is the framing arm:
-\* CBOR that never becomes an Envelope has no `uri` to read. v0.8.4-prefold said the same in
+\* CBOR that never becomes an Envelope has no `uri` to read. v0.8.3.42 said the same in
 \* other words: "A frame refused before establishment for its size (§4.10(a), (g)) or its nesting
 \* depth (§4.10(d)) ends the session with no byte, whatever the frame (0.8.3.42)", and "a frame
 \* whose `uri` and `operation` cannot be read (bytes that do not decode, a root that is not an
@@ -431,7 +431,7 @@ Spec == Init /\ [][Next]_vars
 
 \* ===== Properties =====
 
-TextOK == Text \in {"prefold", "42A"}
+TextOK == Text \in {"0.8.3.42", "42A"}
 
 TypeOK ==
   /\ frm \in Frames
@@ -507,7 +507,7 @@ NoCloseWithAdmittedInFlight ==
 
 \* ───────────────────────── the two §4.11 sentences, each on its own ─────────────────────────
 \* Neither reads PipeAnswered: each is one sentence of the text, asserted as written, so a
-\* responder following the other sentence is caught. v0.8.4-prefold §4.11, in one paragraph: "This
+\* responder following the other sentence is caught. v0.8.3.42 §4.11, in one paragraph: "This
 \* section's coded-frame obligation applies on an established session, and to `authenticate` and
 \* what is pipelined behind it. Before establishment a frame is an `authenticate` when its `uri`
 \* and `operation` say so (§4.7 step 1a), and one refused for its size or nesting depth (§4.10(a),

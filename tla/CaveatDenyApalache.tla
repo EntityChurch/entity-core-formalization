@@ -40,7 +40,7 @@
 \*           start < end and start − S ≤ now < end + S, with now the verifier's clock and S its
 \*           skew: at most 300 s (a protocol constant)" ... "A capability or link: start =
 \*           not_before if present else created_at; end = expires_at (absent: no end)."
-\*   §5.7   (present through v0.8.3.40; DELETED at 0.8.3.41, B3) "Unknown fields in the
+\*   §5.7   (v0.8.2 through 0.8.3.40; DELETED at 0.8.3.41, B3) "Unknown fields in the
 \*           `delegation_caveats` block follow standard open type rules (§2.10): preserved on
 \*           forwarding, not enforced by peers that do not understand them."  -- Open = TRUE.
 \*   §5.7   field table: max_delegation_depth / max_delegation_ttl are "primitive/uint", and

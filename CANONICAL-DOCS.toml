@@ -55,9 +55,21 @@ kind      = "outbox"        # routing packets we have SENT. Never published — 
 publishes = false           # the routing corpus is the expensive mistake.
 
 [[area]]
-path      = "docs/archive"
-kind      = "archive"       # dated BY DESIGN; does not age out. `docs/archive/outbox/`
-publishes = false           # holds packets whose recipients have acknowledged them.
+path      = "docs/archive/status"
+kind      = "archive"       # dated BY DESIGN; does not age out. Closed handoffs and audits,
+publishes = false           # written for the next session.
+
+[[area]]
+path      = "docs/archive/outbox"
+kind      = "outbox"        # packets whose recipients have acknowledged them. Never published.
+publishes = false
+
+[[area]]
+path      = "docs/archive/models"
+kind      = "archive"       # retired models, kept as the record a successor starts from. The
+publishes = true            # model files publish whatever this says (the release filter drops
+                            # prose only), and the published documents send a reader here, so
+                            # the INDEX that explains them publishes too.
 
 [[area]]
 path      = "docs/agents/memory"
@@ -322,3 +334,12 @@ title = "Findings and registers — which one a result belongs in"
 blurb = "Four categories of finding and the register each goes to, including the implementation-divergence register, which is not a bug report about an implementation but a measurement of where the specification failed to converge three independent authors."
 group = "Memory"
 
+
+# ── Archive ─────────────────────────────────────────────────────────────────
+# Retired model files publish whatever is declared (they are not prose), and the published
+# documents point a reader at them. Their index is what makes them readable.
+[[doc]]
+path  = "docs/archive/models/INDEX.md"
+title = "Archived models — retired with their mechanisms, not retracted"
+blurb = "Models of mechanisms that have left the protocol text: what each modeled, against which spec version, why it was retired, and how to run one again. None is a model of any current text, and none is run by `make matrix`."
+group = "Assurance"

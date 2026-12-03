@@ -232,7 +232,7 @@ untracked `caps.local.mk` or env vars (see `caps.mk`). What is
 README.md                 ← you are here
 Makefile                  ← the door: build / smoke / matrix / check / clean (make+podman only)
 caps.mk                   ← shared podman resource caps (per-container ceilings)
-VERSION                   ← 0.8.2
+VERSION                   ← this repository's release number
 CANONICAL-DOCS.toml        ← declared canonical doc/spec surface (content ingest)
 TRACKS.toml               ← THE PROOF TRACKS: which protocol each model file is about,
                             each track's spec pin and citation prefix (`make trackcheck`)
@@ -291,9 +291,11 @@ with every gate green. No gate reads prose like that; the entry in `docs/DISCIPL
 `spec-data/v0.8.4/` is a frozen byte-for-byte copy of the 0.8.4 normative specs (the core
 protocol, the CBOR encoding, the native type system and the three channel bindings), with
 SHA-256 pins + provenance (`MANIFEST.md`). **Model against this, not against a live
-checkout** — reproducibility per spec-version is the point. Prior snapshots (`v0.8.0/` through
-`v0.8.3.41/`) stay in place as point-in-time pins and are never edited. This repo re-vendors itself when
-the spec advances: the source is public and every step is hash-verifiable.
+checkout** — reproducibility per spec-version is the point. `spec-data/` keeps one snapshot per pin
+and no more: beside `v0.8.4/` there is `v0.8.2/`, which one model (`tamarin/RevokeMech.spthy`) is still
+pinned to, and the three extension snapshots. A snapshot is never edited; when a pin moves off one, it
+is removed in the same change, and the protocol's own history carries the earlier text. This repo
+re-vendors itself when the spec advances: the source is public and every step is hash-verifiable.
 
 ---
 

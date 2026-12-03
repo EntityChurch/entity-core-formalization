@@ -4,7 +4,7 @@ _Updated: 2026-12-02 · release line: 0.8.4 · modeling pin: `v0.8.4` (0.8.4 as 
 
 > **2026-12-02 (final) — 0.8.4 as released is signed off.** The pre-establishment amendment folded
 > into 0.8.4 itself, at its ninth draft, without the version line moving: `spec-data/v0.8.4/` is now
-> the release text and the earlier bytes are kept as `spec-data/v0.8.4-prefold/`. What the sixth to
+> the release text. The text it amended is 0.8.3.42, which is not vendored here. What the sixth to
 > ninth drafts added is modelled: the unit a binding reads whole (`PreAuthBytes`, whose layout already
 > was one), a `CLOSE` before the `authenticate` (`RefusalOrder`: no byte, and at the earlier text two
 > answers), and a refused `authenticate`'s close with the deadline the release text requires (new

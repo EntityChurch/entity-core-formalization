@@ -24,7 +24,7 @@
 \*            **§4.11 governs it `[MUST]` (0.8.2.25)**; before establishment §4.2 governs.
 \*            Where §4.11 governs, the peer MUST emit a signed `413` EXECUTE_RESPONSE, which
 \*            carries no `request` because the frame was never decoded"
-\*            (v0.8.4-prefold had, in place of the reference to §4.2: "before establishment a
+\*            (v0.8.3.42 had, in place of the reference to §4.2: "before establishment a
 \*            frame past this bound ends the session with no byte, whatever the frame, because
 \*            its size is judged before its `uri` and `operation` can be read (§4.2;
 \*            0.8.3.42)"; the pin's §4.2 says the same of a frame it ends.)

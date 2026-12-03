@@ -4,7 +4,7 @@
 \* Apalache (SMT) second engine on tla/RefusedClose.tla -- a refused `authenticate`'s close: its
 \* `CLOSE` before its drain, what ends the drain, and the deadline the pin requires of it. The TLC
 \* twin's header quotes §4.2, §4.0 Close and §4.10(f) verbatim at the pin (spec-data/v0.8.4: 0.8.4
-\* as released, into which PROPOSAL-POST-0.8.3.42-A folded as DRAFT 9) and at v0.8.4-prefold, and
+\* as released, into which PROPOSAL-POST-0.8.3.42-A folded as DRAFT 9) and at v0.8.3.42, and
 \* says what every constant means; its transitions are carried over unchanged, every rewrite
 \* commented at its site. The sentence this module exists for, verbatim from the pin's §4.2:
 \*   "the responder MUST end the refused session within a finite time it declares, the refusal's

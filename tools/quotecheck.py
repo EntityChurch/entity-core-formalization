@@ -57,7 +57,8 @@ def norm(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip().lower()
 
 
-# `-prefold` names a version's text before the last fold under the same number (spec-data/v0.8.4-prefold).
+# `-prefold` was a label for a version's text before a fold under the same number; none is vendored
+# now (superseded text is removed, not kept), and the pattern only keeps old comments readable.
 VERSION = re.compile(r"\bv?(0\.8\.\d+(?:\.\d+)?(?:-prefold)?)\b")
 PIN_WORD = re.compile(r"\b(?:the|at the|a conformant)\s+pin(?:'s)?\b", re.I)
 LOOKBACK = 300
@@ -126,10 +127,12 @@ def model_pins(root: str, cfg: dict) -> dict[str, str]:
 
 
 # The positive control (D13): B3's sentence, deleted from §5.7 at 0.8.3.41. Quoted bare in a
-# model pinned at .41 it MUST be stale; attributed to .40 it MUST pass. A gate that cannot fail
-# this reports clean forever, which is what a mistyped regex or an empty corpus would look like.
+# model pinned at the core pin it MUST be stale; attributed to v0.8.2, which still carries it, it
+# MUST pass. A gate that cannot fail this reports clean forever, which is what a mistyped regex or
+# an empty corpus would look like. Both snapshots are ones this repository keeps (v0.8.2 is
+# RevokeMech's pin): the control first used .40/.41, which went when superseded copies were removed.
 CONTROL = ('"Unknown fields in the `delegation_caveats` block follow standard open type rules"',
-           "v0.8.3.41", "v0.8.3.40")
+           "v0.8.4", "v0.8.2")
 
 
 def control(root: str, cache: dict[str, str]) -> str | None:
@@ -188,7 +191,7 @@ def main() -> int:
     if c not in ("ok", None):
         print(f"FAIL -- positive control: {c}. The gate cannot see a stale quote; nothing it prints is evidence.")
         return 1
-    print("  control: a bare B3 quote at .41 is stale and an attributed one is not" if c == "ok"
+    print("  control: a bare B3 quote at the pin is stale and one attributed to v0.8.2 is not" if c == "ok"
           else "  control: SKIPPED, its snapshots are absent")
     total = verb = para = attributed = 0
     stale: list[str] = []

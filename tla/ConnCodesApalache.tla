@@ -8,7 +8,7 @@
 \* `docs/CORROBORATION.md` credits `conncodes` to three engines; three engines checking three
 \* different texts is one reading per snapshot presented as agreement. Transcribes
 \* `spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md` §4.11 (0.8.4 as released) under Text = "42A", and
-\* `spec-data/v0.8.4-prefold/` under Text = "prefold"; ConnCodes.tla's "THE TWO TEXTS" says
+\* `0.8.3.42` under Text = "0.8.3.42"; ConnCodes.tla's "THE TWO TEXTS" says
 \* which is which and what moved, and is ported here. The §4.7 half retired
 \* with §4.7's rows ("Retired (0.8.3.26): `invalid_nonce` and `connection_sequence_error` …
 \* Implementations MUST NOT emit either."); §4.7's refusal order is tla/RefusalOrder.tla's.
@@ -57,8 +57,8 @@
 \*     NEGATIVE CONTROL ConstInit42ABugReadAhead (TLC: ConnCodes42AReadAheadBug).
 \*   - PipelinedJudgedOnSession and NoByteJudgedBeforeEst, as in ConnCodes.tla, and Inv42A =
 \*     Inv plus those two, TextOK and PipelinedPreEstAnswered — the set ConnCodes42A.cfg asserts.
-\* With Text = "prefold", JPhase is the identity and InScope411 is the pre-overlay formula, so
-\* every "prefold" row checks the same formulas it checked before this port.
+\* With Text = "0.8.3.42", JPhase is the identity and InScope411 is the pre-overlay formula, so
+\* every "0.8.3.42" row checks the same formulas it checked before this port.
 \* D11 for "42A", as ConnCodes.tla: a pipelined frame never has an admitted request in flight;
 \* two pipelined frames, a pipelined frame behind a REFUSED `authenticate`, §4.11's table rows,
 \* what §4.10(g) counts, the holding bound, the refused `authenticate`'s `CLOSE`, drain and
@@ -115,21 +115,21 @@ Causes == {"oversize", "framing", "depth", "nonCanonical", "wrapper", "notEntity
 Boundary == Causes \ {"badRoot", "connectAuth"}
 
 \* §4.11 scope, ConnCodes.tla's InScope411: never to a response (§3.3). The pipelined arm is
-\* v0.8.4-prefold's READING PipeAnswered names, and exists only under "prefold": under "42A" (the
+\* v0.8.3.42's READING PipeAnswered names, and exists only under "0.8.3.42": under "42A" (the
 \* pin) a pipelined frame is judged at "est" (JPhase) and has no pre-establishment arm.
 InScope411(ph, kd) ==
   /\ kd /= "responseRoot"
   /\ \/ ph = "est"
      \/ (ph = "preEst" /\ kd = "auth")
-     \/ (ph = "preEst" /\ kd = "pipelined" /\ PipeAnswered /\ Text = "prefold")
+     \/ (ph = "preEst" /\ kd = "pipelined" /\ PipeAnswered /\ Text = "0.8.3.42")
 
 \* The phase a frame is JUDGED at (ConnCodes.tla's JPhase). -42-A: what is pipelined behind an
-\* accepted `authenticate` "is a frame on the established session". Under "prefold", the
+\* accepted `authenticate` "is a frame on the established session". Under "0.8.3.42", the
 \* arrival phase. Only from "preEst": before the responder's first frame nothing is accepted.
 JPhase(ph, kd) ==
   IF Text = "42A" /\ kd = "pipelined" /\ ph = "preEst" /\ PipeAnswered THEN "est" ELSE ph
 
-\* §4.2 (pin and prefold alike): a frame past the size or nesting-depth bound before
+\* §4.2 (pin and 0.8.3.42 alike): a frame past the size or nesting-depth bound before
 \* establishment ends with no byte, "whatever the frame", and framing with it (ConnCodes.tla,
 \* Unreadable).
 \* Callers pass the JUDGED phase.
@@ -269,7 +269,7 @@ PreEstNonAuthNoByte ==
 
 \* ----- the pin's two rules (ConnCodes.tla; §4.2 as -42-A folded it), asserted
 \* only under Text = "42A" -----
-TextOK == Text \in {"prefold", "42A"}
+TextOK == Text \in {"0.8.3.42", "42A"}
 
 \* The pin's §4.2: "If it is accepted, what follows is a frame on the established session, answered
 \* as any frame there is, a size or depth refusal included": a refusal of it is coded, WHATEVER it
@@ -368,7 +368,7 @@ ConstInitOK ==
   /\ CloseInFlight = FALSE
   /\ BoundsAnswered = FALSE
   /\ PipeAnswered = TRUE
-  /\ Text = "prefold"
+  /\ Text = "0.8.3.42"
 
 \* NEG CONTROL: §4.11's first named non-conformance — an in-scope frame dropped.
 ConstInitBugDrop ==
@@ -381,7 +381,7 @@ ConstInitBugDrop ==
   /\ CloseInFlight = FALSE
   /\ BoundsAnswered = FALSE
   /\ PipeAnswered = TRUE
-  /\ Text = "prefold"
+  /\ Text = "0.8.3.42"
 
 \* NEG CONTROL: §4.11's second, DISTINCT from the first — an in-scope bare close.
 ConstInitBugBareClose ==
@@ -394,7 +394,7 @@ ConstInitBugBareClose ==
   /\ CloseInFlight = FALSE
   /\ BoundsAnswered = FALSE
   /\ PipeAnswered = TRUE
-  /\ Text = "prefold"
+  /\ Text = "0.8.3.42"
 
 \* NEG CONTROL: `non_canonical_ecf` on the framing arm.
 ConstInitBugEcf ==
@@ -407,9 +407,9 @@ ConstInitBugEcf ==
   /\ CloseInFlight = FALSE
   /\ BoundsAnswered = FALSE
   /\ PipeAnswered = TRUE
-  /\ Text = "prefold"
+  /\ Text = "0.8.3.42"
 
-\* NEG CONTROL: a coded frame before the responder's first frame — v0.8.4-prefold §4.11: "a
+\* NEG CONTROL: a coded frame before the responder's first frame — v0.8.3.42 §4.11: "a
 \* refusal there is a close with no byte (§4.0)"; the pin's §4.2 ends it with no byte too.
 ConstInitBugCodedBeforeFirst ==
   /\ RefusalMode = "coded"
@@ -421,7 +421,7 @@ ConstInitBugCodedBeforeFirst ==
   /\ CloseInFlight = FALSE
   /\ BoundsAnswered = FALSE
   /\ PipeAnswered = TRUE
-  /\ Text = "prefold"
+  /\ Text = "0.8.3.42"
 
 \* NEG CONTROL: first failing cause in map order, not cause-major.
 ConstInitBugMapOrder ==
@@ -434,7 +434,7 @@ ConstInitBugMapOrder ==
   /\ CloseInFlight = FALSE
   /\ BoundsAnswered = FALSE
   /\ PipeAnswered = TRUE
-  /\ Text = "prefold"
+  /\ Text = "0.8.3.42"
 
 \* NEG CONTROL: a response-rooted frame answered — "nothing is written back".
 ConstInitBugResponseRoot ==
@@ -447,7 +447,7 @@ ConstInitBugResponseRoot ==
   /\ CloseInFlight = FALSE
   /\ BoundsAnswered = FALSE
   /\ PipeAnswered = TRUE
-  /\ Text = "prefold"
+  /\ Text = "0.8.3.42"
 
 \* NEG CONTROL: a receive-boundary refusal carrying `request` — it "carries none".
 ConstInitBugRequest ==
@@ -460,7 +460,7 @@ ConstInitBugRequest ==
   /\ CloseInFlight = FALSE
   /\ BoundsAnswered = FALSE
   /\ PipeAnswered = TRUE
-  /\ Text = "prefold"
+  /\ Text = "0.8.3.42"
 
 \* NEG CONTROL: a close with an admitted request in flight — "MUST NOT close and MUST continue".
 ConstInitBugCloseInFlight ==
@@ -473,8 +473,8 @@ ConstInitBugCloseInFlight ==
   /\ CloseInFlight = TRUE
   /\ BoundsAnswered = FALSE
   /\ PipeAnswered = TRUE
-  /\ Text = "prefold"
-\* NEG CONTROL (v0.8.4-prefold): the v0.8.3.41 behaviour — a coded answer to a frame refused before
+  /\ Text = "0.8.3.42"
+\* NEG CONTROL (v0.8.3.42): the v0.8.3.41 behaviour — a coded answer to a frame refused before
 \* establishment for its size, nesting depth or framing, which §4.2 ends "with no byte, whatever
 \* the frame".
 ConstInitBugBoundsAnswered ==
@@ -487,7 +487,7 @@ ConstInitBugBoundsAnswered ==
   /\ CloseInFlight = FALSE
   /\ BoundsAnswered = TRUE
   /\ PipeAnswered = TRUE
-  /\ Text = "prefold"
+  /\ Text = "0.8.3.42"
 
 \* CORRECT under the other reading of §4.11's pipelined arm (PipeAnswered = FALSE).
 ConstInitNoByteReading ==
@@ -500,11 +500,11 @@ ConstInitNoByteReading ==
   /\ CloseInFlight = FALSE
   /\ BoundsAnswered = FALSE
   /\ PipeAnswered = FALSE
-  /\ Text = "prefold"
+  /\ Text = "0.8.3.42"
 
 \* ----- constant inits for Text = "42A", the pin (one per TLC ConnCodes42A* cfg) -----
 
-\* CORRECT at the pin (TLC: ConnCodes42A.cfg). The "prefold" ConstInitOK with Text = "42A".
+\* CORRECT at the pin (TLC: ConnCodes42A.cfg). The "0.8.3.42" ConstInitOK with Text = "42A".
 ConstInit42A ==
   /\ RefusalMode = "coded"
   /\ EcfOnFraming = FALSE

@@ -80,7 +80,7 @@ SPIN_GREEN_SAFETY := authority bounds conncodes bootstrap
 # Safety-only green rows WITH defines, for a structural model whose fixed build is not the only
 # green one. Format: MODEL|DEFS. `conncodes -DTEXT42A` is the pin's text, 0.8.4 as released
 # (PROPOSAL-POST-0.8.3.42-A folded into it); the default `conncodes` row above is
-# spec-data/v0.8.4-prefold, the text that bore the number first. Twin of TLC's ConnCodes42A and
+# 0.8.3.42, the text -42-A amended. Twin of TLC's ConnCodes42A and
 # ConnCodesApalache ConstInit42A.
 SPIN_GREEN_SAFETY_DEFS := \
   "conncodes|-DTEXT42A"

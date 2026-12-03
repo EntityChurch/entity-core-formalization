@@ -36,18 +36,19 @@ Verify: `make specfreeze` (or `sha256sum spec-data/v0.8.4/*.md`).
 | Vendored | 2026-12-02, by this repo, via `tools/vendor-spec.py vendor --track core` |
 | Method | byte-for-byte copy; each copy's SHA-256 recomputed and compared against the source file's own digest before acceptance. 6 of 6 matched. |
 | Dependency floor | — |
-| Supersedes | `v0.8.4-prefold/`, the same version number before the release's last fold; kept in place as a point-in-time pin |
+| Supersedes | 0.8.3.42, the text the release's last fold amended. It was vendored beside this directory under the label `v0.8.4-prefold/` and has since been removed: only released text is kept here, and the protocol's own history carries the earlier text |
 
 **Cited by content, not by commit.** Published history is re-authored at the release boundary,
 so a source commit SHA recorded here would resolve to nothing for a reader. The SHA-256 digests
 above are the durable identifier and are verifiable by anyone holding either tree.
 
-## What moved from `v0.8.4-prefold`
+## What moved from 0.8.3.42
 
 **The version line did not move; the text did.** `0.8.4` was cut, then one more proposal folded into
 it before the release was tagged: `PROPOSAL-POST-0.8.3.42-A` (*before establishment, only an
 `authenticate` the responder can read is answered*), as its DRAFT 9. The text that bore the number
-first is kept, byte-unchanged, at `spec-data/v0.8.4-prefold/`; this directory is the release text.
+first is 0.8.3.42 with only its header changed; it is not a version of 0.8.4, and it is no longer
+vendored here. This directory is the release text.
 
 | File | What moved | Modeled here? |
 |---|---|---|

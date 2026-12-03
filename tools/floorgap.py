@@ -79,11 +79,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from obligations import HEADING, OBLIGATION, sections  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-SNAPSHOT = ROOT / "spec-data" / "v0.8.2.24" / "ENTITY-CORE-PROTOCOL.md"
+SNAPSHOT = ROOT / "spec-data" / "v0.8.4" / "ENTITY-CORE-PROTOCOL.md"
 
 # `entity-system-conformance` pins the same revision. Both paths are read; neither is written.
 SIBLING = ROOT.parent / "entity-system-conformance"
-SIBLING_SNAPSHOT = SIBLING / "spec-data" / "entity-core-protocol" / "v0.8.2.24" / "ENTITY-CORE-PROTOCOL.md"
+SIBLING_SNAPSHOT = SIBLING / "spec-data" / "entity-core-protocol" / "v0.8.4" / "ENTITY-CORE-PROTOCOL.md"
 SIBLING_INDEX = SIBLING / "requirements" / "ECP-INDEX.md"
 
 # A `§N` or `§N.M` reference inside a floor row. Deliberately WIDER than obligations.py's

@@ -24,12 +24,12 @@
  *
  * THE TEXT UNDER TEST. Two texts, as in tla/ConnCodes.tla ("THE TWO TEXTS"): -DTEXT42A is the
  * pin, 0.8.4 as released (spec-data/v0.8.4), into which PROPOSAL-POST-0.8.3.42-A folded as DRAFT
- * 9 without the version line moving; the default is spec-data/v0.8.4-prefold, the text that bore
- * the number first. The pin's §4.11 scope, verbatim:
+ * 9 without the version line moving; the default is 0.8.3.42, the text -42-A
+ * amended (not vendored here). The pin's §4.11 scope, verbatim:
  *   "This section's coded-frame obligation applies on an established session, and before
  *    establishment to the frame §4.2 answers; §4.2 governs every other frame before
  *    establishment."
- * v0.8.4-prefold §4.11's scope, verbatim:
+ * v0.8.3.42 §4.11's scope, verbatim:
  *   "This section's coded-frame obligation applies on an established session, and to
  *    `authenticate` and what is pipelined behind it. Before establishment a frame is an
  *    `authenticate` when its `uri` and `operation` say so (§4.7 step 1a), and one refused for
@@ -60,13 +60,13 @@
  * §4.11's order does not place it (see tla/ConnCodes.tla's D11 block).
  *
  * `pipelined` is pipelined behind an ACCEPTED `authenticate` only. Behind a refused one,
- * v0.8.4-prefold §4.2 ("discarded, never admitted") and §4.11's scope sentence disagree; this
+ * v0.8.3.42 §4.2 ("discarded, never admitted") and §4.11's scope sentence disagree; this
  * file does not pick (tla/RefusalOrder.tla does, and the pin's §4.2 settles it).
- * Behind an accepted one, v0.8.4-prefold §4.11's two sentences disagree: the default answers it
+ * Behind an accepted one, v0.8.3.42 §4.11's two sentences disagree: the default answers it
  * (the scope sentence), -DPIPENOBYTE ends it with no byte (the next one). Both are green here;
  * the disagreement itself is graded on TLC (ConnCodesPipeAnswered / ConnCodesPipeNoByte).
  *
- * v0.8.4-prefold NARROWED THE SCOPE, and the pin keeps it: before establishment a frame failing
+ * v0.8.3.42 NARROWED THE SCOPE, and the pin keeps it: before establishment a frame failing
  * size, nesting depth or framing ends with no byte, "whatever the frame" (§4.2). `unread` below; -DBOUNDSANSWERED is the
  * v0.8.3.41 behaviour (a coded 413/400 there), caught by the out-of-scope assertion.
  *
@@ -88,7 +88,7 @@
  *   -DCLOSEINFLIGHT    close with an admitted request in flight -> NoCloseWithAdmittedInFlight
  *   -DBOUNDSANSWERED   coded answer before establishment to a frame failing size, depth or
  *                      framing (the v0.8.3.41 reading)      -> OutOfScopeIsNoByte
- *   -DPIPENOBYTE       a READING, not a defect: all assertions hold. Prefold text only: it
+ *   -DPIPENOBYTE       a READING, not a defect: all assertions hold. 0.8.3.42 text only: it
  *                      is an #error together with -DTEXT42A, where there is no such reading.
  *   -DTEXT42A          the pin's text (below): all assertions hold, two more asserted.
  *   -DTEXT42A -D<any of the defects above>  the same control on the pin's text.
@@ -117,18 +117,18 @@
  * `jph`; the before-the-first-frame and response-root arms read the arrival phase. There is no
  * pre-establishment pipelined arm any more. Two assertions are added, each one §4.11 sentence of
  * the TLA+ model: PipelinedJudgedOnSession and NoByteJudgedBeforeEst (and the TLA+ green's
- * PipelinedPreEstAnswered, which holds at the pin). Without -DTEXT42A this file is the prefold
+ * PipelinedPreEstAnswered, which holds at the pin). Without -DTEXT42A this file is the 0.8.3.42
  * encoding exactly; every line the pin's text adds is inside #ifdef TEXT42A.
  * NOT ENCODED, as in the TLA+ model: an admitted request in flight on a pipelined frame; two
  * pipelined frames; a frame behind a REFUSED `authenticate`; what §4.10(g) counts; the holding
  * bound; the refused `authenticate`'s `CLOSE`, drain and deadline. No witness: this file has
- * none for the prefold text either (TLC's is
+ * none for the 0.8.3.42 text either (TLC's is
  * ConnCodes42AWitness); -DTEXT42A -DREADAHEAD failing on PipelinedJudgedOnSession is what shows
  * that assertion's premise — a refused pipelined frame before establishment — is reached.
  */
 
 #if defined(TEXT42A) && defined(PIPENOBYTE)
-#error "-DPIPENOBYTE is a reading of the prefold text; under -DTEXT42A use -DREADAHEAD"
+#error "-DPIPENOBYTE is a reading of the 0.8.3.42 text; under -DTEXT42A use -DREADAHEAD"
 #endif
 #if defined(READAHEAD) && !defined(TEXT42A)
 #error "-DREADAHEAD is a control on the pin's text; it needs -DTEXT42A"
@@ -267,7 +267,7 @@ active proctype responder()
          /* §4.11: "on an established session, and before establishment to the frame §4.2 answers" */
          sent411 = (jph == P_EST || (jph == P_PREEST && kd == K_AUTH));
 #else
-         /* §4.2 (pin and prefold): no byte, "whatever the frame" */
+         /* §4.2 (pin and 0.8.3.42): no byte, "whatever the frame" */
          unread = (ph == P_PREEST && (has(X_SIZE) || has(X_FRAMING) || has(X_DEPTH)));
 #ifdef PIPENOBYTE
          sent411 = (ph == P_EST || (ph == P_PREEST && kd == K_AUTH));

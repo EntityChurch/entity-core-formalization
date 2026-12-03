@@ -27,7 +27,7 @@
 \*           0.8.3.42)"
 \*   §5.5   valid iff "start < end and start - S <= now < end + S, with now the verifier's clock
 \*           and S its skew"; start is created_at when there is no not_before.
-\*   §5.7   (through v0.8.3.40; DELETED at 0.8.3.41, B3) "Unknown fields in the `delegation_caveats` block follow standard open
+\*   §5.7   (v0.8.2 through 0.8.3.40; DELETED at 0.8.3.41, B3) "Unknown fields in the `delegation_caveats` block follow standard open
 \*           type rules (§2.10): preserved on forwarding, not enforced by peers that do not
 \*           understand them."  -- the constant Open = TRUE is that sentence.
 \*

@@ -4,7 +4,7 @@
 \* §4.10 (g), the bytes a responder receives before establishment, read against §4.6's
 \* pipelining. One honest initiator, one responder, every schedule of the responder's reads
 \* against its decision on `authenticate`. Transcribed from spec-data/v0.8.3.39, re-validated at
-\* spec-data/v0.8.4-prefold, and read at the pin, spec-data/v0.8.4 (0.8.4 as released, into which
+\* 0.8.3.42, and read at the pin, spec-data/v0.8.4 (0.8.4 as released, into which
 \* PROPOSAL-POST-0.8.3.42-A folded as DRAFT 9), not from any summary of them:
 \*
 \*   §4.10  "(e)–(h) Pre-authentication bounds (MUST, each finite and declared; past each,
@@ -25,13 +25,13 @@
 \*           it, and which bytes of that unit are its protection (§4.10(g));"
 \*   §4.7   the order exists so that "two conformant responders never answer one input with
 \*           two codes" (-39-C's Requirement line quotes it; §4.7's own sentence is the source).
-\* At v0.8.4-prefold, (g) ended at "so that the bound means the same to a responder under every
+\* At v0.8.3.42, (g) ended at "so that the bound means the same to a responder under every
 \* binding", and §4.2 read "Before establishment the responder accepts only `authenticate` and what
 \* is pipelined behind it (0.8.3.26)."
 \*
 \* WHAT IS ASKED. For one input -- the binding's exchange (X bytes), the `authenticate` frame
 \* (A), what the initiator pipelines behind it (P), the declared bound (G) -- does every
-\* conformant responder give it the same outcome? The prefold text fixes neither when a responder
+\* conformant responder give it the same outcome? The 0.8.3.42 text fixes neither when a responder
 \* reads nor when it decides, so both are free here: `Read` takes one byte off the channel
 \* whenever any is left, and `Decide` may run at any point after the unit carrying the whole
 \* `authenticate` is read. The pin fixes both (Count = "toMsg", Hold), and the rows say so.
@@ -58,7 +58,7 @@
 \* two are the same.)
 \*
 \* Count (the reading of "received before establishment"):
-\*   "text"    every byte read before the decision, pipelined bytes included -- v0.8.4-prefold.
+\*   "text"    every byte read before the decision, pipelined bytes included -- v0.8.3.42.
 \*   "toAuth"  bytes up to the end of `authenticate` only -- -42-A DRAFTs 3-4; 0.8.3.39's remedy.
 \*   "toMsg"   through the unit, less its L later bytes -- THE PIN.
 \*   "msgRaw"  through the unit, L included: a responder that does not leave out the bytes the
@@ -80,7 +80,7 @@
 \*
 \* D11 -- NOT IN THE MODEL. Why the `authenticate` is refused (any §4.7 / §4.11 cause within the
 \* bounds, a failed proof); which code: RefusalOrder's. A (g) overrun is the one refusal here, and
-\* it ends the session with no byte (§4.2, pin and prefold) -- `Read`'s close carries no byte,
+\* it ends the session with no byte (§4.2, pin and 0.8.3.42) -- `Read`'s close carries no byte,
 \* whatever the frame. A refused `authenticate`'s `CLOSE`, the order of `CLOSE` and drain, the
 \* drain's other ends and its required deadline are RefusedClose's. (i), "A dialer's establishment
 \* is bounded (MUST) (0.8.3.42)", bounds the initiator and is not modeled; the initiator here always

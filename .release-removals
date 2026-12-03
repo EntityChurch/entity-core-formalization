@@ -26,3 +26,52 @@
 # one-time move. This authorises the one file that moved. Reversible by moving it back and
 # deleting this line.
 docs/status/STATUS.md
+
+# ── Retired models moved to docs/archive/models/ (0.8.4) ──────────────────────
+# These models are of mechanisms that left the protocol text. They are not withdrawn and their
+# results are not retracted: each was true of the spec version it names. They moved, unchanged,
+# to `docs/archive/models/`, whose INDEX.md says what each one modeled, against which version,
+# and why it was retired. They are no longer run by `make matrix`.
+#
+# The v0.8.2 connection handshake → docs/archive/models/conn/
+spin/conn.pml
+tla/Conn.tla
+tla/ConnApalache.tla
+tla/Conn.cfg
+tla/ConnBug.cfg
+tla/ConnDropBug.cfg
+tla/ConnWitness.cfg
+# The connection half of the composed refinement check → docs/archive/models/t4-conn/
+tla/CoreMapFreeCarried.cfg
+tla/CoreMapFreeMfgConnNonce.cfg
+tla/CoreMapFreeMfgConnTokens.cfg
+tla/CoreRefines.cfg
+tla/CoreRefinesGateBug.cfg
+# At-most-once by a verifier's seen-set (the replay half of `binding`) → docs/archive/models/binding-replay/
+tamarin/BindingReplay.pv
+tamarin/BindingReplayBug.pv
+tamarin/BindingReplayBug.spthy
+# Resolution by discarding the wire key, mechanism (b) → docs/archive/models/resolution-discard/
+tamarin/ResolutionDiscard.pv
+tamarin/ResolutionDiscard.spthy
+tamarin/ResolutionDiscardBug.pv
+tamarin/ResolutionDiscardBug.spthy
+
+# ── Configurations removed with the properties they checked (0.8.4) ───────────
+# The §4.7 half of `ConnCodes` and `Register`'s `NoUserAtSystem` were removed when the text they
+# transcribed changed; these were their negative controls, and nothing is left for them to
+# control. They are in this repository's 0.8.3 release, beside the module version they ran on.
+tla/ConnCodesAddressOrderBug.cfg
+tla/ConnCodesCollapseBug.cfg
+tla/ConnCodesSeqReadingBug.cfg
+tla/ConnCodesStatusBug.cfg
+tla/RegisterSysGuardBug.cfg
+
+# ── Spec snapshots no model is pinned to any more (0.8.4) ─────────────────────
+# `spec-data/` now holds one snapshot per pin: the text the models are checked against, and
+# nothing else. These three are no longer the text of any pinned model. Their bytes are the
+# Entity Core Protocol's own text at that version, and its history carries them; results stated
+# against v0.8.0 are in this repository's 0.8.0 release, together with the snapshot.
+spec-data/v0.8.0/
+spec-data/v0.8.2.24/
+spec-data/v0.8.2.25/

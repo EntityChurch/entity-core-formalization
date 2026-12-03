@@ -302,9 +302,10 @@ def vendor(root: str, track: str, date: str, dry: bool) -> int:
         else:
             print(f"FAIL -- spec-data/{snap}/ already exists, and the source has DIFFERENT bytes under\n"
                   f"        the same version ({', '.join(moved)}): a fold landed without moving the\n"
-                  f"        version line. The snapshot is FROZEN and is never re-written. Move it,\n"
-                  f"        bytes unchanged: `git mv spec-data/{snap} spec-data/{snap}-prefold`, say so\n"
-                  f"        at the top of its MANIFEST, then run this again (AGENTS.md, Boundaries).",
+                  f"        version line. The snapshot is FROZEN and is never re-written. The old\n"
+                  f"        bytes are superseded text: remove spec-data/{snap}/ in the same commit that\n"
+                  f"        vendors the new one (unless something still reads it, and then say what),\n"
+                  f"        then run this again (AGENTS.md, Boundaries).",
                   file=sys.stderr)
         return 1
 
