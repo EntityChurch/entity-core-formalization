@@ -6,65 +6,66 @@
 \* §4.7's own emission sentence. Each section's rule is transcribed on its own, as an operator
 \* from one input to one observable outcome, and the invariants ask whether they agree on every
 \* input. A model of ONE section would only restate it; the disagreements are between sections.
-\* Transcribed from spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md (first at v0.8.3.39), not from any
-\* summary of it:
+\* Transcribed from spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md (Text = "42A", the pin: 0.8.4 as
+\* released) and spec-data/v0.8.4-prefold/ (Text = "prefold": the text that bore the number
+\* before PROPOSAL-POST-0.8.3.42-A folded into it as DRAFT 9, the version line unmoved), first at
+\* v0.8.3.39, not from any summary of it. The sections as they stood at v0.8.4-prefold, which the
+\* "prefold" rows read:
 \*
-\*   §4.2   "Before establishment the responder accepts only `authenticate` and what is
-\*           pipelined behind it (0.8.3.26). Anything else ends the session with no byte: no
-\*           `CLOSE` and no frame is sent, and the transport ends (0.8.3.42)." … "A frame refused
-\*           before establishment for its size (§4.10(a), (g)) or its nesting depth (§4.10(d))
-\*           ends the session with no byte, whatever the frame (0.8.3.42): both are judged
-\*           before its `uri` and `operation` can be read. A refused `authenticate` — one that
-\*           fails a §4.11 cause included — is answered with §4.7's coded refusal, then the
-\*           responder drains and closes; EXECUTEs pipelined behind it are discarded, never
+\*   §4.2 at v0.8.4-prefold: "Before establishment the responder accepts only `authenticate` and
+\*           what is pipelined behind it (0.8.3.26). Anything else ends the session with no byte:
+\*           no `CLOSE` and no frame is sent, and the transport ends (0.8.3.42)." And, v0.8.4-prefold:
+\*           "A frame refused before establishment for its size (§4.10(a), (g)) or its nesting
+\*           depth (§4.10(d)) ends the session with no byte, whatever the frame (0.8.3.42): both
+\*           are judged before its `uri` and `operation` can be read. A refused `authenticate` —
+\*           one that fails a §4.11 cause included — is answered with §4.7's coded refusal, then
+\*           the responder drains and closes; EXECUTEs pipelined behind it are discarded, never
 \*           admitted."
 \*   §4.7   "Refusal order across rows [MUST] (0.8.3.5). An input that fails more than one row is
 \*           refused by the first failure in this order": 1 pre-admission (every §4.11 cause);
-\*           1a member types, 400 invalid_request -- "Before establishment, a frame is an
-\*           `authenticate` when its `uri` and `operation` say so; every other member is judged
-\*           by member types, and an `authenticate` refused there is refused as this section
-\*           refuses an `authenticate`. A frame whose `uri` or `operation` is not text is anything
-\*           else, and ends the session with no byte (§4.2)."; 2 operation, 501
-\*           unsupported_operation on an established session, and "Before establishment no
-\*           operation but `authenticate` is answered: any other ends the session with no byte
-\*           (§4.2)"; 3 session state, 409
+\*           1a member types, 400 invalid_request -- at v0.8.4-prefold: "Before establishment, a
+\*           frame is an `authenticate` when its `uri` and `operation` say so; every other member
+\*           is judged by member types, and an `authenticate` refused there is refused as this
+\*           section refuses an `authenticate`. A frame whose `uri` or `operation` is not text is
+\*           anything else, and ends the session with no byte (§4.2)."; 2 operation, 501
+\*           unsupported_operation on an established session, and at v0.8.4-prefold "Before
+\*           establishment no operation but `authenticate` is answered: any other ends the
+\*           session with no byte (§4.2)"; 3 session state, 409
 \*           connection_already_established; 4 structure, 400 invalid_request; 5 protocols, 400
 \*           incompatible_protocol; 6 hash_formats, 400 incompatible_hash_format; 7 key types,
 \*           400 unsupported_key_type.
 \*          "Because this step follows steps 2 and 3, an unimplemented operation is still `501`
 \*           and a second `authenticate` still `409`, whatever these members hold."
-\*          "A conformance check asserting a negotiation row -- rather than this order -- MUST
-\*           present a declaration that fails that dimension only."
-\*          "The responder MUST emit the coded error EXECUTE_RESPONSE before any close it chooses
-\*           on any of the above (§4.6 status boundary). This orders the response before a close;
-\*           it obliges no close (0.8.3.42). A refusal on an established session (`409`, `501`)
-\*           ends nothing." -- the rows above include every §4.11 cause (step 1), size and nesting
-\*           depth among them, all pre-admission.
+\*          At v0.8.4-prefold: "The responder MUST emit the coded error EXECUTE_RESPONSE before
+\*           any close it chooses on any of the above (§4.6 status boundary). This orders the
+\*           response before a close; it obliges no close (0.8.3.42). A refusal on an established
+\*           session (`409`, `501`) ends nothing." -- the rows above include every §4.11 cause
+\*           (step 1), size and nesting depth among them, all pre-admission.
 \*   §4.10  "(h) handshakes begun per second, SHOULD also per source. `connect:renew` counts
-\*           against (h) and is refused 429 `rate_limited` past it." Its error-code table:
-\*           "`rate_limited` | 429 | `connect:renew` past the handshake-rate bound (§4.10(h))".
-\*           §4.7's order and its table carry no 429 and no rate step.
-\*   §4.11  "This section's coded-frame obligation applies on an established session, and to
-\*           `authenticate` and what is pipelined behind it. Before establishment a frame is an
-\*           `authenticate` when its `uri` and `operation` say so (§4.7 step 1a), and one refused
-\*           for its size or nesting depth (§4.10(a), (d), (g)) is not answered: every frame
-\*           before establishment other than an `authenticate` within those bounds ends the
+\*           against (h) and is refused **429 `rate_limited`** past it." §4.7's order and its
+\*           table carry no 429 and no rate step.
+\*   §4.11 at v0.8.4-prefold: "This section's coded-frame obligation applies on an established
+\*           session, and to `authenticate` and what is pipelined behind it. Before establishment
+\*           a frame is an `authenticate` when its `uri` and `operation` say so (§4.7 step 1a), and
+\*           one refused for its size or nesting depth (§4.10(a), (d), (g)) is not answered: every
+\*           frame before establishment other than an `authenticate` within those bounds ends the
 \*           session with no byte (§4.2; 0.8.3.42). Before the responder's first frame has been
 \*           sent no frame can be authenticated, so a refusal there is a close with no byte
 \*           (§4.0)." and "A peer that refuses a frame pre-admission MUST put a coded,
 \*           signed EXECUTE_RESPONSE on the wire [MUST]".
 \*
-\* WHAT MOVED AT v0.8.3.41 -> v0.8.4 (the 0.8.3.42 fold). §4.2 and §4.11 now end a frame refused
-\* before establishment for its size or nesting depth with no byte, "whatever the frame", and a
-\* frame whose `uri` and `operation` cannot be read with it. §4.7's step 1 is still "every §4.11
-\* cause" and its emission sentence still covers "any of the above". The input `bound` is that
-\* class of §4.11 cause. So C' (PreAdmAgreesWithOrderAfterHello), green at v0.8.3.41, is now a
-\* FINDING (RefusalOrderBoundAnswered.cfg): the same shape as RefusalOrderBeforeHello, §4.7's
-\* emission sentence reaching a frame another section ends with no byte. C'Bounds is C' without
-\* `bound`, and is the green row. The pipelined arm still reads §4.11's scope sentence ("and to
-\* `authenticate` and what is pipelined behind it"); §4.11's next sentence disagrees with it,
-\* and tla/ConnCodes.tla carries that (ConnCodesPipeAnswered / ConnCodesPipeNoByte). The "39C"
-\* text is the v0.8.3.39 base with -39-C's drafts, so `bound` has no carve-out under it.
+\* WHAT MOVED AT v0.8.3.41 -> v0.8.4-prefold (the 0.8.3.42 fold). §4.2 and §4.11 end a frame
+\* refused before establishment for its size or nesting depth with no byte, "whatever the frame",
+\* and a frame whose `uri` and `operation` cannot be read with it. §4.7's step 1 is still "every
+\* §4.11 cause" and its emission sentence still covers "any of the above". The input `bound` is
+\* that class of §4.11 cause. So C' (PreAdmAgreesWithOrderAfterHello), green at v0.8.3.41, is a
+\* FINDING at v0.8.4-prefold (RefusalOrderBoundAnswered.cfg): the same shape as
+\* RefusalOrderBeforeHello, §4.7's emission sentence reaching a frame another section ends with no
+\* byte. C'Bounds is C' without `bound`, and is the green row. The pipelined arm reads §4.11's
+\* scope sentence ("and to `authenticate` and what is pipelined behind it"); §4.11's next
+\* sentence disagrees with it, and tla/ConnCodes.tla carries that (ConnCodesPipeAnswered /
+\* ConnCodesPipeNoByte). The "39C" text is the v0.8.3.39 base with -39-C's drafts, so `bound`
+\* has no carve-out under it.
 \*
 \* THE ONE READING THE MODEL HAS TO CHOOSE, and it carries both as a constant:
 \*   Classify = TRUE   before establishment, the frame is classified by `uri`/`operation` first,
@@ -73,8 +74,9 @@
 \*   Classify = FALSE  the order read literally: the first failing step, 1a before 2, whatever
 \*                     the frame is.
 \*
-\* THE TEXT (Text). "landed" is 0.8.3.39 as above. "39C" is the landed text with -39-C DRAFT 1's
-\* three sentences (protocol `48f15b9`, PROPOSAL-POST-0.8.3.39-C, its sections 4 to 6) in place:
+\* THE TEXT (Text). "prefold" is v0.8.4-prefold, as above. "39C" is the v0.8.3.39 text with -39-C
+\* DRAFT 1's three sentences (protocol `48f15b9`, PROPOSAL-POST-0.8.3.39-C, its sections 4 to 6)
+\* in place:
 \*   C4 §4.11 "This section's coded-frame obligation applies on an established session, to
 \*      `authenticate`, and to what is pipelined behind an `authenticate` the responder accepts.
 \*      What is pipelined behind a refused `authenticate` is discarded unanswered (§4.2)."
@@ -85,30 +87,26 @@
 \*      ends the session whatever its other members hold."
 \* V-1 (§4.7 gains the rate step) has a direction and no text yet, so it is not in "39C".
 \*
-\* "42A" is the v0.8.4 text with PROPOSAL-POST-0.8.3.42-A DRAFT 5 §2 in place (protocol `dev` @
-\* `9feea9a`; it takes over -39-C C4-C6). Not a snapshot: no pin moves. Written at DRAFT 3
-\* (`de21f4c`); DRAFT 4 states the rule once, at §4.2, and turns every other home into a reference
-\* to it, and DRAFT 5 adds (g)'s carrying message, the holding bound and the drain (PreAuthBytes').
-\* No answer this module reads moved, so the functions below are DRAFT 3's. The one change is H,
-\* which now compares §4.2 before the responder's first frame too. That is a gap in H closed, not a
-\* DRAFT 5 change: §4.2 names the case at 0.8.4 already ("and any frame received before the
-\* responder's first frame (§4.11)") and in DRAFT 5. NOT IN THE MODEL under "42A": Order's 42A
-\* guard is DRAFT 3's scope (not an `authenticate`, or past the bounds), narrower than DRAFT 5's
-\* "the frame §4.2 answers"; a frame before the first frame or behind a refused `authenticate`
-\* still gets a code from Order and is silenced by Answered47's guards, so every answer is DRAFT
-\* 5's while Order's value on those inputs is not "not judged". A second `authenticate` before
-\* establishment has no input. Its sentences, verbatim:
+\* "42A" IS THE PIN: spec-data/v0.8.4, into which PROPOSAL-POST-0.8.3.42-A folded (it took over
+\* -39-C C4-C6). Written as a draft overlay at DRAFT 3, re-read at DRAFT 5 and at the fold, and
+\* the value keeps its name. No answer this module reads moved after DRAFT 3, so the functions
+\* below are DRAFT 3's. H compares §4.2 before the responder's first frame too. NOT IN THE MODEL
+\* under "42A": Order's 42A guard is DRAFT 3's scope (not an `authenticate`, or past the bounds),
+\* narrower than the pin's "the frame §4.2 answers"; a frame before the first frame or behind a
+\* refused `authenticate` still gets a code from Order and is silenced by Answered47's guards, so
+\* every answer is the pin's while Order's value on those inputs is not "not judged". A second
+\* `authenticate` before establishment has no input. The pin's sentences, verbatim:
 \*   §4.2  "Before establishment the responder answers one frame: the session's first
 \*         `authenticate`, if it arrives after the responder's first frame and within the size and
-\*         nesting-depth bounds (0.8.3.26)." "**Every other frame before establishment ends the
-\*         session with no byte:**" "Among them: a frame past the size bound (§4.10(a), (g)) or
-\*         the nesting-depth bound (§4.10(d)), whatever the frame, since both are judged before its
-\*         `uri` and `operation` can be read; a frame whose root is an EXECUTE_RESPONSE; any frame
-\*         received before the responder's first frame; and a frame that is not an
-\*         `authenticate`, whatever cause of §4.7 or §4.11 it would also fail." "The
-\*         `authenticate` the responder refuses — for any §4.7 or §4.11 cause — is answered with
-\*         §4.7's coded refusal, then the responder drains and closes" "if it is refused, what
-\*         follows is discarded unanswered, never admitted."
+\*         nesting-depth bounds (0.8.3.26)." "Every other frame before establishment, and a
+\*         `CLOSE` received before the `authenticate`, ends the session with no byte (§4.0), and
+\*         the transport ends (0.8.3.42)." "Among them: a frame past the size bound (§4.10(a),
+\*         (g)) or the nesting-depth bound (§4.10(d)), whatever the frame, since both are judged
+\*         before its `uri` and `operation` can be read; a frame whose root is an EXECUTE_RESPONSE;
+\*         any frame received before the responder's first frame; and a frame that is not an
+\*         `authenticate`, whatever cause of §4.7 or §4.11 it would also fail." "is answered with
+\*         §4.7's coded refusal, and the responder then closes as §4.0 closes a session" "if it is
+\*         refused, what follows is discarded unanswered, never admitted."
 \*   §4.7  order: "the order in which the responder can know each fact. Before establishment it
 \*         applies only to the frame §4.2 answers:"
 \*   §4.7  1a: "**Before establishment, the `authenticate` §4.2 answers has every member but its
@@ -126,6 +124,16 @@
 \* Under "42A" Classify is moot: the scope sentence decides before step 1a is reached. Both
 \* values are run. -39-C V-1 stays in -39-C (-42-A §3), so RenewRate is still expected violated.
 \*
+\* P7, A `CLOSE` BEFORE THE `authenticate` (added at the fold). A `CLOSE` is a transport message,
+\* not a frame (§4.0), so it is not an input of `inp`: no step of §4.7 and no cause of §4.11
+\* reads it. Two homes say what it gets before establishment, each transcribed as its own operator
+\* from the phase to whether the responder sends a byte (CloseReply40, CloseReply42 below). At
+\* v0.8.4-prefold they disagree: §4.0 Close (3) ends "On either, the receiver answers what it
+\* admitted and sends its own `CLOSE`." with no exception, and §4.2's "Anything else" sends "no
+\* `CLOSE`". That is RefusalOrderCloseBeforeAuth.cfg, a FINDING the fold resolves: at the pin
+\* §4.0 Close (3) ends "sends its own `CLOSE`; before establishment §4.2 governs." The "39C" text
+\* is not read for P7; no 39C cfg asserts it.
+\*
 \* D11 -- NOT IN THE MODEL. Which §4.11 cause, and its code: one boolean, PreAdm, for a frame that
 \* decoded and was consumed whole (a desynchronized stream forces the close, §4.11, and is not
 \* modeled). §4.6 steps 1-3 (the session proof) after step 7: their 401 rows are not in the
@@ -136,7 +144,7 @@ EXTENDS Naturals
 
 CONSTANTS Classify,
           StructFirst,  \* NEG CONTROL when TRUE: step 4 judged before steps 2 and 3
-          Text          \* "landed" (the pin), "39C" (0.8.3.39 with -39-C C4-C6), or
+          Text          \* "prefold" (the pin), "39C" (0.8.3.39 with -39-C C4-C6), or
                         \* "42A" (the pin with -42-A DRAFT 5 §2)
 
 Phases == {"preHello", "preEst", "est"}
@@ -147,7 +155,7 @@ Inputs == [phase : Phases,
            behind : BOOLEAN,     \* pipelined behind an `authenticate` this responder refused
            preAdm : BOOLEAN,     \* fails a §4.11 cause; decoded and consumed whole
            bound : BOOLEAN,      \* that cause is size or nesting depth, or `uri`/`operation`
-                                 \* cannot be read (0.8.4 §4.2's "whatever the frame" class)
+                                 \* cannot be read (§4.2's "whatever the frame" class, pin and prefold)
            op : Ops,
            member : BOOLEAN,     \* a member not of its declared type (step 1a)
            struct : BOOLEAN,     \* step 4
@@ -201,21 +209,22 @@ Answered47(i) ==
 
 \* ---------------- §4.2: answered or not, before establishment ----------------
 \* Defined only before establishment, where §4.2 speaks. Before the responder's first frame it is
-\* read only by H, under "42A": §4.2 names that case ("any frame received before the responder's
-\* first frame", at 0.8.4 and in DRAFT 5), and H compared only "preEst" until DRAFT 5's re-read.
+\* read only by H, under "42A": the pin's §4.2 names that case ("any frame received before the
+\* responder's first frame"), and H compared only "preEst" until DRAFT 5's re-read. The comments
+\* quote the pin; v0.8.4-prefold's words for each arm are in the header.
 Answered42(i) ==
-  IF i.phase = "preHello" THEN FALSE           \* -42-A DRAFT 5 §4.2: "any frame received before the responder's first frame"
-  ELSE IF i.bound /\ Text \in {"landed", "42A"} THEN FALSE     \* "with no byte, whatever the frame" (0.8.3.42)
-  ELSE IF i.behind THEN FALSE                  \* "discarded, never admitted"
-  ELSE IF i.op # "authenticate" THEN FALSE     \* "Anything else ends the session with no byte"
-  ELSE Order(i) # SERVED                       \* "A refused `authenticate` ... is answered"
+  IF i.phase = "preHello" THEN FALSE           \* "any frame received before the responder's first frame"
+  ELSE IF i.bound /\ Text \in {"prefold", "42A"} THEN FALSE     \* no byte, "whatever the frame" (0.8.3.42)
+  ELSE IF i.behind THEN FALSE                  \* "discarded unanswered, never admitted"
+  ELSE IF i.op # "authenticate" THEN FALSE     \* "a frame that is not an `authenticate`" ends it
+  ELSE Order(i) # SERVED                       \* the `authenticate` refused "is answered"
 
 \* ---------------- §4.11: answered or not, for a pre-admission refusal ----------------
 \* TRUE / FALSE where §4.11 says; "none" where its obligation does not reach the frame.
 Answered411(i) ==
-  IF i.phase = "preHello" THEN "no"                                  \* "a close with no byte"
+  IF i.phase = "preHello" THEN "no"                                  \* prefold: no byte; pin: §4.2
   ELSE IF i.phase = "est" THEN "yes"
-  ELSE IF i.bound /\ Text \in {"landed", "42A"} THEN "no"           \* "is not answered" (0.8.3.42)
+  ELSE IF i.bound /\ Text \in {"prefold", "42A"} THEN "no"           \* not answered (0.8.3.42)
   ELSE IF i.behind THEN (IF Text \in {"39C", "42A"} THEN "no" ELSE "yes") \* C4; -42-A "not at all"
   ELSE IF i.op = "authenticate" THEN "yes"
   ELSE IF Text = "42A" THEN "no"                                     \* "every frame ... other than"
@@ -225,7 +234,7 @@ Answered411(i) ==
 Answer410h(i) == "429 rate_limited"
 
 \* ---------------- the properties ----------------
-TypeOK == inp \in Inputs /\ WellFormed(inp) /\ Text \in {"landed", "39C", "42A"}
+TypeOK == inp \in Inputs /\ WellFormed(inp) /\ Text \in {"prefold", "39C", "42A"}
 
 \* A. §4.7 and §4.2 agree, before establishment, on a frame NOT pipelined behind a refusal.
 OrderAgreesWithPreAuth ==
@@ -257,7 +266,8 @@ PreAdmAgreesWithOrderAfterHelloInBounds ==
 PreAdmAgreesWithOrderUnlessDiscarded ==
   (inp.preAdm /\ ~inp.behind /\ Answered411(inp) # "none") => ((Answered411(inp) = "yes") = Answered47(inp))
 
-\* F. §4.11's "a refusal there is a close with no byte", before the responder's first frame, read
+\* F. v0.8.4-prefold §4.11's "a refusal there is a close with no byte" (the pin: §4.2's "any frame
+\* received before the responder's first frame"), before the responder's first frame, read
 \* against §4.7's emission sentence for every refusal, not only a pre-admission one.
 NoByteBeforeHello == inp.phase = "preHello" => ~Answered47(inp)
 
@@ -290,6 +300,35 @@ SingleDimensionGetsItsRow ==
 \* follows §4.7's table serves it, or refuses it at step 4-7, where §4.10 says 429.
 RenewRateAgreesWithOrder ==
   (inp.rate /\ ~inp.preAdm /\ ~inp.member) => Order(inp) = Answer410h(inp)
+
+\* ---------------- P7: a `CLOSE` received before the `authenticate` ----------------
+\* Not an input of `inp` (header, "P7"): a `CLOSE` is a transport message, so each home is an
+\* operator from the phase it arrives in to whether the responder answers it with a byte. The
+\* properties read the phase off `inp` (each input's phase is one a `CLOSE` could arrive in), so
+\* every phase before establishment is checked. "39C" is read as "prefold" and asserted by no cfg.
+ClosePhases == {"preHello", "preEst"}
+
+\* §4.2. v0.8.4-prefold: "Anything else ends the session with no byte: no `CLOSE` and no frame is
+\* sent". The pin: "Every other frame before establishment, and a `CLOSE` received before the
+\* `authenticate`, ends the session with no byte (§4.0)", where §4.0 defines it: "No byte,
+\* wherever this document ends a session with it, means no transport message is sent, neither a
+\* `CLOSE` nor a frame".
+CloseReply42(ph) == FALSE
+
+\* §4.0 Close (3). v0.8.4-prefold: "On either, the receiver answers what it admitted and sends its
+\* own `CLOSE`." -- before establishment it has admitted nothing, and the `CLOSE` is a byte. The
+\* pin: "the receiver answers what it admitted and sends its own `CLOSE`; before establishment §4.2
+\* governs." -- so it is §4.2's answer.
+CloseReply40(ph) == IF Text = "42A" THEN CloseReply42(ph) ELSE TRUE
+
+\* P7. The two homes give a `CLOSE` before the `authenticate` one answer. FINDING at "prefold"
+\* (RefusalOrderCloseBeforeAuth.cfg); green at the pin.
+CloseBeforeAuthOneAnswer ==
+  inp.phase \in ClosePhases => CloseReply40(inp.phase) = CloseReply42(inp.phase)
+
+\* P7-a, as -42-A's row states it: "the transport ends with no byte; never a `CLOSE` in reply".
+CloseBeforeAuthNoByte ==
+  inp.phase \in ClosePhases => (~CloseReply40(inp.phase) /\ ~CloseReply42(inp.phase))
 
 \* ---------------- non-vacuity ----------------
 \* Each MUST be violated: the input set reaches the row.

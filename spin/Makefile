@@ -78,9 +78,10 @@ SPIN_GREEN := reentry store revoke emit register core
 SPIN_GREEN_SAFETY := authority bounds conncodes bootstrap
 
 # Safety-only green rows WITH defines, for a structural model whose fixed build is not the only
-# green one. Format: MODEL|DEFS. `conncodes -DTEXT42A` is the -42-A draft overlay (PROPOSAL-POST-
-# 0.8.3.42-A, read at DRAFT 5) on the v0.8.4 text: no pin moves, and the default `conncodes` row
-# above stays the pinned text. Twin of TLC's ConnCodes42A and ConnCodesApalache ConstInit42A.
+# green one. Format: MODEL|DEFS. `conncodes -DTEXT42A` is the pin's text, 0.8.4 as released
+# (PROPOSAL-POST-0.8.3.42-A folded into it); the default `conncodes` row above is
+# spec-data/v0.8.4-prefold, the text that bore the number first. Twin of TLC's ConnCodes42A and
+# ConnCodesApalache ConstInit42A.
 SPIN_GREEN_SAFETY_DEFS := \
   "conncodes|-DTEXT42A"
 

@@ -183,6 +183,7 @@ matrix-isolated:
 	$(MAKE) -C "$$d/tree" matrix
 
 check-tla:
+	$(MAKE) -C tla sanyall
 	$(MAKE) -C tla green
 
 check-spin:

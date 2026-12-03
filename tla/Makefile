@@ -40,7 +40,7 @@ RUN          := $(PODMAN) run --rm $(PODMAN_RUN_CAPS) $(MOUNT) $(IMAGE)
 # tla2tools workers: bound for a laptop; raise for bigger state spaces.
 WORKERS      ?= 4
 
-.PHONY: image smoke translate sany tlc check repl clean matrix
+.PHONY: image smoke translate sany sanyall tlc check repl clean matrix
 
 image:
 	$(PODMAN) build $(PODMAN_BUILD_CAPS) -t $(IMAGE) -f Containerfile .
@@ -56,6 +56,13 @@ translate:
 # Parse + semantic check only (fast feedback loop while drafting the model).
 sany:
 	$(RUN) tla2sany.SANY $(SPEC).tla
+
+# Every tracked module through SANY, in one container (sanyall.sh says why and what it skips).
+# Prerequisite of `matrix` and of the root `make check`: a module that does not parse fails at
+# the edit, not hours into a sweep. Runs no model and adds no row to any table.
+sanyall:
+	$(PODMAN) run --rm $(PODMAN_RUN_CAPS) $(MOUNT) --entrypoint /bin/sh $(IMAGE) /work/sanyall.sh \
+	  $$(git ls-files '*.tla')
 
 # Model-check. Uses $(CFG).cfg (defaults to $(SPEC).cfg) against $(SPEC).tla.
 tlc:
@@ -84,7 +91,7 @@ TLC_GREEN := Reentry Store Revoke Emit Register Core Authority Bounds \
               AttestIndex AttestLive AttestRevoke \
               QuorumSignerSet QuorumTrust QuorumKofN \
               IdentityProcess IdentityRecovery IdentityCertChain \
-              TokenReplace RevokeChain TwoClocks HashGrant RefusalOrder RequestReach CaveatDeny FrameCanon PreAuthBytes
+              TokenReplace RevokeChain TwoClocks HashGrant RefusalOrder RequestReach CaveatDeny FrameCanon PreAuthBytes RefusedClose
 
 # NON-VACUITY WITNESSES (added 0.8.2). TLC has no ProVerif-style reachability query, so a
 # witness is an invariant asserted in order to be VIOLATED: the violation exhibits the
@@ -127,6 +134,9 @@ TLC_WITNESS := \
   "PreAuthBytes|PreAuthBytes42AOverWitness|Invariant WitnessNeverClosed is violated" \
   "PreAuthBytes|PreAuthBytes42AOneMsgWitness|Invariant WitnessNeverEstablished is violated" \
   "PreAuthBytes|PreAuthBytes42AP4cWitness|Invariant WitnessNeverClosed is violated" \
+  "RefusedClose|RefusedCloseCleanWitness|Invariant WitnessNeverClean is violated" \
+  "RefusedClose|RefusedCloseExpireWitness|Invariant WitnessNeverExpires is violated" \
+  "RefusedClose|RefusedCloseBlockedWitness|Invariant WitnessBlockedNeverEnded is violated" \
   "CaveatDeny|CaveatDenyTtlWitness|Invariant WitnessTtlAccepted is violated" \
   "CaveatDeny|CaveatDenyDepthWitness|Invariant WitnessDepthAccepted is violated" \
   "FrameCanon|FrameCanonChainWitness|Invariant WitnessForeignBareStarChain is violated" \
@@ -333,6 +343,11 @@ TLC_NEG := \
   "PreAuthBytes|PreAuthBytes42ACountsLaterBug|Invariant HonestFitNeverClosed is violated" \
   "PreAuthBytes|PreAuthBytes42AHoldBug|Invariant UncountedBounded is violated" \
   "PreAuthBytes|PreAuthBytes42ADrainAtGBug|Invariant RefusalNeverLost is violated" \
+  "RefusedClose|RefusedCloseDrainFirstBug|Invariant HonestEndsClean is violated" \
+  "RefusedClose|RefusedCloseFromRefusalBug|Invariant RefusedSessionBounded is violated" \
+  "RefusedClose|RefusedCloseFromCloseBug|Invariant RefusedSessionBounded is violated" \
+  "RefusedClose|RefusedCloseNoDeadlineBug|Invariant RefusedSessionBounded is violated" \
+  "RefusedClose|RefusedCloseFRunsBug|Invariant HonestEndsClean is violated" \
   "Bootstrap|BootstrapEarlyIndexBug|Invariant BootAllOrNothing is violated" \
   "Bootstrap|BootstrapGateBug|Invariant NoRegistrationBeforeBootstrap is violated" \
   "Bootstrap|BootstrapConnectBug|Invariant ConnectPreAuthorized is violated" \
@@ -443,6 +458,7 @@ TLC_FINDING := \
   "ConnCodes|ConnCodesPipeNoByte|Invariant PipelinedPreEstAnswered is violated" \
   "PreAuthBytes|PreAuthBytesPipelined|Invariant HonestFitNeverClosed is violated" \
   "RefusalOrder|RefusalOrder42ARenewRate|Invariant RenewRateAgreesWithOrder is violated" \
+  "RefusalOrder|RefusalOrderCloseBeforeAuth|Invariant CloseBeforeAuthOneAnswer is violated" \
   "PreAuthBytes|PreAuthBytesRefusedPin|Invariant HonestFitNeverClosed is violated" \
   "CaveatDeny|CaveatDenyTtlAsLifetime|Invariant TtlAsLifetime is violated" \
   "RevokeChain|RevokeChainConfigRoot|Invariant RevokedNeverHonored is violated" \
@@ -531,6 +547,7 @@ TLC_GREEN_PAIRS := \
   "PreAuthBytes|PreAuthBytes42ARefused" \
   "PreAuthBytes|PreAuthBytes42AOneMsg" \
   "PreAuthBytes|PreAuthBytes42AP4c" \
+  "RefusedClose|RefusedCloseNoPipe" \
   "TwoClocks|TwoClocksSenderClockSafe" \
   "RequestReach|RequestReachSkewed" \
   "FrameCanon|FrameCanonLocalSamePeer" \
@@ -732,6 +749,9 @@ APALACHE_GREEN := \
   "PreAuthBytesApalache ConstInitToMsg MsgOverNeverAnswered IndInit5" \
   "PreAuthBytesApalache ConstInitToMsg UncountedBounded IndInit5" \
   "PreAuthBytesApalache ConstInitToMsg RefusalNeverLost IndInit5" \
+  "RefusedCloseApalache ConstInitPin TypeOK IndInit" \
+  "RefusedCloseApalache ConstInitPin RefusedSessionBounded IndInit" \
+  "RefusedCloseApalache ConstInitPin HonestEndsClean IndInit" \
   "RevokeChainApalache ConstInitOK IndInit IndInit" \
   "RevokeChainApalache ConstInitOK UnrollDeep IndInit" \
   "RevokeChainApalache ConstInitOK LadderIsFixedPoint IndInit" \
@@ -890,6 +910,7 @@ APALACHE_CLOSURE := \
   "PreAuthBytesApalache ConstInitToAuth IndInit" \
   "PreAuthBytesApalache ConstInitTextFits IndInit" \
   "PreAuthBytesApalache ConstInitToMsg IndInit5" \
+  "RefusedCloseApalache ConstInitPin IndInit" \
   "RevokeChainApalache ConstInitOK IndInit" \
   "RevokeChainApalache ConstInitDrop IndInit" \
   "RevokeChainApalache ConstInitC2ConfigChain IndInitC2" \
@@ -1045,6 +1066,10 @@ APALACHE_ENUM_GREEN := \
   "RefusalOrderApalache ConstInit42AClassify OneAnswerBeforeEstablishment" \
   "RefusalOrderApalache ConstInit42AClassify StillThe501And409" \
   "RefusalOrderApalache ConstInit42AClassify SingleDimensionGetsItsRow" \
+  "RefusalOrderApalache ConstInit42A CloseBeforeAuthOneAnswer" \
+  "RefusalOrderApalache ConstInit42A CloseBeforeAuthNoByte" \
+  "RefusalOrderApalache ConstInit42AClassify CloseBeforeAuthOneAnswer" \
+  "RefusalOrderApalache ConstInit42AClassify CloseBeforeAuthNoByte" \
   "RefusalOrderApalache ConstInit42ABugStructFirst TypeOK" \
   "CaveatDenyApalache ConstInitOK TypeOK" \
   "CaveatDenyApalache ConstInitOK NoEscapeByUnknownKey" \
@@ -1244,6 +1269,7 @@ APALACHE_ENUM_NEG := \
 APALACHE_ENUM_FINDING := \
   "RequestReachApalache ConstInitOK OnlyBeforeExpiresAt" \
   "RefusalOrderApalache ConstInitLiteral OrderAgreesWithPreAuth" \
+  "RefusalOrderApalache ConstInitCloseBeforeAuth CloseBeforeAuthOneAnswer" \
   "RefusalOrderApalache ConstInitOK PreAdmAgreesWithPreAuth" \
   "RefusalOrderApalache ConstInitOK NoByteBeforeHello" \
   "RefusalOrderApalache ConstInitOK PreAdmAgreesWithOrderAfterHello" \
@@ -1441,6 +1467,14 @@ APALACHE_NEG := \
   "PreAuthBytesApalache ConstInitBugCountsLater HonestFitNeverClosed Init 4" \
   "PreAuthBytesApalache ConstInitBugNoHold UncountedBounded Init 4" \
   "PreAuthBytesApalache ConstInitBugDrainAtG RefusalNeverLost Init 4" \
+  "RefusedCloseApalache ConstInitPin WitnessNeverClean Init 6" \
+  "RefusedCloseApalache ConstInitPin WitnessNeverExpires Init 6" \
+  "RefusedCloseApalache ConstInitPin WitnessBlockedNeverEnded Init 6" \
+  "RefusedCloseApalache ConstInitBugDrainFirst HonestEndsClean Init 6" \
+  "RefusedCloseApalache ConstInitBugFromRefusal RefusedSessionBounded Init 6" \
+  "RefusedCloseApalache ConstInitBugFromClose RefusedSessionBounded Init 6" \
+  "RefusedCloseApalache ConstInitBugNoDeadline RefusedSessionBounded Init 6" \
+  "RefusedCloseApalache ConstInitBugFRuns HonestEndsClean Init 6" \
   "RevokeChainApalache ConstInitBugRootOnly RevokedNeverHonored Init 3" \
   "RevokeChainApalache ConstInitBugLeafOnly RevokedNeverHonored Init 3" \
   "RevokeChainApalache ConstInitBugLeafRoot RevokedNeverHonored Init 3" \
@@ -1706,7 +1740,7 @@ green: tlc-green apalache-green apalache-closure apalache-enum-green
 # The FULL matrix: green + every negative control + every non-vacuity witness. `green` alone
 # proves the properties hold; it does NOT prove they could have failed or that the model does
 # anything. This target proves all three.
-matrix: tlc-green apalache-green apalache-closure apalache-enum-green \
+matrix: sanyall tlc-green apalache-green apalache-closure apalache-enum-green \
         tlc-neg apalache-neg apalache-enum-neg tlc-witness tlc-finding apalache-enum-finding \
         apalache-finding
 

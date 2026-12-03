@@ -29,8 +29,10 @@
  * v0.8.4 adds two, as in tla/Store.tla's (i) and (v): §4.10(i) "A dialer's establishment is
  * bounded (MUST) (0.8.3.42)" is not modeled (no dialer, no establishment); and EVERY request
  * here is on an established session, the only place rstate 1's coded 413 is conformant —
- * §4.10(a): "before establishment a frame past this bound ends the session with no byte,
- * whatever the frame". A pre-establishment frame is not represented.
+ * §4.10(a): "before establishment §4.2 governs", and §4.2 ends "a frame past the size bound
+ * (§4.10(a), (g)) or the nesting-depth bound (§4.10(d)), whatever the frame" with no byte. A
+ * frame pipelined behind an accepted `authenticate` is "a frame on the established session",
+ * so it is here too. A pre-establishment frame is not represented.
  *
  * HISTORY — 0.8.2 RE-TARGET (spec-data/v0.8.2/). §4.8 "Store-safety under concurrent
  * dispatch" gained a normative sentence naming the content-store LIFETIME

@@ -344,7 +344,7 @@ one. The gate requires a written disposition for every uncited obligation-bearin
 a closed vocabulary (`modeled-elsewhere` / `out-of-scope` with a reason / `UNEXAMINED`), and it
 prints the **UNEXAMINED** total as its headline so the number a reader sees is the size of the
 hole rather than the fact that someone wrote it down. On `core`, at the `v0.8.4` pin,
-**146 of 696 core obligations sit in sections no model cites**. Of those, **111 of 696 core obligations are
+**146 of 697 core obligations sit in sections no model cites**. Of those, **111 of 697 core obligations are
 UNEXAMINED**; the remaining 35 are §9.1, an index that restates obligations stated normatively
 elsewhere, and §9.2's one MUST, which restates §5.1 and §5.2.
 

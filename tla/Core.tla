@@ -51,10 +51,11 @@
 \*     "Handlers are not required to add extra re-verification of already-checked
 \*     capabilities between writes within a single operation."
 \* D11 — NOT MODELED, newly stated against v0.8.3.39, re-read at v0.8.4 (none is contradicted,
-\* all are absent): the refused-`authenticate` path (answered with a coded refusal, drain,
-\* close; pipelined EXECUTEs never admitted) — `link` always succeeds; §4.2's "Anything else
-\* ends the session with no byte: no `CLOSE` and no frame is sent, and the transport ends
-\* (0.8.3.42)", and its size/depth overrun before establishment; §4.0's close,
+\* all are absent): the refused-`authenticate` path (answered with a coded refusal, then
+\* `CLOSE`, then a drain; what is pipelined behind it never admitted) — `link` always succeeds;
+\* §4.2's "Every other frame before establishment, and a `CLOSE` received before the
+\* `authenticate`, ends the session with no byte (§4.0), and the transport ends (0.8.3.42)",
+\* and its size/depth overrun before establishment; §4.0's close,
 \* `503 session_closing` and CLOSE; §6.11(b) acceptance by `request`; §5.1's issuance record,
 \* marker-before-index and store-failure-is-500, all inside `Honored`. `conn[p]` is a
 \* per-endpoint view of establishment, and at N = 3 `mtx[p]` is shared by two sessions, which
@@ -77,10 +78,12 @@
 \*     establishment the responder accepts only `authenticate` and what is pipelined behind
 \*     it (0.8.3.26). … A refused `authenticate` is answered, then the responder drains and
 \*     closes; EXECUTEs pipelined behind it are discarded, never admitted."
-\*   - at spec-data/v0.8.4 §4.1 is unchanged on this, and §4.2's last sentence now reads: "A
+\*   - at spec-data/v0.8.4 §4.1 is unchanged on this, and §4.2 now says it outright: "the
+\*     responder decides the `authenticate` before it acts on any byte past it", and "if it is
+\*     refused, what follows is discarded unanswered, never admitted." (v0.8.4-prefold read: "A
 \*     refused `authenticate` — one that fails a §4.11 cause included — is answered with §4.7's
 \*     coded refusal, then the responder drains and closes; EXECUTEs pipelined behind it are
-\*     discarded, never admitted." The reading below is the same at both.
+\*     discarded, never admitted.") The reading below is the same at every one of them.
 \* This model has no `authenticate` frame — the `link` process sets `conn[p]` to
 \* "established" in one step — and so it has no pipelined dispatch. The client's `CEst` wait
 \* is the shape that choice gives the client, not §4.2, and the operator is kept only as a

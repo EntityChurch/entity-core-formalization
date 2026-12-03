@@ -44,8 +44,8 @@ and `make retractcheck` is what stops a withdrawn phrasing from surviving in liv
 belongs to exactly one; an unregistered file, a declared-but-missing file, or a file claimed
 by two tracks fails the build. **Unless a statement names a track, it is about `core`.**
 **Vendored is not pinned** — a track's `vendored` snapshot and its `pin_file` are separate
-fields. All four are now both, and each track pins independently: core moved to `v0.8.4` (the
-live text; not yet the release text, see Status) on 2026-12-02, which has no bearing on the three extension pins.
+fields. All four are now both, and each track pins independently: core moved to `v0.8.4` (0.8.4
+as released, see Status) on 2026-12-02, which has no bearing on the three extension pins.
 
 Three rules before you write or move a model file. **A bare `§N.M` means a section of your
 own track's `primary_spec`**; a cross-track reference writes the sigil first
@@ -136,11 +136,13 @@ of them have gone stale here with every gate green, each in a different way; the
 are in `docs/agents/memory/GATES-AND-DERIVED-NUMBERS.md` and the disciplines they earned
 (D15, D20) are in `docs/DISCIPLINE-CHARTER.md`.
 
-**Status:** pinned at `v0.8.4`, the live spec; `make specdrift` reports **no drift**. **0.8.4 is
-not the release text:** `PROPOSAL-POST-0.8.3.42-A` amends its pre-establishment rule before the
-release is re-cut, and `ConnCodes`, `RefusalOrder` and `PreAuthBytes` carry its draft as a
-`Text = "42A"` overlay (draft rows in the matrix, like `-39-C`'s before it; no pin moves). Every live core model was read against 0.8.4 before the pin moved
-(`docs/status/SIGNOFF-0.8.3.39.md` §`0.8.4` is the per-model verdict list), and every verbatim
+**Status:** pinned at `v0.8.4`, **0.8.4 as released**; `make specdrift` reports **no drift**.
+`PROPOSAL-POST-0.8.3.42-A` folded into 0.8.4 as DRAFT 9 *without the version line moving*, so the
+text that bore the number first is kept, byte-unchanged, as `spec-data/v0.8.4-prefold/`. In
+`ConnCodes`, `RefusalOrder` and `PreAuthBytes`, `Text = "42A"` is the pin's text and `"prefold"`
+the earlier one (its finding rows are the evidence the fold removed two readings); `RefusedClose`
+carries the fold's required drain deadline. Every live core model was read against 0.8.4
+(`docs/status/SIGNOFF-0.8.3.39.md` §`0.8.4` and §`0.8.4 as released` are the per-model verdicts), and every verbatim
 quote is gated by `make quotecheck`. **Retired with their mechanisms, not retracted**, in
 `docs/archive/models/`: `once` (0.8.3.40), `Conn` and the replay half of `binding` (0.8.3.26 /
 G3), `ResolutionDiscard` (0.8.3.27). `tamarin/RevokeMech.spthy` (outside the matrix, not re-read)
@@ -158,7 +160,7 @@ snapshot, so it moves for two independent reasons — a new subject landing, or 
 
 Phase 0 spikes, Phase 1 (TLA+ all-Core concurrency +
 Tamarin/ProVerif active-attacker) and Phase 2 (prover surface-closure) are done. The full
-**1171-run** `make matrix` is the gate: **10** concurrency/structural modules checked by all
+**1202-run** `make matrix` is the gate: **10** concurrency/structural modules checked by all
 three of TLC + Apalache + Spin, **plus `AuthoritySelect` on TLC + Apalache only** (§6.8's
 authority-selection MUST, 2026-09-16, at the pin), both provers
 running every attacker theory (**22 ProVerif / 20 Tamarin** green theories), and a control and
@@ -236,6 +238,10 @@ directory publishes and every reference in this one points into somebody else's 
   hash-verifiable (copy byte-for-byte, recompute SHA-256, record provenance and what
   moved). Prior snapshots stay in place as point-in-time pins. Procedure:
   `spec-data/<pin>/MANIFEST.md` §"Re-vendor discipline".
+  **A fold can land under a version number already vendored** (0.8.4 did): the bytes moved and the
+  number did not, so `vendor-spec` refuses. Then `git mv` the old snapshot to `vX-prefold/`
+  unchanged, vendor the new text at `vX/`, and say so in both MANIFESTs; `make specfreeze` still
+  checks the old bytes and `make quotecheck` reads `vX-prefold` as a version label.
   **Vendor each spec from the repo that owns it.** `entity-core-protocol/specs/` owns the
   three core specs. **The extension specs are owned by `entity-system-architecture`**, in
   `../entity-system-architecture/specs/extensions/` — following a rule that names only the

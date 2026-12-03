@@ -18,12 +18,12 @@ When the spec moves, vendor a new snapshot beside this one and re-check.
 
 | File | Spec version | Bytes | SHA-256 |
 |---|---|---|---|
-| `ENTITY-CORE-PROTOCOL.md` | 0.8.4 | 770 961 | `583c6994a98b9db05768c0196014c427e8349e00c178589f80a77884bc54b916` |
+| `ENTITY-CORE-PROTOCOL.md` | 0.8.4 | 771 467 | `79f84bb1b76d3e05dfbba9690b745bda845f9965eab1fa6cb2d9e35157548668` |
 | `ENTITY-CBOR-ENCODING.md` | 1.18 | 73 512 | `f9f9d1b15bc61752d7f1f39f8e5ea6379439dc1a42a9dba07b05edc9996da55e` |
 | `ENTITY-NATIVE-TYPE-SYSTEM.md` | 4.14 | 127 650 | `8b006781b5662f29dc6b1df45f1a271cbbbdcde618d7a6c6f93b4cfb587dc2b1` |
-| `channels/ENTITY-CHANNEL-ECS.md` | 1.1 | 8 779 | `314fea309ac1b928749898078d3cd66e02d0a1b678ee9989daf50a9a1920049b` |
-| `channels/ENTITY-CHANNEL-PLAIN.md` | 1.4 | 8 529 | `feff1113aeaa6d3f269e10920a5ab0f65f1b69959d3ccec21afa20191cf5597d` |
-| `channels/ENTITY-CHANNEL-TLS13.md` | 1.2 | 7 875 | `cb48ee909a9a171ae413245a44cc44ee41d9bea39d5c3f2f3861b29d70245e9c` |
+| `channels/ENTITY-CHANNEL-ECS.md` | 1.2 | 8 964 | `f29db13305b8e3495d5fb85f123cf52bac7367d37ab850f332e6f7b4a1635516` |
+| `channels/ENTITY-CHANNEL-PLAIN.md` | 1.5 | 8 662 | `d0413876ff7ff440abdf2559834864aca3b0fbec0a37b0d84b50a827d9230bc4` |
+| `channels/ENTITY-CHANNEL-TLS13.md` | 1.3 | 8 148 | `3b2cf07b5215aa664338ce8249a1b71d6f2197e263244a863e4c6075286c1e7f` |
 
 Verify: `make specfreeze` (or `sha256sum spec-data/v0.8.4/*.md`).
 
@@ -36,29 +36,26 @@ Verify: `make specfreeze` (or `sha256sum spec-data/v0.8.4/*.md`).
 | Vendored | 2026-12-02, by this repo, via `tools/vendor-spec.py vendor --track core` |
 | Method | byte-for-byte copy; each copy's SHA-256 recomputed and compared against the source file's own digest before acceptance. 6 of 6 matched. |
 | Dependency floor | — |
-| Supersedes | nothing — prior snapshots stay in place as point-in-time pins |
+| Supersedes | `v0.8.4-prefold/`, the same version number before the release's last fold; kept in place as a point-in-time pin |
 
 **Cited by content, not by commit.** Published history is re-authored at the release boundary,
 so a source commit SHA recorded here would resolve to nothing for a reader. The SHA-256 digests
 above are the durable identifier and are verifiable by anyone holding either tree.
 
-## What moved from `v0.8.3.41`
+## What moved from `v0.8.4-prefold`
 
-**`0.8.4` is the `0.8.3.42` text under the release number.** The `.42` fold took three drafts (`-41-A`,
-`-41-B`, `-41-C`: the zero hash and `expected_hash`, a request's chain read from what it carries, the
-pre-establishment boundary, the grantee and temporal tests, caveat typing, `revoke`/`configure`
-authorized on the path they write, the dial bound). The release cut changed the version line only.
-Read section by section against every model citing a changed section (35 of the 52 cited); the
-per-model verdicts are in the sign-off record.
+**The version line did not move; the text did.** `0.8.4` was cut, then one more proposal folded into
+it before the release was tagged: `PROPOSAL-POST-0.8.3.42-A` (*before establishment, only an
+`authenticate` the responder can read is answered*), as its DRAFT 9. The text that bore the number
+first is kept, byte-unchanged, at `spec-data/v0.8.4-prefold/`; this directory is the release text.
 
 | File | What moved | Modeled here? |
 |---|---|---|
-| `ENTITY-CORE-PROTOCOL.md` 0.8.4 | ~715 changed lines over §1.2–§1.11, §3.1–§3.13, §4.0a–§4.11, §5.1–§5.10, §6.1–§6.13, §7.1–§7.3, §9.0–§9.5a; much of it provenance removed | **yes.** Behaviour moved in two subjects: §4.2/§4.11's size / depth / unreadable carve-out before establishment (`ConnCodes*`, `spin/conncodes.pml`, `RefusalOrder*`). Scope claims corrected in `Expiry*`, `Revoke*`, `Store*`, `AuthoritySelect*`, `Authority`, `RevokeChain*`, `PreAuthBytes*`, `Bounds`, `ConnCodes`. Quotes re-transcribed elsewhere; `make quotecheck` checks every verbatim one |
-| `ENTITY-CBOR-ENCODING.md` 1.18 | §5.3: `included` is absent when it would be null or empty, mirroring core §3.1; the rest is provenance removed | only through core §3.1: a null `included` joins `ConnCodes`' abstract `wrapper` cause, whose code and order do not move |
-| `ENTITY-NATIVE-TYPE-SYSTEM.md` 4.14 | §2.4: null on an optional field MUST read as absent except where the field says otherwise, and a zero value is present; §10.9.3: `limit: 0` returns no entries | no model cites it |
-| `channels/ENTITY-CHANNEL-ECS.md` 1.1 | unchanged | — |
-| `channels/ENTITY-CHANNEL-PLAIN.md` 1.4 | §4 rule 4 records `parameters.channel` only where `system/connection` records are kept; §7 adds how the dial and in-transit drives are reached. §1–§3 byte-unchanged | no: `PlainSession*` and `CrossBinding*` quote §1–§3 only |
-| `channels/ENTITY-CHANNEL-TLS13.md` 1.2 | the key-exchange group is `X25519MLKEM768` and no other | no model has `tls13` |
+| `ENTITY-CORE-PROTOCOL.md` 0.8.4 | §4.2 states the pre-establishment rule once: the responder answers one frame, the session's first `authenticate` within the bounds; every other frame, and a `CLOSE` received before it, ends the session with no byte; what is pipelined behind it is judged after it is decided; a refused one is answered, then closed `CLOSE` first, then drained, the drain's ends a closed list, and the session MUST end within a finite declared time from no later than the decision. §4.0 defines *no byte* and adds the unit a binding reads whole to what a binding declares. §4.10(f) is the time to the first `authenticate`; (g) counts through that unit's protection and none of what it carries after the `authenticate`. §3.3, §4.7, §4.10(a)/(d), §4.11, §5.2a, §6.5 and §9 refer to §4.2 instead of restating it | **yes:** `ConnCodes*`, `spin/conncodes.pml`, `RefusalOrder*`, `PreAuthBytes*` (behaviour); `Core`, `Store*`, `spin/store.pml` (quotes only) |
+| `channels/ENTITY-CHANNEL-ECS.md` 1.2 | declares the unit it reads whole: each transport message | through `PreAuthBytes`' abstract unit |
+| `channels/ENTITY-CHANNEL-PLAIN.md` 1.5 | the same: each transport message, with no protection | through `PreAuthBytes`' abstract unit |
+| `channels/ENTITY-CHANNEL-TLS13.md` 1.3 | the same: each TLS record | through `PreAuthBytes`' abstract unit |
+| `ENTITY-CBOR-ENCODING.md` 1.18, `ENTITY-NATIVE-TYPE-SYSTEM.md` 4.14 | unchanged | — |
 
 ## Re-vendor discipline
 

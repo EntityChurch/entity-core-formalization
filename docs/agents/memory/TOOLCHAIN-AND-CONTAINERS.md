@@ -86,3 +86,15 @@ shared parent** (`rsync -a` the tree including `.git`, minus `tla/_apalache-out/
 `lean/_work/`, into `/tmp/...`): 698 runs, clean. **Promoted 2026-11-28 to `make
 matrix-isolated`** after it bit a second time (2026-11-28, the 918 run): a detached worktree of HEAD
 under `/tmp`, `make matrix` there, removed afterwards. It checks committed state only.
+
+## Tamarin `<<loop>>`: a runtime crash, not a verdict (2026-12-02)
+
+**Symptom:** `make matrix` fails in `tamarin-green` with `per-lemma run of 'responder_key_secret' gave NO
+verdict, exit 1` and the prover's last line `tamarin-prover: <<loop>>`. **What it is:** GHC's runtime
+detecting a cycle while evaluating, which threaded Haskell programs can hit non-deterministically. It is
+not a falsified lemma and not an incomplete analysis. Seen once, on `EcsSession`'s `responder_key_secret`
+in the full matrix at `2ac8742`, a theory unchanged since it ran clean that morning; three isolated runs
+of the same lemma right after each verified it (136 steps). **Rule:** re-run the lemma alone; if it
+verifies, re-run the Tamarin stage whole (`make -C tamarin matrix`) and record the split honestly — the
+row did fail once. The grader is right to fail it: no verdict is not a pass. If it recurs, the candidate
+check is a retry-once-on-`<<loop>>` in the per-lemma runner that still prints the first failure.

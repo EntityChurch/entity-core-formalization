@@ -2,22 +2,15 @@
 \* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
 \*
 \* Apalache (SMT) second engine on tla/PreAuthBytes.tla -- §4.10 (g), the bytes a responder
-\* receives before establishment, read against §4.6's pipelining. Transcribed from
-\* spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md (re-validated against spec-data/v0.8.4), not
-\* from any summary of it, and from the TLC twin, whose transitions are carried over unchanged (every rewrite is commented at its site):
-\*
+\* receives before establishment, read against §4.6's pipelining. Transcribed from the TLC twin,
+\* whose transitions are carried over unchanged (every rewrite is commented at its site), and
+\* whose header quotes §4.10(g), §4.2 and §4.0 verbatim at the pin (spec-data/v0.8.4: 0.8.4 as
+\* released, into which PROPOSAL-POST-0.8.3.42-A folded as DRAFT 9) and says what each moved
+\* from spec-data/v0.8.4-prefold. Not from any summary of either. Two sentences this port leans on:
 \*   §4.10  "(e)–(h) Pre-authentication bounds (MUST, each finite and declared; past each,
-\*           close with no byte) (0.8.3.26)." "(g) bytes received before establishment,
-\*           counting every byte of the session's input from its first, the channel binding's
-\*           own exchange included (0.8.3.27; RECOMMENDED 64 KiB, which covers every registered
-\*           binding's exchange), so that the bound means the same to a responder under every
-\*           binding"
-\*   §4.6   "the initiator sends `authenticate` ... and MAY pipeline EXECUTEs behind it."
+\*           close with no byte) (0.8.3.26)."
 \*   §4.1   "then sends `authenticate` (§4.6) and MAY pipeline EXECUTEs behind it. The session
 \*           is established when the responder accepts `authenticate`."
-\*   §4.2   "Before establishment the responder accepts only `authenticate` and what is
-\*           pipelined behind it (0.8.3.26)."
-\*   §4.7   "so that two conformant responders never answer one input with two codes."
 \*
 \* WHAT IT ADDS. TLC checks the twin at one size per configuration (X, A, P, G in 0..6). The
 \* question -- does every conformant responder give one input the same outcome? -- is about
@@ -39,8 +32,9 @@
 \* that `authenticate` before it acts on, or counts, any byte past it." Its "Your
 \* `PreAuthBytesToAuth` is this ruling" names the "toAuth" reading. It is a ruling into a DRAFT
 \* (-39-C DRAFT 2), not text at this module's pin: "text" remains the reading of the pinned
-\* words, and its finding row stays a finding row until a snapshot carrying the ruled words is
-\* vendored and this subject is re-pinned to it.
+\* words, and its finding row stays a finding row: the "text" rows read v0.8.4-prefold's (g), which
+\* ends at "so that the bound means the same to a responder under every binding". The pin's (g) is
+\* "toMsg", below.
 \*
 \* Count (the reading of "received before establishment"), as in the twin:
 \*   "text"    every byte read before the decision, pipelined bytes included -- the text.
@@ -50,34 +44,33 @@
 \* therefore proved for a SUPERSET of the responders the ruling admits (it also covers one that
 \* reads, but does not count, pipelined bytes before deciding), which is the stronger statement.
 \*
-\* D11 -- NOT IN THE MODEL (the twin's list, re-read against spec-data/v0.8.4). In the pin-era
-\* rows the `authenticate` is accepted (the DRAFT 5 rows leave Accept free; see below). §4.2: "A refused `authenticate` — one that fails a §4.11 cause
-\* included — is answered with §4.7's coded refusal", then drained and closed; that path is
-\* RefusalOrder's. A (g) overrun "ends the session with no byte, whatever the frame" (§4.2),
+\* D11 -- NOT IN THE MODEL (the twin's list, re-read at the pin). In the pin-era rows the
+\* `authenticate` is accepted (the "toMsg" rows leave Accept free; see below). Why an
+\* `authenticate` is refused, and its code, are RefusalOrder's; a refused one's `CLOSE`, drain and
+\* required deadline are RefusedClose's. A (g) overrun ends the session with no byte (§4.2),
 \* which is `Read`'s close. (i), "A dialer's establishment is bounded (MUST) (0.8.3.42)",
-\* bounds the initiator and is not modeled. (e) concurrency, (f) the
-\* accept-to-verify timer and (h) the rate are other sessions' and other clocks' bounds; the
+\* bounds the initiator and is not modeled. (e) concurrency, (f) the time to the first
+\* `authenticate` and (h) the rate are other sessions' and other clocks' bounds; the
 \* timer is assumed not to fire. Bytes are units, the binding's framing overhead is folded into
 \* X, and the responder's own first frame is not counted (it is output, not "input").
 \* Back-pressure is a schedule: a responder that stops reading until it decides is the schedule
 \* in which Decide runs first. ADDED by this port: sizes are integers with X >= 0, P >= 0,
 \* G >= 0 and A >= 1 (an `authenticate` is a frame, so it has at least one byte; the twin's
 \* A = 2 satisfies this). No upper bound on any of them.
-\* -42-A DRAFT 5 (protocol `dev` @ `9feea9a`), PORTED 2026-12-02 from the twin, which quotes its
-\* §4.10(g) clause and §4.2 sentences verbatim and says what each constant means. In brief: (g)
-\* counts "through the transport message that carries the last byte of the session's first
-\* `authenticate`, less the bytes of later frames that message carries" (Count = "toMsg"); the
-\* responder "holds no input past the transport message that carries the `authenticate`'s last
-\* byte" until it decides (Hold); a refused `authenticate`'s drain is not ended by (g) (Drain =
-\* "deadline"). L and T are the carrying message's later-frame bytes and trailing framing. Every
-\* pin-era ConstInit below sets L = T = 0, Hold = FALSE, Drain = "deadline", Accept = TRUE, under
-\* which the twin's transitions are the ones this module had before the port, so their rows are
-\* the same claims. ADDED with the port: L >= 0, T >= 0, L <= P.
+\* THE PIN (-42-A, ported at DRAFT 5 and re-read at the fold): (g) counts through the
+\* `authenticate`'s last byte and the protection that follows it in the unit its binding reads
+\* whole, and none of the bytes that unit carries after it (Count = "toMsg"); the responder holds
+\* no input past that unit until it decides (Hold); a refused `authenticate`'s drain is not ended
+\* by (g) (Drain = "deadline"). L and T are the unit's later bytes and its trailing protection
+\* (the twin's "THE UNIT READ WHOLE" says how each registered binding fits). Every pin-era
+\* ConstInit below sets L = T = 0, Hold = FALSE, Drain = "deadline", Accept = TRUE, under which the
+\* twin's transitions are the ones this module had before the port, so their rows are the same
+\* claims. ADDED with the port: L >= 0, T >= 0, L <= P.
 \*
-\* WHAT THE DRAFT 5 ROWS PROVE, for ALL sizes and BOTH decisions (Accept symbolic): under "toMsg"
+\* WHAT THE PIN'S ROWS PROVE, for ALL sizes and BOTH decisions (Accept symbolic): under "toMsg"
 \* with Hold and the deadline drain, HonestFitNeverClosed, MsgOverNeverAnswered (row P4-c),
 \* UncountedBounded and RefusalNeverLost are each INDUCTIVE (base, step, closure of IndInit5).
-\* The twin's four DRAFT 5 controls are exhibited by a bounded run at an instance the solver picks.
+\* The twin's four controls on the pin's text are exhibited by a bounded run at an instance the solver picks.
 EXTENDS Integers
 
 CONSTANTS
@@ -187,9 +180,9 @@ ClosedJustified == closed => (CountedOf(got) > G \/ (refused /\ Drain = "g" /\ g
 
 IndInit == TypeOK /\ ClosedJustified /\ HonestFitNeverClosed
 
-\* DRAFT 5. Undecided and open, the count is within G (a Read that would pass it closes). A
-\* decision happened with the whole carrying message read and open, and the count is monotone,
-\* so the message's count fit G. Under Hold, nothing past the carrying message is read undecided.
+\* The pin. Undecided and open, the count is within G (a Read that would pass it closes). A
+\* decision happened with the whole carrying unit read and open, and the count is monotone,
+\* so the unit's count fit G. Under Hold, nothing past the carrying unit is read undecided.
 UndecidedUnderG == (~Decided /\ ~closed) => CountedOf(got) <= G
 DecidedFits == Decided => CountedOf(MsgEnd) <= G
 HeldWithinMsg == (Hold /\ ~Decided) => got <= MsgEnd
@@ -231,9 +224,9 @@ ConstInitOverWitness == PinEraSizes /\ Count = "text" /\ X + A > G
 \* WITNESS (PreAuthBytesToAuthOverWitness.cfg, generalised).
 ConstInitToAuthOverWitness == PinEraSizes /\ Count = "toAuth" /\ X + A > G
 
-\* ---- -42-A DRAFT 5 ----
+\* ---- the pin (-42-A as folded) ----
 \* GREEN (PreAuthBytes42A, 42AOneMsg, 42ARefused, 42AP4c, generalised at once): every size, both
-\* decisions, the carrying message's tail and later-frame bytes free.
+\* decisions, the carrying unit's protection and later bytes free.
 ConstInitToMsg ==
   Sizes /\ Count = "toMsg" /\ Hold = TRUE /\ Drain = "deadline" /\ Accept \in BOOLEAN
 
@@ -245,13 +238,13 @@ ConstInitBugToAuthP4c ==
   /\ Sizes /\ Count = "toAuth" /\ Hold = TRUE /\ Drain = "deadline" /\ Accept = TRUE
   /\ X + A <= G /\ X + A + T > G
 
-\* CONTROL (PreAuthBytes42ACountsLaterBug, generalised). The carrying message fits G only once
-\* its later-frame bytes are subtracted; this responder does not subtract them.
+\* CONTROL (PreAuthBytes42ACountsLaterBug, generalised). The carrying unit fits G only once the
+\* bytes it carries after the `authenticate` are left out; this responder counts them.
 ConstInitBugCountsLater ==
   /\ Sizes /\ Count = "msgRaw" /\ Hold = TRUE /\ Drain = "deadline" /\ Accept = TRUE
   /\ X + A + T <= G /\ MsgEnd > G
 
-\* CONTROL (PreAuthBytes42AHoldBug, generalised). Input beyond the carrying message, read early.
+\* CONTROL (PreAuthBytes42AHoldBug, generalised). Input beyond the carrying unit, read early.
 ConstInitBugNoHold ==
   /\ Sizes /\ Count = "toMsg" /\ Hold = FALSE /\ Drain = "deadline" /\ Accept = TRUE /\ P > L
 

@@ -57,7 +57,8 @@ def norm(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip().lower()
 
 
-VERSION = re.compile(r"\bv?(0\.8\.\d+(?:\.\d+)?)\b")
+# `-prefold` names a version's text before the last fold under the same number (spec-data/v0.8.4-prefold).
+VERSION = re.compile(r"\bv?(0\.8\.\d+(?:\.\d+)?(?:-prefold)?)\b")
 PIN_WORD = re.compile(r"\b(?:the|at the|a conformant)\s+pin(?:'s)?\b", re.I)
 LOOKBACK = 300
 
@@ -97,8 +98,9 @@ def corpus(root: str, snap: str, cache: dict[str, str]) -> str:
 
 
 def family(snap: str) -> str:
-    """`v0.8.3.41` -> `v`; `ext-quorum-v1.2` -> `ext-quorum-v`. Snapshots compare within a family."""
-    return re.sub(r"[\d.]+$", "", snap)
+    """`v0.8.3.41` -> `v`; `ext-quorum-v1.2` -> `ext-quorum-v`; `v0.8.4-prefold` -> `v`.
+    Snapshots compare within a family."""
+    return re.sub(r"[\d.]+(?:-prefold)?$", "", snap)
 
 
 def pin_of(root: str, pin_file: str) -> str:

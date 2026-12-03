@@ -92,3 +92,20 @@ check. **Rule:** after changing a module's CONSTANTS or VARIABLES, run every mod
 SANY parse of every tracked `tla/*.tla` (`make -C tla sany SPEC=…`, looped) in `make check`,
 seconds per module, which would have failed in the commit that broke it. Candidate under D14
 (*apply a change to every instance of its shape*); here the instances are literal.
+
+**Second occurrence, 2026-12-02 (later), a different shape:** adding P7 to `tla/RefusalOrder.tla`, an
+operator was used one definition before it was defined. TLA+ requires definition before use, so the
+module did not parse, and every RefusalOrder row failed in the targeted sweep. Caught in minutes this
+time, by the sweep rather than the full matrix, but it is the same class: a parse error that a
+seconds-long SANY pass finds at the edit. With two occurrences it is no longer a candidate: it is
+now `make -C tla sanyall` (`tla/sanyall.sh`), a prerequisite of `make matrix` and of `make check`.
+The two paragraphs above stay as the evidence; the rule they asked for is enforced there.
+
+## A TLC invariant that reads no variable is not reported as violated (2026-12-02)
+
+**Symptom:** a finding row whose invariant is false fails the matrix with *"failed, but NOT on the
+invariant that states the finding"*. **Why:** TLC treats an invariant with no state variable in it as
+a constant formula and reports `The invariant of X is equal to FALSE`, not `Invariant X is violated`,
+which is the string every TLC verdict line in `tla/Makefile` matches. **Rule:** an invariant must read
+the state, even when the fact is about the text's constants: `RefusalOrder`'s P7 properties read the
+phase off `inp` rather than quantifying over phases.

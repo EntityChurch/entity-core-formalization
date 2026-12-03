@@ -79,9 +79,13 @@ note        = ""
 
 [track.core]
 spec                 = "spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md"
-total                = 696
-cited_obligations    = 550
+total                = 697
+cited_obligations    = 551
 uncited_obligations  = 146
+
+# RE-DERIVED 2026-12-02 (later), when `spec-data/v0.8.4/` became 0.8.4 as released: one more
+# MUST, in §4.2, the refused session's required deadline (PROPOSAL-POST-0.8.3.42-A DRAFT 9).
+# §4.2 is cited, so the cited count moves with the total and no row below moves.
 
 # RE-DERIVED 2026-12-02, when `spec-data/MODELING-PIN` moved from `v0.8.2` to `v0.8.4`. Until
 # then almost every core model transcribed a NEWER snapshot than the pin (`model_pins`), so its

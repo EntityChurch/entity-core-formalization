@@ -231,6 +231,8 @@ models = [
   "tla/HashGrantApalache.tla",
   "tla/PreAuthBytes.tla",
   "tla/PreAuthBytesApalache.tla",
+  "tla/RefusedClose.tla",
+  "tla/RefusedCloseApalache.tla",
   "tla/RefusalOrder.tla",
   "tla/RefusalOrderApalache.tla",
   "tla/RequestReach.tla",

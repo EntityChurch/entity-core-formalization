@@ -13,42 +13,63 @@ text a result is a statement *about* is named by a pin, never by the number on `
 
 Which spec text the models actually transcribe — and therefore what every result in this
 repository is a statement *about* — is named by `spec-data/MODELING-PIN`, which reads
-**`v0.8.4`**, the live protocol, and `make specdrift` reports **no drift**. The pin moves only
+**`v0.8.4`**, 0.8.4 as released, and `make specdrift` reports **no drift**. The pin moves only
 as the last step of re-validating the models, never on a file copy, so between a spec release
 and a re-validation this repository is *behind on purpose*; it was, at `v0.8.2`, through the
 whole 0.8.3 line. `docs/SPEC-DRIFT-ASSESSMENT.md` measures the distance section by section.
 
 ## [Unreleased]
 
-### Added — the proposed amendment to 0.8.4's pre-establishment rule, modelled before it folds
+### Changed — 0.8.4 as released: the pre-establishment amendment folded into it
 
-`ConnCodes`, `RefusalOrder` and `PreAuthBytes` carry the proposed text as an overlay on the pinned
-0.8.4 text (`Text = "42A"`): 24 new matrix rows (green, the controls re-run under it, witnesses,
-and a control for a responder that judges a pipelined frame before deciding the `authenticate`).
-Under it the three 0.8.4 findings no longer hold. `PreAuthBytes` now models a refused
-`authenticate` too, and gains a finding at the pin: a responder that reads ahead closes with no
-byte where another emits the coded refusal. No pin moves; the overlay is retired, or becomes
-the pinned text, when the amendment folds.
+0.8.4's release text includes an amendment to its pre-establishment rule (*before establishment,
+only an `authenticate` the responder can read is answered*) that folded after the number was
+first cut, without the version line moving. `spec-data/v0.8.4/` is now the release text; the
+bytes that bore the number first are kept, unchanged and still hash-checked, at
+`spec-data/v0.8.4-prefold/`, and both `MANIFEST.md` files say so. Every model citing a moved
+section was read against the release text, and every verbatim quote is re-transcribed or
+labelled with the snapshot it is quoted from. 1202 of 1202 rows ran clean: every TLC, Apalache and Spin row in one full matrix, and the Tamarin and ProVerif rows in a re-run of that stage, after the prover crashed without a verdict on one lemma of a theory this change did not touch (the lemma verified on its own, three times).
 
-The overlay now reads the amendment's fifth draft, and runs on every engine that carries the three
-subjects (104 matrix rows in all; 1171 in the matrix):
+- **`ConnCodes`, `RefusalOrder`, `PreAuthBytes`: `Text = "42A"` is the pin's text.** It was
+  written as an overlay while the amendment was a draft, and now transcribes 0.8.4 as released;
+  `Text = "landed"` is renamed **`"prefold"`** and reads `v0.8.4-prefold`, whose finding rows
+  stay as the evidence that each reading the amendment removed existed. Under the pin those
+  findings no longer hold, and no answer of these three models moved from the draft they were
+  last run on. The composed model (`CoreMapFree`) now instantiates `ConnCodes` at the pin.
+- **`PreAuthBytes` counts §4.10 (g) through the unit the binding reads whole.** The release text
+  counts through the `authenticate`'s last byte and the protection that follows it in the unit its
+  binding reads whole, and none of the bytes that unit carries after it; a responder holds no input
+  past that unit until it decides; and a refused `authenticate`'s drain is not ended by (g). Each
+  registered binding now declares its unit (`ecs` and `plain` the transport message, `tls13` the
+  TLS record), and each fits the module's layout. `MsgOverNeverAnswered`, `UncountedBounded`,
+  `RefusalNeverLost` and `HonestFitNeverClosed` hold; the Apalache twin proves them inductive for
+  every size and either decision. Four controls are caught: a count to the end of the
+  `authenticate`, a count that keeps the bytes the unit carries after it, a read past the unit
+  before deciding, and a drain that (g) ends. **`PreAuthBytes` requires four more constants** (`L`,
+  `T`, `Hold`, `Drain`) and `HonestFitNeverClosed`'s antecedent includes `T`; every existing
+  configuration sets them so that its result is unchanged.
+- **New module `RefusedClose` (TLC · Apalache)** — a refused `authenticate`'s close: `CLOSE`, then
+  the drain, and the deadline the release text now requires (*"the responder MUST end the refused
+  session within a finite time it declares, the refusal's write and the `CLOSE`'s included"*,
+  counted from no later than the decision). Two properties: every refused session ends within the
+  declared time whatever the initiator does (`RefusedSessionBounded`), and an honest initiator's
+  ends at its own `CLOSE`, every request it pipelined taken, not at a deadline or a timer
+  (`HonestEndsClean`). Apalache proves both inductive for every number of pipelined requests and
+  every deadline. Five controls are caught: draining before the `CLOSE` (an honest initiator then
+  waits on the responder's `CLOSE` and only the deadline ends the session), a deadline started
+  after the refusal's write, one started after the `CLOSE`'s write, no deadline, and a (f) timer
+  still running into the drain.
+- **`RefusalOrder` reads a `CLOSE` received before the `authenticate`.** Two sections answer it:
+  §4.0 *Close* (3) and §4.2. In the release text they agree, no byte
+  (`CloseBeforeAuthOneAnswer`, `CloseBeforeAuthNoByte`, both engines). In `v0.8.4-prefold` they
+  did not: §4.0 (3) answered with the responder's own `CLOSE` while §4.2 sent none. That is a new
+  finding row on the earlier text, which the release text resolves.
+- **`ConnCodesApalache` requires a new constant, `Text`;** `RefusalOrder`'s
+  `OneAnswerBeforeEstablishment` also compares §4.2 before the responder's first frame.
+- **The core obligation count is 697** (was 696): the release text adds one MUST, the refused
+  session's deadline, in a section the models cite.
 
-- **`PreAuthBytes` counts §4.10 (g) through the carrying transport message.** The fifth draft counts
-  through the transport message that carries the `authenticate`'s last byte, less the later frames'
-  bytes in it; a responder holds no input past that message until it decides; and a refused
-  `authenticate`'s drain is not ended by (g). The module models all three, and the new properties
-  `MsgOverNeverAnswered`, `UncountedBounded` and `RefusalNeverLost` hold; its Apalache twin proves
-  them, and `HonestFitNeverClosed`, inductive for every size and either decision. Four controls are
-  caught: the earlier drafts' count (to the end of the `authenticate`), a count that keeps the later
-  frames' bytes, a read past the message before deciding, and a drain that (g) ends.
-  **`PreAuthBytes` now requires four more constants** (`L`, `T`, `Hold`, `Drain`), and
-  `HonestFitNeverClosed`'s antecedent includes `T`; every existing configuration sets them so that
-  its result is unchanged.
-- **`ConnCodes` on Apalache and Spin, `RefusalOrder` on Apalache** now carry the overlay too, with
-  their controls. `ConnCodesApalache` requires a new constant, `Text`. `RefusalOrder`'s
-  `OneAnswerBeforeEstablishment` now also compares §4.2 before the responder's first frame.
-
-### Changed — the core is pinned at `0.8.4`, the live text
+### Changed — the core is pinned at `0.8.4`
 
 `spec-data/v0.8.4/` is vendored (the core protocol, CBOR encoding, native type system and three
 channel bindings; `MANIFEST.md` records what moved) and `spec-data/MODELING-PIN` moved to it,
@@ -757,7 +778,7 @@ to be carried by **at least two structurally different engines**, and a result c
 must say so by name. **`docs/CORROBORATION.md`** is the ledger — per modeled subject, which
 engines have a *green* result on it, and every subject that rests on a single engine listed
 individually with the reason — and **`make enginecount`** derives the whole thing from the gate
-tables and fails when any published figure disagrees. It is **47 of 48** subjects on two or more
+tables and fails when any published figure disagrees. It is **48 of 49** subjects on two or more
 engines, **9 of 9** on the three extension protocols.
 
 The ledger says in its own text what a second engine does **not** buy, because the number is

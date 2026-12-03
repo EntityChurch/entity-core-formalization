@@ -354,7 +354,7 @@ Reproduce: `make -C tamarin green`; `make -C tamarin neg` runs every bug control
    heading said "Nine subjects" from 2026-09-09; the number below is the gate's.)*
    `docs/CORROBORATION.md` is the ledger and `make enginecount` is its gate (D16, added
    2026-09-09): per subject, which engines have a **green** on it, derived from the gate tables
-   rather than from which files exist. **47 of 48** subjects carry two or more; the one that does
+   rather than from which files exist. **48 of 49** subjects carry two or more; the one that does
    not is `revokemech` on `core` (zero — genuinely non-terminating, excluded from the matrix by
    design). Eight gained their second engine on 2026-11-28, all against `spec-data/v0.8.3.39/`:
    Apalache for `revoke-chain`, `pre-auth-bytes` (both inductive), `request-reach`,
@@ -488,7 +488,7 @@ Reproduce: `make -C tamarin green`; `make -C tamarin neg` runs every bug control
      stopped matching.
 
      *The full grader inventory, so the class is closed rather than sampled* (docs/DISCIPLINE-CHARTER.md D14 —
-     the finding is what made that discipline necessary). Seventeen targets decide the 1171 runs.
+     the finding is what made that discipline necessary). Seventeen targets decide the 1202 runs.
 
      **This table carries no run counts, deliberately — corrected 2026-09-07.** It used to,
      and they were stale: `tlc-neg` sat at 40 against a real 45, `tlc-green` at 15 against 24,
@@ -887,7 +887,7 @@ document does not restate its outcome.
 > as terms, so there is no address to forge (on that date `content_hash` occurred **0** times
 > across the 60 files in `tamarin/`). That is not a limit that was disclosed and accepted; it was undisclosed
 > until this date. It is booked as `docs/LEAN-SEAM.md` **O23**, measured that day as part of
-> 266 of the then 365 UNEXAMINED (at today's `v0.8.4` pin **111 of 696 core obligations are
+> 266 of the then 365 UNEXAMINED (at today's `v0.8.4` pin **111 of 697 core obligations are
 > UNEXAMINED**, `make obligations`), and audited in
 > `docs/status/AUDIT-2026-09-14-THE-DENOMINATOR-WAS-OUR-OWN-CITATIONS.md`.
 >

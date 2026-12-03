@@ -289,10 +289,23 @@ def vendor(root: str, track: str, date: str, dry: bool) -> int:
 
     if os.path.exists(dest):
         # The freeze, enforced at the only moment it can be: a snapshot is written once.
-        print(f"FAIL -- spec-data/{snap}/ already exists. A snapshot is FROZEN and is never\n"
-              f"        re-written. If the spec moved, its **Version** moves with it and this\n"
-              f"        will resolve to a new directory; if it did not move, there is nothing\n"
-              f"        to vendor.", file=sys.stderr)
+        # Usually the spec did not move. But a fold can land under a number already vendored
+        # (0.8.4, 2026-12-02): compare the bytes before concluding there is nothing to vendor.
+        moved = []
+        for rel in specs:
+            old = os.path.join(dest, rel)
+            if os.path.isfile(old) and sha256(old) != sha256(os.path.join(root, src_repo, src_dir, rel)):
+                moved.append(rel)
+        if not moved:
+            print(f"FAIL -- spec-data/{snap}/ already exists and the source matches it: there is\n"
+                  f"        nothing to vendor. A snapshot is FROZEN and is never re-written.", file=sys.stderr)
+        else:
+            print(f"FAIL -- spec-data/{snap}/ already exists, and the source has DIFFERENT bytes under\n"
+                  f"        the same version ({', '.join(moved)}): a fold landed without moving the\n"
+                  f"        version line. The snapshot is FROZEN and is never re-written. Move it,\n"
+                  f"        bytes unchanged: `git mv spec-data/{snap} spec-data/{snap}-prefold`, say so\n"
+                  f"        at the top of its MANIFEST, then run this again (AGENTS.md, Boundaries).",
+                  file=sys.stderr)
         return 1
 
     rows, nfiles = [], 0

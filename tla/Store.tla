@@ -21,11 +21,13 @@
 \*            no `request` because the frame was never decoded [ref elided], as a
 \*            **best-effort coded frame**; whether it closes afterwards is its own choice."
 \*   §4.10(a) v0.8.4: "on an established session this is a **pre-admission refusal** and
-\*            **§4.11 governs it `[MUST]` (0.8.2.25)**; before establishment a frame past this
-\*            bound ends the session with no byte, whatever the frame, because its size is
-\*            judged before its `uri` and `operation` can be read (§4.2; 0.8.3.42). Where §4.11
-\*            governs, the peer MUST emit a signed `413` EXECUTE_RESPONSE, which carries no
-\*            `request` because the frame was never decoded"
+\*            **§4.11 governs it `[MUST]` (0.8.2.25)**; before establishment §4.2 governs.
+\*            Where §4.11 governs, the peer MUST emit a signed `413` EXECUTE_RESPONSE, which
+\*            carries no `request` because the frame was never decoded"
+\*            (v0.8.4-prefold had, in place of the reference to §4.2: "before establishment a
+\*            frame past this bound ends the session with no byte, whatever the frame, because
+\*            its size is judged before its `uri` and `operation` can be read (§4.2;
+\*            0.8.3.42)"; the pin's §4.2 says the same of a frame it ends.)
 \*
 \* `rej413` was always "refused with the coded 413" — the model never had a silent or uncoded
 \* refusal — so the SHOULD-to-MUST strengthening moves the text onto the model, not the model.
@@ -101,10 +103,11 @@
 \*         clause and is the nearest section, not the one that states it.
 \*   (v)   EVERY REQUEST IN THIS MODEL IS ON AN ESTABLISHED SESSION. CleanReject's coded
 \*         `rej413` (and `rej400` for depth) is conformant ONLY there: v0.8.4 §6.5's dispatch
-\*         chain says "Before establishment (§4.2; 0.8.3.42), a frame past the size or ...
-\*         depth bound (§4.10(a), (d), (g)) ... end the session with no ... byte: no CLOSE,
-\*         the transport ends." A pre-establishment frame is not represented, so neither is
-\*         that no-byte arm; CleanReject is NOT a statement about it.
+\*         chain says "Before establishment, every arm below applies only to the frame §4.2
+\*         answers, and §4.2 says how every other frame ends the session." A frame pipelined
+\*         behind an accepted `authenticate` is "a frame on the session" there, so it is an
+\*         established-session request here. A pre-establishment frame is not represented, so
+\*         neither is §4.2's no-byte arm; CleanReject is NOT a statement about it.
 \*
 \* Every state element cites the §ref it transcribes from spec-data/v0.8.3.39/.
 EXTENDS Naturals, FiniteSets

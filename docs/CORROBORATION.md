@@ -87,7 +87,7 @@ A subject may sit at one engine for a while; that is a scheduling decision, not 
 describe it as verified. The rule the gate enforces is that **the exemption is written down**.
 
 <!-- enginecount-site: docs/CORROBORATION.md :: Derived, not recalled -->
-**Derived, not recalled: 47 of 48 subjects carry a green on two or more engines.** On the three
+**Derived, not recalled: 48 of 49 subjects carry a green on two or more engines.** On the three
 extension tracks it is **9 of 9**. Both numbers are re-derived by `make enginecount` from the
 green tables on every run of `make check` and `make matrix`; every prose site that states them
 is checked against the derivation, because the "five of the nine" in `AGENTS.md` was written by
@@ -131,6 +131,7 @@ hand on 2026-09-08, was true that day, and was stale the next morning.
 | `refusal-order` | core | `tla/RefusalOrder.tla` `tla/RefusalOrderApalache.tla` | TLC · Apalache | 2 |
 | `request-reach` | core | `tla/RequestReach.tla` `tla/RequestReachApalache.tla` | TLC · Apalache | 2 |
 | `pre-auth-bytes` | core | `tla/PreAuthBytes.tla` `tla/PreAuthBytesApalache.tla` | TLC · Apalache | 2 |
+| `refused-close` | core | `tla/RefusedClose.tla` `tla/RefusedCloseApalache.tla` | TLC · Apalache | 2 |
 | `caveat-deny` | core | `tla/CaveatDeny.tla` `tla/CaveatDenyApalache.tla` | TLC · Apalache | 2 |
 | `frame-canon` | core | `tla/FrameCanon.tla` `tla/FrameCanonApalache.tla` | TLC · Apalache | 2 |
 | `carried-request` | core | `tamarin/CarriedRequest.pv` `tamarin/CarriedRequest.spthy` `tamarin/CarriedRequestDeputyBug.pv` `tamarin/CarriedRequestNoRequestBug.pv` | ProVerif · Tamarin | 2 |
