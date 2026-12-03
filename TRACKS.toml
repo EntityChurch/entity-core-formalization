@@ -229,6 +229,7 @@ models = [
   "tla/TwoClocks.tla",
   "tla/TwoClocksApalache.tla",
   "tla/HashGrant.tla",
+  "tla/RefusalOrder.tla",
   "tamarin/PlainSession.pv",
   "tamarin/PlainSessionDialedPeer.pv",
   "tamarin/CrossBinding.pv",
@@ -304,6 +305,7 @@ models = [
 "tla/TwoClocks.tla"                  = "v0.8.3.39"
 "tla/TwoClocksApalache.tla"          = "v0.8.3.39"
 "tla/HashGrant.tla"                  = "v0.8.3.39"
+"tla/RefusalOrder.tla"               = "v0.8.3.39"
 "tamarin/PlainSession.pv"            = "v0.8.3.39"
 "tamarin/PlainSessionDialedPeer.pv"  = "v0.8.3.39"
 "tamarin/CrossBinding.pv"            = "v0.8.3.39"

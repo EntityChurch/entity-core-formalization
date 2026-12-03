@@ -84,7 +84,7 @@ TLC_GREEN := Reentry Conn Store Revoke Emit Register Core Authority Bounds \
               AttestIndex AttestLive AttestRevoke \
               QuorumSignerSet QuorumTrust QuorumKofN \
               IdentityProcess IdentityRecovery IdentityCertChain \
-              Once TokenReplace RevokeChain TwoClocks HashGrant
+              Once TokenReplace RevokeChain TwoClocks HashGrant RefusalOrder
 
 # NON-VACUITY WITNESSES (added 0.8.2). TLC has no ProVerif-style reachability query, so a
 # witness is an invariant asserted in order to be VIOLATED: the violation exhibits the
@@ -110,6 +110,9 @@ TLC_WITNESS := \
   "RevokeChain|RevokeChainWitness|Invariant WitnessAncestorRevoked is violated" \
   "RevokeChain|RevokeChainHonoredWitness|Invariant WitnessSomethingHonored is violated" \
   "TwoClocks|TwoClocksWitness|Invariant WitnessSkewAccepted is violated" \
+  "RefusalOrder|RefusalOrderWitness|Invariant WitnessNo501 is violated" \
+  "RefusalOrder|RefusalOrderKeyWitness|Invariant WitnessNoKeyRow is violated" \
+  "RefusalOrder|RefusalOrderPipeWitness|Invariant WitnessNoPipelinedPreAdm is violated" \
   "HashGrant|HashGrantWitness|Invariant WitnessTrieHop is violated" \
   "IdentityProcess|IdentityProcessUnbindWitness|Invariant WitnessUnbindReached is violated" \
   "IdentityProcess|IdentityProcessPhase2Witness|Invariant WitnessPhase2Reached is violated" \
@@ -194,6 +197,7 @@ TLC_NEG := \
   "RevokeChain|RevokeChainLoseMarkersBug|Invariant RevokedNeverHonored is violated" \
   "RevokeChain|RevokeChainStaleRemintBug|Invariant RevokedNeverHonored is violated" \
   "TwoClocks|TwoClocksSenderClockBug|Invariant SenderRefusesOnlyOnBytes is violated" \
+  "RefusalOrder|RefusalOrderStructFirstBug|Invariant StillThe501And409 is violated" \
   "HashGrant|HashGrantStoreBug|Invariant NothingLearnedByHash is violated" \
   "HashGrant|HashGrantFollowRefBug|Invariant NothingLearnedByHash is violated" \
   "HashGrant|HashGrantTrieBug|Invariant NothingLearnedByHash is violated" \
@@ -370,6 +374,9 @@ TLC_NEG := \
 TLC_FINDING := \
   "Once|OnceRestartReset|Invariant NoWideningOnLoss is violated" \
   "Once|OnceB2SecondRestart|Invariant NoWideningOnLoss is violated" \
+  "RefusalOrder|RefusalOrderLiteral|Invariant OrderAgreesWithPreAuth is violated" \
+  "RefusalOrder|RefusalOrderPipelined|Invariant PreAdmAgreesWithPreAuth is violated" \
+  "RefusalOrder|RefusalOrderBeforeHello|Invariant NoByteBeforeHello is violated" \
   "Once|OnceB2AbsoluteTwoS|Invariant NoWideningOnLoss is violated" \
   "RevokeChain|RevokeChainConfigRoot|Invariant RevokedNeverHonored is violated" \
   "TokenReplace|TokenReplaceConcurrent|Invariant AtMostOneLive is violated" \

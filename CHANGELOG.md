@@ -77,6 +77,14 @@ copy, so between a spec release and a re-validation this repository is *behind o
   its own clock, under any skew; the target judges every clock-reading check on arrival. A sender
   that reads its own clock costs availability, not safety. `tla/TwoClocksApalache.tla` proves
   it for every integer clock, every interval and every skew.
+- **`tla/RefusalOrder.tla`** — §4.7's refusal order on the connect path, transcribed beside the
+  two other sections that say whether a refused frame is answered (§4.2 before establishment,
+  §4.11 before admission) and checked for agreement over every input. The order's own claims
+  hold. **Two inputs get two answers:** a frame pipelined behind a refused `authenticate` that
+  fails before admission (§4.11 answers it, §4.2 discards it), and a refusal before the
+  responder's first frame (§4.7 emits a coded frame, §4.11 closes with no byte). Read literally,
+  the order also answers a mistyped frame that is not an `authenticate` before establishment,
+  which §4.2 forbids.
 - Tamarin terminates on every lemma, run one at a time within the 2 GB cap. The gate runs this
   theory lemma by lemma and refuses any lemma that is not declared.
 
@@ -612,7 +620,7 @@ to be carried by **at least two structurally different engines**, and a result c
 must say so by name. **`docs/CORROBORATION.md`** is the ledger — per modeled subject, which
 engines have a *green* result on it, and every subject that rests on a single engine listed
 individually with the reason — and **`make enginecount`** derives the whole thing from the gate
-tables and fails when any published figure disagrees. It is **39 of 45** subjects on two or more
+tables and fails when any published figure disagrees. It is **39 of 46** subjects on two or more
 engines, **9 of 9** on the three extension protocols.
 
 The ledger says in its own text what a second engine does **not** buy, because the number is

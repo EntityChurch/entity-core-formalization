@@ -362,6 +362,7 @@ reads as though the risk was handled.*
 | **1.4** | **outbound sub-dispatch: a presented credential (v0.8.3.39)** | **the sender keeps the byte-fixed checks and never refuses on its own clock; the target judges every clock-reading check on arrival** | ● | | | | |
 | **4.2a** | **what a session carries (v0.8.3.39)** | **a carried request runs under its own capability, never the carrier's session grant; a response is accepted only from the peer asked, for the request sent (P-8)** | | | | ● | |
 | **4.0a** | **channel bindings (v0.8.3.39)** | **the session over `plain` (C-0 only): P-1 as written holds; agreement on peer ids does not** | | | | ● | |
+| **4.0** | **the channel and the session layer (v0.8.3.39)** | **before the responder's first frame, a refusal is a close with no byte (§4.11's sentence, read against §4.7's emission rule: they disagree)** | ● | | | | |
 
 ⭐ **The five §1/§3 rows are the `resolution` subject, added 2026-09-16, and they are the first
 rows in this document that exist because a defect was found by somebody else.** `0.8.2.23`

@@ -280,11 +280,12 @@ Reproduce: `make -C tamarin green`; 17 ProVerif + 17 Tamarin bug controls each f
 3a. **Four subjects rest on ONE engine, and they are named rather than inferred.**
    `docs/CORROBORATION.md` is the ledger and `make enginecount` is its gate (D16, added
    2026-09-09): per subject, which engines have a **green** on it, derived from the gate tables
-   rather than from which files exist. **39 of 45** subjects carry two or more; the six that do
+   rather than from which files exist. **39 of 46** subjects carry two or more; the seven that do
    not are all on `core` — `revokemech` (zero — genuinely non-terminating, excluded from the
    matrix by design), `core-refinement` (TLC, T4's classifier, deliberately last), and four
    added 2026-11-27 against `spec-data/v0.8.3.39/` whose second engine is owed: `revoke-chain`
-   and `hash-grant` (TLC), and `plain-session` and `carried-request` (ProVerif). `once`
+   and `hash-grant` (TLC), and `plain-session` and `carried-request` (ProVerif); and `refusal-order` (TLC), added
+   2026-11-28, finite and decided by enumeration. `once`
    and `token-replace`, added 2026-11-27 against `spec-data/v0.8.3.39/` on TLC alone, gained
    their Apalache ports the same day; `two-clocks` gained its port on 2026-11-28.
    **No extension subject is single-engine as of 2026-09-09.**
@@ -411,7 +412,7 @@ Reproduce: `make -C tamarin green`; 17 ProVerif + 17 Tamarin bug controls each f
      stopped matching.
 
      *The full grader inventory, so the class is closed rather than sampled* (docs/DISCIPLINE-CHARTER.md D14 —
-     the finding is what made that discipline necessary). Seventeen targets decide the 779 runs.
+     the finding is what made that discipline necessary). Seventeen targets decide the 787 runs.
 
      **This table carries no run counts, deliberately — corrected 2026-09-07.** It used to,
      and they were stale: `tlc-neg` sat at 40 against a real 45, `tlc-green` at 15 against 24,
