@@ -12,7 +12,9 @@ _Updated: 2026-12-20 · release line: 0.8.4 · modeling pin: `v0.8.4.17`_
 > refusal codes: a `params` whose hash is under a format the peer does not run, and an author or granter whose
 > key type it does not verify. It also stops counting a multi-sig signer of such a type. Each only adds a refusal
 > or lowers a count, so no model's verdict moves. `-O` removes `open_connection_only`, which no model read, and
-> `-R` is wording. Core obligations at the new pin: 617, of which 79 are UNEXAMINED.
+> `-R` is wording. Core obligations at the new pin: 617, of which 79 are UNEXAMINED. The Lean seam ledger
+> is re-read against keystone's catch-up to the same folds and re-pinned, and no row's verdict moved. `make leanproof`
+> has not yet built that tree.
 
 > **2026-12-14 (later) — the companion's handler readings hold, and each of its amendments is needed.** `-P`
 > DRAFT 4 makes the delegation premise a requirement on every handler, and its companion rewrites EXTENSION-QUERY

@@ -42,6 +42,10 @@ newer text before the pin moved.
   Each only adds a refusal or lowers a count. `tla/ConnCodes.tla`, `tla/RefusalOrder.tla`,
   `tla/RequestReach.tla` and the multi-sig theories state where the new arms sit in their abstraction.
 - **`-O` removes `open_connection_only`**, which no model read. **`-R`** is wording.
+- **The Lean seam ledger (`docs/LEAN-SEAM.md`) is re-read against the keystone Lean proofs' catch-up to the
+  same folds, and re-pinned.** No cited theorem's statement changed, and no row's verdict moved. A presented
+  carrier whose own caveats are unreadable is now accepted, as the folded §5.7 says. `make leanproof` has not
+  yet built that tree.
 
 Core obligations against the new text: **617**, of which **79 of 617 core obligations are UNEXAMINED**.
 Coverage: 47 of 96 core sections cited.

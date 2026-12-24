@@ -56,10 +56,10 @@ Files pinned by this ledger, at the revision the correspondences below were deri
 
 | File | sha256 |
 |---|---|
-| `protocol-generator/lean/proofs/EntityCoreProofs/CapabilityProofs.lean` | `35fa4d69e88863e29f29a14d95c679b4560d9c8b53ee0e883ca66c736407b523` |
-| `protocol-generator/lean/src/EntityCore/Capability.lean` | `eaad6a50e6f9c229716eb9b1933124f5963b23c951bce4ca06c2a34cb0804898` |
+| `protocol-generator/lean/proofs/EntityCoreProofs/CapabilityProofs.lean` | `e5557d7f81f24b6ff6cc3914d2c179509bb7ff6a2507832af52169e8416583ae` |
+| `protocol-generator/lean/src/EntityCore/Capability.lean` | `990d360563b350595c8716c210492469129e82d9e83afad7e3744fad49443694` |
 
-*(Re-pinned 2026-11-29, after the re-read recorded beside the pin block in §5. The superseded
+*(Re-pinned 2026-12-20, after the re-read recorded beside the pin block in §5. The superseded
 pair is not restated here, deliberately — §5 step 5 refuses a digest the pin block does not
 declare, and the previous values are in git history.)*
 
@@ -233,9 +233,9 @@ what it says is proved without a hole. Neither says the correspondence is the ri
   `[]` is `false` whatever `grantOk` is. **But that step is ours, not a Lean theorem.** It
   is a one-line generalization worth asking keystone for: quantify `declaredKeys`.
 - **Re-read 2026-11-29: the generalization landed, and the reach note above is discharged.**
-  `checkPermission_no_grants_deny_keys` (keystone `f3f0cea0`) proves the same deny for every
+  `checkPermission_no_grants_deny_keys` (keystone, 2026-11-29) proves the same deny for every
   `keys : List String`, so the step that was ours is now a Lean theorem. The dispatch call site in
-  `Peer.lean` still passes the handler's `declared` keys. It was read by eye at `f3f0cea0`, because
+  `Peer.lean` still passes the handler's `declared` keys. It was read by eye at keystone's 2026-11-29 tip, because
   `make leanseam` does not pin that file. The `once` removal deleted the step before the handler
   match and left this call unchanged.
 - **Verdict: CLOSED**, unchanged, now on a statement that reaches the call that runs.
@@ -381,7 +381,7 @@ what it says is proved without a hole. Neither says the correspondence is the ri
   its own hypothesis for the other two.** A link whose residual is written down is stronger
   than one whose residual is a phrase in a different file, which is the whole argument for
   this ledger and is worth having a row demonstrate.
-- **Re-read 2026-11-27, against keystone's text from their 2026-09-22 state to `b664f40c`. The
+- **Re-read 2026-11-27, against keystone's text from their 2026-09-22 state to their 2026-11-27 tip. The
   verdict stays CLOSED-MODULO-H with H = `IdPatternTrans`. The END-TO-END form has weakened
   twice, and the "not a residual" claim above is WITHDRAWN IN PART.**
   - **`isAttenuated_trans` has the same statement and is now a two-line composition.** The grant
@@ -396,7 +396,7 @@ what it says is proved without a hole. Neither says the correspondence is the ri
     byte pairs. That conjunct composes **unconditionally**, by `attenuationSubset_trans`, inside
     `grantSubset_trans`. So `narrow` stands for a relation with more conjuncts than it did, and
     every one of them composes. H does not grow.
-  - **The matcher under `matchesSegNM_trans` is now §5.4's** (K2 FIXED at `b664f40c`; see L6).
+  - **The matcher under `matchesSegNM_trans` is now §5.4's** (K2 FIXED at keystone's 2026-11-27 tip; see L6).
     `matchesSeg_trans` has the same statement and was re-proved over the new two-level
     definition. **So the K2 bullet above, *"the condition is discharged for a matcher strictly
     more permissive than the specified one"*, no longer describes the tip**, apart from the
@@ -432,7 +432,7 @@ what it says is proved without a hole. Neither says the correspondence is the ri
   - **What did not move:** `scopeSubset_trans` and `grantSubset_trans` have their 2026-09-15
     statements, and `IdPatternTrans` is the same `abbrev`. Our `K-10`, the patch we owe for it, is
     untouched, as keystone's packet §8 says.
-- **Re-read 2026-11-29, against keystone `f3f0cea0`: H is DISCHARGED, and the row is CLOSED.**
+- **Re-read 2026-11-29, against keystone's 2026-11-29 tip: H is DISCHARGED, and the row is CLOSED.**
   - **`idPatternTrans_holds : IdPatternTrans`** and **`idPatternRefl_holds : IdPatternRefl`** are
     theorems, mathlib-free, on Lean's three standard axioms (`make leanproof`). Both `abbrev`s and
     `matchesIdPattern` are byte-unchanged, so each theorem's type is the hypothesis this row named.
@@ -569,7 +569,7 @@ what it says is proved without a hole. Neither says the correspondence is the ri
   is pinned below. **This row's five cited theorems are unchanged and its verdict does not
   move**; what changed is that the function they sit beside is closer to §5.4 than it was, in
   one respect and not in the one K2 names.
-- **⭐ K2 IS FIXED AT KEYSTONE `b664f40c`, 2026-11-27, BY READING AND NOT YET BY OUR
+- **⭐ K2 IS FIXED AT KEYSTONE'S 2026-11-27 TIP, BY READING AND NOT YET BY OUR
   MEASUREMENT.** `matchesSeg` now has two levels. There is a top-level `/*/` step,
   `_ :: ps, "*" :: p :: pt => matchesLit ps (p :: pt)`, and otherwise `matchesLit`. The new
   `matchesLit` keeps `["*"]` as the subtree arm and compares **every other segment literally,
@@ -1435,12 +1435,12 @@ above; every prose citation must have a line here.
 >   both pinned digests are UNCHANGED**, verified out of their tree 2026-09-16 rather than
 >   taken from their commit message, which says the same thing. `Host.lean` is not pinned here.
 
-> ⛔ **RE-PINNED 2026-11-27 AGAINST KEYSTONE `dev` @ `b664f40c`, AND THIS IS THE RE-READ THAT
+> ⛔ **RE-PINNED 2026-11-27 AGAINST KEYSTONE `dev` AS OF 2026-11-27, AND THIS IS THE RE-READ THAT
 > LICENSES IT.** The two notes above describe 2026-09-14/15 and are left as they were. The
-> digests being replaced were keystone's files **as of their 2026-09-22 commit `4407e8d1`**,
+> digests being replaced were keystone's files **as of their 2026-09-22 commit**,
 > not as of any `-M` rewrite. So the re-read covered two months of their history
-> (`git diff 4407e8d1 b664f40c` on both files: +1247/−241, 24 commits), not only `K2`. Their
-> later tip `e7729507` changes only docs, and both files are byte-identical there (sha256
+> (the diff between the two states on both files: +1247/−241, 24 commits), not only `K2`. Their
+> later 2026-11-27 tip changes only docs, and both files are byte-identical there (sha256
 > verified 2026-11-27). Every row citing either file was re-read, each cited theorem was compared
 > **statement by statement**, old against new, and each verdict was re-derived. The per-row
 > record is a dated bullet in each row. In summary:
@@ -1476,11 +1476,11 @@ above; every prose citation must have a line here.
 >   because the base case now runs through the new, gated `…grantsCovered_refl`. That is our
 >   reading of the dependency graph, and it has not been measured.
 
-> ⛔ **RE-PINNED 2026-11-29 AGAINST KEYSTONE `dev` @ `f3f0cea0`, AND THIS IS THE RE-READ THAT
+> ⛔ **RE-PINNED 2026-11-29 AGAINST KEYSTONE `dev` AS OF 2026-11-29, AND THIS IS THE RE-READ THAT
 > LICENSES IT.** The three notes above are left as they were. The digests being replaced were
-> keystone's files at `b664f40c`, the 2026-11-27 pin. `git diff b664f40c f3f0cea0` on both files is
-> +284/−10. Only two commits touch them: A-27j-4 (`db49d397`) and K-10 (`6649e465`). Keystone's
-> `0.8.3.41` build (`f3f0cea0`, `once` removed) touched neither file. The re-pin waited for their
+> keystone's files at the 2026-11-27 pin. The diff between the two pins on both files is
+> +284/−10. Only two commits touch them: A-27j-4 (2026-11-28) and K-10 (2026-11-29). Keystone's
+> `0.8.3.41` build (2026-11-29, `once` removed) touched neither file. The re-pin waited for their
 > catch-up commit on purpose (our `-28-g`), so `make leanseam` was red by decision from
 > 2026-11-28 until now.
 >
@@ -1495,12 +1495,43 @@ above; every prose citation must have a line here.
 > - **Newly pinned:** that theorem, `idPatternTrans_holds`, `idPatternRefl_holds` and
 >   `allowed_chain_leaf_atten_root_of_matchable`.
 > - **Measured, not taken from keystone's packet:** `make leanproof` built their tree at
->   `f3f0cea0` warning-free. The ten new gates report the standard three axioms and are declared
+>   their 2026-11-29 tip warning-free. The ten new gates report the standard three axioms and are declared
 >   in `lean/proof-gate.expect`. Both declared-warning rows were retired on their own conditions.
 
+> ⛔ **RE-PINNED 2026-12-20 AGAINST KEYSTONE `dev` AS OF 2026-12-20, AND THIS IS THE RE-READ THAT
+> LICENSES IT.** The digests being replaced were keystone's files as of their 2026-12-03 build (core
+> 0.8.3.40). Both files moved since, last on 2026-12-10, and `make leanseam` was red from keystone's 2026-12-09 commit
+> until now. The diff on both files is +281/−65, across their 0.8.4.10–0.8.4.15 catch-up. It was read
+> whole, not from their packets.
+>
+> - **No cited theorem's statement changed.** `CapabilityProofs.lean` changed only inside the proofs of
+>   `walk_allow_cons` and `walk_allow_head`, which take apart one conjunct fewer.
+> - **Definitions under cited theorems that moved, and why no verdict does:**
+>   - **L11 (`walk`, `edgeOk`, `checkDelegationCaveats`), core -K K1.** A link's own `delegation_caveats`
+>     no longer gate it in `walk`. `checkDelegationCaveats` now first asks whether the PARENT's block is
+>     readable, so an unreadable block denies the links delegated from it. An allowing walk still yields
+>     `edgeOk`, and with it `isAttenuated`, on every edge. The walk now accepts one chain more: a
+>     presented carrier whose own caveats are unreadable. That is the folded text, *"The carrier itself is
+>     not denied for its own caveats"*, which `tla/CaveatDeny.tla` has modeled since 2026-12-09.
+>   - **L1 (`linkValidity` under `temporalOk`), E6.** `created_at` is now tested before the interval.
+>     That changes WHICH non-valid verdict a link gets, never whether it is `.valid`, and `temporalOk`
+>     reads only `== .valid`. So `verifyChain_time_stable`'s premise and verdict mean what they meant.
+>   - **L2 (totality).** `classifyChain` now answers the first failing link's verdict rather than
+>     combining them, which changes only a refusal code. The new definitions are structural or
+>     non-recursive, and the file has no `partial`, `termination_by` or `decreasing_by`.
+>   - **L3 (`checkPermission`).** The grant test is factored into `grantCoversTuple`, with the same
+>     tests in the same order, and the decision is still an `.any` over the token's grants.
+> - **Added and cited by no row:** `matchedGrantEntry` (-G G4), `chainLinksAreTokens`, `m3Valid`,
+>   `grantsCarryUnmatchablePattern`, `chainStructurallyValid` (-H H1, -K K2, NEVER_MATCH),
+>   `checkGrantCovers`, `firstFailIsUnverifiedKey` (-L), and `checkPathPermission`'s `peers` test
+>   (-G G1, a narrowing).
+> - **Verdicts: none moved.**
+> - **Not yet measured:** `make leanproof` has not built their tree at this state. Each of these
+>   conclusions comes from reading their text, not from a build.
+
 ```leanseam-pins
-file  proofs/EntityCoreProofs/CapabilityProofs.lean  35fa4d69e88863e29f29a14d95c679b4560d9c8b53ee0e883ca66c736407b523
-file  src/EntityCore/Capability.lean                 eaad6a50e6f9c229716eb9b1933124f5963b23c951bce4ca06c2a34cb0804898
+file  proofs/EntityCoreProofs/CapabilityProofs.lean  e5557d7f81f24b6ff6cc3914d2c179509bb7ff6a2507832af52169e8416583ae
+file  src/EntityCore/Capability.lean                 990d360563b350595c8716c210492469129e82d9e83afad7e3744fad49443694
 
 theorem  verifyChain_time_stable          proofs/EntityCoreProofs/CapabilityProofs.lean  L1
 theorem  verifyChain_time_independent     proofs/EntityCoreProofs/CapabilityProofs.lean  L1
