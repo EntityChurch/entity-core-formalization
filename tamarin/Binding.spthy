@@ -1,6 +1,6 @@
 theory Binding
 /*
- * TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+ * TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
  *
  * GRANTEE-BINDING (§5.2) in Tamarin — lockstep cross-check of Binding.pv. Phase 1 / Lemma 3;
  * re-pinned 2026-11-28. Binding.pv's header carries the full transcription and the D11 boundary.
@@ -16,7 +16,7 @@ theory Binding
  *
  * NB. `binding` is now proved WITHOUT any replay restriction. Core sec. 4.2a: "The core keeps
  * no record of requests", and "a core peer MUST NOT refuse a request because it repeats one it
- * has answered `[MUST]` (0.8.3.42)". This file used to carry a `NoReplay` restriction (a
+ * has answered `[MUST]`". This file used to carry a `NoReplay` restriction (a
  * verifier seen-set over every request's nonce, the `Used(n)` action in Verify) and a
  * `no_replay` lemma proved under it, modelling a mechanism the text says the core does not
  * have. Both were RETIRED at the 0.8.4 re-pin (G3): retired with the mechanism, not

@@ -1,5 +1,5 @@
 ---- MODULE Store ----
-\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
 \*
 \* Phase 1 — increment 2: Store-safety / resilience / admission (§4.8, §4.9, §4.10),
 \* per PHASE1-SCOPE.md subsystem C. A single peer serving NReq concurrent per-request
@@ -21,7 +21,7 @@
 \*            no `request` because the frame was never decoded [ref elided], as a
 \*            **best-effort coded frame**; whether it closes afterwards is its own choice."
 \*   §4.10(a) v0.8.4: "on an established session this is a **pre-admission refusal** and
-\*            **§4.11 governs it `[MUST]` (0.8.2.25)**; before establishment §4.2 governs.
+\*            **§4.11 governs it `[MUST]`**; before establishment §4.2 governs.
 \*            Where §4.11 governs, the peer MUST emit a signed `413` EXECUTE_RESPONSE, which
 \*            carries no `request` because the frame was never decoded"
 \*            (v0.8.3.42 had, in place of the reference to §4.2: "before establishment a
@@ -77,10 +77,10 @@
 \* of the corrupted read that follows it.
 \*
 \* D11 — WHAT 0.8.3.39 HAS THAT THIS MODEL DOES NOT CARRY, OR NOT AS THE TEXT HAS IT:
-\*   (i)   NEW BOUNDS, NOT MODELED. §4.10(d) "Maximum received nesting depth (MUST) (0.8.3.24)"
+\*   (i)   NEW BOUNDS, NOT MODELED. §4.10(d) "Maximum received nesting depth (MUST)"
 \*         (refused "**`400 invalid_request`**") and §4.10(e)-(h) "Pre-authentication bounds
-\*         (MUST, each finite and declared; past each, close with no byte) (0.8.3.26)", and
-\*         (0.8.4) §4.10(i) "A dialer's establishment is bounded (MUST) (0.8.3.42)" — this
+\*         (MUST, each finite and declared; past each, close with no byte)", and
+\*         (0.8.4) §4.10(i) "A dialer's establishment is bounded (MUST)" — this
 \*         model has no dialer and no establishment. A request here is over or under exactly
 \*         two limits, size and chain depth.
 \*   (ii)  THE REFUSAL FRAME IS AN OUTCOME, NOT A FRAME. Each `rej*` / `ref503` state is "the

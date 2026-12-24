@@ -2,7 +2,7 @@
 \* Apalache (SMT) cross-check of tla/ConnCodes.tla — §4.11 Pre-admission refusals.
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* ⛔ RETARGETED WITH ITS TLC PEER AND spin/conncodes.pml, as one subject.
 \* `docs/CORROBORATION.md` credits `conncodes` to three engines; three engines checking three
@@ -10,7 +10,7 @@
 \* `spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md` §4.11 (0.8.4 as released) under Text = "42A", and
 \* `0.8.3.42` under Text = "0.8.3.42"; ConnCodes.tla's "THE TWO TEXTS" says
 \* which is which and what moved, and is ported here. The §4.7 half retired
-\* with §4.7's rows ("Retired (0.8.3.26): `invalid_nonce` and `connection_sequence_error` …
+\* with §4.7's rows ("Retired: `invalid_nonce` and `connection_sequence_error` …
 \* Implementations MUST NOT emit either."); §4.7's refusal order is tla/RefusalOrder.tla's.
 \* See ConnCodes.tla's header for the scope, the D11 boundary and every verbatim quote.
 \* ══════════════════════════════════════════════════════════════════════════════════════
@@ -165,7 +165,7 @@ TableStatus(c) ==
 
 \* §4.11: "size → framing → nesting depth → non-canonical ECF → the closed wrapper → the entity
 \* test, over every entity → hash format, over every `content_hash` and every `included` key
-\* (0.8.3.42) → the root's binding → the `included` key bindings"; malformed wins within hash format; connectAuth after §4.7's step 7.
+\* → the root's binding → the `included` key bindings"; malformed wins within hash format; connectAuth after §4.7's step 7.
 FirstCause(fs) ==
   IF "oversize" \in fs THEN "oversize"
   ELSE IF "framing" \in fs THEN "framing"

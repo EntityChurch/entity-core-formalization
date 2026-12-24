@@ -1,6 +1,6 @@
 theory DeepChainNBug
 /*
- * TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+ * TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
  *
  * Phase 2 / Inc 9 -- NEGATIVE CONTROL for DeepChainN.spthy (§5.5a deep granter-frame), Tamarin.
  * The only change: Verify_StarLeaf binds the request to the VERIFIER frame (Eq(reqns, pkV))

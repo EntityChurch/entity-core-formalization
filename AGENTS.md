@@ -44,8 +44,7 @@ and `make retractcheck` is what stops a withdrawn phrasing from surviving in liv
 belongs to exactly one; an unregistered file, a declared-but-missing file, or a file claimed
 by two tracks fails the build. **Unless a statement names a track, it is about `core`.**
 **Vendored is not pinned** — a track's `vendored` snapshot and its `pin_file` are separate
-fields. All four are now both, and each track pins independently: core moved to `v0.8.4` (0.8.4
-as released, see Status) on 2026-12-02, which has no bearing on the three extension pins.
+fields. All four are now both, and each track pins independently: core moved to `v0.8.4.13` (see Status) on 2026-12-09, which has no bearing on the three extension pins.
 
 Three rules before you write or move a model file. **A bare `§N.M` means a section of your
 own track's `primary_spec`**; a cross-track reference writes the sigil first
@@ -125,8 +124,8 @@ is the learning on-ramp; `docs/PROPERTIES.md` is the PROVEN/MODELED scorecard, a
 single result, because it is the file that says which claims rest on one engine.
 
 - `spec-data/` — vendored, SHA-pinned, byte-for-byte spec snapshots, **one per pin and no
-  more**: core `v0.8.4/`, `v0.8.2/` (held by `RevokeMech` alone) and the three `ext-*` snapshots; **`spec-data/MODELING-PIN` names the one the models actually transcribe**
-  (`v0.8.4`) and therefore the one every published result is about. Do not restate it
+  more**: core `v0.8.4.13/`, `v0.8.2/` (held by `RevokeMech` alone) and the three `ext-*` snapshots; **`spec-data/MODELING-PIN` names the one the models actually transcribe**
+  and therefore the one every published result is about. Do not restate it
   here — read the file. `make specdrift` reports the distance from that pin to the live spec.
 - `tla/`, `spin/`, `tamarin/` — per-engine workspaces and reports.
 - `lean/` — the keystone-seam gate. No models; the peer's tree is read-only input.
@@ -141,18 +140,18 @@ of them have gone stale here with every gate green, each in a different way; the
 are in `docs/agents/memory/GATES-AND-DERIVED-NUMBERS.md` and the disciplines they earned
 (D15, D20) are in `docs/DISCIPLINE-CHARTER.md`.
 
-**Status:** pinned at `v0.8.4`, **0.8.4 as released**; `make specdrift` reports **no drift**.
-`PROPOSAL-POST-0.8.3.42-A` folded into 0.8.4 as DRAFT 9 *without the version line moving*; the
-text it amended is **0.8.3.42** (there is no "pre-fold 0.8.4"), and it is not vendored. In
-`ConnCodes` and `RefusalOrder`, `Text = "42A"` is the pin's text and `Text = "0.8.3.42"` the earlier
-one (its finding rows are the evidence the fold removed two readings; `PreAuthBytes`' `"text"`
-reading is the same history); `RefusedClose`
-carries the fold's required drain deadline. Every live core model was read against 0.8.4
-(`docs/status/SIGNOFF-0.8.3.39.md` §`0.8.4` and §`0.8.4 as released` are the per-model verdicts), and every verbatim
-quote is gated by `make quotecheck`. **Retired with their mechanisms, not retracted**, in
-`docs/archive/models/`: `once` (0.8.3.40), `Conn` and the replay half of `binding` (0.8.3.26 /
-G3), `ResolutionDiscard` (0.8.3.27). `tamarin/RevokeMech.spthy` (outside the matrix, not re-read)
-is held at `v0.8.2` by the one remaining `model_pins` row. Vendoring a snapshot does not move the pin.
+**Status:** pinned at `v0.8.4.13`; `make specdrift` reports **no drift**. The move from 0.8.4 (as
+released) crossed four folds: `-F`/`-G`/`-H` (0.8.4.10), B-467 (.11), `-I` (.12), `-J`/`-K` (.13).
+Every live core model was read against .13 before the pin moved (`docs/status/SIGNOFF-0.8.3.39.md`
+§`0.8.4.13` is the per-model verdict), and every verbatim quote is gated by `make quotecheck`; quotes of
+superseded text name the version they quote. In `ConnCodes` and `RefusalOrder`, `Text = "42A"` is
+the pin's reading (§4.2/§4.7/§4.11 did not move in substance after 0.8.4) and `Text = "0.8.3.42"` the
+earlier one; in `Withdrawal` and `PathPeers`, `Text = "0.8.4"` is the superseded text, kept as
+controls. **Retired with their mechanisms, not retracted**, in `docs/archive/models/`: `once`
+(0.8.3.40), `Conn` and the replay half of `binding` (0.8.3.26 / G3), `ResolutionDiscard` (0.8.3.27),
+`TokenReplace` (0.8.4.10: a mint revokes nothing). `tamarin/RevokeMech.spthy` (outside the matrix,
+not re-read) is held at `v0.8.2` by the one remaining `model_pins` row. Vendoring a snapshot does
+not move the pin.
 `docs/SPEC-DRIFT-ASSESSMENT.md` §1 is the per-section reading and
 `docs/agents/memory/SPEC-PIN-AND-DRIFT.md` is what the distance has cost; **`make
 driftclaim` must be run at a release boundary and on a schedule**, because its input is a
@@ -166,10 +165,10 @@ snapshot, so it moves for two independent reasons — a new subject landing, or 
 
 Phase 0 spikes, Phase 1 (TLA+ all-Core concurrency +
 Tamarin/ProVerif active-attacker) and Phase 2 (prover surface-closure) are done. The full
-**1236-run** `make matrix` is the gate: **10** concurrency/structural modules checked by all
+**1224-run** `make matrix` is the gate: **10** concurrency/structural modules checked by all
 three of TLC + Apalache + Spin, **plus `AuthoritySelect` on TLC + Apalache only** (§6.8's
 authority-selection MUST, 2026-09-16, at the pin), both provers
-running every attacker theory (**23 ProVerif / 20 Tamarin** green theories), and a control and
+running every attacker theory (**24 ProVerif / 20 Tamarin** green theories), and a control and
 witness set whose sizes `docs/STATUS.md`'s slice table states per target. No inductive
 invariant is deferred; no control is known-weak. *`make runcount` declares this paragraph a
 site and reads **the run total** and nothing else — the other three numbers in it are on

@@ -2,7 +2,7 @@
 \* Apalache (SMT) second engine on tla/RevokeChain.tla -- revocation over EVERY link of a chain,
 \* through `minted_under`, and across a loss of state, at one peer.
 \*
-\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
 \*
 \* Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, re-validated against
 \* spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md, read against the text and not against the first
@@ -13,13 +13,13 @@
 \*    of any link in its chain." ; "`is_revoked` algorithm `[MUST]`. Every peer checks every
 \*    link" -- Revoked, InChain.
 \*   §5.1 "An operation that revokes writes the marker before it removes any index of the token
-\*    `[MUST]` (0.8.3.34)." -- RevokeStep, two steps; MarkerFirst orders them.
-\*   §5.1 "Issuance records `[MUST]` (0.8.3.34). Every root whose granter is the local peer ...
+\*    `[MUST]`." -- RevokeStep, two steps; MarkerFirst orders them.
+\*   §5.1 "Issuance records `[MUST]`. Every root whose granter is the local peer ...
 \*    is recorded" ; "The record is read at root trust (§5.5), as its own step after revocation
 \*    (§5.2 step 4b)." ; "A peer MAY drop a record at any time" ; "A record never un-revokes: a
 \*    root with a marker on any link of its chain is revoked whether or not its record is bound."
 \*    -- RootTrusted, DropRecord.
-\*   §5.1 "Across a restart, one of two `[MUST]` (0.8.3.34). Either every revocation marker the
+\*   §5.1 "Across a restart, one of two `[MUST]`. Either every revocation marker the
 \*    peer wrote survives the restart, or none of the authority a marker can end does: no
 \*    issuance record, and no stored entry carrying `minted_under` (§6.2)." ; "On the second
 \*    branch, every root the peer mints after the start MUST differ from every root it minted
@@ -27,17 +27,25 @@
 \*   §5.1 "Authority the peer derives from its own configuration at every start MAY omit it: that
 \*    act issues it again, under new records, and a revocation of it that must outlive a restart
 \*    belongs in the configuration. Losing state is then always safe (§1.12 P-12)." -- ConfigRoot.
-\*   §6.2 rule 3 "whatever reads it — dispatch reading a handler's grant (§6.8 item 5), a mint
-\*    reading a policy entry — checks that link's validity and revocation (§5.1, §5.5). Revoking
-\*    the caller's token revokes what it minted." -- EntryHonored.
-\*   §6.8 item 5 (0.8.3.42), which says what that check reads: "What the check re-reads are the
-\*    facts about that chain that can change after the mint: that it is still held, every link's
-\*    revocation (§5.1 is_revoked), every link's validity interval (§5.5 Validity), and the
-\*    root's issuance record (§5.5 Root trust)." -- EntryHonored carries the revocation and
-\*    issuance-record halves; the other two are D11 below.
+\*   §6.2 rule 3: an entry minted at a caller's request records the presented capability as
+\*    `minted_under`, and "whatever reads it — dispatch reading a handler's grant (§6.8 item 5),
+\*    a mint reading a policy entry — checks every link of its chain for validity (§5.5
+\*    *Validity*) and revocation (§5.1 `is_revoked`). Revoking the caller's token revokes what
+\*    it minted." -- EntryHonored.
+\*   §6.8 item 5, which says what that check reads: "What the check re-reads are the facts about
+\*    that chain that can change after the mint: that it is still held, every link's revocation
+\*    (§5.1 `is_revoked`), and every link's validity interval (§5.5 *Validity*). The root's
+\*    issuance record is not among them (§5.1)." And §5.1: "A stored entry carrying
+\*    `minted_under` (§6.2) does not read its root's record." -- EntryHonored carries the
+\*    revocation half; the other two are D11 below.
+\*    (0.8.4.10, core -F. At v0.8.4 item 5 also re-read "the root's issuance record (§5.5 Root
+\*    trust)", against §5.1's sentence above, and EntryHonored read the record. It no longer
+\*    does. No verdict rests on it: every property's antecedent is a revoked link whose marker
+\*    every text branch keeps, and the controls fail through a PRESENTED token's Honored, which
+\*    still reads the record at root trust.)
 \*   §1.12 P-6 "A request executes only under authority its author holds, through a chain none
 \*    of whose links is revoked or expired" ; P-12 "Losing state never widens what a peer
-\*    honors. ... honors at most what it honored before (0.8.3.34)".
+\*    honors. ... honors at most what it honored before".
 \*
 \* WHAT A SECOND ENGINE BUYS HERE. TLC enumerates every forest of 4 tokens and every run of that
 \* model up to two restarts. This module proves the three green claims (and P12ConfigChain)
@@ -97,7 +105,7 @@
 \* modeled further (as in the first engine). Re-issue of the configuration root does NOT
 \* re-index it -- the first engine does not either, and HonoredIsNameable is not claimed under
 \* ConfigRoot by either engine.
-\* ALSO NOT IN THE MODEL (0.8.4, §6.8 item 5): two of the facts the provenance check re-reads
+\* ALSO NOT IN THE MODEL (§6.8 item 5): two of the facts the provenance check re-reads
 \* NARROW what is honored and are not carried. "A chain that is no longer held is not valid" --
 \* every chain here stays held -- and every link's validity interval (§5.5) is never read. Both
 \* can only add refusals; what the model honors is a superset of what the text would.
@@ -218,8 +226,9 @@ RootTrusted(t) == RootOf(t) \in records
 
 Honored(t) == ~Revoked(t) /\ RootTrusted(t)
 
-\* §6.2 rule 3: a stored entry minted under u grants only while u is honored.
-EntryHonored(u) == u \in entries /\ Honored(u)
+\* §6.2 rule 3 and §6.8 item 5: a stored entry minted under u grants only while no link of u's
+\* chain is revoked. It does not read u's root's issuance record (§5.1; 0.8.4.10).
+EntryHonored(u) == u \in entries /\ ~Revoked(u)
 
 \* What a branch-2 restart leaves recorded: the configuration's re-issue, or nothing.
 \* @type: Set(Int);
@@ -247,7 +256,7 @@ Init ==
   /\ pc = "idle" /\ target = 0
   /\ restarts = 0
 
-\* A revoking operation on token t (revoke, a replacing handshake mint, an unassign).
+\* A revoking operation on token t (revoke, EXTENSION-ROLE's unassign, EXTENSION-IDENTITY's cascade).
 RevokeStart(t) ==
   /\ pc = "idle" /\ t \in indexed
   /\ pc' = "first" /\ target' = t

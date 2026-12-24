@@ -1,8 +1,19 @@
-(* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+(* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
  *
  * Capability-chain TYPE SEPARATION (§5.5, §7.3), ProVerif. Written 2026-12-07 for core
  * PROPOSAL-POST-0.8.4-H DRAFT 1 (protocol `dev` @ c8d1a1c), which targets ENTITY-CORE-PROTOCOL
  * 0.8.4.9. GREEN. -H H1 as proposed: every link collected is tested, before its signature.
+ * -H folded at 0.8.4.10; re-read against spec-data/v0.8.4.13 on 2026-12-09, and H1 is the text:
+ *   §5.5  "**Every entity a chain collects is a `system/capability/token` `[MUST]`.** That type
+ *         exactly: a type that `extends` it (§2.9) is not one, and type conformance (...) is
+ *         not this test. One that is not is refused at the chain step, `403 capability_denied`,
+ *         with M3's structural checks and before any signature, at every caller of this
+ *         function: a request's chain, stored authority (§6.5), and §1.4's presented-authority
+ *         arm. The same holds wherever a chain or a link is read as authority without this
+ *         function: `check_creator_authority` (below) and a reader of a persisted chain (§6.5)
+ *         refuse an entity of another type as a link exactly as this function does."
+ *   So TypedLinkPinBug (the v0.8.4 text) and TypedLinkIsABug (TL-1, which "That type exactly"
+ *   rules out) are plain controls now.
  *
  * WHY THIS THEORY EXISTS. Every other capability theory here (Unforge, NoEscalation, DeepChain,
  * ChainTopology, ...) signs a link as an untyped tuple and gives no honest key any other thing to
@@ -11,12 +22,12 @@
  * theory removes that abstraction: an entity is ent(type, data), the type inside the signed bytes,
  * and each honest key also signs entities of other types the attacker brings it.
  *
- * Transcribed from spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md, unchanged at 0.8.4.9:
+ * First transcribed from spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md, unchanged at 0.8.4.9:
  *   §7.3  "A peer's identity key signs only (a) the content hash of an ECF entity it has decoded
  *         and decided to sign, and (b) the domain-tagged inputs a specification names ... Domain
  *         separation between entities is by type, which is inside the hashed bytes"
  *   §5.5  verify_capability_chain: M3's structural loop, the NEVER_MATCH test, the address
- *         formats, the root check, per-link signature and linkage -- none reads `type`.
+ *         formats, the root check, per-link signature and linkage -- none read `type` at v0.8.4.
  *   §2.9  "A type MAY specify one parent via `extends`."  §2.10 "Entities MAY contain fields in
  *         `data` not defined in the type."
  * -H H1 (the proposal): "if entity.type != "system/capability/token": return DENY" as the M3
@@ -25,17 +36,20 @@
  *
  * THE DEFECT VARIANTS (one file each; the processes are byte-identical but for the type test):
  *   TypedLink              H1: every link's type is tok.                               (green)
- *   TypedLinkPinBug        the pin: no link's type is read.                    (finding: -H sec. 1)
+ *   TypedLinkPinBug        v0.8.4: no link's type is read.         (control; was finding -H sec. 1)
  *   TypedLinkLeafOnlyBug   the presented capability's type only -- -H sec. 3 (c), and one kernel's
  *                          shape (-H sec. 1, "tests the presented capability's type").  (control)
- *   TypedLinkIsABug        H1 read as is-a: tok or a type that `extends` it (§2.9).   (finding TL-1)
+ *   TypedLinkIsABug        H1 read as is-a: tok or a type that `extends` it (§2.9). (control; was TL-1)
  *
  * D11 -- NOT IN THE MODEL. Scope, attenuation and frames (scope is an opaque term carried); M3's
  * multi-granter checks, NEVER_MATCH, address formats; validity, revocation, caveats, the issuance
  * record, `minted_under` -- each only adds a DENY; `included` resolution is the term on the wire
  * (Resolution.pv); §7.3 (b)'s tagged inputs (a tagged input is never a content hash, so it is not
  * an entity here); stored authority (§6.5) and §1.4's presented-authority arm, which call the same
- * function (-H sec. 3 (d)) -- the verifier below stands for every caller; the type registry and
+ * function (-H sec. 3 (d)) -- the verifier below stands for every caller, and so do the readers
+ * the folded text adds that do not call it (`check_creator_authority`, a persisted-chain reader);
+ * the order "before any signature" (both refusals are 403 here, and the verifier below tests the
+ * signature first: accept / deny cannot see the order); the type registry and
  * Level 2 validation (a type `extends` tok is the term ext(tok), and nothing else extends);
  * chains longer than three links. Crypto = the symbolic §7.3 wall. One verifier P, one honest
  * delegator A; the attacker holds its own key skE.

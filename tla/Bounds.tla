@@ -1,5 +1,5 @@
 ---- MODULE Bounds ----
-\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
 \*
 \* NEW MODULE at 0.8.2 — V7 §5.9 Bounds Propagation and §4.10(b) capability-chain depth.
 \* Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §5.9 and §4.10; re-validated
@@ -22,8 +22,8 @@
 \* D11 — NOT IN THE MODEL, OR NOT AS THE TEXT HAS IT (0.8.3.39, re-read at 0.8.4), beyond MODEL
 \* SHAPE below:
 \*   (a) THE NEW §4.10 BOUNDS. 0.8.3.39's §4.10 added "(d) Maximum received nesting depth
-\*       (MUST) (0.8.3.24)" and "(e)–(h) Pre-authentication bounds"; 0.8.4 adds "(i) A
-\*       dialer's establishment is bounded (MUST) (0.8.3.42)" and says "(a), (b), (d), (e)–(h)
+\*       (MUST)" and "(e)–(h) Pre-authentication bounds"; 0.8.4 adds "(i) A
+\*       dialer's establishment is bounded (MUST)" and says "(a), (b), (d), (e)–(h)
 \*       and (i) are MUSTs." None is a brake on a causal chain; none is modeled here. In
 \*       particular the nesting-depth bound (d) refuses with `400 invalid_request`, a THIRD
 \*       depth-shaped limit, and `ReasonCodesDistinct` says nothing about it.
@@ -34,8 +34,8 @@
 \*   (c) WHERE `chain_depth_exceeded` IS ORDERED. Section 5.2's refusal order now places "every
 \*       refusal the capability chain makes, whatever its status (`400 chain_depth_exceeded`,
 \*       §4.10 (b)" within a single dispatch's verification. This model's capability-depth
-\*       brake is an independent step with no order against other refusals; refusal order is
-\*       tla/RefusalOrder.tla's subject.
+\*       brake is an independent step with no order against other refusals. §5.2's request order is
+\*       modeled nowhere in this repository (tla/RefusalOrder.tla is §4.7's connect path only).
 \*   (d) budget, `budget_exhausted`, `cycle_detected` and `visited` (§5.9) are not modeled.
 \*
 \* WHY THIS MODULE EXISTS. 0.8.1/0.8.2 turned three previously-implicit bound behaviours into

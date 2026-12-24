@@ -1,5 +1,5 @@
 /*
- * TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+ * TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
  *
  * bounds.pml — INDEPENDENT Promela re-encoding of V8 §5.9 Bounds Propagation and
  * §4.10(b) capability-chain depth. Cross-check #B for the TLA+ `Bounds` model

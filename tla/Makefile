@@ -91,7 +91,7 @@ TLC_GREEN := Reentry Store Revoke Emit Register Core Authority Bounds \
               AttestIndex AttestLive AttestRevoke \
               QuorumSignerSet QuorumTrust QuorumKofN \
               IdentityProcess IdentityRecovery IdentityCertChain \
-              TokenReplace RevokeChain TwoClocks HashGrant RefusalOrder RequestReach CaveatDeny FrameCanon PreAuthBytes RefusedClose \
+              RevokeChain TwoClocks HashGrant RefusalOrder RequestReach CaveatDeny FrameCanon PreAuthBytes RefusedClose \
               Withdrawal PathPeers
 
 # NON-VACUITY WITNESSES (added 0.8.2). TLC has no ProVerif-style reachability query, so a
@@ -119,7 +119,6 @@ TLC_WITNESS := \
   "Withdrawal|WithdrawalWitnessRerunNamed|Invariant WitnessRerunNamed is violated" \
   "PathPeers|PathPeersWitness|Invariant WitnessNoSplitToken is violated" \
   "PathPeers|PathPeersPerAccessWitness|Invariant WitnessNoSecondEntry is violated" \
-  "TokenReplace|TokenReplaceWitness|Invariant WitnessNoReplacement is violated" \
   "RevokeChain|RevokeChainWitness|Invariant WitnessAncestorRevoked is violated" \
   "RevokeChain|RevokeChainHonoredWitness|Invariant WitnessSomethingHonored is violated" \
   "TwoClocks|TwoClocksWitness|Invariant WitnessSkewAccepted is violated" \
@@ -147,6 +146,7 @@ TLC_WITNESS := \
   "RefusedClose|RefusedCloseBlockedWitness|Invariant WitnessBlockedNeverEnded is violated" \
   "CaveatDeny|CaveatDenyTtlWitness|Invariant WitnessTtlAccepted is violated" \
   "CaveatDeny|CaveatDenyDepthWitness|Invariant WitnessDepthAccepted is violated" \
+  "CaveatDeny|CaveatDenyCarrierWitness|Invariant WitnessCarrierUnknownAccepted is violated" \
   "FrameCanon|FrameCanonChainWitness|Invariant WitnessForeignBareStarChain is violated" \
   "FrameCanon|FrameCanonMintWitness|Invariant WitnessCrossPeerMint is violated" \
   "HashGrant|HashGrantWitness|Invariant WitnessTrieHop is violated" \
@@ -232,23 +232,35 @@ TLC_WITNESS := \
 # and 0.8.3.41 folded their fixes (B1, B3), which is the FINDING table's own retirement condition. Their
 # constants still encode the superseded sentence, so they stay violated, now as controls. The text rules
 # each reading out, as TokenReplaceNoRevokeBug's pre-0.8.3.38 text already was. Both subjects are
-# model_pins'd at v0.8.3.41.
+# model_pins'd at v0.8.3.41. (TokenReplace's rows left at the 0.8.4.13 re-pin, with the module: 0.8.4.10's
+# "A mint revokes nothing" removed the rule, and it is in docs/archive/models/token-replace/.)
 # 2026-12-07: Withdrawal's three controls are -F's own earlier drafts -- DRAFT 1's records-only naming,
 # Amendment 1 without §11.3, and §6.8 item 5's record re-read that Amendment 1 strikes.
 # 2026-12-07 (later): WithdrawalClockBack moved here from TLC_FINDING -- it was W-1, against -F
 # through Amendment 2, and Amendment 3 F10 is its fix (the FINDING table's retirement condition);
 # its "unexpired" filter is now an earlier draft's. PathPeersG4Fields is the site -G Amendment 1's
 # G4 closes (a handler picking its entry by handlers and operations alone; row G-5).
+# 2026-12-09, at the 0.8.4.13 re-pin: -F, -G and -H folded at 0.8.4.10, and the nine Withdrawal / PathPeers
+# FINDING rows retired here, as their own retirement conditions said. The five Pin rows (Text = "0.8.4",
+# the text -F and -G replaced) and WithdrawalMarkerExpired (W-2), WithdrawalJudgeLatched (FM-07d-1),
+# PathPeersG4Covers and PathPeersG4OmitTerms (PP-1) each encode a reading the folded text rules out.
 TLC_NEG := \
   "Withdrawal|WithdrawalClockBack|Invariant WithdrawalEnds is violated" \
   "PathPeers|PathPeersG4Fields|Invariant AppliedScopedP is violated" \
   "Withdrawal|WithdrawalRecordsOnlyBug|Invariant WithdrawalEnds is violated" \
   "Withdrawal|WithdrawalSkipRefusedBug|Invariant WithdrawalEnds is violated" \
   "Withdrawal|WithdrawalItem5Bug|Invariant OnlyRevokeEnds is violated" \
+  "Withdrawal|WithdrawalPin|Invariant WithdrawalEnds is violated" \
+  "Withdrawal|WithdrawalPinRemint|Invariant OnlyRevokeEnds is violated" \
+  "PathPeers|PathPeersPinSingleGrant|Invariant SingleGrant is violated" \
+  "PathPeers|PathPeersPinOmitNoWider|Invariant OmitNoWider is violated" \
+  "PathPeers|PathPeersPinListNoWider|Invariant ListNoWider is violated" \
+  "Withdrawal|WithdrawalMarkerExpired|Invariant WithdrawalEnds is violated" \
+  "Withdrawal|WithdrawalJudgeLatched|Invariant WithdrawalEnds is violated" \
+  "PathPeers|PathPeersG4Covers|Invariant AppliedCovers is violated" \
+  "PathPeers|PathPeersG4OmitTerms|Invariant OmitTermsNoWider is violated" \
   "CaveatDeny|CaveatDenyOpen|Invariant NoEscapeByUnknownKey is violated" \
-  "TokenReplace|TokenReplaceConcurrent|Invariant AtMostOneLive is violated" \
-  "TokenReplace|TokenReplaceNoRevokeBug|Invariant AtMostOneLive is violated" \
-  "TokenReplace|TokenReplaceB1SplitStrands|Invariant NoStranding is violated" \
+  "CaveatDeny|CaveatDenyCarrierDenied|Invariant CarrierHonored is violated" \
   "RevokeChain|RevokeChainRootOnlyBug|Invariant RevokedNeverHonored is violated" \
   "RevokeChain|RevokeChainLeafOnlyBug|Invariant RevokedNeverHonored is violated" \
   "RevokeChain|RevokeChainLeafRootBug|Invariant RevokedNeverHonored is violated" \
@@ -485,16 +497,8 @@ TLC_NEG := \
 # sufficient, an entry unjudged at the naming whose bytes return (F15) carries a root never named, and
 # the withdrawal reads complete. WithdrawalJudgeRenamed(Unheld) -- complete only after a naming that
 # reported itself complete -- is green. Retires when that sentence folds.
+# ALL NINE RETIRED 2026-12-09 to TLC_NEG: -F, -G and -H folded at 0.8.4.10 and the pin moved to 0.8.4.13.
 TLC_FINDING := \
-  "Withdrawal|WithdrawalPin|Invariant WithdrawalEnds is violated" \
-  "Withdrawal|WithdrawalPinRemint|Invariant OnlyRevokeEnds is violated" \
-  "PathPeers|PathPeersPinSingleGrant|Invariant SingleGrant is violated" \
-  "PathPeers|PathPeersPinOmitNoWider|Invariant OmitNoWider is violated" \
-  "PathPeers|PathPeersPinListNoWider|Invariant ListNoWider is violated" \
-  "Withdrawal|WithdrawalMarkerExpired|Invariant WithdrawalEnds is violated" \
-  "Withdrawal|WithdrawalJudgeLatched|Invariant WithdrawalEnds is violated" \
-  "PathPeers|PathPeersG4Covers|Invariant AppliedCovers is violated" \
-  "PathPeers|PathPeersG4OmitTerms|Invariant OmitTermsNoWider is violated" \
   "RefusalOrder|RefusalOrderLiteral|Invariant OrderAgreesWithPreAuth is violated" \
   "RefusalOrder|RefusalOrderPipelined|Invariant PreAdmAgreesWithPreAuth is violated" \
   "RefusalOrder|RefusalOrderBeforeHello|Invariant NoByteBeforeHello is violated" \
@@ -586,11 +590,9 @@ TLC_GREEN_PAIRS := \
   "Withdrawal|WithdrawalMarkerUnheld" \
   "Withdrawal|WithdrawalJudgeRenamed" \
   "Withdrawal|WithdrawalJudgeRenamedUnheld" \
+  "Withdrawal|WithdrawalFoldedTwoSess" \
   "PathPeers|PathPeersPerAccess" \
   "ConnCodes|ConnCodesNoByteReading" \
-  "TokenReplace|TokenReplaceRecorded" \
-  "TokenReplace|TokenReplaceB1Three" \
-  "TokenReplace|TokenReplaceB1Split" \
   "RevokeChain|RevokeChainDrop" \
   "RevokeChain|RevokeChainC2ConfigChain" \
   "RefusalOrder|RefusalOrder39C" \
@@ -825,8 +827,6 @@ APALACHE_GREEN := \
   "TwoClocksApalache ConstInitOK Inv IndInit" \
   "TwoClocksApalache ConstInitSenderClockSafe TargetJudgesOnItsClock IndInitSafe" \
   "HashGrantApalache ConstInitOK NothingLearnedByHash IndInit" \
-  "TokenReplaceApalache ConstInitOK AtMostOneLive IndInit" \
-  "TokenReplaceApalache ConstInitSplit AtMostOneLive IndInit" \
   "RevokeApalache ConstInitOK InvDet IndInitDet" \
   "RevokeApalache ConstInitOK InvRev IndInitRev" \
   "RevokeApalache ConstInitEmpty InvEmpty IndInitEmpty" \
@@ -973,8 +973,6 @@ APALACHE_CLOSURE := \
   "TwoClocksApalache ConstInitOK IndInit" \
   "TwoClocksApalache ConstInitSenderClockSafe IndInitSafe" \
   "HashGrantApalache ConstInitOK IndInit" \
-  "TokenReplaceApalache ConstInitOK IndInit" \
-  "TokenReplaceApalache ConstInitSplit IndInit" \
   "RevokeApalache ConstInitOK IndInitDet" \
   "RevokeApalache ConstInitOK IndInitRev" \
   "RevokeApalache ConstInitEmpty IndInitEmpty" \
@@ -1510,7 +1508,6 @@ APALACHE_FINDING := \
   "QuorumTrustApalache ConstInitFindingDelete   CacheMatchesValidated Init 5"
 
 APALACHE_NEG := \
-  "TokenReplaceApalache ConstInitFindingDelivered AtMostOneLive Init 4" \
   "PreAuthBytesApalache ConstInitFindingPipelinedTLC WitnessNeverEstablished Init 6" \
   "PreAuthBytesApalache ConstInitOverWitness WitnessNeverClosed Init 3" \
   "PreAuthBytesApalache ConstInitToAuthOverWitness WitnessNeverClosed Init 3" \
@@ -1546,8 +1543,6 @@ APALACHE_NEG := \
   "HashGrantApalache ConstInitBugFollowRef NothingLearnedByHash Init 3" \
   "HashGrantApalache ConstInitBugTrie      NothingLearnedByHash Init 3" \
   "HashGrantApalache ConstInitBugHandler   NothingLearnedByHash Init 3" \
-  "TokenReplaceApalache ConstInitBugNone AtMostOneLive Init 2" \
-  "TokenReplaceApalache ConstInitBugSplitStrands NoStranding Init 6" \
   "AttestIndexApalache ConstInitBugAtomic NoResidueOnFailure    Init 8" \
   "AttestIndexApalache ConstInitBugKind   KindIndexEligibleOnly Init 8" \
   "AttestIndexApalache ConstInitBugRetain IndexRetainedOnRevoke Init 8" \

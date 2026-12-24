@@ -1,21 +1,23 @@
 ---- MODULE PathPeers ----
-\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
 \*
 \* Does `check_path_permission` authorize, at peer P, a path no single grant scoped to P covers?
 \* Written for core PROPOSAL-POST-0.8.4-G DRAFT 1 (protocol `dev` @ ce24d5c) and Amendment 1
-\* (@ 89e86cc), which target ENTITY-CORE-PROTOCOL 0.8.4.9. Every token of at most two grants, in
+\* (@ 89e86cc), which target ENTITY-CORE-PROTOCOL 0.8.4.9; -G folded at 0.8.4.10 with G1 as "G"
+\* below and G4 replaced by the per-access rule, and this module is pinned at spec-data/v0.8.4.13
+\* (G1 is at §6.3's `check_path_permission`, verbatim as quoted). Every token of at most two grants, in
 \* every order, is enumerated at Init; the checks are pure functions of it, so the state space is
 \* the token space.
 \*
 \* `Text` selects the grant loop:
-\*   "pin"  spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md §6.3 `check_path_permission` (unchanged at
-\*          0.8.4.9): per grant, `grant_readable`, `constraints_declared`, then
+\*   "0.8.4"  spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md §6.3 `check_path_permission` (unchanged at
+\*          0.8.4.9; SUPERSEDED at 0.8.4.10, kept as controls): per grant, `grant_readable`, `constraints_declared`, then
 \*            "if not matches_scope(handler_pattern, grant.handlers, ...): continue"
 \*            "if not matches_scope(operation, grant.operations, ...): continue"
 \*            "if not matches_scope(canonical_path, grant.resources, ...): continue"
 \*            "return ALLOW"
 \*          and no match of `peers`.
-\*   "G"    -G G1, inserted after the `operations` match:
+\*   "G"    -G G1, THE TEXT at 0.8.4.13, after the `operations` match:
 \*            "peers_scope = grant.peers or {include: [local_peer_id]}"
 \*            "if not matches_scope(local_peer_id, peers_scope, "system/capability/id-scope",
 \*             local_peer_id, local_peer_id): continue"
@@ -25,24 +27,31 @@
 \*   "fields"     the site G4 closes: "chose a grant entry of the caller's capability by
 \*                `operations` and `handlers` alone" -- the first entry, since every entry here
 \*                matches the handler and the operation.
-\*   "G4"         G4 as written: "the entry it matched is the first entry of the presented
+\*   "G4"         G4 as -G Am. 1 wrote it (NOT folded; replaced by "per-access"): "the entry it matched is the first entry of the presented
 \*                capability's `grants`, in order, that passes every test of its loop. A handler
 \*                that applies a grant's `allowances` or `constraints` to the request applies that
 \*                entry's. Any further decision ... -- a path the request did not name ... -- is
 \*                made by `check_permission`, `check_grant_covers` or `check_path_permission`,
 \*                never by matching grant fields itself." `check_path_permission` answers ALLOW or
 \*                DENY, so an access to a path the request did not name takes dispatch's entry.
-\*   "per-access" PP-1's answer: an access applies the entry that authorized it -- the first entry,
-\*                in `grants` order, that `check_path_permission`'s loop returns ALLOW at for the
-\*                path touched. Where the request names that path, it is dispatch's entry.
-\* §3.6 (pin): "`constraints` answers *what domain-specific restrictions apply* (narrowing --
+\*   "per-access" THE TEXT at 0.8.4.13 (PP-1, folded), §5.2: "**A handler applies the terms of the
+\*                grant entry that authorized the access `[MUST]`.** Each access has one
+\*                authorizing entry: the first entry of the presented capability's `grants`, in
+\*                order, that passes every test of the check that authorizes it. For the request
+\*                dispatch admitted, that is `check_permission`'s loop. For a path the handler is
+\*                about to touch, it is `check_path_permission`'s loop for that path, in that
+\*                check's frame (§6.3 *The handler frame*), at the principal's capability
+\*                (`check_caller_path`'s first check). A handler that applies a grant's
+\*                `allowances` or `constraints` to an access applies that entry's, and to that
+\*                access only." Where the request names that path, it is dispatch's entry.
+\* §3.6: "`constraints` answers *what domain-specific restrictions apply* (narrowing --
 \* absence means unconstrained). `allowances` answers *what domain-specific expansions are
 \* granted* (expanding -- absence means most restricted)"; §5.6: constraints "Each key is a named
 \* restriction interpreted by the handler."
 \*
 \* The dispatch check it is compared with, §5.2 `check_permission`, matches all four dimensions
 \* on one grant; with `resource` omitted there is no resource to match (-G sec. 1's table: "A passes
-\* (no resource dimension to fail)"). §5.4 item 2 at the pin: the path check "is the sole
+\* (no resource dimension to fail)"). §5.4 item 2: the path check "is the sole
 \* enforcement for requests that omit `resource`", and §6.3 of the tree handler: "omitting
 \* `resource` is never answered more widely, or less visibly, than naming the prefix would be."
 \*
@@ -72,7 +81,7 @@
 
 EXTENDS Naturals, FiniteSets
 
-CONSTANTS Text,   \* "pin" | "G"
+CONSTANTS Text,   \* "0.8.4" | "G"
           Select  \* "fields" | "G4" | "per-access"
 
 Paths == {"app", "app/pub", "app/secret"}   \* "app" is the listing's prefix

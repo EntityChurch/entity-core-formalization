@@ -1,5 +1,5 @@
 ---- MODULE Authority ----
-\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
 \*
 \* NEW MODULE at 0.8.2 — V7 §5.2 dispatch authority and resource binding.
 \* Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §5.2 (`check_permission`),
@@ -40,10 +40,11 @@
 \*   (c) LOCAL SUB-DISPATCH ONLY. Every modeled sub-dispatch targets the local peer. Section 1.4's
 \*       outbound arm — "The executing handler's grant is the gate, on all four dimensions
 \*       [ref elided]. A credential the TARGET peer minted for this peer relaxes Dimension 4 — and
-\*       only Dimension 4" (0.8.3.37) — is not modeled, and neither is the PD-2 restatement
-\*       "A credential is **not** a grant — with no handler grant there is nothing to supply
-\*       Dimensions 1-3 and the sub-dispatch is refused" (section 9.1). The latter AGREES with ABSENT
-\*       below for the outbound class; the model does not check that it does.
+\*       only Dimension 4" — is not modeled, and neither is its consequence, §1.4 "**It does NOT
+\*       displace Dimensions 1–3.**" (v0.8.4's section 9.1 restated it: "A credential is **not**
+\*       a grant — with no handler grant there is nothing to supply Dimensions 1-3 and the
+\*       sub-dispatch is refused"; that row left at 0.8.4.9.) It AGREES with ABSENT below for the
+\*       outbound class; the model does not check that it does.
 \*   (d) THE GRANTLESS HANDLER. §6.8 (0.8.3.27/0.8.3.29) now names a handler with NO grant that
 \*       is nonetheless DISPATCHED: "a compiled handler ... whose `requested_scope` and
 \*       `internal_scope` are each absent or empty: its absent grant admits nothing `[MUST]`".

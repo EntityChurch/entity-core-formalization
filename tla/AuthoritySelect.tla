@@ -7,7 +7,7 @@
 \* the listing filter) and §6.7 (the execution context).
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* ⛔ UNTIL THE 0.8.4 PIN MOVE THIS MODULE DID NOT TRANSCRIBE THE TRACK PIN, AND THE REASON
 \* WAS NOT A PREFERENCE: THE RULE IT MODELS DOES NOT EXIST AT `spec-data/v0.8.2`. At v0.8.2, §6.8 carries exactly
@@ -85,7 +85,7 @@
 \* `max_scope` when declared ([s]3.7) and **the handler's own grant when it is not** —
 \* `serve_bound`, §6.3." And: "**A handler whose own grant is empty and that declares no
 \* `max_scope` has a serve bound that admits nothing, so it serves no caller-directed path;
-\* a handler that must serve one declares `max_scope` (§6.3) (0.8.3.26).**"
+\* a handler that must serve one declares `max_scope` (§6.3).**"
 \*
 \* THE MISCLASSIFICATION BOUND, verbatim: "Where the serve bound is the default — the
 \* handler's own grant — row 1 requires strictly more than row 2, so an access wrongly placed
@@ -94,7 +94,7 @@
 \* `max_scope` gives the property up on the paths it adds beyond the own grant, and only
 \* there** — a misfiled own-behalf access on such a path is authorized by a principal's
 \* capability. That is the cost of declaring a reach, and why it is a declaration rather than
-\* a default (0.8.3.2)."
+\* a default."
 \*
 \* [s] = a `§` sigil elided in transcription because the section it names is not one of
 \* this file's citations (an extension section, or a core section no model here transcribes);
@@ -127,11 +127,12 @@
 \*       continuation handler's own dispatch of an advance" as row 2 and that advance's path
 \*       accesses as row 1. §6.3's `check_path_permission` comment still reads "on the
 \*       handler's own behalf, serving no caller request (an autonomous write, a
-\*       continuation's onward leg, the handler's own namespace)", and the section 9.1 floor
-\*       row reads "(an autonomous write, a continuation's onward leg, the handler's own
-\*       managed namespace)". An "onward leg" that touches paths is, under the table, row 1
-\*       on `dispatch_capability`. The floor row says "where they differ, §6.8 governs"; §6.3's
-\*       comment carries no such clause. This module models §6.8's table and nothing else.
+\*       continuation's onward leg, the handler's own namespace)", and at v0.8.4 the section 9.1
+\*       floor row read "(an autonomous write, a continuation's onward leg, the handler's own
+\*       managed namespace)" (that row left at 0.8.4.9; §6.3's comment is still the text). An
+\*       "onward leg" that touches paths is, under the table, row 1 on `dispatch_capability`.
+\*       The v0.8.4 floor row said "where they differ, §6.8 governs"; §6.3's comment carries no
+\*       such clause. This module models §6.8's table and nothing else.
 \*  (ii) THE DISCRIMINATOR'S LEAD SENTENCE STILL SAYS "LIVE CALLER". §6.8: "WHICH authority the
 \*       handler-level check runs against is selected by WHETHER THE ACCESS SERVES A LIVE
 \*       CALLER'S REQUEST". Row 1 now also covers a STANDING capability a principal armed, which
@@ -164,11 +165,12 @@
 \*     skip, i.e. by a grant that survived it; constraints themselves are not modelled.
 \*   - GRANTS WITHIN ONE AUTHORITY. `Covers` is one relation per authority, so dimensions split
 \*     across two grants of one capability cannot be expressed here. At v0.8.4 the grant loop
-\*     never matches `peers`, and that split is core -G's defect: tla/PathPeers.tla is its model.
+\*     never matched `peers`, and that split was core -G's defect; -G folded at 0.8.4.10 (the
+\*     loop now matches `peers` in the same grant), and tla/PathPeers.tla is its model.
 \*   - the dispatch-level check (§5.2 `check_permission`). `tla/Authority.tla`, at the pin.
 \*   - ABSENT vs EMPTY. `serve_bound` returns `{data: {grants: []}}` for an absent grant, and
 \*     `check_path_permission` returns DENY on a null authority ("an absent authority has no
-\*     grants — fail closed (0.8.3.17)"). Both admit nothing, so the model has ONE value for
+\*     grants — fail closed"). Both admit nothing, so the model has ONE value for
 \*     them (`MaxScope = "emptyNone"`: grant and bound each cover no path). A peer that
 \*     distinguished them by ALLOWING on null is the defect, and it is not a control here.
 \*   - `max_scope`'s SHAPE. Under `MaxScope = "declared"` the bound is the own grant plus one
@@ -192,13 +194,13 @@ CONSTANTS
   AuthoritySource,   \* WHERE the check's authority comes from.
                      \* "selected"   = §6.8: selected per hop by the three-row rule. CORRECT.
                      \* "propagated" = neg control: `authority := ctx.caller_capability`,
-                     \*                always. §6.3: "The parameter was called `capability`
+                     \*                always. §6.3 at v0.8.4: "The parameter was called `capability`
                      \*                through 0.8.2.20, a name that admits ... filling it
                      \*                from the propagated caller_capability, which is
                      \*                ATTRIBUTION and ... can be a token four hops old with
                      \*                unrelated scopes"
                      \* "grant"      = neg control: `authority := ctx.handler_grant`, always —
-                     \*                §6.8: "Flattening the intersection made a handler grant
+                     \*                §6.8 at v0.8.4: "Flattening the intersection made a handler grant
                      \*                — broad by construction — the authority for listing
                      \*                entries and merge expansions".
   Discriminator,     \* WHICH TEST decides row 1 vs row 2.
@@ -490,7 +492,7 @@ EmptyBoundServesNothing ==
     \A h \in H : (InScope(h) /\ Serves(h)) => outcome[h] # "allow"
 
 \* SAFETY — §6.8: a compiled handler installed with an empty grant scope "has no authority of
-\* its own", and §6.3: "if authority is null … return DENY … fail closed (0.8.3.17)". Its
+\* its own", and §6.3: "if authority is null … return DENY … fail closed". Its
 \* own-behalf accesses are refused.
 EmptyGrantActsForNoOne ==
   (MaxScope = "emptyNone") =>

@@ -1,4 +1,4 @@
-(* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+(* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
  *
  * Phase 2 / Inc 12 -- NEGATIVE CONTROL for PersistentRecheck.pv (§6.8 per-use re-check), ProVerif.
  * Re-pinned 2026-11-28 from v0.8.2.
@@ -16,9 +16,11 @@
  *         earlier in the same operation."                            [byte-identical at v0.8.2]
  *   §5.1  "**Conformance.** Revocation checking is MUST-level in `verify_request` (§5.2) and at
  *         every reader of a stored capability."
- *   §5.2  "**Revocation checking in `verify_request` `[MUST]` (0.8.3.26).** Step 4 invokes
- *         `is_revoked` (§5.1) on every request; there is no opt-out. A negative cache is permitted
- *         only as §5.1 says."
+ *   §5.2  "; 4. Validity of every link (§5.5) and revocation of every link (§5.1)." (verify_request),
+ *         and section 9.2: "Revocation checking in `verify_request` is a MUST (§5.1, §5.2 step 4); this
+ *         SHOULD list carries no opt-out." (At v0.8.4 §5.2 restated it as "**Revocation checking
+ *         in `verify_request` `[MUST]` (0.8.3.26).** Step 4 invokes `is_revoked` (§5.1) on every
+ *         request; there is no opt-out."; 0.8.4.13 points to §5.1 and step 4.)
  *   §5.1  "A negative cache of revocation state is permitted only if every marker write
  *         invalidates it synchronously."
  *   §5.2  "Cross-extension coverage": "Compute's installation grants are checked on every
@@ -42,10 +44,10 @@
  *
  * D11 -- NOT IN THE MODEL. One link: the persistent cap is its own root, so §5.1's every-link
  * `is_revoked` walk is the Revoke theories' subject; markers are permanent and there is no
- * restart (§5.1 "Across a restart, one of two `[MUST]` (0.8.3.34)"); the issuance record -- a
+ * restart (§5.1 "Across a restart, one of two `[MUST]`"); the issuance record -- a
  * peer "MAY drop a record at any time", refusing the root, "and that is not revocation" (§5.1) --
  * only narrows acceptance; the sender's exception, §6.8 "A credential a sender presents to another
- * peer on an outbound sub-dispatch is the exception (§1.4, 0.8.3.37): its validity is the target's
+ * peer on an outbound sub-dispatch is the exception (§1.4): its validity is the target's
  * to judge" -- the one verifier here is the peer whose markers are read; store failures (a failed
  * marker read is `500 storage_error`, never an absent marker -- assumed); the extension protocols
  * themselves (EXTENSION-CONTINUATION / -SUBSCRIPTION / -COMPUTE are not vendored in spec-data/);

@@ -1,5 +1,5 @@
 ---- MODULE RevokeApalache ----
-\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
 \*
 \* Apalache (SMT) cross-check of the Revoke module (tla/Revoke.tla), cross-check #A per
 \* docs/HANDOFF-CROSSCHECK.md Track A. A typed HAND-PORT of Revoke's data layer (markerWritten,
@@ -72,7 +72,7 @@ VerdictFnOfLayer1 ==
   (t["A"] = t["B"] /\ skew["A"] = skew["B"] /\ revObserved["A"] = revObserved["B"])
     => (Verdict1("A") = Verdict1("B"))
 
-\* §5.5: "at or past `end + S`, or an empty interval, is expired". No verdict passes when
+\* §5.5: "An empty interval is expired (403 `capability_expired`) whatever its start". No verdict passes when
 \* start >= end, at any `t` and any declared `S`.
 EmptyIntervalNeverPasses ==
   (NotBefore >= ExpiresAt) => (\A p \in Peers : ~Verdict1(p))

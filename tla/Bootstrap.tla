@@ -1,13 +1,13 @@
 ---- MODULE Bootstrap ----
-\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
 \*
 \* §6.9 Bootstrap — pre-loaded handler safety, added at 0.8.2's second gate audit; re-transcribed
 \* to spec-data/v0.8.3.39/ on 2026-11-28 (wave 3). WHAT MOVED: a compiled bootstrap handler with
 \* an empty grant scope has NO grant, and `system/tree` is named as one:
 \*   §6.9   "their grants exist at `system/capability/grants/{pattern}` — except a compiled
-\*           bootstrap handler with an empty grant scope, which has none (§6.2, 0.8.3.27;
+\*           bootstrap handler with an empty grant scope, which has none (§6.2,
 \*           `system/tree`, which declares `max_scope` alone, is one)"
-\*   §6.2   "No default grant [MUST] (0.8.3.26). Every handler, the peer's built-ins included,
+\*   §6.2   "No default grant [MUST]. Every handler, the peer's built-ins included,
 \*           receives exactly the scope it declares"
 \* At v0.8.2 every bootstrap handler had all five facets, and BootAllOrNothing required them: on
 \* the live text that green row describes a peer that violates "No default grant". The text

@@ -5,7 +5,7 @@
 \* modeled. See COVERAGE-MATRIX.md section 3a-b.
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* ⛔ BEFORE THE 0.8.4 PIN MOVE THIS MODULE DID NOT TRANSCRIBE THE TRACK PIN (then `v0.8.2`). `spec-data/MODELING-PIN` named `v0.8.2`
 \* and most core models then transcribed it. This one is a statement about
@@ -19,7 +19,7 @@
 \* WHAT LEFT THIS MODULE AT THE v0.8.2.25 -> v0.8.3.39 RE-TRANSCRIPTION, AND WHY
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* The §4.7 half is GONE. Its rows were the `invalid_nonce` / `connection_sequence_error`
-\* handshake table, and §4.7 now reads: "Retired (0.8.3.26): `invalid_nonce` and
+\* handshake table, and §4.7 now reads: "Retired: `invalid_nonce` and
 \* `connection_sequence_error` … Implementations MUST NOT emit either." A model that kept
 \* emitting them would prove a theorem about a table the text has withdrawn. Removed with it:
 \* the constants CollapseCodes, WrongStatus, SeqReadingBug, AuthBeforeAddress; the properties
@@ -63,9 +63,9 @@
 \* established session, and before establishment to the frame §4.2 answers; §4.2 governs every
 \* other frame before establishment." Its §4.2, verbatim: "Before establishment the responder
 \* answers one frame: the session's first `authenticate`, if it arrives after the responder's
-\* first frame and within the size and nesting-depth bounds (0.8.3.26)." "Every other frame
+\* first frame and within the size and nesting-depth bounds." "Every other frame
 \* before establishment, and a `CLOSE` received before the `authenticate`, ends the session with
-\* no byte (§4.0), and the transport ends (0.8.3.42)." "What is pipelined behind the
+\* no byte (§4.0), and the transport ends." "What is pipelined behind the
 \* `authenticate` is judged after it:" "the responder decides the `authenticate` before it acts
 \* on any byte past it" "If it is accepted, what follows is a frame on the established session,
 \* answered as any frame there is, a size or depth refusal included (§4.11); if it is refused,
@@ -104,27 +104,28 @@
 \*   establishment other than an `authenticate` within those bounds ends the session with no
 \*   byte (§4.2; 0.8.3.42). Before the responder's first frame has been sent no frame can be
 \*   authenticated, so a refusal there is a close with no byte (§4.0)."
-\*   NOT A RESPONSE: "A frame that decodes as CBOR, whose root `type` is
-\*   `system/protocol/execute/response`, and that fails the boundary is discarded and counted,
-\*   and nothing is written back (§3.3). Anything that does not decode that far keeps this
-\*   section."
+\*   NOT A RESPONSE (§3.3 at v0.8.4.13; §4.11 restated it at v0.8.4 and now points there): "A
+\*   response is never answered `[MUST]`. §4.11's refusals answer a request. A frame that
+\*   decodes as CBOR, whose root `type` is `system/protocol/execute/response`, and that fails
+\*   the receive boundary or these tests, is discarded and counted, and nothing is written back.
+\*   Anything that does not decode that far keeps §4.11."
 \*   THE OBLIGATION: "A peer that refuses a frame pre-admission MUST put a coded, signed
 \*   EXECUTE_RESPONSE on the wire [MUST] — naming the envelope by `request` where §3.3's test
-\*   establishes the name, and otherwise carrying no `request` (0.8.3.27) … Whether the peer
+\*   establishes the name, and otherwise carrying no `request` … Whether the peer
 \*   closes the connection afterwards is its own choice."
 \*   TWO DISTINCT FAILURES: "Dropping the frame — no response and no close." and "Closing with
 \*   no coded frame."
 \*   THE CLOSE: "The close is a CHOICE where the frame was consumed whole, and is FORCED where
-\*   it was not [MUST] (0.8.2.26)." and "where any admitted request is in flight on that
+\*   it was not [MUST]." and "where any admitted request is in flight on that
 \*   connection, … the peer MUST NOT close and MUST continue after emitting the coded frame."
 \*   CARRIAGE: "every cause at the receive boundary — size, framing, nesting depth,
 \*   non-canonical ECF, the wrapper, the entity test, a format the responder does not run, and
 \*   either hash binding — carries none; a cause after it names the envelope."
-\*   ORDER: "One frame, one code: the boundary's causes are judged cause-major [MUST]
-\*   (0.8.3.29). When a frame fails more than one cause, the first failing cause in this order
+\*   ORDER: "One frame, one code: the boundary's causes are judged cause-major [MUST].
+\*   When a frame fails more than one cause, the first failing cause in this order
 \*   is emitted: size → framing → nesting depth → non-canonical ECF → the closed wrapper → the
 \*   entity test, over every entity → hash format, over every `content_hash` and every
-\*   `included` key (0.8.3.42) → the root's binding → the `included` key bindings." and "Within
+\*   `included` key → the root's binding → the `included` key bindings." and "Within
 \*   hash format, malformed wins: … Across the `content_hash`es and `included` keys of one frame
 \*   the cause answers `400 invalid_request` if any hash is malformed, and `400
 \*   unsupported_content_hash_format` otherwise."
@@ -170,7 +171,7 @@
 \*     `hello` (§4.1)" — is the INITIATOR's receipt of the hello, a frame outside every in-scope
 \*     (phase, kind) here; it is transcribed in this comment and is not an input.
 \*   - A frame CUT BY A `CLOSE` is not an input: "a frame cut by a `CLOSE` is §4.0's malformed
-\*     message and ends the session with no byte (0.8.3.42)". `~whole` is the transport ending
+\*     message and ends the session with no byte". `~whole` is the transport ending
 \*     mid-frame only.
 \*   - A response-rooted frame never fails size or framing: "decodes as CBOR" is the premise of
 \*     that sentence, and whether an oversize frame was decoded is not observable.
@@ -198,7 +199,8 @@ CONSTANTS
                       \* "drop"       = neg control, §4.11's first named non-conformance.
                       \* "bare_close" = neg control, §4.11's second. DISTINCT from "drop".
   EcfOnFraming,       \* TRUE = neg control: `non_canonical_ecf` on the framing arm, which
-                      \*        §4.11 rules "NOT conformant on the framing arm [MUST]".
+                      \*        §4.7 rules "NOT conformant on §4.11's framing arm" (§4.11 said
+                      \*        it with `[MUST]` at v0.8.4 and now points to §4.7's rows).
   CodedBeforeFirst,   \* TRUE = neg control: a coded frame before the responder's first
                       \*        frame, which the pin's §4.2 ends with no byte ("any frame
                       \*        received before the responder's first frame").
@@ -248,8 +250,9 @@ Causes == {"oversize",        \* 413 payload_too_large — §4.10(a)
            "badRoot",         \* 400 invalid_request — §3.3, root neither EXECUTE nor response
            "connectAuth"}     \* 401 authentication_failed — §4.6, after §4.7's step 7
 
-\* "The receive boundary — the whole-frame canonical check, the closed wrapper (§3.1), the
-\* entity test, the width rule and every hash binding — refuses with no `request`".
+\* "The receive boundary — size, framing, nesting depth, the whole-frame canonical check, the
+\* closed wrapper (§3.1), the entity test, the width rule and every hash binding — refuses with
+\* no `request`" (§4.11 at v0.8.4.13 names the first three; v0.8.4 left them implicit).
 Boundary == Causes \ {"badRoot", "connectAuth"}
 
 VARIABLES
@@ -334,7 +337,7 @@ TableStatus(c) ==
 \* ───────────────────────── §4.11: the cause-major order ─────────────────────────
 \* "size → framing → nesting depth → non-canonical ECF → the closed wrapper → the entity test,
 \* over every entity → hash format, over every `content_hash` and every `included` key
-\* (0.8.3.42) → the root's binding → the `included` key bindings". hashMalformed before hashUnsupported is "Within hash format, malformed wins".
+\* → the root's binding → the `included` key bindings". hashMalformed before hashUnsupported is "Within hash format, malformed wins".
 \* connectAuth last: "ordered by §4.6, after §4.7's step 7". badRoot occurs alone (D11).
 FirstCause(F) ==
   IF "oversize" \in F THEN "oversize"
@@ -456,9 +459,10 @@ NoBareCloseOnly == (Refused(frm) /\ InScope(frm)) => (Wire(frm) # "close_only")
 OutOfScopeIsNoByte ==
   (Refused(frm) /\ ~InScope(frm)) => (Wire(frm) \in {"close_only", "nothing"})
 
-\* SAFETY — "These refusals answer a request, never a response [MUST] (0.8.3.27). A frame that
-\* decodes as CBOR, whose root `type` is `system/protocol/execute/response`, and that fails the
-\* boundary is discarded and counted, and nothing is written back (§3.3)."
+\* SAFETY — §3.3: "A response is never answered `[MUST]`. §4.11's refusals answer a request. A
+\* frame that decodes as CBOR, whose root `type` is `system/protocol/execute/response`, and that
+\* fails the receive boundary or these tests, is discarded and counted, and nothing is written
+\* back."
 ResponseRootIsDiscarded ==
   (Refused(frm) /\ frm.kind = "responseRoot") => (Wire(frm) # "coded" /\ Counted(frm))
 
@@ -488,7 +492,8 @@ RefusalCodeMatchesCause ==
 CauseMajorOrder ==
   Coded(frm) => (TableCode(pick) = TableCode(FirstCause(frm.fails)))
 
-\* SAFETY — "`400 non_canonical_ecf` is NOT conformant on the framing arm [MUST]".
+\* SAFETY — §4.7, the `non_canonical_ecf` row: "This code is **NOT** conformant on §4.11's
+\* **framing arm** — bytes that do not decode into CBOR at all are `400 invalid_request`".
 FramingIsNotEcf ==
   (Coded(frm) /\ pick = "framing") => (RespCode("framing") # "non_canonical_ecf")
 

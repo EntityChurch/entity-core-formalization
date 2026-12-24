@@ -1,4 +1,4 @@
-(* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+(* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
  *
  * NEGATIVE CONTROL for Resolution.pv — ONE UNBOUND `included` ENTRY. ProVerif. Re-pinned
  * 2026-11-28 from v0.8.2.25 with its green twin. The defect it injects is non-conformant at
@@ -19,7 +19,7 @@
  *
  * WHY THIS IS AN ORDINARY CONTROL AND NOT A FINDING ROW.
  * Its defect is FIXED UPSTREAM — `entity-core-protocol` 0.8.2.23, in text that was already
- * in our pin as an unenforced envelope property (§3.1, "The content_hash MUST match the map
+ * in our then pin, v0.8.2, as an unenforced envelope property (§3.1, "The content_hash MUST match the map
  * key", no enforcing operation, no vector). A finding row's retirement condition
  * (`tla/Makefile:TLC_FINDING`) is that the defect has been fixed upstream, so a finding row
  * written here would have been retired before it was written. It is graded as a control:

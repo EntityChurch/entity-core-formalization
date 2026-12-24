@@ -1,5 +1,5 @@
 ---- MODULE StoreApalache ----
-\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
 \*
 \* Apalache (SMT) cross-check of the Store module (tla/Store.tla), cross-check #A per
 \* docs/HANDOFF-CROSSCHECK.md Track A. A typed HAND-PORT of Store's data layer — the
@@ -9,7 +9,7 @@
 \* Re-validated against spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md; D11 gains (v) and §4.10(i), below.
 \* RE-TRANSCRIBED 2026-11-28 to spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, with tla/Store.tla
 \* and spin/store.pml (one subject, one snapshot). §4.8 and §4.9 are byte-identical; §4.10(b) is
-\* unchanged. §4.10(a)'s emission shape moved from "SHOULD emit a `413` ... and otherwise MAY close
+\* unchanged. §4.10(a)'s emission shape moved from v0.8.2's "SHOULD emit a `413` ... and otherwise MAY close
 \* the connection after a best-effort coded frame" to "the peer MUST emit a signed `413`
 \* EXECUTE_RESPONSE ... as a **best-effort coded frame**; whether it closes afterwards is its own
 \* choice" — a pre-admission refusal under §4.11. The port's `rej413` was always the coded
@@ -20,7 +20,7 @@
 \* an outcome, not a signed frame; there is no close, so §4.11's "MUST NOT close" with admitted
 \* work in flight holds by construction; depth-before-back-pressure is this model's choice.
 \* v0.8.4 adds two, as in tla/Store.tla's (i) and (v): §4.10(i) "A dialer's establishment is
-\* bounded (MUST) (0.8.3.42)" is not modeled (no dialer, no establishment); and EVERY request
+\* bounded (MUST)" is not modeled (no dialer, no establishment); and EVERY request
 \* here is on an established session, the only place the coded `rej413` is conformant — §4.10(a):
 \* "before establishment §4.2 governs", and §4.2 ends "a frame past the size bound (§4.10(a), (g))
 \* or the nesting-depth bound (§4.10(d)), whatever the frame" with no byte. A frame pipelined

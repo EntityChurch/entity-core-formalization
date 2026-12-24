@@ -1,6 +1,6 @@
 theory MultisigBug
 /*
- * TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+ * TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
  *
  * NEGATIVE CONTROL for Multisig.spthy -- THRESHOLD BYPASS: the verifier accepts on a single
  * valid signature (threshold effectively 1). EXPECT: `threshold` FALSIFIED (AcceptMulti without
@@ -19,7 +19,7 @@ theory MultisigBug
  *   §5.5  M4 per link: "Multi-sig path: K valid signatures from the constituent signer set." --
  *         `if candidate in seen: continue ; defensive dedupe` ... `valid += 1` ...
  *         `if valid < multi.threshold: return DENY`.
- *   §5.2  "A check by a named signer is `signature_verifies` `[MUST]` (0.8.3.30). ... it holds
+ *   §5.2  "A check by a named signer is `signature_verifies` `[MUST]`. ... it holds
  *         when ANY candidate with that target and that signer verifies."
  *   §5.5  Root trust: "For a multi-sig root ... the local peer MUST be in the cap's `signers` set
  *         AND MUST have signed (M6 above)."

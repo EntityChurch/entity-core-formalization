@@ -1,6 +1,6 @@
 theory Caveats
 /*
- * TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+ * TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
  *
  * DELEGATION CAVEAT: no_delegation (§5.7) in Tamarin — lockstep cross-check of Caveats.pv.
  * Phase 2 / Inc 6; re-pinned 2026-11-28. Caveats.pv's header carries the full transcription,
@@ -29,8 +29,10 @@ theory Caveats
  * Flags are public constants: 'nodeleg' (no_delegation==true) / 'okdeleg' (block absent, or a
  * well-formed block -- a map, only defined keys, every defined caveat of its declared type --
  * with no_delegation unset). The attacker knows both and may ask the honest minter P for any
- * flag term. Verify_Deleg matches 'okdeleg' only, so every other flag (an unknown key, a
- * non-map block, a caveat not of its declared type) is denied: the sec. 2.10 fail-closed
+ * flag term. Verify_Deleg matches 'okdeleg' only, so a link delegated under every other flag
+ * (an unknown key, a non-map block, a caveat not of its declared type) is denied (§5.7 at
+ * 0.8.4.13, -K K1: "denies every link delegated from it"; the carrier is not denied for its own
+ * caveats, and a one-link chain is not in this theory: tla/CaveatDeny.tla's `CarrierHonored`): the sec. 2.10 fail-closed
  * reading, the only one §5.7 states since v0.8.3.41 removed its "not enforced" sentence. Symbolic sign/verify is the §7.3 crypto
  * wall; `scope` opaque (NoEscalation owns the order).
  */

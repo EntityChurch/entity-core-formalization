@@ -79,9 +79,9 @@ note        = ""
 
 [track.core]
 spec                 = "spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md"
-total                = 697
-cited_obligations    = 551
-uncited_obligations  = 146
+total                = 616
+cited_obligations    = 533
+uncited_obligations  = 83
 
 # RE-DERIVED 2026-12-02 (later), when `spec-data/v0.8.4/` became 0.8.4 as released: one more
 # MUST, in §4.2, the refused session's required deadline (PROPOSAL-POST-0.8.3.42-A DRAFT 9).
@@ -100,7 +100,7 @@ uncited_obligations  = 146
 
 [[track.core.uncited]]
 section     = "9.1"
-obligations = 34
+obligations = 3
 disposition = "out-of-scope"
 note        = """
 An INDEX, not a surface: every bullet restates an obligation stated normatively in the
@@ -118,14 +118,8 @@ are cited (`tamarin/Resolution*`); §7.2 carries no MUST and is not.
 """
 
 [[track.core.uncited]]
-section     = "9.5a"
-obligations = 17
-disposition = "UNEXAMINED"
-note        = ""
-
-[[track.core.uncited]]
 section     = "5.2a"
-obligations = 9
+obligations = 3
 disposition = "UNEXAMINED"
 note        = """
 NEW ROW at the v0.8.4 pin move. No model cites §5.2a. It was modeled once -- `tla/ConnCodes.tla`
@@ -150,7 +144,7 @@ note        = ""
 
 [[track.core.uncited]]
 section     = "6.13"
-obligations = 8
+obligations = 7
 disposition = "UNEXAMINED"
 note        = ""
 
@@ -174,13 +168,13 @@ note        = ""
 
 [[track.core.uncited]]
 section     = "3.13"
-obligations = 5
+obligations = 4
 disposition = "UNEXAMINED"
 note        = ""
 
 [[track.core.uncited]]
 section     = "3.4"
-obligations = 5
+obligations = 3
 disposition = "UNEXAMINED"
 note        = """
 NEW ROW at the v0.8.4 pin move. §3.4 makes `params.content_hash` bind its `{type, data}`
@@ -192,13 +186,13 @@ address carried inside `params` or `result` has not been examined.
 
 [[track.core.uncited]]
 section     = "9.0"
-obligations = 5
+obligations = 2
 disposition = "UNEXAMINED"
 note        = ""
 
 [[track.core.uncited]]
 section     = "1.11"
-obligations = 4
+obligations = 2
 disposition = "UNEXAMINED"
 note        = ""
 
@@ -222,7 +216,7 @@ note        = ""
 
 [[track.core.uncited]]
 section     = "9.5"
-obligations = 3
+obligations = 4
 disposition = "UNEXAMINED"
 note        = ""
 
@@ -252,19 +246,7 @@ from another -- and the advertisement half (`ecfv1-sha256` in `hash_formats`, `e
 """
 
 [[track.core.uncited]]
-section     = "1.6"
-obligations = 1
-disposition = "UNEXAMINED"
-note        = ""
-
-[[track.core.uncited]]
 section     = "2.2"
-obligations = 1
-disposition = "UNEXAMINED"
-note        = ""
-
-[[track.core.uncited]]
-section     = "2.9"
 obligations = 1
 disposition = "UNEXAMINED"
 note        = ""
@@ -297,6 +279,12 @@ NEW ROW at the v0.8.4 pin move. §9.2 is the SHOULD list; its one MUST is a rest
 carries no opt-out (0.8.3.26)" -- whose homes, §5.1 and §5.2, are both cited. Counting it here
 would double-count, the same reason §9.1 is out of scope.
 """
+
+[[track.core.uncited]]
+section     = "3.10"
+obligations = 1
+disposition = "UNEXAMINED"
+note        = ""
 
 [track.identity]
 spec                 = "spec-data/ext-identity-v3.10/EXTENSION-IDENTITY.md"

@@ -1,10 +1,10 @@
 /*
- * TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+ * TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
  *
  * bootstrap.pml — INDEPENDENT Promela re-encoding of V8 §6.9 Bootstrap.
  * Re-transcribed 2026-11-28 to spec-data/v0.8.3.39/: "their grants exist ... — except a compiled
- * bootstrap handler with an empty grant scope, which has none (§6.2, 0.8.3.27; `system/tree`,
- * which declares `max_scope` alone, is one)", and §6.2 "No default grant [MUST] (0.8.3.26)".
+ * bootstrap handler with an empty grant scope, which has none (§6.2, `system/tree`,
+ * which declares `max_scope` alone, is one)", and §6.2 "No default grant [MUST]".
  * A complete system/tree is F_NOGRANT (manifest, types, iface); -DALLGRANTLESS makes all three so;
  * -DDEFAULTGRANT is the v0.8.2 shape and violates "no default grant".
  * Cross-check #B for the TLA+ `Bootstrap` model (tla/Bootstrap.tla).

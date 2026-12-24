@@ -1,6 +1,6 @@
 theory MultisigKNBug
 /*
- * TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+ * TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
  *
  * Phase 2 / Inc 10 -- NEGATIVE CONTROL for MultisigKN.spthy (K=2/N=3 threshold), Tamarin.
  * The verifier accepts on a SINGLE signature (local peer S1), threshold not enforced (the M3/M4
@@ -18,7 +18,7 @@ theory MultisigKNBug
  *   §5.5  M4 per link: "Multi-sig path: K valid signatures from the constituent signer set." --
  *         `if candidate in seen: continue ; defensive dedupe` ... `valid += 1` ...
  *         `if valid < multi.threshold: return DENY`.
- *   §5.2  "A check by a named signer is `signature_verifies` `[MUST]` (0.8.3.30). ... it holds
+ *   §5.2  "A check by a named signer is `signature_verifies` `[MUST]`. ... it holds
  *         when ANY candidate with that target and that signer verifies."
  *   §5.5  Root trust: "For a multi-sig root ... the local peer MUST be in the cap's `signers` set
  *         AND MUST have signed (M6 above)."

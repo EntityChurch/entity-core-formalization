@@ -1,5 +1,5 @@
 /*
- * TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+ * TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
  *
  * revoke.pml — INDEPENDENT Promela re-encoding of the §5.1 / §5.10 revocation + cross-peer
  * verdict-determinism design, with §5.5's validity predicate as the temporal input.
@@ -13,10 +13,12 @@
  * peer sampling its per-verdict timestamp `t`, its declared skew `S` and a (Layer-2) local
  * banlist bit and asynchronously observing the marker — NOT translated from the .tla.
  *
- * THE TEXT, v0.8.3.39, unchanged at v0.8.4 except the one §5.5 addition quoted at nb below:
+ * THE TEXT, v0.8.3.39, unchanged at v0.8.4 except the one §5.5 addition quoted at nb below; at
+ * 0.8.4.13 §5.5 words the empty interval first (quoted below), with no change to the predicate:
  *   §5.5 "A time-bounded statement with interval `[start, end)` is valid at a verifier iff
- *        **`start < end` and `start − S ≤ now < end + S`** ... Below `start − S` is not yet
- *        valid ...; at or past `end + S`, or an empty interval, is expired".
+ *        **`start < end` and `start − S ≤ now < end + S`** ... An empty interval is expired
+ *        (**403 `capability_expired`**) whatever its start. Otherwise, below `start − S` is not
+ *        yet valid ..., and at or past `end + S` is expired."
  *   §6.2 "The tolerance is the verifier's declared skew `S` (§5.5 Validity), applied
  *        symmetrically at both ends of the interval; it is a Layer-1 input alongside `t`, and
  *        two peers with different declared `S` may permissibly differ at the boundary".

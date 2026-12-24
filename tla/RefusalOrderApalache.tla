@@ -3,7 +3,7 @@
 \* path, read against §4.2, §4.10 (h) and §4.11.
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* Same pin as the TLC module, and the SUBJECT carries it: `docs/CORROBORATION.md` holds
 \* `refusal-order` with BOTH of its files at one snapshot. Two engines on two texts would be

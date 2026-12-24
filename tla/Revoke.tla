@@ -1,5 +1,5 @@
 ---- MODULE Revoke ----
-\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
 \*
 \* Revocation as a convergent Layer-1 input, verdict determinism, and the declared propagation
 \* bound (§5.10), with §5.5's validity predicate as the temporal input. Phase 1 increment 5
@@ -12,14 +12,16 @@
 \*     interval `[start, end)` is valid at a verifier iff **`start < end` and `start − S ≤ now <
 \*     end + S`**, with `now` the verifier's clock and `S` its skew ... A capability or link:
 \*     `start = not_before` if present else `created_at`; `end = expires_at` (absent: no end).
-\*     Below `start − S` is not yet valid (**403 `capability_not_yet_valid`**); at or past
-\*     `end + S`, or an empty interval, is expired (**403 `capability_expired`**)."
+\*     An empty interval is expired (**403 `capability_expired`**) whatever its start.
+\*     Otherwise, below `start − S` is not yet valid (**403 `capability_not_yet_valid`**), and at
+\*     or past `end + S` is expired." (0.8.4.13's wording; 0.8.4.11 fixed the order of the four
+\*     tests, which moves only codes, and this module's verdict is a Boolean.)
 \*     v0.8.2's window was closed at the top (`[not_before − δ, expires_at + δ]`); the live one
 \*     is half-open and requires a non-empty interval. TTLok below is the live predicate; the
 \*     cap's interval is now [1, 2) (it was the single instant 1, which is an EMPTY interval
 \*     under the live text and would have made every invariant here vacuous).
 \*   * The tolerance clause this module cited as "§5.10" lives under §6.2, at v0.8.2 and live.
-\*     Live §6.2 "Cross-clock temporal model (normative — 0.8.3.26)": "**The tolerance is the
+\*     Live §6.2 "Cross-clock temporal model (normative)": "**The tolerance is the
 \*     verifier's declared skew `S` (§5.5 Validity)**, applied symmetrically at both ends of the
 \*     interval; it is a Layer-1 input alongside `t`, and two peers with different declared `S`
 \*     may permissibly differ at the boundary, the same way different `t` does (§5.10)."
@@ -54,8 +56,10 @@
 \* `created_at` -- the only case where the line refuses what the interval admits -- is outside
 \* the model. No `expires_at`-absent cap (no end). §5.5's 300 s ceiling on
 \* `S` is not modeled (SkewVals is small). The 403 codes that distinguish not-yet-valid from
-\* expired are tla/RefusalOrder.tla's; here a verdict is a Boolean. Store failures reading a
-\* marker (§5.1: "never read as a marker that is absent") are assumed away.
+\* expired, and §5.5's order of the four tests that decides between them, are modeled NOWHERE in
+\* this repository (tla/RefusalOrder.tla is §4.7's connect path, not §5.2's order); here a verdict
+\* is a Boolean. Store failures reading a marker (§5.1 `marker_exists`: "a store failure on this
+\* read is 500 storage_error (§3.3), never an absent marker") are assumed away.
 EXTENDS Naturals
 
 CONSTANTS HonorRevocation,   \* TRUE = §5.1: an observed marker makes the cap fail every check;
@@ -131,7 +135,7 @@ define
               /\ t[p] < ExpiresAt + skew[p]                               \* now < end + S
 
   \* §5.5's pseudocode, transcribed separately as its four DENY lines (the first is 0.8.4's):
-  \*   "if current.data.created_at > t + S: return DENY       ; 403 capability_not_yet_valid (0.8.3.42)"
+  \*   "if current.data.created_at > t + S: return DENY       ; 403 capability_not_yet_valid"
   \*   "if end is not null and start >= end: return DENY      ; 403 capability_expired"
   \*   "if t < start - S: return DENY                         ; 403 capability_not_yet_valid"
   \*   "if end is not null and t >= end + S: return DENY      ; 403 capability_expired"
@@ -197,7 +201,7 @@ define
       /\ Verdict1("A") # Verdict1("B"))
 
   \* NON-VACUITY WITNESS — the LOWER boundary is inclusive and is moved by `S`. §5.5: "valid ...
-  \* iff ... `start − S ≤ now`"; "Below `start − S` is not yet valid". MUST FAIL: a reachable
+  \* iff ... `start − S ≤ now`"; "Otherwise, below `start − S` is not yet valid". MUST FAIL: a reachable
   \* state in which a peer evaluates at t = start − S with S > 0 (so `t` is before `start`) and
   \* the verdict passes. Without it, a transcription that left `S` off the lower end, or made it
   \* strict, could keep every other row as it is (the skew witness can fire at the upper end).
@@ -206,8 +210,9 @@ define
                        /\ t[p] + skew[p] = NotBefore
                        /\ Verdict1(p))
 
-  \* §5.5: "at or past `end + S`, or an empty interval, is expired"; §5.6: a token "carries
-  \* `expires_at == created_at`, an empty interval, and is therefore expired at every instant".
+  \* §5.5: "An empty interval is expired (403 `capability_expired`) whatever its start"; §5.6 rule
+  \* 2: `ttl_ms: 0` "yields `expires_at = created_at`" (at v0.8.4 §5.6 added that such a token
+  \* "is therefore expired at every instant"; 0.8.4.13 leaves it to §5.5).
   \* With ExpiresAt = NotBefore no verdict passes, at any `t` and any declared `S`. Holds
   \* vacuously when the interval is non-empty; asserted on the empty-interval cfg pair.
   \* NOTE it is the `start < end` conjunct, and only S > 0, that make this load-bearing: at S = 0

@@ -1,0 +1,99 @@
+(* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
+ *
+ * A response to a CARRIED request, from a responder whose key is not in its peer_id: core -M M2,
+ * modeled from its DRAFT 1 text before the fold (protocol `docs/proposals/active/
+ * PROPOSAL-POST-0.8.4-M-WHAT-A-READER-VERIFIES-WITH-TRAVELS-TO-IT-AND-TWO-RESULTS-ARE-NAMED.md`,
+ * DRAFT 1, 2026-12-08), read against spec-data/v0.8.4.13/ENTITY-CORE-PROTOCOL.md:
+ *
+ *   §3.3   "The responder's identity. The session's peer, for a response on a session; the
+ *          request's `audience`, for a response forwarded, or delivered by `deliver_to`."
+ *   §7.4   "A `system/peer`'s `peer_id` is derived, never read `[MUST]`."
+ *   -M M2  (DRAFT 1 §4, proposed for §3.3) "A response whose responder is not the session's peer
+ *          carries the responder's `system/peer` in `included` `[MUST]` -- when the request's
+ *          `author` is not the session's peer, or `deliver_to` is present." And, after "under the
+ *          identity key of the peer the request was sent to": "-- on a session, the key the
+ *          session established; otherwise the key of a carried `system/peer` whose derived
+ *          `peer_id` (§7.4) is the request's `audience`".
+ *   -M §2 item 2: "a `system/peer` is checked by deriving its `peer_id` and comparing it with
+ *          `audience` (§7.4). Neither M1 nor M2 asks a reader to trust a carried entity".
+ *   §1.12  P-8 "A caller accepts a response only from the peer it asked, and only for the request
+ *          it sent -- on every binding".
+ *
+ * The question: once the key a caller verifies a response under is no longer one it held but one
+ * the response CARRIES, does P-8 still hold against a party on the path? The draft says the
+ * carried entity proves itself by derivation. This theory checks that, and its control
+ * (CarriedResponseReadBug.pv) checks that the derivation is what carries it: the same caller
+ * reading a carried `peer_id` field instead of deriving one accepts the attacker's response.
+ *
+ * The SHA-256-form identity (section 1.5: the key is not recoverable from the peer_id) is `pid`, a
+ * constructor with no destructor: one-way and injective, the symbolic reading of a hash. The
+ * author knows the responder only by `audience = pid(pk(skT))`; that the attacker also knows
+ * pk(skT) is harmless and realistic.
+ *
+ * D11 -- NOT IN THE MODEL. The session branch ("the key the session established": that is
+ * CarriedRequest.pv, where the author holds pk(skT)); `deliver_to` (a third party receiving the
+ * response: the same check at a different reader, not modeled); capabilities and the chain (the
+ * request here carries none: CarriedRequest.pv is P-6 and §4.2a's deputy rule); expiry; replay
+ * within `expires_at`; the response's `included` beyond the one carried `system/peer`, and
+ * §3.3's closed wrapper (a frame-shape rule, tla/ConnCodes.tla). The carrier is the attacker and
+ * every message is on the open network.
+ *)
+
+set traceDisplay = long.
+
+type skey.
+type pkey.
+
+free net: channel.
+
+fun pk(skey): pkey.
+fun pid(pkey): bitstring.                                (* §7.4 peer_id_of: derived, one-way *)
+fun sign(bitstring, skey): bitstring.
+reduc forall m: bitstring, k: skey; checksign(sign(m, k), pk(k)) = m.
+fun H(bitstring): bitstring.
+
+const reqTag, respTag, resTag, peerTag: bitstring [data].
+
+free skT, skA: skey [private].      (* the responder asked, and an honest author *)
+free skC: skey.                     (* the carrier: a peer the attacker controls *)
+
+event Authored(pkey, bitstring, bitstring).            (* author, request_id, operation *)
+event Responded(pkey, bitstring, bitstring).           (* responder, H(request), result *)
+event AcceptedResponse(pkey, bitstring, bitstring).    (* author, H(request), result *)
+
+(* P-8: a response is accepted only from the peer asked, for the request sent, injectively. *)
+query a: pkey, hr: bitstring, res: bitstring;
+  inj-event(AcceptedResponse(a, hr, res)) ==> inj-event(Responded(pk(skT), hr, res)).
+
+(* NON-VACUITY: the author accepts a response. EXPECTED: is false. *)
+query a: pkey, hr: bitstring, res: bitstring; event(AcceptedResponse(a, hr, res)).
+
+(* The author knows its responder by audience alone. It accepts under the carried system/peer's
+ * key when that key's DERIVED peer_id is the audience (-M M2). *)
+let Author =
+  new n: bitstring; new op: bitstring;
+  let audience = pid(pk(skT)) in
+  let req = (reqTag, pk(skA), audience, n, op) in
+  event Authored(pk(skA), n, op);
+  out(net, (req, sign(req, skA)));                       (* anyone may carry it *)
+  in(net, (resp: bitstring, rsig: bitstring, carried: bitstring));
+  let (=peerTag, k: pkey) = carried in                   (* the carried system/peer *)
+  if pid(k) = audience then                              (* derived, never read (§7.4) *)
+  let (=respTag, hr: bitstring, res: bitstring) = resp in
+  if hr = H(req) then                                    (* names the request it sent *)
+  if checksign(rsig, k) = resp then                      (* signed under the carried key *)
+    event AcceptedResponse(pk(skA), hr, res).
+
+(* The responder: it serves a request whose audience is itself, and carries its system/peer. *)
+let Target =
+  in(net, (req: bitstring, sig: bitstring));
+  let (=reqTag, a: pkey, =pid(pk(skT)), n: bitstring, op: bitstring) = req in
+  if checksign(sig, a) = req then                        (* §5.2: the author signed it *)
+  let res = H((resTag, n, op)) in
+  event Responded(pk(skT), H(req), res);
+  let resp = (respTag, H(req), res) in
+  out(net, (resp, sign(resp, skT), (peerTag, pk(skT)))).
+
+process
+  out(net, pk(skT)); out(net, pk(skA)); out(net, skC);
+  ( !Author | !Target )

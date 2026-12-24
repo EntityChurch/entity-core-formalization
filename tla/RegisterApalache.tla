@@ -1,5 +1,5 @@
 ---- MODULE RegisterApalache ----
-\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
 \*
 \* Apalache (SMT) cross-check of the Register module (tla/Register.tla), cross-check #A per
 \* docs/HANDOFF-CROSSCHECK.md Track A. A typed HAND-PORT of the §6.2 register/unregister lifecycle
@@ -12,7 +12,7 @@
 \*          "the standard dispatch capability check on `resource` [ref elided] decides whether
 \*          the caller may install a handler at that path."
 \*   §6.2   "The `unregister` operation unbinds the manifest, the interface and the grant, and
-\*          **removes no signature** (0.8.3.31)."
+\*          **removes no signature**."
 \* RETIRED: `NoUserAtSystem`, its strengthening `SafeSys`, `Inv`/`IndInit` and the
 \* `GuardSystem` constant with its control `ConstInitBug`. The rule they proved inductive was
 \* withdrawn at 0.8.2.13, so the proof was of a sentence the spec no longer contains.

@@ -22,6 +22,50 @@ whole 0.8.3 line. `docs/SPEC-DRIFT-ASSESSMENT.md` measures the distance section 
 
 ## [Unreleased]
 
+### Changed — the core pin moves to 0.8.4.13
+
+The core track now transcribes `spec-data/v0.8.4.13/`, the protocol text after four more folds:
+`-F`, `-G` and `-H` (0.8.4.10), B-467 (0.8.4.11), `-I` (0.8.4.12), and `-J` and `-K` (0.8.4.13).
+`spec-data/v0.8.4/` is removed with the move. `make specdrift` reports no drift. Every live core model
+was read against the newer text before the pin moved. The spec also dropped every inline version
+stamp, so model quotes were re-transcribed. Quotes of the superseded text are kept on purpose and name
+the version they quote.
+
+- **The three proposals modeled before they folded match the folded words.** `tla/Withdrawal.tla`'s
+  completion rule went in as its green reading states it. So did `tla/PathPeers.tla`'s per-access
+  rule and `tamarin/TypedLink.pv`'s exact type test. Their nine finding rows (against the 0.8.4 text,
+  and against earlier drafts) are now ordinary negative controls. A new green row runs the folded
+  text whole with two mints in flight, on a clock that steps back. At three roots the same space did
+  not finish (over 148 million distinct states), and is not a matrix row.
+- **`tla/TokenReplace.tla` is archived** (`docs/archive/models/token-replace/`). 0.8.4.10 replaced
+  *"A token a fresh mint replaces is revoked"* with *"A mint revokes nothing"*. Its results are
+  retired with the rule, not retracted.
+- **`tla/RevokeChain.tla`: a stored entry no longer reads its root's issuance record.** §6.8 item 5
+  and §5.1 now agree on this. No verdict moved. TLC, and Apalache's inductive rows and closure checks,
+  re-ran green, and every control still fails.
+- **`tla/CaveatDeny.tla` checks the carrier half of §5.7.** An unknown caveat key denies every link
+  delegated from its carrier, and *"The carrier itself is not denied for its own caveats."* The
+  chain walk always read a parent's caveats against its child. The new clause gets its own property
+  (`CarrierHonored`), a witness and a control.
+- **No model disagrees with the new chain-step and validity order** (§5.2's four passes; §5.5's four
+  tests at every link, the root included). Every chain and validity model decides accept or deny.
+  None of them asserts which status code a multi-failure input receives, and each says so.
+  `tla/Revoke.tla` and `tla/Bounds.tla` used to name `tla/RefusalOrder.tla` as the home of those codes.
+  That module models §4.7's connect path only, so §5.2's request order is modeled nowhere here.
+
+### Added — a forwarded response's key travels with it (core `-M` M2, modeled before it folds)
+
+- **`tamarin/CarriedResponse.pv`** checks P-8 when the caller verifies a response under a carried
+  `system/peer` whose derived `peer_id` is the request's `audience`. A caller accepts a response
+  only from the peer it asked, for the request it sent, against an active attacker who carries the
+  request. **`tamarin/CarriedResponseReadBug.pv`** reads a stated `peer_id` instead of deriving one,
+  and the attacker's response is accepted. ProVerif only, declared single-engine.
+
+The matrix is **1224 runs** (core 917). Core obligations against the new text: **616**, of which
+**79 of 616 core obligations are UNEXAMINED**. Engines: **47 of 52** subjects on two or more engines.
+Coverage: 47 of 96 core sections cited.
+
+
 ### Added — `-F`'s fifth amendment: a naming that reports what it cannot judge
 
 - **`tla/Withdrawal.tla`, extended to Amendment 5.** The withdrawal's naming now reads only the
@@ -115,7 +159,7 @@ amendments and one is against `-H`'s wording; each finding has a green reading b
   query falls again. ProVerif only; declared in `docs/CORROBORATION.md`.
 
 25 rows are added, each run and graded (with the five changed ones, 30 rows ran). The full matrix was
-not re-run. It is now **48 of 52** subjects on two or more engines, and **9 of 9** on the three
+not re-run. It is now **47 of 52** subjects on two or more engines, and **9 of 9** on the three
 extension protocols. Coverage of the core is 47 of 96 sections, because `TypedLink` is the first
 model to cite §2.9.
 

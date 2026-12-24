@@ -1,5 +1,5 @@
 ---- MODULE Emit ----
-\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
 \*
 \* Phase 1 — increment 4: Emit pathway (§6.10), per PHASE1-SCOPE.md subsystem D.
 \* The emit primitive is the atomic state crossing of up to two steps — Store (write entity to
@@ -7,7 +7,8 @@
 \* when it does real work. This module checks the event-iff-real-work contract and the
 \* event_type derivation (including the v7.74 B2 deletion-marker carve-out).
 \*
-\* Re-validated against spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md (§6.10's unbind wording only).
+\* Re-validated against spec-data/v0.8.4/ (§6.10's unbind wording only) and
+\* spec-data/v0.8.4.13/ENTITY-CORE-PROTOCOL.md (the marker sentence's removal, below).
 \* RE-TRANSCRIBED 2026-11-28 from spec-data/v0.8.2 to spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md,
 \* with tla/EmitApalache.tla and spin/emit.pml (one subject, one snapshot). Every sentence this
 \* model transcribes is byte-identical between the two snapshots:
@@ -17,8 +18,16 @@
 \*           fires on re-bind to the current hash."
 \*   §6.10  "`"created"` if `previous_hash` is null/absent." / "`"deleted"` if `new_hash` is
 \*           null/absent" / "`"modified"` otherwise."
-\*   §6.10  "**Bind to a `system/deletion-marker` entity fires `"modified"`, NOT `"deleted"`.**"
-\* So no property, constant or control moved. ONE paragraph is new in §6.10 at 0.8.3.39, and it
+\*   §6.10  (v0.8.2 through v0.8.4) "**Bind to a `system/deletion-marker` entity fires
+\*           `"modified"`, NOT `"deleted"`.**"
+\* AT 0.8.4.13 (core B-467 E3, folded at 0.8.4.11) THE MARKER SENTENCE ABOVE IS GONE from §6.10, and
+\* its ground moves: section 9.5 now says "The tree layer interprets no entity type: a marker put at a
+\* path is an ordinary binding." The derivation (created / deleted / modified) is unchanged, so a
+\* bind to a marker is still "modified" (its new_hash is not null), and `MarkerDeletes = FALSE` is
+\* still the text: "marker" is now one more ordinary hash. EmitMarkerBug (a marker-bind fires
+\* "deleted") stays a control, of section 9.5's type-blindness and of the derivation, not of a §6.10
+\* carve-out that no longer exists. No property, constant or verdict moves.
+\* At 0.8.3.39 no property, constant or control moved. ONE paragraph is new in §6.10 at 0.8.3.39, and it
 \* is OUTSIDE this model — see D11 (b).
 \*
 \* Fidelity (5th wall, ../docs/ASSURANCE-MAP.md): entity content / hashing / CBOR are
@@ -32,7 +41,7 @@
 \*       Consumer cascade, ordering, async delivery and convergence (SYSTEM-COMPOSITION) are not
 \*       modeled.
 \*   (b) THE CONSUMER HALT IS NOT MODELED (new at 0.8.3.34). §6.10: "**A registered Phase 1
-\*       consumer can signal a halt `[MUST]` (0.8.3.34).** ... The write then answers `207`
+\*       consumer can signal a halt `[MUST]`.** ... The write then answers `207`
 \*       [ref elided] with the binding present. A consumer's failure after the commit is a halt, never
 \*       a refusal of the write." There are no consumers here, so no halt, no 207 and no
 \*       "binding present after a halt" claim; that sentence is uncovered by this repo. (The
@@ -51,13 +60,13 @@ EXTENDS Naturals
 
 CONSTANTS Fire,           \* TRUE  = §6.10 event fires iff real work; FALSE = negative control:
                           \*         fire unconditionally (events on re-put / re-bind no-ops).
-          MarkerDeletes,  \* FALSE = §6.10 v7.74 B2: bind to a deletion-marker fires "modified";
+          MarkerDeletes,  \* FALSE = the derivation, section 9.5 type-blind (v7.74 B2 until 0.8.4.11): a marker-bind fires "modified";
                           \*         TRUE = negative control: marker-bind fires "deleted".
           MaxOps,         \* bound on the emit-operation sequence (keep small for TLC).
           StallEmit       \* FALSE = the emit pathway always completes; TRUE = LIVENESS negative
                           \*         control: emit may halt early (ops < MaxOps) -> EmitTerminates fails.
 
-Hashes == {"h1", "h2", "marker"}   \* "marker" stands for a system/deletion-marker entity (§6.10)
+Hashes == {"h1", "h2", "marker"}   \* "marker" stands for a system/deletion-marker entity (section 9.5: an ordinary binding)
 NULL   == "null"
 
 \* The operations that drive emit: content_store.put (Store step only), tree_put (Store+Bind),

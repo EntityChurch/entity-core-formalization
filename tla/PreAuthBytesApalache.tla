@@ -1,5 +1,5 @@
 ---- MODULE PreAuthBytesApalache ----
-\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
 \*
 \* Apalache (SMT) second engine on tla/PreAuthBytes.tla -- §4.10 (g), the bytes a responder
 \* receives before establishment, read against §4.6's pipelining. Transcribed from the TLC twin,
@@ -8,7 +8,7 @@
 \* released, into which PROPOSAL-POST-0.8.3.42-A folded as DRAFT 9) and says what each moved
 \* from 0.8.3.42. Not from any summary of either. Two sentences this port leans on:
 \*   §4.10  "(e)–(h) Pre-authentication bounds (MUST, each finite and declared; past each,
-\*           close with no byte) (0.8.3.26)."
+\*           close with no byte)."
 \*   §4.1   "then sends `authenticate` (§4.6) and MAY pipeline EXECUTEs behind it. The session
 \*           is established when the responder accepts `authenticate`."
 \*
@@ -47,7 +47,7 @@
 \* `authenticate` is accepted (the "toMsg" rows leave Accept free; see below). Why an
 \* `authenticate` is refused, and its code, are RefusalOrder's; a refused one's `CLOSE`, drain and
 \* required deadline are RefusedClose's. A (g) overrun ends the session with no byte (§4.2),
-\* which is `Read`'s close. (i), "A dialer's establishment is bounded (MUST) (0.8.3.42)",
+\* which is `Read`'s close. (i), "A dialer's establishment is bounded (MUST)",
 \* bounds the initiator and is not modeled. (e) concurrency, (f) the time to the first
 \* `authenticate` and (h) the rate are other sessions' and other clocks' bounds; the
 \* timer is assumed not to fire. Bytes are units, the binding's framing overhead is folded into

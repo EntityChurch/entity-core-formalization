@@ -1,5 +1,5 @@
 ---- MODULE RequestReachApalache ----
-\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
 \*
 \* Apalache (SMT) second engine on tla/RequestReach.tla -- §1.12 P-7, how far a signed request
 \* reaches, against A2, A3, A4, by §3.2, §4.2a, §6.5. One subject, one snapshot: both files
@@ -26,13 +26,13 @@
 \* `--`, its not-equal sign `#`, and `...` marks an elision.
 \*
 \*   §1.12  P-7 "A request executes only at its `audience`, and, unless sent on its author's own
-\*           session over a secure binding, only before its author's `expires_at` (0.8.3.27)"
+\*           session over a secure binding, only before its author's `expires_at`"
 \*           -- adversaries "A2, A3, A4", by "§3.2, §4.2a, §6.5".
 \*   §1.12  "(A6) clocks that are skewed, stepped, or reset." (NOT in P-7's column.)
-\*   §3.2   "`audience` names the peer the request is for `[MUST]` (0.8.3.26) and is required on
+\*   §3.2   "`audience` names the peer the request is for `[MUST]` and is required on
 \*           every EXECUTE that carries `author`. ... §6.5's address gate refuses `audience` # the
 \*           local peer `400 invalid_request`, and an EXECUTE that carries `author` without
-\*           `audience` the same, because the absence is structure (0.8.3.27)."
+\*           `audience` the same, because the absence is structure."
 \*   §3.2   "`expires_at` is the author's deadline ... It is judged by §5.5's one validity
 \*           predicate: the request is expired at or past `expires_at + S`, and is refused
 \*           `403 request_expired` immediately after the signature step (§5.2's order)."

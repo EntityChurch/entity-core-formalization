@@ -2,16 +2,20 @@
 \* Apalache (SMT) second engine on tla/CaveatDeny.tla -- §5.7's delegation caveats as `-39-B` B3
 \* leaves them (an unknown key denies), with §5.5's validity predicate.
 \*
-\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
 \*
 \* Same override, same reason, and the SUBJECT carries it: `caveat-deny` holds both of its files
 \* at one snapshot. Transcribed from spec-data/v0.8.3.41/ENTITY-CORE-PROTOCOL.md and re-validated
-\* against spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md, verbatim, the same lines tla/CaveatDeny.tla
-\* quotes (verbatim at v0.8.4 apart from the DELETED one):
+\* against spec-data/v0.8.4/ and spec-data/v0.8.4.13/ENTITY-CORE-PROTOCOL.md, verbatim, the same
+\* lines tla/CaveatDeny.tla quotes (verbatim at v0.8.4.13 apart from the DELETED one). This module
+\* judges a DELEGATED link only; K1's carrier clause is checked by tla/CaveatDeny.tla alone:
 \*
-\*   §5.7   "`delegation_caveats` is restriction-bearing [MUST] (§2.10, 0.8.3.26): an unknown key
-\*           in it denies the link, 403 capability_denied; a verifier cannot tell whether an
-\*           unknown key narrows."
+\*   §5.7   "`delegation_caveats` is restriction-bearing `[MUST]` (§2.10): an unknown key in a
+\*           link's caveats denies every link delegated from it, 403 `capability_denied`. A
+\*           verifier cannot tell whether an unknown key narrows delegation, and delegation is all
+\*           a caveat restricts. The carrier itself is not denied for its own caveats. They are
+\*           read when a link is delegated from it (`check_delegation_caveats`)." (0.8.4.13, -K K1;
+\*           the carrier half is tla/CaveatDeny.tla's `leaf` input, TLC only.)
 \*   §5.7   check_delegation_caveats(parent, child, depth):
 \*             if caveats is not a map:
 \*               return false               ; a container that is not a map denies
@@ -33,9 +37,8 @@
 \*                 return false             ; Infinite lifetime exceeds any finite limit
 \*               child_ttl = child.data.expires_at - min(child.data.created_at, now + S)
 \*               if child_ttl > caveats.max_delegation_ttl: return false
-\*   §5.7   "A link whose `created_at` is later than `now + S` is 403 capability_not_yet_valid,
-\*           whatever its `not_before`, emitted at validity's step (§5.5 Validity, §5.2;
-\*           0.8.3.42)"
+\*   §5.7   "A link whose `created_at` is later than `now + S` is 403 `capability_not_yet_valid`,
+\*           whatever its `not_before`, emitted at validity's step (§5.5 Validity, §5.2)"
 \*   §5.5   "A time-bounded statement with interval [start, end) is valid at a verifier iff
 \*           start < end and start − S ≤ now < end + S, with now the verifier's clock and S its
 \*           skew: at most 300 s (a protocol constant)" ... "A capability or link: start =

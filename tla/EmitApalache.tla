@@ -1,5 +1,5 @@
 ---- MODULE EmitApalache ----
-\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
 \*
 \* Apalache (SMT) cross-check of the Emit module (tla/Emit.tla), cross-check #A per
 \* docs/HANDOFF-CROSSCHECK.md Track A. A typed HAND-PORT of the §6.10 emit data layer — the
@@ -13,12 +13,15 @@
 \* TypeOK is the only strengthening needed. The neg controls (Fire=FALSE / MarkerDeletes=TRUE) are
 \* caught symbolically exactly where TLC's EmitFireBug / EmitMarkerBug are.
 \*
-\* Re-validated against spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md (§6.10's unbind wording only).
+\* Re-validated against spec-data/v0.8.4/ (§6.10's unbind wording only) and spec-data/v0.8.4.13/.
 \* RE-TRANSCRIBED 2026-11-28 to spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, with tla/Emit.tla
 \* and spin/emit.pml (one subject, one snapshot). The §6.10 sentences this port transcribes —
-\* the Store/Bind firing rule, the created/deleted/modified derivation and "**Bind to a
-\* `system/deletion-marker` entity fires `"modified"`, NOT `"deleted"`.**" — are byte-identical
-\* at 0.8.3.39, so no invariant or ConstInit moved. D11: the same boundary as tla/Emit.tla's
+\* the Store/Bind firing rule, the created/deleted/modified derivation and (v0.8.2 through
+\* v0.8.4) "**Bind to a `system/deletion-marker` entity fires `"modified"`, NOT `"deleted"`.**" —
+\* are byte-identical at 0.8.3.39, so no invariant or ConstInit moved. At 0.8.4.13 the marker
+\* sentence is gone and section 9.5 says "The tree layer interprets no entity type: a marker put at a
+\* path is an ordinary binding."; the derivation still gives "modified", so nothing moves here
+\* either (tla/Emit.tla's header has the reading). D11: the same boundary as tla/Emit.tla's
 \* header items (a)-(e) — core-only (no consumers, so the 0.8.3.34 consumer halt and its 207
 \* are not modeled), each op one atomic step, and `DerivedType`'s deleted-first precedence is
 \* the model's, unobservable because the both-null case fires no event.

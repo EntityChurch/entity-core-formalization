@@ -1,5 +1,5 @@
 /*
- * TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+ * TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
  *
  * register.pml — INDEPENDENT Promela re-encoding of the §6.1 / §6.2 / §6.6 handler
  * registration + index↔tree coherence design. Cross-check #B for the TLA+ `Register` model
@@ -14,7 +14,7 @@
  *         It is replaced by an authorization flag: a registrar whose capability does not cover
  *         the path is refused, and the assertion is that nothing uncovered is installed.
  *   §6.2  "The `unregister` operation unbinds the manifest, the interface and the grant, and
- *         **removes no signature** (0.8.3.31)." Teardown now stops at a RESIDUE — the
+ *         **removes no signature**." Teardown now stops at a RESIDUE — the
  *         signature, with the types or not (the text is silent on them, so both are reachable).
  *
  * DISCIPLINE (docs/HANDOFF-CROSSCHECK.md, Track B): written FROM the §6.2 design — two

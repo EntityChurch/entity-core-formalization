@@ -1,4 +1,4 @@
-(* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+(* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
  *
  * RESOLUTION INTEGRITY: the `included`-map indirection, with the ADDRESS in the adversary's
  * hands as well as the term. ProVerif. New theory 2026-09-16 at v0.8.2.25; re-pinned
@@ -13,7 +13,7 @@
  *   ResolutionBug files.
  *
  * WHAT MOVED from v0.8.2.25, transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md:
- *   §1.8 item 1 (0.8.3.27): "**The mechanism is one `[MUST]` (0.8.3.27): bind every key at the
+ *   §1.8 item 1 (0.8.3.27): "**The mechanism is one `[MUST]`: bind every key at the
  *   receive boundary.** On accepting a received `included` map, the peer refuses the frame if
  *   any entry's key is not `content_hash({type, data})` of the entity under it — **referenced
  *   or not** — **`400 hash_mismatch`**, a pre-admission refusal ... **Discarding wire-supplied
@@ -113,7 +113,7 @@
  *         ; on the wire; it is covered by the §5.2 / §5.5 resolution-integrity
  *         ; precondition.
  *     And §5.8: "This is the sender's obligation, and the receiver reads the chain from
- *     nowhere else `[MUST]` (0.8.3.42)". The `included` arm modeled here is now the only arm
+ *     nowhere else `[MUST]`". The `included` arm modeled here is now the only arm
  *     the text has.)
  *
  * ROOT TRUST — the reading this file took at v0.8.2.25 is now the text. §5.5 at v0.8.2 wrote

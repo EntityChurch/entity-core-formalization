@@ -3,7 +3,7 @@
  * Cross-check #B for the TLA+ `ConnCodes` model.
  *
  * ══════════════════════════════════════════════════════════════════════════════════════
- * TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+ * TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
  * ══════════════════════════════════════════════════════════════════════════════════════
  * ⛔ BEFORE THE 0.8.4 PIN MOVE THIS FILE DID NOT TRANSCRIBE THE TRACK PIN (then `v0.8.2`). `spec-data/MODELING-PIN` named `v0.8.2`;
  * this is a statement about `spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md` §4.11, which does not
@@ -17,7 +17,7 @@
  * cause table, its order sentence and its close/carriage paragraphs — NOT by translating the
  * .tla.
  *
- * THE §4.7 HALF IS GONE. §4.7 now reads "Retired (0.8.3.26): `invalid_nonce` and
+ * THE §4.7 HALF IS GONE. §4.7 now reads "Retired: `invalid_nonce` and
  * `connection_sequence_error` … Implementations MUST NOT emit either." The variants
  * -DCOLLAPSE, -DWRONGSTATUS, -DSEQREADING and -DAUTHFIRST went with those rows. §4.7's refusal
  * ORDER, and where §4.2 / §4.7 / §4.11 disagree, are tla/RefusalOrder.tla's.
@@ -38,14 +38,15 @@
  *    byte (§4.2; 0.8.3.42). Before the responder's first frame has been sent no frame can be
  *    authenticated, so a refusal there is a close with no byte (§4.0)."
  * Both texts, verbatim from §4.11:
- *   "A frame that decodes as CBOR, whose root `type` is `system/protocol/execute/response`,
- *    and that fails the boundary is discarded and counted, and nothing is written back (§3.3)."
+ *   (§3.3 at v0.8.4.13, where §4.11 now points) "A frame that decodes as CBOR, whose root
+ *    `type` is `system/protocol/execute/response`, and that fails the receive boundary or these
+ *    tests, is discarded and counted, and nothing is written back."
  *   "A peer that refuses a frame pre-admission MUST put a coded, signed EXECUTE_RESPONSE on the
  *    wire [MUST]"
  *   "When a frame fails more than one cause, the first failing cause in this order is emitted:
  *    size → framing → nesting depth → non-canonical ECF → the closed wrapper → the entity test,
  *    over every entity → hash format, over every `content_hash` and every `included` key
- *    (0.8.3.42) → the root's binding → the `included` key bindings." — and "Within hash
+ * → the root's binding → the `included` key bindings." — and "Within hash
  *    format, malformed wins".
  *   "every cause at the receive boundary … carries none; a cause after it names the envelope."
  *   "where any admitted request is in flight on that connection, … the peer MUST NOT close
@@ -106,9 +107,9 @@
  * later draft moves an answer this file encodes. The pin's §4.2 sentences this reads, verbatim:
  *   "Before establishment the responder answers one frame: the session's first `authenticate`,
  *    if it arrives after the responder's first frame and within the size and nesting-depth
- *    bounds (0.8.3.26)." "Every other frame before establishment, and a `CLOSE` received before
+ *    bounds." "Every other frame before establishment, and a `CLOSE` received before
  *    the `authenticate`, ends the session with no byte (§4.0), and the transport ends
- *    (0.8.3.42)." "If it is accepted, what follows is a frame on the established session,
+ *." "If it is accepted, what follows is a frame on the established session,
  *    answered as any frame there is, a size or depth refusal included (§4.11); if it is
  *    refused, what follows is discarded unanswered, never admitted."
  * ENCODED: `jph`, the phase a frame is JUDGED at. A `pipelined` frame (behind an ACCEPTED

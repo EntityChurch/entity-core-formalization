@@ -1,5 +1,5 @@
 ---- MODULE RefusalOrder ----
-\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
 \*
 \* §4.7's refusal order on the connect path, read against the three other sections that say
 \* whether a refused frame is ANSWERED: §4.2 (before establishment), §4.11 (pre-admission) and
@@ -21,7 +21,7 @@
 \*           one that fails a §4.11 cause included — is answered with §4.7's coded refusal, then
 \*           the responder drains and closes; EXECUTEs pipelined behind it are discarded, never
 \*           admitted."
-\*   §4.7   "Refusal order across rows [MUST] (0.8.3.5). An input that fails more than one row is
+\*   §4.7   "Refusal order across rows [MUST]. An input that fails more than one row is
 \*           refused by the first failure in this order": 1 pre-admission (every §4.11 cause);
 \*           1a member types, 400 invalid_request -- at v0.8.3.42: "Before establishment, a
 \*           frame is an `authenticate` when its `uri` and `operation` say so; every other member
@@ -98,9 +98,9 @@
 \* `authenticate` before establishment has no input. The pin's sentences, verbatim:
 \*   §4.2  "Before establishment the responder answers one frame: the session's first
 \*         `authenticate`, if it arrives after the responder's first frame and within the size and
-\*         nesting-depth bounds (0.8.3.26)." "Every other frame before establishment, and a
+\*         nesting-depth bounds." "Every other frame before establishment, and a
 \*         `CLOSE` received before the `authenticate`, ends the session with no byte (§4.0), and
-\*         the transport ends (0.8.3.42)." "Among them: a frame past the size bound (§4.10(a),
+\*         the transport ends." "Among them: a frame past the size bound (§4.10(a),
 \*         (g)) or the nesting-depth bound (§4.10(d)), whatever the frame, since both are judged
 \*         before its `uri` and `operation` can be read; a frame whose root is an EXECUTE_RESPONSE;
 \*         any frame received before the responder's first frame; and a frame that is not an

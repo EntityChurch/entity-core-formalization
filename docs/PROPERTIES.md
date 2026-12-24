@@ -32,7 +32,7 @@ exactly — the *strength* of each result and where it stops.
 
 > **Which spec version this scorecard is about.** Everything below is machine-checked
 > against the SHA-pinned snapshot named by `spec-data/MODELING-PIN`, currently
-> `spec-data/v0.8.4/` — the Entity Core Protocol at spec version **0.8.4**. Every live core
+> `spec-data/v0.8.4.13/` — the Entity Core Protocol at spec version **0.8.4.13**. Every live core
 > model was re-validated against that text before the pin moved; the pin moved as the last
 > step of that work, not the first. `make specdrift` reports the distance from the pin to the
 > live spec and is the check that keeps this sentence true.
@@ -69,7 +69,7 @@ exactly — the *strength* of each result and where it stops.
 
 Every result below is additionally relative to the **5th wall**: it is a property
 of the *model*, true only insofar as the model faithfully transcribes
-`spec-data/v0.8.4/`. Each modeled element carries a V8 §-citation, each secure
+`spec-data/v0.8.4.13/`. Each modeled element carries a V8 §-citation, each secure
 result has a negative control that reproduces a *named, real* bug class, and each
 module has a **non-vacuity witness** proving it reaches an interesting state at all —
 that is the mitigation, not a closure. Human review against the vendored spec owns it.
@@ -87,11 +87,11 @@ in STEPS, not in PEERS*, below). Every name in the table is a row of `tla/Makefi
 the invariant itself.
 
 **Scope of this table.** It lists the modules this scorecard has carried since 0.8.2. Subjects
-modeled since — `TokenReplace`, `RevokeChain`, `TwoClocks`, `HashGrant` and `PreAuthBytes` —
+modeled since — `RevokeChain`, `TwoClocks`, `HashGrant` and `PreAuthBytes` (and `TokenReplace`, archived at the 0.8.4.13 pin move with the rule it modeled) —
 also have inductive rows in `APALACHE_GREEN`, and several more have enumeration rows; they are
 not restated here. `docs/CORROBORATION.md` is the per-subject ledger.
 
-| Module | Invariant (operator) | Spec basis (v0.8.4) | What it proves |
+| Module | Invariant (operator) | Spec basis (v0.8.4.13) | What it proves |
 |---|---|---|---|
 | Revoke | `InvDet` (`VerdictFnOfLayer1`) | §5.10 | verdict is a function of Layer-1 only — no cross-peer/time leak |
 | Revoke | `InvRev` (`RevokedNeverPasses`) | §5.1 | a revoked capability never produces a pass |
@@ -340,7 +340,7 @@ Reproduce: `make -C tamarin green`; `make -C tamarin neg` runs every bug control
    property of a *model*. No tool closes this; the two-paradigm agreement (Spin
    independent encoding + Apalache unbounded, both matching TLC; ProVerif+Tamarin
    lockstep) **narrows** it substantially but they could share a misreading of the spec.
-   **Human review against `spec-data/v0.8.4/` owns this.**
+   **Human review against `spec-data/v0.8.4.13/` owns this.**
    *This is not hypothetical:* during the 0.8.2 work the ProVerif/Tamarin lockstep caught
    a real defect in a hand-written Tamarin lemma (a `pkW` variable never bound to the
    verifier, so the lemma said far less than it appeared to). The cross-check earned its
@@ -354,14 +354,15 @@ Reproduce: `make -C tamarin green`; `make -C tamarin neg` runs every bug control
    heading said "Nine subjects" from 2026-09-09; the number below is the gate's.)*
    `docs/CORROBORATION.md` is the ledger and `make enginecount` is its gate (D16, added
    2026-09-09): per subject, which engines have a **green** on it, derived from the gate tables
-   rather than from which files exist. **48 of 52** subjects carry two or more; the three that do
+   rather than from which files exist. **47 of 52** subjects carry two or more; the five that do
    not are on `core`: `revokemech` (zero — genuinely non-terminating, excluded from the matrix by
-   design), and `withdrawal` and `path-peers` (TLC only — models of two core proposals written
-   before they fold). Eight gained their second engine on 2026-11-28, all against `spec-data/v0.8.3.39/`:
+   design), `withdrawal` and `path-peers` (TLC only) and `typed-link` (ProVerif only) — models of
+   three core proposals written before they folded at 0.8.4.10, each with its second engine next —
+   and `carried-response` (ProVerif only), a model of the `-M` draft written before it folds. Eight gained their second engine on 2026-11-28, all against `spec-data/v0.8.3.39/`:
    Apalache for `revoke-chain`, `pre-auth-bytes` (both inductive), `request-reach`,
    `caveat-deny`, `frame-canon`, `refusal-order` and `core-refinement` (T4's classifier), and
    Tamarin for `plain-session` — what each adds is in `docs/CORROBORATION.md`. `token-replace`, added 2026-11-27 on TLC alone, gained its Apalache port
-   the same day, as did `once`, which is no longer a subject: §4.2b was removed from the core at
+   the same day; it left at 0.8.4.13 with §4.2's replace-revoke rule (0.8.4.10: "A mint revokes nothing"), as `once` left earlier, which is no longer a subject either: §4.2b was removed from the core at
    0.8.3.40 and its models archived, their results **retired with the mechanism, not retracted**;
    `two-clocks` and `hash-grant` gained theirs on 2026-11-28, and `carried-request` its Tamarin
    theory.
@@ -489,7 +490,7 @@ Reproduce: `make -C tamarin green`; `make -C tamarin neg` runs every bug control
      stopped matching.
 
      *The full grader inventory, so the class is closed rather than sampled* (docs/DISCIPLINE-CHARTER.md D14 —
-     the finding is what made that discipline necessary). Seventeen targets decide the 1236 runs.
+     the finding is what made that discipline necessary). Seventeen targets decide the 1224 runs.
 
      **This table carries no run counts, deliberately — corrected 2026-09-07.** It used to,
      and they were stale: `tlc-neg` sat at 40 against a real 45, `tlc-green` at 15 against 24,
@@ -888,7 +889,7 @@ document does not restate its outcome.
 > as terms, so there is no address to forge (on that date `content_hash` occurred **0** times
 > across the 60 files in `tamarin/`). That is not a limit that was disclosed and accepted; it was undisclosed
 > until this date. It is booked as `docs/LEAN-SEAM.md` **O23**, measured that day as part of
-> 266 of the then 365 UNEXAMINED (at today's `v0.8.4` pin **111 of 697 core obligations are
+> 266 of the then 365 UNEXAMINED (at today's `v0.8.4.13` pin **79 of 616 core obligations are
 > UNEXAMINED**, `make obligations`), and audited in
 > `docs/status/AUDIT-2026-09-14-THE-DENOMINATOR-WAS-OUR-OWN-CITATIONS.md`.
 >

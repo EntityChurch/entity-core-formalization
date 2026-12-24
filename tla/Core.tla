@@ -18,7 +18,7 @@
 \* live in the standalone increments. Every element cites its V7 §ref.
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* ⛔ BEFORE THE 0.8.4 PIN MOVE THIS MODULE DID NOT TRANSCRIBE THE TRACK PIN (then `v0.8.2`). `spec-data/MODELING-PIN` named `v0.8.2`;
 \* this is a statement about `spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md` (transcribed at
@@ -54,7 +54,7 @@
 \* all are absent): the refused-`authenticate` path (answered with a coded refusal, then
 \* `CLOSE`, then a drain; what is pipelined behind it never admitted) — `link` always succeeds;
 \* §4.2's "Every other frame before establishment, and a `CLOSE` received before the
-\* `authenticate`, ends the session with no byte (§4.0), and the transport ends (0.8.3.42)",
+\* `authenticate`, ends the session with no byte (§4.0), and the transport ends",
 \* and its size/depth overrun before establishment; §4.0's close,
 \* `503 session_closing` and CLOSE; §6.11(b) acceptance by `request`; §5.1's issuance record,
 \* marker-before-index and store-failure-is-500, all inside `Honored`. `conn[p]` is a

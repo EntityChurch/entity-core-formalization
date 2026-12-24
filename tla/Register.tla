@@ -1,5 +1,5 @@
 ---- MODULE Register ----
-\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
 \*
 \* Phase 1 — increment 3: Handler registration + index↔tree coherence (§6.1, §6.2, §6.6),
 \* per PHASE1-SCOPE.md subsystem E. Registrars install/remove handlers via the §6.2 five-write
@@ -19,7 +19,7 @@
 \*           capability check on `resource` validates that the caller may install/remove a
 \*           handler at that path."
 \*   §6.2   "The `unregister` operation unbinds the manifest, the interface and the grant, and
-\*           **removes no signature** (0.8.3.31)."
+\*           **removes no signature**."
 \*
 \* WHAT WAS RETIRED. v0.8.2's model carried `NoUserAtSystem` — "no user-installed handler is
 \* ever present at a system/* path" — and a `GuardSystem` constant enforcing it ahead of
@@ -60,7 +60,7 @@
 \*       between `register` and `unregister` is not modeled.
 \*   (b) EVERY MODELED REGISTRAR IS A CALLER. §6.2: "A compiled handler the peer installs
 \*       itself with an empty grant scope receives no grant, so writes 3 and 4 do not occur for
-\*       it `[MUST]` (0.8.3.27)" and "**A `register` at a caller's request always performs all
+\*       it `[MUST]`" and "**A `register` at a caller's request always performs all
 \*       five writes**". The peer's own grantless self-installs are not in this model (their
 \*       shape is tla/Bootstrap.tla's F_NOGRANT), so `Live` = all five facets is the
 \*       dispatchability condition for CALLER-REQUEST registrations only.

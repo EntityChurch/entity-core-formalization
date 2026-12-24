@@ -1,6 +1,6 @@
 theory ChainTopologyBug
 /*
- * TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+ * TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
  *
  * NEGATIVE CONTROL for ChainTopology.spthy -- §5.8 CONFORMANCE TOPOLOGY. Tamarin, lockstep
  * cross-check of ChainTopologyBug.pv. Re-pinned 2026-11-28 to v0.8.3.39.
@@ -45,7 +45,7 @@ theory ChainTopologyBug
  * D11 -- NOT IN THE MODEL. ROOT TRUST, stated because this topology depends on it: W accepts a
  * chain rooted at P, and §5.5 says "Root capabilities MUST be granted by the local peer", now with
  * "A root the local peer signed is honored only while the local peer holds its issuance record of
- * it (§5.1, 0.8.3.34)". Root trust is relaxed only "(the presented-authority arm, §1.4)", "the
+ * it (§5.1)". Root trust is relaxed only "(the presented-authority arm, §1.4)", "the
  * check of the record is relaxed with it", and that arm has its own conditions (a single-signature
  * chain root whose `granter` = target, leaf `grantee` = local) that are not modelled. So this
  * theory checks the §5.5a frame choice at a verifier that issued no link, which is what §5.8 asks

@@ -1,5 +1,5 @@
 ---- MODULE PreAuthBytes ----
-\* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
 \*
 \* §4.10 (g), the bytes a responder receives before establishment, read against §4.6's
 \* pipelining. One honest initiator, one responder, every schedule of the responder's reads
@@ -8,9 +8,9 @@
 \* PROPOSAL-POST-0.8.3.42-A folded as DRAFT 9), not from any summary of them:
 \*
 \*   §4.10  "(e)–(h) Pre-authentication bounds (MUST, each finite and declared; past each,
-\*           close with no byte) (0.8.3.26)." "(g) bytes received before establishment,
+\*           close with no byte)." "(g) bytes received before establishment,
 \*           counting every byte of the session's input from its first, the channel binding's
-\*           own exchange included (0.8.3.27; RECOMMENDED 64 KiB, which covers every registered
+\*           own exchange included (RECOMMENDED 64 KiB, which covers every registered
 \*           binding's exchange), so that the bound means the same to a responder under every
 \*           binding, and counting through the last byte of the session's first `authenticate`
 \*           and the protection that follows it in the unit its binding reads whole (§4.0), and
@@ -83,7 +83,7 @@
 \* it ends the session with no byte (§4.2, pin and 0.8.3.42) -- `Read`'s close carries no byte,
 \* whatever the frame. A refused `authenticate`'s `CLOSE`, the order of `CLOSE` and drain, the
 \* drain's other ends and its required deadline are RefusedClose's. (i), "A dialer's establishment
-\* is bounded (MUST) (0.8.3.42)", bounds the initiator and is not modeled; the initiator here always
+\* is bounded (MUST)", bounds the initiator and is not modeled; the initiator here always
 \* sends. (e) concurrency, (f) the time to the first `authenticate` and (h) the rate are other
 \* sessions' and other clocks' bounds; (f)'s timer and the drain deadline are assumed not to fire.
 \* Bytes are units; one unit carrying the `authenticate`'s end, with what precedes the

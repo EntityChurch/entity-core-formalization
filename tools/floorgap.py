@@ -79,11 +79,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from obligations import HEADING, OBLIGATION, sections  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-SNAPSHOT = ROOT / "spec-data" / "v0.8.4" / "ENTITY-CORE-PROTOCOL.md"
+# The snapshot is the core pin, read from its one home. It was hard-coded to `v0.8.4` until the pin
+# moved to 0.8.4.13 (2026-12-09); `entity-system-conformance` still pinned `v0.8.4` then, and this
+# tool refuses on that mismatch, as below, until the two seats pin one text again.
+_PIN = next(l.strip() for l in (ROOT / "spec-data" / "MODELING-PIN").read_text().splitlines()
+            if l.strip() and not l.lstrip().startswith("#"))
+SNAPSHOT = ROOT / "spec-data" / _PIN / "ENTITY-CORE-PROTOCOL.md"
 
-# `entity-system-conformance` pins the same revision. Both paths are read; neither is written.
+# `entity-system-conformance` must pin the same revision. Both paths are read; neither is written.
 SIBLING = ROOT.parent / "entity-system-conformance"
-SIBLING_SNAPSHOT = SIBLING / "spec-data" / "entity-core-protocol" / "v0.8.4" / "ENTITY-CORE-PROTOCOL.md"
+SIBLING_SNAPSHOT = SIBLING / "spec-data" / "entity-core-protocol" / _PIN / "ENTITY-CORE-PROTOCOL.md"
 SIBLING_INDEX = SIBLING / "requirements" / "ECP-INDEX.md"
 
 # A `§N` or `§N.M` reference inside a floor row. Deliberately WIDER than obligations.py's

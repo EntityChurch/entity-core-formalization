@@ -1,6 +1,6 @@
 theory MalformedBug
 /*
- * TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+ * TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
  *
  * NEGATIVE CONTROL for Malformed.spthy — §5.6 CAP-6a FAIL-OPEN. Tamarin (lockstep
  * cross-check of MalformedBug.pv). Expected verdicts: tamarin/Makefile TM_NEG_EXPECT.
@@ -22,13 +22,19 @@ theory MalformedBug
  * §5.6 CAP-6a: an unrepresentable temporal field makes the token MALFORMED, and the
  * verifier MUST NOT read it as absent.
  *
- * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §5.6 (byte-identical to v0.8.2):
+ * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §5.6 (byte-identical to v0.8.2; at v0.8.4.13 two sentences are inserted, below):
  *
  *     "A capability token whose `expires_at`, `not_before`, or `created_at` is not
  *      representable as `primitive/uint` — a bignum, a negative integer, or any value
- *      outside the range — is malformed. A verifier MUST refuse it and MUST NOT treat the
+ *      outside the range — is malformed. ... A verifier MUST refuse it and MUST NOT treat the
  *      unrepresentable field as absent, because absent means *no expiry* and the fail-open
  *      reading grants an immortal capability to whoever sent the malformed value."
+ *      (0.8.4.13 inserts two sentences at the "...": "On the wire a bignum never reaches a
+ *      token: it is a CBOR tag, and the frame carrying it is refused at the receive boundary,
+ *      `400 non_canonical_ecf` (`ENTITY-CBOR-ENCODING.md` §6, §4.11). There this rule is reached
+ *      by a negative integer or a value of another type. Off the wire (a token read from stored
+ *      authority) it is reached by any of them." Every case is still refused; only the step and
+ *      code of a wire bignum differ, and this theory decides accept / refuse, so no verdict moves.)
  *
  * Encoding: !Repr(x) is seeded for every readable temporal value INCLUDING the absent marker
  * ('tabsent'), and NOT for 'tbad'. A rule that needs to interpret a temporal field must

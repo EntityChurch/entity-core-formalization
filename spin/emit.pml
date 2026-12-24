@@ -1,5 +1,5 @@
 /*
- * TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+ * TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
  *
  * emit.pml — INDEPENDENT Promela re-encoding of the §6.10 emit pathway. Cross-check #B
  * for the TLA+ `Emit` model (tla/Emit.tla).
@@ -8,9 +8,11 @@
  * RE-TRANSCRIBED 2026-11-28 to spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, with
  * tla/Emit.tla and tla/EmitApalache.tla (one subject, one snapshot). The §6.10 text this
  * encodes — "no event fires on re-put of an existing hash", "no event fires on re-bind to the
- * current hash", the created/deleted/modified derivation, and "**Bind to a
- * `system/deletion-marker` entity fires `"modified"`, NOT `"deleted"`.**" — is byte-identical
- * at 0.8.3.39; no assertion or variant moved.
+ * current hash", the created/deleted/modified derivation, and (v0.8.2 through v0.8.4) "**Bind
+ * to a `system/deletion-marker` entity fires `"modified"`, NOT `"deleted"`.**" — is
+ * byte-identical at 0.8.3.39; no assertion or variant moved. At 0.8.4.13 the marker sentence is
+ * gone and section 9.5 says "The tree layer interprets no entity type: a marker put at a path is an
+ * ordinary binding."; the derivation still gives "modified" (tla/Emit.tla's header).
  *
  * D11 — same boundary as tla/Emit.tla's header items (a)-(e): core-only, so no consumers and
  * therefore NOT the 0.8.3.34 consumer halt ("The write then answers `207` ... with the binding

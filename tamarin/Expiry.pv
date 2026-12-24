@@ -1,27 +1,32 @@
-(* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+(* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
  *
  * TEMPORAL VALIDITY of a capability at a single sampled `t`, with the verifier's declared
  * skew `S` (§5.5, §5.6, §5.10). Phase 2 / Inc 8; re-pinned 2026-11-28.
  *
  * Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md; re-validated against
- * spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md, not from any summary of either:
+ * spec-data/v0.8.4/ and spec-data/v0.8.4.13/ENTITY-CORE-PROTOCOL.md, not from any summary of them:
  *
- * §5.5 Validity [MUST] (0.8.3.26): "A time-bounded statement with interval `[start, end)` is
+ * §5.5 Validity [MUST]: "A time-bounded statement with interval `[start, end)` is
  * valid at a verifier iff **`start < end` and `start − S ≤ now < end + S`**, with `now` the
  * verifier's clock and `S` its skew ... A capability or link: `start = not_before` if present
- * else `created_at`; `end = expires_at` (absent: no end). Below `start − S` is not yet valid
- * (**403 `capability_not_yet_valid`**); at or past `end + S`, or an empty interval, is expired
- * (**403 `capability_expired`**)."
- * §5.5 Validity, the fourth line (0.8.3.42): "A link whose `created_at` is later than `now + S`
- * is 403 `capability_not_yet_valid`, whatever its `not_before` `[MUST]` (§5.7's rule, at the
- * same step; 0.8.3.42), and this test is decided before the interval test."
- * §5.5 pseudocode, `t` "sampled once at function entry (v7.76; NOT re-sampled per link), S the
- * verifier's skew":
- *     if current.data.created_at > t + S: return DENY       ; 403 capability_not_yet_valid (0.8.3.42)
- *     if end is not null and start >= end: return DENY      ; 403 capability_expired
- *     if t < start - S: return DENY                         ; 403 capability_not_yet_valid
- *     if end is not null and t >= end + S: return DENY      ; 403 capability_expired
- * §5.6: "A capability is expired at or past `expires_at + S` (§5.5 Validity)."
+ * else `created_at`; `end = expires_at` (absent: no end). An empty interval is expired
+ * (**403 `capability_expired`**) whatever its start. Otherwise, below `start − S` is not yet
+ * valid (**403 `capability_not_yet_valid`**), and at or past `end + S` is expired."
+ * §5.5 Validity, the fourth line: "A link whose `created_at` is later than `now + S` is 403
+ * `capability_not_yet_valid`, whatever its `not_before` `[MUST]` (§5.7's rule, at the same
+ * step), and this test is decided before the interval test. **So every link, the root included,
+ * is decided by four tests in this order `[MUST]`:** the `created_at` test
+ * (`capability_not_yet_valid`), an empty interval (`capability_expired`), below `start − S`
+ * (`capability_not_yet_valid`), at or past `end + S` (`capability_expired`)." (0.8.4.11 fixed the
+ * order; the one link here is a root, so "the root included" is what this theory exercises.)
+ * §5.5 pseudocode, "Temporal validity — the §5.5 Validity predicate, against the caller's `t`
+ * (one sample per verdict, never per link) and S, the verifier's skew":
+ *     if current.data.created_at > t + S: return DENY     ; 403 capability_not_yet_valid
+ *     if end is not null and start >= end: return DENY    ; 403 capability_expired
+ *     if t < start - S: return DENY                       ; 403 capability_not_yet_valid
+ *     if end is not null and t >= end + S: return DENY    ; 403 capability_expired
+ * §5.6: "**Expiry:** §5.5 *Validity*; for `ttl_ms: 0`, rule 2 above." (At v0.8.4 §5.6 restated it:
+ * "A capability is expired at or past `expires_at + S` (§5.5 Validity)."; 0.8.4.13 keeps one home.)
  *
  * WHAT MOVED from v0.8.2. v0.8.2's check was `expires_at < t -> DENY` with no skew and no
  * `not_before`, so `expires_at == t` was valid and the theory's lemma read "expires_at < t is
@@ -128,7 +133,7 @@ query g: pkey, s: tstamp; event(Accepted(g, s, tm)).
 query g: pkey, e: tstamp; event(Accepted(g, x4, e)).
    (* expect: true -- NOT reachable. *)
 
-(* ---- empty_interval: start = end is expired at every t (§5.6 "expired at every instant"). *)
+(* ---- empty_interval: start = end is expired at every t (§5.5 "An empty interval is expired ... whatever its start"). *)
 query g: pkey, same: tstamp; event(Accepted(g, same, same)).
    (* expect: true -- NOT reachable. *)
 

@@ -1,27 +1,32 @@
 theory Expiry
 /*
- * TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+ * TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
  *
  * TEMPORAL VALIDITY of a capability at a single sampled `t`, with the verifier's declared
  * skew `S` (§5.5, §5.6, §5.10). Phase 2 / Inc 8; re-pinned 2026-11-28.
  * Lockstep with Expiry.pv; the header there carries the full transcription and encoding.
  *
- * §5.5 Validity [MUST] (0.8.3.26): "A time-bounded statement with interval `[start, end)` is
+ * §5.5 Validity [MUST]: "A time-bounded statement with interval `[start, end)` is
  * valid at a verifier iff **`start < end` and `start − S ≤ now < end + S`**, with `now` the
  * verifier's clock and `S` its skew ... A capability or link: `start = not_before` if present
- * else `created_at`; `end = expires_at` (absent: no end). Below `start − S` is not yet valid
- * (**403 `capability_not_yet_valid`**); at or past `end + S`, or an empty interval, is expired
- * (**403 `capability_expired`**)."
- * §5.5 Validity, the fourth line (0.8.3.42): "A link whose `created_at` is later than `now + S`
- * is 403 `capability_not_yet_valid`, whatever its `not_before` `[MUST]` (§5.7's rule, at the
- * same step; 0.8.3.42), and this test is decided before the interval test."
- * §5.5 pseudocode, `t` "sampled once at function entry (v7.76; NOT re-sampled per link), S the
- * verifier's skew":
- *     if current.data.created_at > t + S: return DENY       ; 403 capability_not_yet_valid (0.8.3.42)
- *     if end is not null and start >= end: return DENY      ; 403 capability_expired
- *     if t < start - S: return DENY                         ; 403 capability_not_yet_valid
- *     if end is not null and t >= end + S: return DENY      ; 403 capability_expired
- * §5.6: "A capability is expired at or past `expires_at + S` (§5.5 Validity)."
+ * else `created_at`; `end = expires_at` (absent: no end). An empty interval is expired
+ * (**403 `capability_expired`**) whatever its start. Otherwise, below `start − S` is not yet
+ * valid (**403 `capability_not_yet_valid`**), and at or past `end + S` is expired."
+ * §5.5 Validity, the fourth line: "A link whose `created_at` is later than `now + S` is 403
+ * `capability_not_yet_valid`, whatever its `not_before` `[MUST]` (§5.7's rule, at the same
+ * step), and this test is decided before the interval test. **So every link, the root included,
+ * is decided by four tests in this order `[MUST]`:** the `created_at` test
+ * (`capability_not_yet_valid`), an empty interval (`capability_expired`), below `start − S`
+ * (`capability_not_yet_valid`), at or past `end + S` (`capability_expired`)." (0.8.4.11 fixed the
+ * order; the one link here is a root, so "the root included" is what this theory exercises.)
+ * §5.5 pseudocode, "Temporal validity — the §5.5 Validity predicate, against the caller's `t`
+ * (one sample per verdict, never per link) and S, the verifier's skew":
+ *     if current.data.created_at > t + S: return DENY     ; 403 capability_not_yet_valid
+ *     if end is not null and start >= end: return DENY    ; 403 capability_expired
+ *     if t < start - S: return DENY                       ; 403 capability_not_yet_valid
+ *     if end is not null and t >= end + S: return DENY    ; 403 capability_expired
+ * §5.6: "**Expiry:** §5.5 *Validity*; for `ttl_ms: 0`, rule 2 above." (At v0.8.4 §5.6 restated it:
+ * "A capability is expired at or past `expires_at + S` (§5.5 Validity)."; 0.8.4.13 keeps one home.)
  *
  * S is folded into a seeded time order: x2 = t, tm = t − S, tp = t + S, and the four DENY
  * lines negated are !Le(start, 'tp') (the `created_at` line: start = created_at, not_before
@@ -81,7 +86,7 @@ lemma expiry_validity:
 lemma not_yet_valid:
   "not (Ex g e #i. Accepted(g, 'x4', e) @ i)"
 
-// An empty interval is expired at every t (§5.6 "expired at every instant").
+// An empty interval is expired at every t (§5.5 "An empty interval is expired ... whatever its start").
 lemma empty_interval:
   "not (Ex g s #i. Accepted(g, s, s) @ i)"
 

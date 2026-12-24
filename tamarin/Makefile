@@ -71,7 +71,7 @@ tamarin-interactive:
 PV_GREEN := Binding Caveats ChainTopology DeepChain DeepChainN DepthBound \
             Expiry ExpiryNoSkew Malformed Multisig MultisigKN NoEscalation PersistentRecheck \
             Resolution Revoke Unforge EcsSession EcsSessionDialedPeer \
-            PlainSession PlainSessionDialedPeer CrossBinding CarriedRequest TypedLink
+            PlainSession PlainSessionDialedPeer CrossBinding CarriedRequest TypedLink CarriedResponse
 TM_GREEN := Binding Caveats ChainTopology DeepChain DeepChainN DepthBound \
             Expiry ExpiryNoSkew Malformed Multisig MultisigKN NoEscalation PersistentRecheck \
             Resolution Revoke Unforge EcsSession CarriedRequest \
@@ -100,7 +100,7 @@ PV_NEG := BindingBug CaveatsBug ChainTopologyBug DeepChainBug DeepChainNBug \
           RevokeLeafOnlyBug RevokeLeafRootBug \
           EcsSessionBugNoBinding EcsSessionBugNoPrologue EcsSessionBugDHOnly \
           EcsSessionClearFrames EcsSessionBothBroken CrossBindingNoChannel \
-          CarriedRequestDeputyBug CarriedRequestNoRequestBug \
+          CarriedRequestDeputyBug CarriedRequestNoRequestBug CarriedResponseReadBug \
           TypedLinkPinBug TypedLinkLeafOnlyBug TypedLinkIsABug
 # TypedLink (2026-12-07, core -H DRAFT 1, ProVerif only): its three variants differ from it by the
 # type test alone. TypedLinkPinBug is the landed text (no link's type read: -H sec. 1, keystone F336)
@@ -108,6 +108,11 @@ PV_NEG := BindingBug CaveatsBug ChainTopologyBug DeepChainBug DeepChainNBug \
 # graded here because ProVerif has no finding table, and both retire to plain controls when -H folds
 # saying "exactly". TypedLinkLeafOnlyBug is -H sec. 3 (c): it falsifies the parent-link queries and
 # no other.
+# 2026-12-09: -H folded at 0.8.4.10 saying "That type exactly" (§5.5), so both are now plain controls:
+# TypedLinkPinBug of the v0.8.4 text (the pin until 0.8.4.13), TypedLinkIsABug of the reading "exactly"
+# excludes. The file name keeps "Pin"; the model file paths are public surface.
+# CarriedResponse (2026-12-09, core -M M2 DRAFT 1, ProVerif only): P-8 when the responder's system/peer
+# travels in the response. CarriedResponseReadBug reads a carried peer_id instead of deriving it (§7.4).
 # The replay subject is ARCHIVED (docs/archive/models/binding-replay/): `BindingReplay.pv`, its
 # controls, and `Binding.spthy`'s `no_replay` lemma and `NoReplay` restriction left at the 0.8.4
 # re-pin. At-most-once left the core with `once` at 0.8.3.40, and 0.8.4 §4.2a says a core peer
@@ -226,6 +231,8 @@ PV_EXPECT := \
   "CarriedRequest|Granted\(pk\(skT|true" \
   "CarriedRequest|^RESULT inj-event\(AcceptedResponse|true" \
   "CarriedRequest|^RESULT not event\(AcceptedResponse|false" \
+  "CarriedResponse|^RESULT inj-event\(AcceptedResponse|true" \
+  "CarriedResponse|^RESULT not event\(AcceptedResponse|false" \
   "TypedLink|^RESULT event\(AcceptedRoot|true" \
   "TypedLink|^RESULT event\(AcceptedParentRoot|true" \
   "TypedLink|^RESULT event\(AcceptedLeafA|true" \
@@ -337,6 +344,9 @@ PV_NEG_EXPECT := \
   "CrossBindingNoChannel|^RESULT inj-event\(CommitI|false" \
   "CrossBindingNoChannel|^RESULT \(even event\(CommitI|false" \
   "CrossBindingNoChannel|^RESULT not event\(CommitR|false" \
+  "CarriedResponseReadBug|^RESULT inj-event\(AcceptedResponse|false" \
+  "CarriedResponseReadBug|^RESULT \(even event\(AcceptedResponse|false" \
+  "CarriedResponseReadBug|^RESULT not event\(AcceptedResponse|false" \
   "CarriedRequestDeputyBug|^RESULT event\(Executed\(pk\(skA|true" \
   "CarriedRequestDeputyBug|Granted\(pk\(skT|false" \
   "CarriedRequestDeputyBug|^RESULT inj-event\(AcceptedResponse|true" \
