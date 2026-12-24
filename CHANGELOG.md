@@ -22,6 +22,34 @@ whole 0.8.3 line. `docs/SPEC-DRIFT-ASSESSMENT.md` measures the distance section 
 
 ## [Unreleased]
 
+### Added — the depth a mint carries, checked before core `-N` folds
+
+`tla/MintDepth.tla` models core `PROPOSAL-POST-0.8.4-N` through its Amendment 3. Under it, a mint at a
+caller's request is judged as a delegation from the presented capability. It is refused where a delegation
+would be, and it carries the `max_delegation_depth` that remains: the least over the chain of each link's
+depth less its hops to the minted authority, `D_j − (j + 1)`. The model runs two chains side by side: the
+one a peer holds under the draft, and a reference in which every authority created at a caller's request
+is an ordinary §5.5 child of the authority presented. It steps both through mints, delegations, policy
+entries and handler grants, composed three deep, and requires each to admit exactly what the other does.
+**The draft holds**, over presented chains of up to four links and depths up to five, and every expected
+depth in its conformance rows agrees. **Both off-by-one candidates fail:** `D_j − j` admits a descendant the
+reference refuses, and `D_j − (j + 2)` refuses one it admits. **The landed text fails** in the direction that
+matters: it reads no caveat at a mint, so a holder under `no_delegation` passes the authority on. The three
+placements the draft rules out each fail as a control: a handshake token one hop below its policy entry, a
+handler's own mint at its grant's position, and an extension's mint under the handler's own grant.
+`lean/lemmas/MintDepth.lean` proves the arithmetic for every chain length and depth.
+
+Two notes on the draft's text, neither a defect in the rule:
+- the conformance row for a depth caveat one link above the leaf expects `0`, and an implementation of
+  `D_j − (j + 2)` whose unsigned subtraction saturates gives `0` there too. The same row with depth `3`
+  expects `1` and separates all three formulas;
+- the draft's `mint_caveats` computes each link's term before the denial test. A term is negative exactly
+  when its link denies, so the value is never used, but in unsigned arithmetic the subtraction wraps or
+  traps before the denial is reached.
+
+The matrix grows by 14 rows to **1268 runs** (core 961).
+Engines: **47 of 54** subjects on two or more engines; `mint-depth` is TLC only in the matrix and is declared so.
+
 ### Changed — the core pin moves to 0.8.4.17
 
 The core track now transcribes `spec-data/v0.8.4.17/`, the protocol text after four more folds:
@@ -75,8 +103,7 @@ Three wording points on the premise as drafted:
 - its sentence on limits names "the default", and QUERY has two;
 - it says nothing about the values a §5.6 relaxation lets a delegate change.
 
-The matrix is **1254 runs** (core 947). Engines: **47 of 53** subjects on two or more engines; `grant-union`, now
-two model files, is TLC only in the matrix.
+With these the matrix was 1254 runs (core 947); `grant-union`, now two model files, is TLC only in the matrix.
 
 ### Added — what a grant is for, checked before core `-P` folds
 
@@ -108,8 +135,7 @@ a present one to it, holds (`GrantUnionCeiling`). So does gating the content sto
 `content_store_access` is "asked" when the expression holds a pathless lookup, but a helper reached by hash
 at run time can hold one, so the entry is chosen before the ask is known. Each is a finding row.
 
-The matrix grows by 19 rows. Engines: **47 of 53** subjects on two or more engines;
-`grant-union` is TLC only in the matrix and is declared so.
+The matrix grows by 19 rows. `grant-union` is TLC only in the matrix and is declared so.
 
 ### Changed — the core pin moves to 0.8.4.13
 

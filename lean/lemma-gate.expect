@@ -49,6 +49,17 @@ gate|EntityCoreFormalization.GrantUnion.m3_holder_admits_delegate|propext, Quot.
 gate|EntityCoreFormalization.GrantUnion.m2_root_admits_link|propext, Quot.sound
 gate|EntityCoreFormalization.GrantUnion.m3_needs_coverMonotone|propext, Classical.choice, Quot.sound
 
+# ── core -N: the depth a mint carries (lean/lemmas/MintDepth.lean, arch -09-f FM-09f-1) ──────
+# -N section 9 item 1 for EVERY chain length and depth: given the mint is admitted, the carried depth admits a child
+# k hops down iff §5.5 admits it k + 1 hops below the presented chain. The three that pull in Classical.choice do so
+# through omega's and simp's decidability, not a classical step. off_low / off_high are the two candidates, by decide.
+gate|EntityCoreFormalization.MintDepth.below_append|propext, Quot.sound
+gate|EntityCoreFormalization.MintDepth.carry_exact|propext, Classical.choice, Quot.sound
+gate|EntityCoreFormalization.MintDepth.mint_depth|propext, Classical.choice, Quot.sound
+gate|EntityCoreFormalization.MintDepth.handler_mint|propext, Classical.choice, Quot.sound
+gate|EntityCoreFormalization.MintDepth.off_low|propext
+gate|EntityCoreFormalization.MintDepth.off_high|propext
+
 # ── the differential ────────────────────────────────────────────────────────────────────
 # Every number the A-31 packet publishes, derived rather than recalled. `guardmisses` is the
 # bridge check the header explains (star-free ⇒ §5.4's three guards all fail, checked over

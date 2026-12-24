@@ -2,6 +2,16 @@
 
 _Updated: 2026-12-20 · release line: 0.8.4 · modeling pin: `v0.8.4.17`_
 
+> **2026-12-20 (later) — the depth a mint carries, checked before core `-N` folds.** `tla/MintDepth.tla` models
+> `-N` through Amendment 3: a mint at a caller's request is judged as a child of the presented leaf and carries
+> `D_j − (j + 1)`, the least over the chain. Beside the peer's chain it runs a reference chain of ordinary
+> delegations, through mints, delegations, policy entries and handler grants, and the two admit exactly the same
+> thing. Both off-by-one candidates fail, one in each direction; the landed text fails in the unsafe one. Every
+> expected depth in the draft's rows agrees. One row cannot tell `D_j − (j + 2)` from the rule at an
+> implementation whose unsigned subtraction saturates, and a variant of it can. `lean/lemmas/MintDepth.lean`
+> proves the arithmetic for every chain length and depth. The 14 new rows each ran and were graded. The full
+> matrix, now 1268 rows, has not been run with them.
+
 > **2026-12-20 — the core pin moves to 0.8.4.17, and every live core model is read against it.** The text
 > after four more folds: `-L` at 0.8.4.14, `-O` at .15, `-P` at .16 and `-R` at .17. `make specdrift` reports no
 > drift. `-P`, the grant-entry rule, folded as `tla/GrantUnion.tla` and `tla/GrantQuery.tla` read it before the
@@ -174,7 +184,7 @@ separately.
 
 | Track | Subject | Status |
 |---|---|---|
-| `core` | Entity Core Protocol | **modeled** — 154 model files, 947 runs, pinned at `spec-data/v0.8.4.17` (1 of them at `v0.8.2`) |
+| `core` | Entity Core Protocol | **modeled** — 155 model files, 961 runs, pinned at `spec-data/v0.8.4.17` (1 of them at `v0.8.2`) |
 | `attestation` | signed-edge substrate; four mandatory indexes; supersedes chain | **modeled** — 3 modules, 68 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-attestation-v1.3` |
 | `quorum` | K-of-N rosters; `quorum-update`/`quorum-publish`; `current_signer_set(as_of)` | **modeled** — 3 modules, 100 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-quorum-v1.2` |
 | `identity` | cert chains; rotation by handoff and by recovery; retirement | **modeled** — 3 modules, 139 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-identity-v3.10` |
@@ -623,7 +633,7 @@ one to read.
   `docs/CORROBORATION.md` is the per-subject ledger — subject → files → engines — and the gate
   derives the engine set from the **GREEN** gate tables, not from which files exist, then fails
   on a stale exemption, an undeclared subject, or a prose site whose pair has drifted. It is
-  **47 of 53** subjects overall and **9 of 9** on the extension tracks. The figure it replaces
+  **47 of 54** subjects overall and **9 of 9** on the extension tracks. The figure it replaces
   ("five of the nine") was written by hand on 2026-09-08 and was stale the next morning, which
   is the fourth artifact in this repo to fail that way. *(This line said 30 and 6 when it was
   written this morning and moved by lunchtime, when `identityrecovery` gained its second engine
@@ -830,7 +840,7 @@ normative surface 0.8.1/0.8.2 added was modeled, and `spec-data/MODELING-PIN` mo
   `entity-core-protocol`; the census has since been *measured* by `entity-core-keystone` rather
   than read, which upheld ours and corrected two things we published. Full statement, both
   corrections, and why our four-word remedy was incomplete: `docs/PROPERTIES.md` §D.1.
-- **The full matrix is 1254 runs** and `make matrix` is the gate: **green** (does every
+- **The full matrix is 1268 runs** and `make matrix` is the gate: **green** (does every
   property hold?) + **negative controls** (could it have failed?) + **witnesses** (does the
   model do anything?). Green alone answers only the first question, which is why `make
   check` now says so out loud. `make coverage` runs first and checks the coverage *claim*
@@ -873,9 +883,9 @@ normative surface 0.8.1/0.8.2 added was modeled, and `spec-data/MODELING-PIN` mo
 
 | slice | runs |
 |---|---|
-| TLC green (22 modules + Store liveness slice + `Reentry3` + `Core3` + `RevokeDeltaZero` + 15 T4 classifier rows (11 on §4.11, 4 on Store) + `RevokeChain` + `RevokeChainDrop` + `TwoClocks` + `TwoClocksSenderClockSafe` + `HashGrant` + `RefusalOrder` + `RequestReach` + `RequestReachSkewed` + `CaveatDeny` + `FrameCanon` + `FrameCanonLocalSamePeer` + `BootstrapAllGrantless` + `RegisterAuthz` + `AuthoritySelectMaxScope` + `AuthoritySelectEmptyBound` + `RevokeEmptyInterval` + `PreAuthBytes` + `PreAuthBytesToAuth` + `RefusalOrder39C` + `RefusalOrder39CClassify` + `RevokeChainC2ConfigChain` + `ConnCodesNoByteReading` + 7 rows reading 0.8.4 as released (`RefusalOrder42A`, `RefusalOrder42AClassify`, `ConnCodes42A`, `PreAuthBytes42A`, `PreAuthBytes42ARefused`, `PreAuthBytes42AOneMsg`, `PreAuthBytes42AP4c`) + `RefusedClose` + `RefusedCloseNoPipe` + `Withdrawal` + `WithdrawalTwoSess` + `WithdrawalThree` + `WithdrawalClockBackAny` + `WithdrawalMarkerUnheld` + `WithdrawalJudgeRenamed` + `WithdrawalJudgeRenamedUnheld` + `WithdrawalFoldedTwoSess` + `PathPeers` + `PathPeersPerAccess` + `GrantUnion` + `GrantUnionCeiling` + `GrantUnionWide` + `GrantUnionThree` + `GrantUnionFirstPassesM5` + `GrantUnionCompute342` + `GrantQuery` + `GrantQueryRelax` + `GrantQueryTwo`) | 89 |
-| TLC negative controls | 154 |
-| TLC non-vacuity witnesses | 96 |
+| TLC green (22 modules + Store liveness slice + `Reentry3` + `Core3` + `RevokeDeltaZero` + 15 T4 classifier rows (11 on §4.11, 4 on Store) + `RevokeChain` + `RevokeChainDrop` + `TwoClocks` + `TwoClocksSenderClockSafe` + `HashGrant` + `RefusalOrder` + `RequestReach` + `RequestReachSkewed` + `CaveatDeny` + `FrameCanon` + `FrameCanonLocalSamePeer` + `BootstrapAllGrantless` + `RegisterAuthz` + `AuthoritySelectMaxScope` + `AuthoritySelectEmptyBound` + `RevokeEmptyInterval` + `PreAuthBytes` + `PreAuthBytesToAuth` + `RefusalOrder39C` + `RefusalOrder39CClassify` + `RevokeChainC2ConfigChain` + `ConnCodesNoByteReading` + 7 rows reading 0.8.4 as released (`RefusalOrder42A`, `RefusalOrder42AClassify`, `ConnCodes42A`, `PreAuthBytes42A`, `PreAuthBytes42ARefused`, `PreAuthBytes42AOneMsg`, `PreAuthBytes42AP4c`) + `RefusedClose` + `RefusedCloseNoPipe` + `Withdrawal` + `WithdrawalTwoSess` + `WithdrawalThree` + `WithdrawalClockBackAny` + `WithdrawalMarkerUnheld` + `WithdrawalJudgeRenamed` + `WithdrawalJudgeRenamedUnheld` + `WithdrawalFoldedTwoSess` + `PathPeers` + `PathPeersPerAccess` + `GrantUnion` + `GrantUnionCeiling` + `GrantUnionWide` + `GrantUnionThree` + `GrantUnionFirstPassesM5` + `GrantUnionCompute342` + `GrantQuery` + `GrantQueryRelax` + `GrantQueryTwo` + `MintDepth` + `MintDepthLong`) | 91 |
+| TLC negative controls | 162 |
+| TLC non-vacuity witnesses | 100 |
 | TLC findings (must be violated; `tla/Makefile:TLC_FINDING`, whose header states which rows weaken nothing, which read toward the spec, and which read toward an implementation because the spec is silent, and — new 2026-09-16 — which are COMPOSITIONS of a finding constant and a control constant) | 42 |
 | Apalache inductive (130 invariant rows × base+step) | 260 |
 | Apalache strengthening closure (`apalache-closure`) | 53 |
@@ -888,9 +898,9 @@ normative surface 0.8.1/0.8.2 added was modeled, and `spec-data/MODELING-PIN` mo
 | Spin negative controls | 55 |
 | ProVerif (24 green + 31 controls) | 55 |
 | Tamarin (20 green + 21 controls) | 41 |
-| **total** | **1254** |
+| **total** | **1268** |
 
-Split by proof track, derived by `make runcount` rather than stated by hand: **947 runs** on
+Split by proof track, derived by `make runcount` rather than stated by hand: **961 runs** on
 `core`, **68** on `attestation`, **100** on `quorum` and **139** on `identity`. Attestation:
 `AttestIndex` — 1 green, 3 controls, 3 witnesses; `AttestLive` — 1 green, 2 controls,
 3 witnesses, 2 findings; `AttestRevoke` — 1 green, 2 controls, 3 witnesses, 2 findings; plus

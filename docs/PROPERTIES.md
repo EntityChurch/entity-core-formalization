@@ -354,11 +354,11 @@ Reproduce: `make -C tamarin green`; `make -C tamarin neg` runs every bug control
    heading said "Nine subjects" from 2026-09-09; the number below is the gate's.)*
    `docs/CORROBORATION.md` is the ledger and `make enginecount` is its gate (D16, added
    2026-09-09): per subject, which engines have a **green** on it, derived from the gate tables
-   rather than from which files exist. **47 of 53** subjects carry two or more; the six that do
+   rather than from which files exist. **47 of 54** subjects carry two or more; the seven that do
    not are on `core`: `revokemech` (zero — genuinely non-terminating, excluded from the matrix by
    design), `withdrawal` and `path-peers` (TLC only) and `typed-link` (ProVerif only) — models of
    three core proposals written before they folded at 0.8.4.10, each with its second engine next —
-   `carried-response` (ProVerif only), a model of the `-M` draft written before it folds, and `grant-union` (TLC only, with an unbounded Lean theorem outside the matrix), a model of the `-P` draft written before it folded at 0.8.4.16. Eight gained their second engine on 2026-11-28, all against `spec-data/v0.8.3.39/`:
+   `carried-response` (ProVerif only), a model of the `-M` draft written before it folds, and `grant-union` (TLC only, with an unbounded Lean theorem outside the matrix), a model of the `-P` draft written before it folded at 0.8.4.16, and `mint-depth` (TLC only, with an unbounded Lean theorem outside the matrix), a model of the `-N` draft written before it folds. Eight gained their second engine on 2026-11-28, all against `spec-data/v0.8.3.39/`:
    Apalache for `revoke-chain`, `pre-auth-bytes` (both inductive), `request-reach`,
    `caveat-deny`, `frame-canon`, `refusal-order` and `core-refinement` (T4's classifier), and
    Tamarin for `plain-session` — what each adds is in `docs/CORROBORATION.md`. `token-replace`, added 2026-11-27 on TLC alone, gained its Apalache port
@@ -490,7 +490,7 @@ Reproduce: `make -C tamarin green`; `make -C tamarin neg` runs every bug control
      stopped matching.
 
      *The full grader inventory, so the class is closed rather than sampled* (docs/DISCIPLINE-CHARTER.md D14 —
-     the finding is what made that discipline necessary). Seventeen targets decide the 1254 runs.
+     the finding is what made that discipline necessary). Seventeen targets decide the 1268 runs.
 
      **This table carries no run counts, deliberately — corrected 2026-09-07.** It used to,
      and they were stale: `tlc-neg` sat at 40 against a real 45, `tlc-green` at 15 against 24,

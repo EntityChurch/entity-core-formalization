@@ -87,7 +87,7 @@ A subject may sit at one engine for a while; that is a scheduling decision, not 
 describe it as verified. The rule the gate enforces is that **the exemption is written down**.
 
 <!-- enginecount-site: docs/CORROBORATION.md :: Derived, not recalled -->
-**Derived, not recalled: 47 of 53 subjects carry a green on two or more engines.** On the three
+**Derived, not recalled: 47 of 54 subjects carry a green on two or more engines.** On the three
 extension tracks it is **9 of 9**. Both numbers are re-derived by `make enginecount` from the
 green tables on every run of `make check` and `make matrix`; every prose site that states them
 is checked against the derivation, because the "five of the nine" in `AGENTS.md` was written by
@@ -140,6 +140,7 @@ hand on 2026-09-08, was true that day, and was stale the next morning.
 | `withdrawal` | core | `tla/Withdrawal.tla` | TLC | 1 |
 | `path-peers` | core | `tla/PathPeers.tla` | TLC | 1 |
 | `grant-union` | core | `tla/GrantUnion.tla`, `tla/GrantQuery.tla` | TLC | 1 |
+| `mint-depth` | core | `tla/MintDepth.tla` | TLC | 1 |
 | `typed-link` | core | `tamarin/TypedLink.pv` `tamarin/TypedLinkIsABug.pv` `tamarin/TypedLinkLeafOnlyBug.pv` `tamarin/TypedLinkPinBug.pv` | ProVerif | 1 |
 | `carried-response` | core | `tamarin/CarriedResponse.pv` `tamarin/CarriedResponseReadBug.pv` | ProVerif | 1 |
 | `unforge` | core | `tamarin/Unforge.pv` `tamarin/Unforge.spthy` `tamarin/UnforgeBug.pv` `tamarin/UnforgeBug.spthy` | ProVerif · Tamarin | 2 |
@@ -187,6 +188,7 @@ to prevent.
 - **`typed-link`** — ProVerif only. A model of a core proposal (`-H`) written before it folded (at 0.8.4.10): whether a chain verifier takes a signature over an entity of another type as a capability link. Its property is an active-attacker correspondence, so a TLA+ engine adds nothing. Tamarin is the second engine it could have; the text has folded, and that port is next, as for `withdrawal`.
 - **`carried-response`** — ProVerif only. A model of a core draft (`-M` M2) written before it folds: whether a caller still accepts a forwarded response only from the peer it asked when the key it verifies under travels in the response, as a carried `system/peer` whose derived `peer_id` is the request's `audience`. Its property is an active-attacker correspondence; Tamarin is the second engine, written once the text folds.
 - **`grant-union`** — TLC only. A model of a core draft (`-P` DRAFT 3), written before it folded at 0.8.4.16 and re-read against the folded text at the 0.8.4.17 pin: whether a grant answers an access as some entry admits it, whatever its other entries and their order, and whether a holder admits what its delegate does. TLC decides it at a bound: grants of up to three entries, chains of three links. M1-M4 are claims about every length, so a second engine adds coverage here, unlike `path-peers`. The unbounded statement is a Lean theorem, `lean/lemmas/GrantUnion.lean`, graded by `make leanlemma` in the `make lean` tier: the rule gives M1 and M4 for any grant, and M2 and M3 for any chain, of any handler whose covered entries admit no more than their covering ones. That tier is outside the matrix, so this ledger does not count it. `tla/GrantQuery.tla` (2026-12-14, later) carries the same rule over EXTENSION-QUERY 1.13's terms as the companion draft states them, and checks the two handler promises and the covering premise over every entry and query, so the Lean theorem applies to that reading too. The text has folded, so Apalache, the matrix's second engine, is next.
+- **`mint-depth`** — TLC only. A model of a core draft (`-N`, through its Amendment 3), written before it folds: whether a mint at a caller's request, judged as a delegation from the presented capability, carries exactly the delegation depth a child of that capability would have. The check runs the peer's chain and a reference chain of ordinary delegations side by side, through mints, delegations, policy entries and handler grants composed three steps deep, and requires each to admit exactly what the other does. TLC decides it at a bound: presented chains of up to four links, depths up to five. The arithmetic for every chain length and depth is a Lean theorem, `lean/lemmas/MintDepth.lean`, graded by `make leanlemma` in the `make lean` tier and so not counted here. A second matrix engine waits for the text to fold.
 - **`revokemech`** — ZERO engines, and the only such row. `tamarin/RevokeMech.spthy` is genuinely non-terminating: it is excluded from `make matrix` by design, run standalone or skipped (`AGENTS.md` §Build). Nothing about the revocation *mechanism* theory is machine-checked, and the revocation *property* it was written beside is carried five ways by `revoke`. Naming it here is the disclosure; the alternative — leaving a file out of the ledger — is how a model nobody runs reads as a model that passes.
 ### What the second engines of 2026-11-28 add, and what they do not
 

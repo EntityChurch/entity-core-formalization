@@ -229,6 +229,7 @@ models = [
   "tla/PathPeers.tla",
   "tla/GrantUnion.tla",
   "tla/GrantQuery.tla",
+  "tla/MintDepth.tla",
   "tla/RevokeChain.tla",
   "tla/RevokeChainApalache.tla",
   "tla/TwoClocks.tla",

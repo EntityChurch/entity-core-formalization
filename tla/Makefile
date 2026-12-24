@@ -92,7 +92,7 @@ TLC_GREEN := Reentry Store Revoke Emit Register Core Authority Bounds \
               QuorumSignerSet QuorumTrust QuorumKofN \
               IdentityProcess IdentityRecovery IdentityCertChain \
               RevokeChain TwoClocks HashGrant RefusalOrder RequestReach CaveatDeny FrameCanon PreAuthBytes RefusedClose \
-              Withdrawal PathPeers GrantUnion GrantQuery
+              Withdrawal PathPeers GrantUnion GrantQuery MintDepth
 
 # NON-VACUITY WITNESSES (added 0.8.2). TLC has no ProVerif-style reachability query, so a
 # witness is an invariant asserted in order to be VIOLATED: the violation exhibits the
@@ -125,6 +125,10 @@ TLC_WITNESS := \
   "GrantQuery|GrantQueryWitnessUnreadable|Invariant WitnessUnreadableAllowanceStands is violated" \
   "GrantQuery|GrantQueryWitnessPathless|Invariant WitnessPathlessReturned is violated" \
   "GrantQuery|GrantQueryWitnessDelegate|Invariant WitnessDelegateAddsTypeScope is violated" \
+  "MintDepth|MintDepthWitnessDeep|Invariant WitnessDeepBelowMint is violated" \
+  "MintDepth|MintDepthWitnessMintOfMint|Invariant WitnessMintOfMint is violated" \
+  "MintDepth|MintDepthWitnessHandler|Invariant WitnessHandlerMint is violated" \
+  "MintDepth|MintDepthWitnessRefused|Invariant WitnessRefusedAtDepth is violated" \
   "RevokeChain|RevokeChainWitness|Invariant WitnessAncestorRevoked is violated" \
   "RevokeChain|RevokeChainHonoredWitness|Invariant WitnessSomethingHonored is violated" \
   "TwoClocks|TwoClocksWitness|Invariant WitnessSkewAccepted is violated" \
@@ -265,7 +269,20 @@ TLC_WITNESS := \
 # and the five GrantUnion FINDING rows retired here, as their own retirement condition said. ComputeCover, QueryCover,
 # Compute and Query are COMPUTE 3.41 / QUERY 1.12, the extension text the fold replaced; ComputeDyn is the companion
 # DRAFT 2 ask decided before a run-time lookup, which the folded `content_store_access: true` request member rules out.
+# 2026-12-20 (later): core -N through Am. 3 (protocol d7d1926), before it folds (arch -09-f FM-09f-1, -N section 9
+# item 1). MintDepthOffLow / OffHigh are section 9's two off-by-one candidates, D_j - j and D_j - (j + 2); MintDepthLanded
+# is THE PIN (§6.2 rules 1-3, no caveat read at a mint: FM-09a-3 itself); EntryHop and GrantNoHop are the two positions
+# -N section 10.2 rules out, ExtUnderHandler the one section 10.5 rules out, NoEmptyExempt is N-d without N-e, and
+# HsNothing is DRAFT 1's open handshake case that section 10.4 closes. When -N folds, Landed becomes the superseded text's.
 TLC_NEG := \
+  "MintDepth|MintDepthOffLow|Invariant Sound is violated" \
+  "MintDepth|MintDepthOffHigh|Invariant Complete is violated" \
+  "MintDepth|MintDepthLanded|Invariant Sound is violated" \
+  "MintDepth|MintDepthEntryHop|Invariant Complete is violated" \
+  "MintDepth|MintDepthGrantNoHop|Invariant Sound is violated" \
+  "MintDepth|MintDepthExtUnderHandler|Invariant Sound is violated" \
+  "MintDepth|MintDepthNoEmptyExempt|Invariant EmptyNeverRefused is violated" \
+  "MintDepth|MintDepthHsNothing|Invariant HsDenyNotDelegable is violated" \
   "GrantUnion|GrantUnionFirstPassesM1|Invariant M1_AddNeverRemoves is violated" \
   "GrantUnion|GrantUnionFirstPassesM2|Invariant M2_RootAdmitsLeaf is violated" \
   "GrantUnion|GrantUnionFirstPassesM3|Invariant M3_HolderAdmitsDelegate is violated" \
@@ -645,6 +662,7 @@ TLC_GREEN_PAIRS := \
   "GrantUnion|GrantUnionCompute342" \
   "GrantQuery|GrantQueryRelax" \
   "GrantQuery|GrantQueryTwo" \
+  "MintDepth|MintDepthLong" \
   "ConnCodes|ConnCodesNoByteReading" \
   "RevokeChain|RevokeChainDrop" \
   "RevokeChain|RevokeChainC2ConfigChain" \
