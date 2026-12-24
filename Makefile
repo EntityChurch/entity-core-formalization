@@ -53,7 +53,7 @@ help:
 	@echo "  make smoke    prove every containerized toolchain runs end-to-end"
 	@echo "  make check    run the GREEN verification matrix (all 4 engines)"
 	@echo "  make matrix   green + negative controls + non-vacuity witnesses (full gate)"
-	@echo "  make matrix-isolated  the same, from a private worktree of HEAD under /tmp"
+	@echo "  make matrix-isolated  the same, from a private worktree of HEAD under ~/.cache/scratch"
 	@echo "  make test     alias of check — the proof matrix IS this repo's suite"
 	@echo "  make specdrift  has the spec moved under the pin? (host python3 only)"
 	@echo "  make ledgercount is the assumption ledger's shape stated correctly in prose?"
@@ -174,10 +174,10 @@ matrix: specfreeze trackcheck coverage obligations runcount ledgercount engineco
 # mid-run, and Apalache then dies with "Could not find or create directory", which reads
 # like a model failure. Bit 2026-11-27 and 2026-11-28; both times a copy outside the parent
 # ran clean (docs/agents/memory/TOOLCHAIN-AND-CONTAINERS.md). This runs `make matrix` in a
-# detached worktree of HEAD under /tmp and removes it afterwards, so it checks COMMITTED
+# detached worktree of HEAD under ~/.cache/scratch (not /tmp, which is RAM) and removes it afterwards, so it checks COMMITTED
 # state only: an uncommitted edit is not in the result. caps.local.mk is copied if present.
 matrix-isolated:
-	@set -e; d=$$(mktemp -d /tmp/ecf-matrix.XXXXXX); \
+	@set -e; mkdir -p "$$HOME/.cache/scratch"; d=$$(mktemp -d "$$HOME/.cache/scratch/ecf-matrix.XXXXXX"); \
 	git worktree add --detach "$$d/tree" HEAD >/dev/null; \
 	trap 'git worktree remove --force "$$d/tree"; rmdir "$$d"' EXIT; \
 	if [ -f caps.local.mk ]; then cp caps.local.mk "$$d/tree/"; fi; \
