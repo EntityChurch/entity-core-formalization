@@ -53,16 +53,17 @@ frozen snapshots, and each names its own `MODELING-PIN-*` separately from that s
 > which files, and which SHA-256 each result is about. Restating a version number in prose
 > is how a repo ends up publishing three different answers to one question.
 >
-> Today `spec-data/MODELING-PIN` reads `v0.8.4` — spec version **0.8.4**, which is also the
-> live spec, and `make specdrift` reports **no drift**. Every live core model transcribes it; one
+> Today `spec-data/MODELING-PIN` reads `v0.8.5` — the protocol's 0.8.5 release, which is also
+> the live spec, and `make specdrift` reports **no drift**. Every live core model transcribes it; one
 > theory outside the matrix (`tamarin/RevokeMech.spthy`) is held at `v0.8.2`, the snapshot it was
-> written for, and says so. The pin moved only as the last step of re-validating the models
-> against 0.8.4, never on a file copy: each section the models cite was read against the new
-> text, two subjects changed behaviour, three models retired with their mechanisms were
-> archived, and two places where the 0.8.4 text disagrees with itself are carried by three finding
-> rows (`docs/PROPERTIES.md` §D). Before this the repo sat at `v0.8.2` while the protocol moved
-> through 0.8.3.x, and was behind on purpose. `docs/SPEC-DRIFT-ASSESSMENT.md` measures the
-> distance section by section; `make driftclaim` is what stops this sentence and the
+> written for, and says so. The pin moves only as the last step of re-validating the models
+> against the new text, never on a file copy: each section the models cite is read against it
+> first. Moving from 0.8.4 to 0.8.5 withdrew or weakened no result: one model retired with its
+> mechanism and was archived, and `tla/AuthoritySelect.tla` gained a property (`CHANGELOG.md`
+> `[0.8.5]`). Two places where the text disagrees with itself, found at 0.8.4, are carried by
+> three finding rows (`docs/PROPERTIES.md` §D). Before 0.8.4 the repo sat at `v0.8.2` while the
+> protocol moved through 0.8.3.x, and was behind on purpose. `docs/SPEC-DRIFT-ASSESSMENT.md`
+> measures the distance section by section; `make driftclaim` is what stops this sentence and the
 > measurement from coming apart, and it failed the day it was written.
 
 This is a sibling project to `entity-core-protocol` (the spec authority — it publishes
@@ -294,7 +295,7 @@ with every gate green. No gate reads prose like that; the entry in `docs/DISCIPL
 protocol, the CBOR encoding, the native type system and the three channel bindings), with
 SHA-256 pins + provenance (`MANIFEST.md`). **Model against this, not against a live
 checkout** — reproducibility per spec-version is the point. `spec-data/` keeps one snapshot per pin
-and no more: beside `v0.8.4/` there is `v0.8.2/`, which one model (`tamarin/RevokeMech.spthy`) is still
+and no more: beside `v0.8.5/` there is `v0.8.2/`, which one model (`tamarin/RevokeMech.spthy`) is still
 pinned to, and the three extension snapshots. A snapshot is never edited; when a pin moves off one, it
 is removed in the same change, and the protocol's own history carries the earlier text. This repo
 re-vendors itself when the spec advances: the source is public and every step is hash-verifiable.
