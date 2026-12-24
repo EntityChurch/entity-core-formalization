@@ -1,6 +1,16 @@
 # entity-core-formalization — status
 
-_Updated: 2026-12-21 · release line: 0.8.4 · modeling pin: `v0.8.4.17`_
+_Updated: 2026-12-21 · release line: 0.8.4 · modeling pin: `v0.8.4.18`_
+
+> **2026-12-21 (later) — the core pin moves to 0.8.4.18, where `-N` folded.** A mint at a caller's request is
+> now judged as a delegation from the presented capability (§6.2 rule 4, §5.7 `mint_caveats`), and a handshake
+> mint is bounded by its policy entry's chain (§4.4). The folded rule is the one `tla/MintDepth.tla` checked
+> before the fold, term for term; its header now quotes the pin, and its `landed` control reads the superseded
+> 0.8.4.17 text. Every other live core model was read against .18. None carries a delegation caveat, so rule 4
+> bounds nothing in it and no verdict moves. `make specdrift` reports no drift. Coverage is **48 of 96**, because
+> `MintDepth` now cites §4.4 for the handshake mint's depth bound and for nothing else there. **75 of 620** core
+> obligations are UNEXAMINED; §4.4's handshake obligations leave that count because the section is cited, not
+> because a model reads them. The changed models were re-run and graded; the full matrix has not run at .18.
 
 > **2026-12-21 — whose key a response is accepted under, on a session with the carrier.** `tamarin/CarriedResponse.pv`
 > now models core `-M` M2 through its first amendment, before it folds: a caller accepts a response under the key
@@ -176,7 +186,7 @@ _Updated: 2026-12-21 · release line: 0.8.4 · modeling pin: `v0.8.4.17`_
 > by four words nobody reads. The audit is
 > `docs/status/AUDIT-2026-09-14-THE-DENOMINATOR-WAS-OUR-OWN-CITATIONS.md`; the measurement it
 > produced on 2026-09-14 was 266 of the 365 MUSTs at the then pin UNEXAMINED. At today's pin
-> (`v0.8.4.17`): **79 of 617 core obligations are UNEXAMINED**, and **83 of 617 core obligations
+> (`v0.8.4.18`): **75 of 620 core obligations are UNEXAMINED**, and **79 of 620 core obligations
 > sit in sections no model cites**. Gated by `make obligations`.
 >
 > This paragraph said *"the models track the live spec … byte-for-byte across all three
@@ -194,7 +204,7 @@ separately.
 
 | Track | Subject | Status |
 |---|---|---|
-| `core` | Entity Core Protocol | **modeled** — 157 model files, 963 runs, pinned at `spec-data/v0.8.4.17` (1 of them at `v0.8.2`) |
+| `core` | Entity Core Protocol | **modeled** — 157 model files, 963 runs, pinned at `spec-data/v0.8.4.18` (1 of them at `v0.8.2`) |
 | `attestation` | signed-edge substrate; four mandatory indexes; supersedes chain | **modeled** — 3 modules, 68 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-attestation-v1.3` |
 | `quorum` | K-of-N rosters; `quorum-update`/`quorum-publish`; `current_signer_set(as_of)` | **modeled** — 3 modules, 100 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-quorum-v1.2` |
 | `identity` | cert chains; rotation by handoff and by recovery; retirement | **modeled** — 3 modules, 139 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-identity-v3.10` |
@@ -936,9 +946,9 @@ separately and deliberately: they require an `entity-core-keystone` checkout, so
 reproducible from a bare clone and must not inflate a number that is.
 
 **Section-by-section coverage, per-engine, with every limit stated:
-`docs/COVERAGE-MATRIX.md`** — the document to send a new reader to. Headline: **47 of 96
-numbered sections (8%)** at the pin — §4.1, §4.2, §4.6, §5.1, §5.2, §5.5 and §6.2, all in the three surfaces
-this repo owns, the rest of its models now verifying a newer snapshot (§3f) — with §2/§3/§7–§9 deliberately out of scope rather than missed.
+`docs/COVERAGE-MATRIX.md`** — the document to send a new reader to. Headline: **48 of 96
+numbered sections (50%)** at the pin, most of them in §4, §5 and §6, the three surfaces this repo owns. Which
+uncovered section is scope and which is backlog is that document's §5.
 
 > ⚠ **The §4 and §5 figures DROPPED on 2026-09-15 and nothing was un-verified.** §4.7 and
 > §5.2a left Matrix A when `tla/ConnCodes.tla`, its Apalache port and `spin/conncodes.pml`
@@ -1202,10 +1212,10 @@ gone green on a refuted reading.
 | # | Open item | Where | State |
 |---|---|---|---|
 | 1 | ⭐ **§4.11 arm (f)** — the multiplexed pre-admission refusal, in `tla/Reentry.tla` | `0*********` (2nd) | **UNBLOCKED 2026-09-17.** The ruling landed in the spec: `.26` splits the close, `.29` forbids it while an admitted request is in flight. Needs `spec-data/v0.8.2.32/` vendored first, and a `D18` widening — `Reentry.tla` cannot *express* a refused frame (`O24`) |
-| 2 | **Read down the 209** — `make obligations` publishes 79 of 617 core obligations UNEXAMINED | `0**********` (2) | Standing. Highest-MUST-count uncited sections first: §3.5 (10), §1.4 (11), §6.9a (10), §4.5 (8), §6.13 (8). The gate makes this impossible to forget and does not do it |
+| 2 | **Read down the 209** — `make obligations` publishes 75 of 620 core obligations UNEXAMINED | `0**********` (2) | Standing. Highest-MUST-count uncited sections first: §3.5 (10), §1.4 (11), §6.9a (10), §4.5 (8), §6.13 (8). The gate makes this impossible to forget and does not do it |
 | 3 | **The `included`-map residue** — 12 of 13 prover subjects still take terms off `In(...)` | `0********` | First subject done 2026-09-16; **`O23` restated and still OPEN**. Cheapest real reduction is `chaintopology`; §5.5's multi-sig arms are modeled nowhere |
 | 4 | **§5.5's multi-sig root-trust branch** | `0**********` (3) | A five-state question that would move `P-7` from *reading* to *machine-checked*. ⚠ **Do this only if arch pushes back** — filing a model nobody disputed is `D19`'s anti-pattern |
-| 5 | **Coverage breadth** — 47 of 96 core sections | `1` | Standing. The real backlog is the remaining third of §4/§5/§6; which uncovered section is *scope* and which is *backlog* is `COVERAGE-MATRIX.md` §5 and that split must stay sharp |
+| 5 | **Coverage breadth** — 48 of 96 core sections | `1` | Standing. The real backlog is the remaining third of §4/§5/§6; which uncovered section is *scope* and which is *backlog* is `COVERAGE-MATRIX.md` §5 and that split must stay sharp |
 | 6 | **Two single-engine subjects** — `quorumtrust`, `identityprocess` | `16` | `make enginecount` makes this a measured gap. **35 of 37** overall, **9 of 9** on extensions |
 | 7 | **Six canonical docs cite `docs/status/` paths**, which never publish | `15` | Measured 2026-09-08, unfixed **on purpose** — it is a publishing-policy call with three defensible answers, not an edit. If (a) or (b) is ever chosen, the gate lands with it or it regrows |
 | 8 | **`make retractcheck` cannot see routing notes** — the packets that actually leave | `0**` | Deliberately not patched: the fix needs a *quoted-as-history* vs *asserted* distinction the registry cannot yet express, and this repo's record is that a gate written in a hurry is wrong |
@@ -1311,7 +1321,7 @@ inductive invariants, `P-9`/`P-10`.
       vendored, so this is a `model_pins` retarget exactly like `conncodes` and `resolution`.
       **Retarget the whole `authority` SUBJECT, not one file** (`docs/CORROBORATION.md`), and
       **expect core coverage to move** — that is the mechanism working, not a regression.
-   2. **Read down the 209.** `make obligations` publishes **79 of 617 core obligations
+   2. **Read down the 209.** `make obligations` publishes **75 of 620 core obligations
       UNEXAMINED**. Highest-MUST-count uncited sections first: **§3.5 (10)** — which is the
       `system/peer` type this session's `P-3` found three normative sites misreading, so the census
       is already in hand — then §1.4 (11), §6.9a (10), §4.5 (8), §6.13 (8).
@@ -1569,7 +1579,7 @@ inductive invariants, `P-9`/`P-10`.
      **unmeasured**, and that gap is stated in the audit rather than papered over.
    - **Then read down the 122.** *(It was 120 until 2026-09-16, when `obligations.py` stopped
      crediting off-pin citations against the pin's denominator — see §"Where we left off".)*
-     `make obligations` publishes **79 of 617 core obligations are
+     `make obligations` publishes **75 of 620 core obligations are
      UNEXAMINED**. Highest-MUST-count uncited sections first: §1.4 (11), §3.5 (10), §6.9a (10),
      §4.5 (8), §6.13 (8). This is standing work the gate now makes impossible to forget.
    - Audit: `docs/status/AUDIT-2026-09-14-THE-DENOMINATOR-WAS-OUR-OWN-CITATIONS.md`.
@@ -1752,7 +1762,7 @@ inductive invariants, `P-9`/`P-10`.
    Two gates, two complementary blind spots.
 
 1. **Coverage breadth.** Measured by the `§`-citations the models carry — and now *checked*
-   against them by `make coverage` — they reach **47 of 96 numbered sections** of the core
+   against them by `make coverage` — they reach **48 of 96 numbered sections** of the core
    spec. By area that is **§4 · §5 · §6**, the three surfaces this repo owns. Near-zero
    coverage of §2, §3, §7, §8 and §9 is deliberate scope: registries, encoding, trusted crypto
    and the conformance profiles belong to other layers of the assurance map. The remaining

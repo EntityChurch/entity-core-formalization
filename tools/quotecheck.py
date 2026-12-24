@@ -129,14 +129,16 @@ def model_pins(root: str, cfg: dict) -> dict[str, str]:
 # The positive control (D13): B3's sentence, deleted from §5.7 at 0.8.3.41. Quoted bare in a
 # model pinned at the core pin it MUST be stale; attributed to v0.8.2, which still carries it, it
 # MUST pass. A gate that cannot fail this reports clean forever, which is what a mistyped regex or
-# an empty corpus would look like. Both snapshots are ones this repository keeps (v0.8.2 is
-# RevokeMech's pin): the control first used .40/.41, which went when superseded copies were removed.
+# an empty corpus would look like. The pin is read from MODELING-PIN, never written here: a literal
+# went stale at every re-pin, and once its snapshot was removed the check below skipped silently.
+# v0.8.2 is RevokeMech's pin, the one superseded snapshot this repository keeps.
 CONTROL = ('"Unknown fields in the `delegation_caveats` block follow standard open type rules"',
-           "v0.8.4.17", "v0.8.2")
+           "v0.8.2")
 
 
 def control(root: str, cache: dict[str, str]) -> str | None:
-    quote, pin, old = CONTROL
+    quote, old = CONTROL
+    pin = pin_of(root, "spec-data/MODELING-PIN")
     if not all(os.path.isdir(os.path.join(root, "spec-data", s)) for s in (pin, old)):
         return None  # a checkout without the control's snapshots cannot run it; say so, do not fail
     (bare, _, _), = fragments("\\* " + quote)

@@ -1,5 +1,5 @@
 ---- MODULE GrantUnion ----
-\* TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
 \*
 \* What is a grant FOR? Written for core PROPOSAL-POST-0.8.4-P DRAFT 3 (protocol `dev` @ 64fb9e7,
 \* `docs/proposals/active/PROPOSAL-POST-0.8.4-P-AN-ENTRY-THAT-GRANTS-NOTHING-FOR-AN-ACCESS-NEVER-HIDES-ONE-THAT-DOES.md`)

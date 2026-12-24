@@ -1,5 +1,5 @@
 ---- MODULE Bounds ----
-\* TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
 \*
 \* NEW MODULE at 0.8.2 — V7 §5.9 Bounds Propagation and §4.10(b) capability-chain depth.
 \* Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §5.9 and §4.10; re-validated

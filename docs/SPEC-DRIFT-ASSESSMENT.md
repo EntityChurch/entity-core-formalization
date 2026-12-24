@@ -1,7 +1,12 @@
 # Spec-drift assessment — the pin vs the live spec
 
-> **2026-12-20 — the core is pinned at `spec-data/v0.8.4.17/`, the live spec, and `make specdrift`
-> reports **no drift**.** It moved there from 0.8.4.13 across four folds (0.8.4.14 to 0.8.4.17), after every
+> **2026-12-21 — the core is pinned at `spec-data/v0.8.4.18/`, the live spec, and `make specdrift`
+> reports **no drift**.** It moved there from 0.8.4.17 across one fold, `-N`: a mint at a caller's request is
+> judged as a delegation from the presented capability (§6.2, §5.7, §4.4). One cited section moved, §6.2, and
+> no model's verdict moved with it: `tla/MintDepth.tla` had checked the rule before it folded, and no other
+> model carries a delegation caveat.
+>
+> **2026-12-20 — the core was pinned at `spec-data/v0.8.4.17/`, then the live spec.** It moved there from 0.8.4.13 across four folds (0.8.4.14 to 0.8.4.17), after every
 > live core model had been read against the newer text. The one before, 2026-12-09, moved it from 0.8.4 to
 > 0.8.4.13 the same way. Ten cited sections moved across the four folds, and no model's verdict moved with
 > them. The extension tracks' drift is unchanged, held while those specs are redesigned upstream, and

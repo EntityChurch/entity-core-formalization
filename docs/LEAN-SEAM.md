@@ -57,7 +57,7 @@ Files pinned by this ledger, at the revision the correspondences below were deri
 | File | sha256 |
 |---|---|
 | `protocol-generator/lean/proofs/EntityCoreProofs/CapabilityProofs.lean` | `e5557d7f81f24b6ff6cc3914d2c179509bb7ff6a2507832af52169e8416583ae` |
-| `protocol-generator/lean/src/EntityCore/Capability.lean` | `990d360563b350595c8716c210492469129e82d9e83afad7e3744fad49443694` |
+| `protocol-generator/lean/src/EntityCore/Capability.lean` | `bc2f1b2da9a2d9a9dd2ad3644ab4c6297e9dc812f3c1c8d33eaa1559a5596495` |
 
 *(Re-pinned 2026-12-20, after the re-read recorded beside the pin block in §5. The superseded
 pair is not restated here, deliberately — §5 step 5 refuses a digest the pin block does not
@@ -1529,9 +1529,23 @@ above; every prose citation must have a line here.
 > - **Not yet measured:** `make leanproof` has not built their tree at this state. Each of these
 >   conclusions comes from reading their text, not from a build.
 
+> ⛔ **RE-PINNED 2026-12-21 AGAINST KEYSTONE `dev` AS OF 2026-12-21, AND THIS IS THE RE-READ THAT
+> LICENSES IT.** Only `Capability.lean` moved since the 2026-12-20 pin, in one commit: keystone's core
+> 0.8.4.18 `-N` build. `CapabilityProofs.lean` is byte-identical. The diff is +49/−0 and was read whole.
+>
+> - **Pure insertion, below every cited definition.** It adds `MintCarry`, `mintCaveats` (§5.7
+>   `mint_caveats`, §6.2 rule 4) and `MintCarry.ttlTerm`. Every existing definition is byte-identical,
+>   and every line-number citation in this file falls before the insertion.
+> - **L2 (totality).** The new definitions are non-recursive. The file still has no `partial`,
+>   `termination_by` or `decreasing_by`.
+> - **L11.** `mintCaveats` calls `checkDelegationCaveats` and does not change it. A mint's depth bound
+>   is `tla/MintDepth.tla`'s subject, and no row here cites it.
+> - **Verdicts: none moved.** Nothing new is pinned.
+> - **Not yet measured:** `make leanproof` has not built their tree at this state.
+
 ```leanseam-pins
 file  proofs/EntityCoreProofs/CapabilityProofs.lean  e5557d7f81f24b6ff6cc3914d2c179509bb7ff6a2507832af52169e8416583ae
-file  src/EntityCore/Capability.lean                 990d360563b350595c8716c210492469129e82d9e83afad7e3744fad49443694
+file  src/EntityCore/Capability.lean                 bc2f1b2da9a2d9a9dd2ad3644ab4c6297e9dc812f3c1c8d33eaa1559a5596495
 
 theorem  verifyChain_time_stable          proofs/EntityCoreProofs/CapabilityProofs.lean  L1
 theorem  verifyChain_time_independent     proofs/EntityCoreProofs/CapabilityProofs.lean  L1

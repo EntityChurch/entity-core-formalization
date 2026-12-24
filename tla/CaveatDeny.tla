@@ -1,5 +1,5 @@
 ---- MODULE CaveatDeny ----
-\* TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
 \*
 \* §5.7's delegation caveats as `-39-B` B3 leaves them, folded at 0.8.3.41 (entity-core-protocol, docs/proposals/active/
 \* PROPOSAL-POST-0.8.3.39-B-..., DRAFT 2, §3): the [MUST] that an unknown key denies stands, and
@@ -46,6 +46,9 @@
 \* from it, so no caveat is read: what decides is its own validity. That a caveat restricts only
 \* delegation is §5.7's definition ("delegation is all a caveat restricts"); a key meant to restrict
 \* the carrier's own use would be honored here, and that is the text's choice, not this module's.
+\* A mint at a caller's request presenting that carrier is a different act: §6.2 rule 4 judges it as a
+\* delegation from the carrier, so the same unknown key refuses it. That is MintDepth's (its Unknown
+\* caveat), not this module's; nothing here is minted.
 \*
 \* D11 -- NOT IN THE MODEL. A non-map `delegation_caveats` and a defined caveat not of its
 \* declared type (§5.7): the inputs are typed, so neither is expressible; each would

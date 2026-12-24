@@ -1,5 +1,5 @@
 ---- MODULE Register ----
-\* TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
 \*
 \* Phase 1 — increment 3: Handler registration + index↔tree coherence (§6.1, §6.2, §6.6),
 \* per PHASE1-SCOPE.md subsystem E. Registrars install/remove handlers via the §6.2 five-write
@@ -57,7 +57,9 @@
 \*       capability covers; the dispatch check itself (grant matching, attenuation, revocation)
 \*       is abstracted to membership. One `Covered` serves both directions — the text's
 \*       "install/remove" — and coverage does not change during a run, so a capability revoked
-\*       between `register` and `unregister` is not modeled.
+\*       between `register` and `unregister` is not modeled. §6.2 rule 4's refusal (0.8.4.18: a
+\*       chain whose caveats deny the grant's mint) is refused "before its first write", so it is
+\*       one more way of not being in `Covered`; the depth the grant passes on is tla/MintDepth.tla's.
 \*   (b) EVERY MODELED REGISTRAR IS A CALLER. §6.2: "A compiled handler the peer installs
 \*       itself with an empty grant scope receives no grant, so writes 3 and 4 do not occur for
 \*       it `[MUST]`" and "**A `register` at a caller's request always performs all

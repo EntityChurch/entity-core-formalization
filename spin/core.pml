@@ -3,7 +3,7 @@
  * Cross-check #B for the TLA+ `Core` model (tla/Core.tla).
  *
  * ══════════════════════════════════════════════════════════════════════════════════════
- * TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
+ * TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
  * ══════════════════════════════════════════════════════════════════════════════════════
  * ⛔ BEFORE THE 0.8.4 PIN MOVE THIS FILE DID NOT TRANSCRIBE THE TRACK PIN (then `v0.8.2`). It is a statement about
  * `spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md`, moved TOGETHER with tla/Core.tla and

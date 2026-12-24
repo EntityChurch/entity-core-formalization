@@ -1,5 +1,5 @@
 ---- MODULE RefusedCloseApalache ----
-\* TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
 \*
 \* Apalache (SMT) second engine on tla/RefusedClose.tla -- a refused `authenticate`'s close: its
 \* `CLOSE` before its drain, what ends the drain, and the deadline the pin requires of it. The TLC

@@ -1,5 +1,5 @@
 /*
- * TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
+ * TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
  *
  * emit.pml — INDEPENDENT Promela re-encoding of the §6.10 emit pathway. Cross-check #B
  * for the TLA+ `Emit` model (tla/Emit.tla).

@@ -15,7 +15,7 @@ text a result is a statement *about* is named by a pin, never by the number on `
 
 Which spec text the models actually transcribe — and therefore what every result in this
 repository is a statement *about* — is named by `spec-data/MODELING-PIN`, which reads
-**`v0.8.4.17`**, the 0.8.4 line after eight more folds, and `make specdrift` reports **no drift**. The pin moves only
+**`v0.8.4.18`**, the 0.8.4 line through `-N`'s fold at .18, and `make specdrift` reports **no drift**. The pin moves only
 as the last step of re-validating the models, never on a file copy, so between a spec release
 and a re-validation this repository is *behind on purpose*; it was, at `v0.8.2`, through the
 whole 0.8.3 line. `docs/SPEC-DRIFT-ASSESSMENT.md` measures the distance section by section.
@@ -90,6 +90,24 @@ Two notes on the draft's text, neither a defect in the rule:
 
 The matrix grows by 14 rows to **1268 runs** (core 961).
 Engines: **47 of 54** subjects on two or more engines; `mint-depth` is TLC only in the matrix and is declared so.
+
+### Changed — the core pin moves to 0.8.4.18
+
+The core track now transcribes `spec-data/v0.8.4.18/`, the text after `-N` folded with two amendments: a
+mint at a caller's request is judged as a delegation from the presented capability (§6.2 *Mints at a
+caller's request*, rule 4, and §5.7 `mint_caveats`), and a handshake mint is bounded by its policy entry's
+chain (§4.4). `spec-data/v0.8.4.17/` is removed with the move, and `make specdrift` reports no drift.
+**The folded rule is the one `tla/MintDepth.tla` checked before the fold**, term for term. The second
+amendment says a denial carries `max_delegation_depth: 0`, and every case the model reaches already
+carries or refuses it. Its `landed` control now reads the superseded 0.8.4.17 text, and still fails. Every
+other live core model was read against the new text. None carries a delegation caveat, and a chain without
+one is bounded by nothing new, so no verdict moves. Every quote that was verbatim at 0.8.4.17 is verbatim
+at 0.8.4.18.
+
+Coverage is **48 of 96** sections: `MintDepth` now cites §4.4 for the handshake mint's depth bound, and
+for nothing else in that section. The obligations outside the models are **79 of 620**, of which **75 are
+UNEXAMINED**. §4.4's other obligations, the handshake itself, leave that count only because the section is
+now cited. They are no more examined than before.
 
 ### Changed — the core pin moves to 0.8.4.17
 

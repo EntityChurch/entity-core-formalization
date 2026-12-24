@@ -1,5 +1,5 @@
 ---- MODULE ReentryApalache ----
-\* TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
 \*
 \* RE-TRANSCRIBED 2026-11-28 to spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, with tla/Reentry.tla
 \* and spin/reentry.pml (one subject, one snapshot). §6.11(a) is byte-identical; §6.11(a′) adds

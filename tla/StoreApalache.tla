@@ -1,5 +1,5 @@
 ---- MODULE StoreApalache ----
-\* TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
 \*
 \* Apalache (SMT) cross-check of the Store module (tla/Store.tla), cross-check #A per
 \* docs/HANDOFF-CROSSCHECK.md Track A. A typed HAND-PORT of Store's data layer — the

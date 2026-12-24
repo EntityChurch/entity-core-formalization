@@ -1,5 +1,5 @@
 ---- MODULE Withdrawal ----
-\* TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
 \*
 \* A complete withdrawal of one remote identity R at one granter: what it ends, and what survives
 \* it. Written for core PROPOSAL-POST-0.8.4-F (DRAFT 1 and Amendments 1-5) before it folded, and
@@ -96,7 +96,8 @@
 \* EntryOK), and an entity no reader honors is in no property here.
 \*
 \* D11 -- NOT IN THE MODEL. Signatures, scope and attenuation (a link here is valid or not and
-\* revoked or not; every grant is "full" or "floor"); the floor itself (a token minted from an
+\* revoked or not; every grant is "full" or "floor"); delegation caveats (no link carries any, so
+\* §6.2 rule 4 and section 4.4's handshake bound, 0.8.4.18, refuse and clamp nothing here: tla/MintDepth.tla's); the floor itself (a token minted from an
 \* empty entry carries the floor, which a withdrawal does not end and the property exempts); the
 \* `peers`, `handlers`, `operations` dimensions; S's delegation to R (-F sec. 11.1 F7 states a
 \* withdrawal of R does not reach it: every chain here is rooted in a root issued to R); a

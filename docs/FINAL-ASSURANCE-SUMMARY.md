@@ -54,7 +54,7 @@ If you are resuming work, read this capstone first — the optional leftovers ar
 in §5 (Findings and residual risk).
 
 > **Which spec version this capstone certifies.** Everything here certifies models written
-> against the SHA-pinned `spec-data/v0.8.4.17/` — the protocol at spec version **0.8.4.17**, which is
+> against the SHA-pinned `spec-data/v0.8.4.18/` — the protocol at spec version **0.8.4.18**, which is
 > the live spec: `make specdrift` reports **no drift**. The models whose mechanisms the text had
 > retired (`Conn`, `BindingReplay`, `ResolutionDiscard`, and at 0.8.4.13 `TokenReplace`) are archived with their results, which
 > stay true statements about the snapshots they named (`docs/archive/models/INDEX.md`); one
@@ -188,7 +188,7 @@ The Spin/Apalache cross-check (details in `docs/CROSSCHECK-RESULTS.md`) is the
 corroboration the TLA+ track had been missing — an independent re-encoding (Spin) *and* an
 unbounded proof (Apalache) for every modeled subsystem, not a re-run of an existing result.
 
-**1270 runs in one `make matrix`**, at the `v0.8.4.17` pin. The pin moved there from 0.8.4.13 once every live core model had been read against the newer text: the grant-entry rule this repository had modeled before it folded (`tla/GrantUnion.tla`, `tla/GrantQuery.tla`) folded as their green readings say, and the five rows that were findings against the text it replaced are controls now; the new refusal codes for a `params` hash under an unrun format and an unverifiable key type, and the removal of `open_connection_only`, moved no model's verdict. At the move before it, from 0.8.4 to 0.8.4.13, `tla/Withdrawal.tla`, `tla/PathPeers.tla` and `tamarin/TypedLink.pv` folded as their green readings say and `tla/TokenReplace.tla` was archived with the rule it modeled ("A mint revokes nothing"). The full matrix at this pin: see `docs/STATUS.md`'s top entry.
+**1270 runs in one `make matrix`**, at the `v0.8.4.18` pin. The pin moved there from 0.8.4.17 once every live core model had been read against the newer text: a mint at a caller's request is now judged as a delegation from the presented capability, and it folded as `tla/MintDepth.tla` had checked it before the fold; no other model carries a delegation caveat, and none moved. At the move before it, from 0.8.4.13 to 0.8.4.17, the grant-entry rule this repository had modeled before it folded (`tla/GrantUnion.tla`, `tla/GrantQuery.tla`) folded as their green readings say, and the five rows that were findings against the text it replaced are controls now; the new refusal codes for a `params` hash under an unrun format and an unverifiable key type, and the removal of `open_connection_only`, moved no model's verdict. From 0.8.4 to 0.8.4.13, `tla/Withdrawal.tla`, `tla/PathPeers.tla` and `tamarin/TypedLink.pv` folded as their green readings say and `tla/TokenReplace.tla` was archived with the rule it modeled ("A mint revokes nothing"). The full matrix at this pin: see `docs/STATUS.md`'s top entry.
 includes an amendment to the pre-establishment rule that folded after the number was first cut. The
 text it amended is 0.8.3.42; it is not vendored here (only the released text is), and rows that read
 it (`Text = "0.8.3.42"`) stay in the matrix as the evidence that each reading the amendment removed existed.
@@ -329,7 +329,7 @@ bound.
 > The claim as written is true. It is kept, unedited, with this box beside it, because the
 > failure is not a wrong sentence — it is a **true sentence whose scope nobody could check**.
 > `docs/LEAN-SEAM.md` **O23** names the abstraction; `make obligations` measures the class
-> (**79 of 617 core obligations are UNEXAMINED** at the `v0.8.4.17` pin);
+> (**75 of 620 core obligations are UNEXAMINED** at the `v0.8.4.18` pin);
 > `docs/status/AUDIT-2026-09-14-THE-DENOMINATOR-WAS-OUR-OWN-CITATIONS.md` is the audit.
 
 **Residual risk, ranked (carried verbatim from the reports — not papered over):**

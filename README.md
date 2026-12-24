@@ -15,7 +15,7 @@ exactly one **track**, declared in [`TRACKS.toml`](TRACKS.toml) and gated by `ma
 
 | Track | Subject | Spec owner | Status |
 |---|---|---|---|
-| **core** | Entity Core Protocol — connection, store, revocation, dispatch, registration, reentry | `entity-core-protocol` | **modeled** — 157 model files, 963 runs, pinned at `spec-data/v0.8.4.17` (1 of them at `v0.8.2`) |
+| **core** | Entity Core Protocol — connection, store, revocation, dispatch, registration, reentry | `entity-core-protocol` | **modeled** — 157 model files, 963 runs, pinned at `spec-data/v0.8.4.18` (1 of them at `v0.8.2`) |
 | **attestation** | The signed-edge substrate: `attesting → attested`, four mandatory indexes, the supersedes chain | `entity-system-architecture` | **modeled** — 3 modules (§5.7 index invariants; §4.3/§5.1–5.3 liveness and the chain walks; §4.3's revocation recursion), 68 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-attestation-v1.3` |
 | **quorum** | K-of-N signer rosters; `quorum-update` / `quorum-publish`; `current_signer_set(as_of)` | `entity-system-architecture` | **modeled** — 3 modules (§4.2 the signer-set resolver and its clock; §4.2/§4.2.1 the arrival-time trust model; §4.1 K-of-N), 100 runs, **TLC and Apalache on all three**, pinned at `spec-data/ext-quorum-v1.2` |
 | **identity** | Cert chains, rotation by handoff, rotation by recovery, retirement | `entity-system-architecture` | **modeled** — 3 modules (§6.3 the arrival convergence point; §9.4 compromise-recovery validation; §3.6 topology dispatch and §9.2 key confinement), 139 runs, **TLC and Apalache on all three** — no module on this track is left on a single engine, pinned at `spec-data/ext-identity-v3.10` |
@@ -94,9 +94,9 @@ available for a delegated-authority protocol:
 
 Full picture: **`docs/ASSURANCE-MAP.md`**.
 
-## Status: verified against protocol 0.8.4.17, the live spec
+## Status: verified against protocol 0.8.4.18, the live spec
 
-The core models are pinned at `spec-data/v0.8.4.17/` and `make specdrift` reports **no drift** —
+The core models are pinned at `spec-data/v0.8.4.18/` and `make specdrift` reports **no drift** —
 the pin is the live spec, so results here are statements about the protocol as it stands.
 Getting here meant re-reading every section the models cite against the new text, not copying
 files: two subjects changed behaviour (before establishment, a frame refused for its size or
@@ -160,7 +160,7 @@ Both are now genuinely modeled; `docs/COVERAGE-MATRIX.md` §3a-b has the story a
 |---|:---:|:---:|
 | 14 lemmas — unforgeability, no-escalation, grantee binding, caveats, depth-bound, deep-chain integrity, expiry, malformed-temporal ingest, third-party chain topology, K-of-N multisig, revocation, persistent re-check | ● | ● |
 
-**Coverage: 47 of 96 numbered spec sections (49%)** at the pin — by area, the **§4 · §5 · §6** surfaces
+**Coverage: 48 of 96 numbered spec sections (50%)** at the pin — by area, the **§4 · §5 · §6** surfaces
 this repo owns, with the §1 and §3 types they read. What stays uncovered is mostly deliberate
 scope (type system, encoding, trusted crypto, conformance profiles belong to other layers);
 the sections that are backlog instead are named in `docs/COVERAGE-MATRIX.md` §5. That
@@ -260,7 +260,7 @@ docs/
   PRIOR-ART.md            ← TLA+ & Tamarin learning resources + comparable models
   PROGRAM-VERIFICATION-LANDSCAPE.md ← why the spec is prose and not a formal language;
                             Lean, Dafny, Rattle and the rest; the candidate next directions
-spec-data/v0.8.4.17/       ← VENDORED specs (byte-for-byte) = the modeling ground truth;
+spec-data/v0.8.4.18/       ← VENDORED specs (byte-for-byte) = the modeling ground truth;
                             earlier snapshots beside it are point-in-time pins
 spec-data/MODELING-PIN     ← which snapshot the models transcribe (the answer to "verified what?")
 tla/                      ← TLA+/PlusCal + TLC (concurrency + liveness) + Apalache (unbounded)
@@ -290,7 +290,7 @@ with every gate green. No gate reads prose like that; the entry in `docs/DISCIPL
 
 ## Where the spec lives
 
-`spec-data/v0.8.4.17/` is a frozen byte-for-byte copy of the 0.8.4.17 normative specs (the core
+`spec-data/v0.8.4.18/` is a frozen byte-for-byte copy of the 0.8.4.18 normative specs (the core
 protocol, the CBOR encoding, the native type system and the three channel bindings), with
 SHA-256 pins + provenance (`MANIFEST.md`). **Model against this, not against a live
 checkout** — reproducibility per spec-version is the point. `spec-data/` keeps one snapshot per pin

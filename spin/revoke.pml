@@ -1,5 +1,5 @@
 /*
- * TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
+ * TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
  *
  * revoke.pml — INDEPENDENT Promela re-encoding of the §5.1 / §5.10 revocation + cross-peer
  * verdict-determinism design, with §5.5's validity predicate as the temporal input.

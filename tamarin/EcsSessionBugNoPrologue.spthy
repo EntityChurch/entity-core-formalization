@@ -1,6 +1,6 @@
 theory EcsSessionBugNoPrologue
 /*
- * TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
+ * TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
  *
  * NEGATIVE CONTROL for EcsSession.spthy. The prologue omits the offer and the retry.
  * TARGET: agreement on the offer and the retry (P-4).

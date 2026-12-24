@@ -1,5 +1,5 @@
 ---- MODULE GrantQuery ----
-\* TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
 \*
 \* QUERY's reading of a grant entry, under core -P's entry selection, before both fold. Written for
 \* arch ROUTING-2026-12-14-k FM-14k-1: "Re-check the companion's handler readings, DRAFT 3, against

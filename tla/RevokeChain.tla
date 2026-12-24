@@ -1,5 +1,5 @@
 ---- MODULE RevokeChain ----
-\* TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
 \*
 \* Revocation over EVERY link of a chain, through `minted_under`, and across a loss of state, at
 \* one peer. Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md §5.1, not from any
@@ -48,7 +48,8 @@
 \* branch 2, is undone by the restart.
 \*
 \* D11 -- NOT IN THE MODEL. Signatures, scope and attenuation (§5.5, §5.6: Lean's, and
-\* ChainValid's here is "every link resolves"); expiry and clocks (wave 2c; tla/Once.tla, archived to
+\* ChainValid's here is "every link resolves"); delegation caveats (none is carried, so §6.2 rule 4
+\* refuses no mint here: tla/MintDepth.tla's); expiry and clocks (wave 2c; tla/Once.tla, archived to
 \* docs/archive/models/once/ when `once` left the core at 0.8.3.40);
 \* store failures (500 storage_error is a refusal, never an absent marker -- assumed); the
 \* request's view and `included` (a link resolves iff it exists); K-of-N roots; remote granters

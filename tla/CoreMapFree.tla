@@ -1,6 +1,6 @@
 ---- MODULE CoreMapFree ----
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* ⛔ BEFORE THE 0.8.4 PIN MOVE THIS MODULE DID NOT TRANSCRIBE THE TRACK PIN (then `v0.8.2`). It classifies tla/ConnCodes.tla's and
 \* tla/Store.tla's invariants — statements about spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md —

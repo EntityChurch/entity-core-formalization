@@ -1,5 +1,5 @@
 ---- MODULE Emit ----
-\* TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
 \*
 \* Phase 1 — increment 4: Emit pathway (§6.10), per PHASE1-SCOPE.md subsystem D.
 \* The emit primitive is the atomic state crossing of up to two steps — Store (write entity to
