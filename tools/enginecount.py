@@ -425,7 +425,14 @@ def main() -> int:
     ext = [r for r in rows if r["track"] != "core"]
     ext_corr = sum(1 for r in ext if len(r["derived"]) >= 2)
     fig = (corroborated, total, ext_corr, len(ext))
+    # docs/status never publishes (CANONICAL-DOCS.toml: publishes = false), so on a published
+    # clone the directory is absent and its sites are SKIPPED, naming the directory, so the
+    # run says what it did. Where docs/status exists, a missing site fails: it is not a pass.
+    status_absent = not (ROOT / "docs" / "status").is_dir()
     for path, anchor in sites:
+        if path.startswith("docs/status/") and status_absent:
+            print(f"skipped: {path}: docs/status is absent, it does not publish")
+            continue
         p = ROOT / path
         try:
             text = p.read_text()

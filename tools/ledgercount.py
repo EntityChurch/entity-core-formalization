@@ -205,7 +205,14 @@ def derive(verbose: bool) -> dict:
 
 def check_prose(derived: dict) -> list[str]:
     problems = []
+    # docs/status never publishes (CANONICAL-DOCS.toml: publishes = false), so on a published
+    # clone the directory is absent and its sites are SKIPPED, naming the directory, so the
+    # run says what it did. Where docs/status exists, a missing site fails: it is not a pass.
+    status_absent = not os.path.isdir(os.path.join(HERE, "docs", "status"))
     for site, what, key, pattern in PROSE_SITES:
+        if site.startswith("docs/status/") and status_absent:
+            print(f"skipped: {site} ({what}): docs/status is absent, it does not publish")
+            continue
         want = derived[key]
         found = [int(m.group(1)) for m in re.finditer(pattern, normalize(read(site)))]
         if not found:

@@ -260,6 +260,14 @@ def check_sites(decl: dict, measured: dict[str, dict], unexamined: dict[str, int
 
     for rel in decl.get("claim_sites", []):
         p = ROOT / rel
+        # docs/status never publishes (CANONICAL-DOCS.toml: publishes = false), so on a
+        # published clone the directory is absent and its sites are SKIPPED, naming the
+        # directory, so the run says what it did. Where docs/status exists, a missing site
+        # fails: it is not a pass.
+        status = ROOT / "docs" / "status"
+        if not p.exists() and Path(rel).parts[:2] == ("docs", "status") and not status.exists():
+            print(f"skipped: claim site {rel} (docs/status is absent: it does not publish)")
+            continue
         if not p.exists():
             problems.append(f"declared claim site {rel} does not exist")
             continue

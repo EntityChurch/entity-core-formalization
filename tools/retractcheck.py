@@ -194,17 +194,26 @@ def main() -> int:
             continue
 
         # 1. the positive control: the retracted words must still exist SOMEWHERE.
-        try:
-            wtext = normalize(read(r["witness"]))
-        except OSError as exc:
-            problems.append(f"{r['id']}: witness {r['witness']} cannot be read ({exc})")
+        # docs/status never publishes (CANONICAL-DOCS.toml: publishes = false), so on a
+        # published clone a witness there is absent: the control is SKIPPED, naming the
+        # directory, and the assertion below still runs. Where docs/status exists, an
+        # unreadable witness fails: it is not a pass.
+        if (r["witness"].startswith("docs/status/")
+                and not os.path.isdir(os.path.join(ROOT, "docs", "status"))):
+            print(f"skipped: {r['id']}: witness {r['witness']}: docs/status is absent, "
+                  f"it does not publish")
         else:
-            if not pat.search(wtext):
-                problems.append(
-                    f"{r['id']}: pattern matches nothing at its witness {r['witness']}. "
-                    f"A tripwire whose phrasing occurs nowhere cannot fire and will report "
-                    f"a clean pass forever -- fix the pattern, or repoint the witness at a "
-                    f"document that still quotes the withdrawn claim.")
+            try:
+                wtext = normalize(read(r["witness"]))
+            except OSError as exc:
+                problems.append(f"{r['id']}: witness {r['witness']} cannot be read ({exc})")
+            else:
+                if not pat.search(wtext):
+                    problems.append(
+                        f"{r['id']}: pattern matches nothing at its witness {r['witness']}. "
+                        f"A tripwire whose phrasing occurs nowhere cannot fire and will report "
+                        f"a clean pass forever -- fix the pattern, or repoint the witness at a "
+                        f"document that still quotes the withdrawn claim.")
 
         # 2. the assertion: zero occurrences anywhere live.
         # The witness is IMPLICITLY allowed. A retraction is recorded by quoting the words
