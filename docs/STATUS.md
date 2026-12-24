@@ -1,6 +1,6 @@
 # entity-core-formalization — status
 
-_Updated: 2026-12-22 · release line: 0.8.4 · modeling pin: `v0.8.5`_
+_Updated: 2026-12-22 · release line: 0.8.5 · modeling pin: `v0.8.5`_
 
 > **2026-12-22 — the core pin moves to 0.8.5, the release of the 0.8.4.20 text.** Two folds lie between it and
 > 0.8.4.18: `-M` (0.8.4.19), whose acceptance rule `tamarin/CarriedResponse.pv` had modeled before the fold and

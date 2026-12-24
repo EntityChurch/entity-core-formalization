@@ -22,7 +22,9 @@ whole 0.8.3 line. `docs/SPEC-DRIFT-ASSESSMENT.md` measures the distance section 
 
 ## [Unreleased]
 
-### Changed in ways that can break an existing caller — *drafted, not decided*
+## [0.8.5] — 2026-12-22
+
+### Changed in ways that can break an existing caller
 
 *Our public surface is what a reader needs to re-derive a result (`AGENTS.md`): model paths and
 module names, property and lemma names and which config asserts which, the `make` verbs,
