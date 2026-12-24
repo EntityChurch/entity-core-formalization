@@ -1,6 +1,6 @@
 theory DeepChain
 /*
- * TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
+ * TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
  *
  * Phase 1 / Lemma 2 -- DEEP CHAIN + GRANTER-FRAME canonicalization in Tamarin, lockstep
  * cross-check of DeepChain.pv. Re-pinned 2026-11-28 from v0.8.2.

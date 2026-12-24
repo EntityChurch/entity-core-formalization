@@ -1,5 +1,5 @@
 ---- MODULE RequestReach ----
-\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
 \*
 \* §1.12 P-7, how far a signed request reaches: "A request executes only at its `audience`, and,
 \* unless sent on its author's own session over a secure binding, only before its author's
@@ -7,7 +7,8 @@
 \* Every presentation of one authored request is an initial state: at any peer, by its author
 \* or by anyone holding its bytes, over a secure binding or not, at any verifier clock reading.
 \* Transcribed from spec-data/v0.8.3.39/ENTITY-CORE-PROTOCOL.md, not from any summary of it;
-\* re-validated against spec-data/v0.8.4/ (D11's `once` line only) and spec-data/v0.8.4.13/ENTITY-CORE-PROTOCOL.md (stamps only):
+\* re-validated against spec-data/v0.8.4/ (D11's `once` line only) and spec-data/v0.8.4.13/ENTITY-CORE-PROTOCOL.md (stamps only),
+\* and at the pin, 0.8.4.17 (D11's first line only: -L's two arms are steps the input passes):
 \*
 \*   §3.2   "`audience` names the peer the request is for [MUST] and is required on
 \*           every EXECUTE that carries `author`. ... §6.5's address gate refuses `audience` # the
@@ -24,7 +25,9 @@
 \*   §5.2   the order: member types -> address gate -> structure -> signature -> the author's
 \*           deadline -> the chain ...
 \*
-\* D11 -- NOT IN THE MODEL. The signature verifies (the bytes are the author's, carried
+\* D11 -- NOT IN THE MODEL. Member types pass, a `params` under a format the peer runs among them, and
+\* the `author`'s `key_type` is one the peer verifies (0.8.4.14: each adds only a 400 before the
+\* deadline step). The signature verifies (the bytes are the author's, carried
 \* unaltered); everything after the deadline step (the chain, scope, revocation) passes, so
 \* "executes" means "reaches the handler". `once` is not among those steps: it left the core at
 \* 0.8.3.40, and §4.2a now says "a core peer MUST NOT refuse a request because it repeats one it

@@ -5,7 +5,7 @@
 \* modeled. See COVERAGE-MATRIX.md section 3a-b.
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* ⛔ BEFORE THE 0.8.4 PIN MOVE THIS MODULE DID NOT TRANSCRIBE THE TRACK PIN (then `v0.8.2`). `spec-data/MODELING-PIN` named `v0.8.2`
 \* and most core models then transcribed it. This one is a statement about
@@ -87,7 +87,7 @@
 \* and framing, so a non-text `uri` or `operation` is not an input here (it is RefusalOrder's
 \* `notText`). P4-c's no-byte answer is this module's `oversize` on an `auth`.
 \* A pipelined frame never has an admitted request in flight (inFlight stays tied to phase "est"
-\* as given). Two pipelined frames, and §4.11's table rows (-42-A §6.2), are not modelled. P5 (a
+\* as given). Two pipelined frames, and §4.11's table rows (-42-A section 6.2), are not modelled. P5 (a
 \* hash in `params`) and P6 (where §9's arms are driven) are §9 rows and not in this module.
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
@@ -124,7 +124,7 @@
 \*   ORDER: "One frame, one code: the boundary's causes are judged cause-major [MUST].
 \*   When a frame fails more than one cause, the first failing cause in this order
 \*   is emitted: size → framing → nesting depth → non-canonical ECF → the closed wrapper → the
-\*   entity test, over every entity → hash format, over every `content_hash` and every
+\*   entity test, over every entity → hash format, over the root's and every `included` value's `content_hash` and every
 \*   `included` key → the root's binding → the `included` key bindings." and "Within
 \*   hash format, malformed wins: … Across the `content_hash`es and `included` keys of one frame
 \*   the cause answers `400 invalid_request` if any hash is malformed, and `400
@@ -177,6 +177,11 @@
 \*     that sentence, and whether an oversize frame was decoded is not observable.
 \*   - Out-of-scope dispositions other than "no byte" (does the session end, at preEst, for a
 \*     response-rooted frame?) are §4.2's and RefusalOrder's; only no-coded-frame is asserted.
+\*   - A `params` whose `content_hash` is under a format the responder does not run is NOT a §4.11
+\*     cause. Since 0.8.4.14 (-L L1) the boundary's hash-format cause reads the root's and every
+\*     `included` value's `content_hash` and every `included` key, which `fails`' union already
+\*     covered, and a `params` hash is judged at §5.2's member types on an admitted request, outside
+\*     this input set. Re-read at the pin, 0.8.4.17: no answer moves.
 \*   - Signatures (§3.3 "Every refusal here is signed") are the crypto wall: Tamarin's.
 \*   - The MAY bound on consecutive refusals: "The bound is local policy and is NOT a
 \*     conformance surface — a check set MUST NOT assert a particular limit and MUST NOT
@@ -336,7 +341,7 @@ TableStatus(c) ==
 
 \* ───────────────────────── §4.11: the cause-major order ─────────────────────────
 \* "size → framing → nesting depth → non-canonical ECF → the closed wrapper → the entity test,
-\* over every entity → hash format, over every `content_hash` and every `included` key
+\* over every entity → hash format, over the root's and every `included` value's `content_hash` and every `included` key
 \* → the root's binding → the `included` key bindings". hashMalformed before hashUnsupported is "Within hash format, malformed wins".
 \* connectAuth last: "ordered by §4.6, after §4.7's step 7". badRoot occurs alone (D11).
 FirstCause(F) ==

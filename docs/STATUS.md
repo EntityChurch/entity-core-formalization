@@ -1,6 +1,18 @@
 # entity-core-formalization — status
 
-_Updated: 2026-12-14 · release line: 0.8.4 · modeling pin: `v0.8.4.13`_
+_Updated: 2026-12-20 · release line: 0.8.4 · modeling pin: `v0.8.4.17`_
+
+> **2026-12-20 — the core pin moves to 0.8.4.17, and every live core model is read against it.** The text
+> after four more folds: `-L` at 0.8.4.14, `-O` at .15, `-P` at .16 and `-R` at .17. `make specdrift` reports no
+> drift. `-P`, the grant-entry rule, folded as `tla/GrantUnion.tla` and `tla/GrantQuery.tla` read it before the
+> fold, with all four of our wording corrections taken. The core now states for every handler that a request's
+> ask for a narrowing term is read at most at what its absence reads as. Its companion folded as
+> EXTENSION-QUERY 1.13 and EXTENSION-COMPUTE 3.42, the readings that ran green. The five rows that were
+> findings against COMPUTE 3.41, QUERY 1.12 and the companion's earlier draft are controls now. `-L` adds two
+> refusal codes: a `params` whose hash is under a format the peer does not run, and an author or granter whose
+> key type it does not verify. It also stops counting a multi-sig signer of such a type. Each only adds a refusal
+> or lowers a count, so no model's verdict moves. `-O` removes `open_connection_only`, which no model read, and
+> `-R` is wording. Core obligations at the new pin: 617, of which 79 are UNEXAMINED.
 
 > **2026-12-14 (later) — the companion's handler readings hold, and each of its amendments is needed.** `-P`
 > DRAFT 4 makes the delegation premise a requirement on every handler, and its companion rewrites EXTENSION-QUERY
@@ -142,7 +154,7 @@ _Updated: 2026-12-14 · release line: 0.8.4 · modeling pin: `v0.8.4.13`_
 > by four words nobody reads. The audit is
 > `docs/status/AUDIT-2026-09-14-THE-DENOMINATOR-WAS-OUR-OWN-CITATIONS.md`; the measurement it
 > produced on 2026-09-14 was 266 of the 365 MUSTs at the then pin UNEXAMINED. At today's pin
-> (`v0.8.4.13`): **79 of 616 core obligations are UNEXAMINED**, and **83 of 616 core obligations
+> (`v0.8.4.17`): **79 of 617 core obligations are UNEXAMINED**, and **83 of 617 core obligations
 > sit in sections no model cites**. Gated by `make obligations`.
 >
 > This paragraph said *"the models track the live spec … byte-for-byte across all three
@@ -160,7 +172,7 @@ separately.
 
 | Track | Subject | Status |
 |---|---|---|
-| `core` | Entity Core Protocol | **modeled** — 154 model files, 947 runs, pinned at `spec-data/v0.8.4.13` (1 of them at `v0.8.2`) |
+| `core` | Entity Core Protocol | **modeled** — 154 model files, 947 runs, pinned at `spec-data/v0.8.4.17` (1 of them at `v0.8.2`) |
 | `attestation` | signed-edge substrate; four mandatory indexes; supersedes chain | **modeled** — 3 modules, 68 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-attestation-v1.3` |
 | `quorum` | K-of-N rosters; `quorum-update`/`quorum-publish`; `current_signer_set(as_of)` | **modeled** — 3 modules, 100 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-quorum-v1.2` |
 | `identity` | cert chains; rotation by handoff and by recovery; retirement | **modeled** — 3 modules, 139 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-identity-v3.10` |
@@ -860,9 +872,9 @@ normative surface 0.8.1/0.8.2 added was modeled, and `spec-data/MODELING-PIN` mo
 | slice | runs |
 |---|---|
 | TLC green (22 modules + Store liveness slice + `Reentry3` + `Core3` + `RevokeDeltaZero` + 15 T4 classifier rows (11 on §4.11, 4 on Store) + `RevokeChain` + `RevokeChainDrop` + `TwoClocks` + `TwoClocksSenderClockSafe` + `HashGrant` + `RefusalOrder` + `RequestReach` + `RequestReachSkewed` + `CaveatDeny` + `FrameCanon` + `FrameCanonLocalSamePeer` + `BootstrapAllGrantless` + `RegisterAuthz` + `AuthoritySelectMaxScope` + `AuthoritySelectEmptyBound` + `RevokeEmptyInterval` + `PreAuthBytes` + `PreAuthBytesToAuth` + `RefusalOrder39C` + `RefusalOrder39CClassify` + `RevokeChainC2ConfigChain` + `ConnCodesNoByteReading` + 7 rows reading 0.8.4 as released (`RefusalOrder42A`, `RefusalOrder42AClassify`, `ConnCodes42A`, `PreAuthBytes42A`, `PreAuthBytes42ARefused`, `PreAuthBytes42AOneMsg`, `PreAuthBytes42AP4c`) + `RefusedClose` + `RefusedCloseNoPipe` + `Withdrawal` + `WithdrawalTwoSess` + `WithdrawalThree` + `WithdrawalClockBackAny` + `WithdrawalMarkerUnheld` + `WithdrawalJudgeRenamed` + `WithdrawalJudgeRenamedUnheld` + `WithdrawalFoldedTwoSess` + `PathPeers` + `PathPeersPerAccess` + `GrantUnion` + `GrantUnionCeiling` + `GrantUnionWide` + `GrantUnionThree` + `GrantUnionFirstPassesM5` + `GrantUnionCompute342` + `GrantQuery` + `GrantQueryRelax` + `GrantQueryTwo`) | 89 |
-| TLC negative controls | 149 |
+| TLC negative controls | 154 |
 | TLC non-vacuity witnesses | 96 |
-| TLC findings (must be violated; `tla/Makefile:TLC_FINDING`, whose header states which rows weaken nothing, which read toward the spec, and which read toward an implementation because the spec is silent, and — new 2026-09-16 — which are COMPOSITIONS of a finding constant and a control constant) | 47 |
+| TLC findings (must be violated; `tla/Makefile:TLC_FINDING`, whose header states which rows weaken nothing, which read toward the spec, and which read toward an implementation because the spec is silent, and — new 2026-09-16 — which are COMPOSITIONS of a finding constant and a control constant) | 42 |
 | Apalache inductive (130 invariant rows × base+step) | 260 |
 | Apalache strengthening closure (`apalache-closure`) | 53 |
 | Apalache enumeration green (extension and core tracks) | 133 |
@@ -1168,7 +1180,7 @@ gone green on a refuted reading.
 | # | Open item | Where | State |
 |---|---|---|---|
 | 1 | ⭐ **§4.11 arm (f)** — the multiplexed pre-admission refusal, in `tla/Reentry.tla` | `0*********` (2nd) | **UNBLOCKED 2026-09-17.** The ruling landed in the spec: `.26` splits the close, `.29` forbids it while an admitted request is in flight. Needs `spec-data/v0.8.2.32/` vendored first, and a `D18` widening — `Reentry.tla` cannot *express* a refused frame (`O24`) |
-| 2 | **Read down the 209** — `make obligations` publishes 79 of 616 core obligations UNEXAMINED | `0**********` (2) | Standing. Highest-MUST-count uncited sections first: §3.5 (10), §1.4 (11), §6.9a (10), §4.5 (8), §6.13 (8). The gate makes this impossible to forget and does not do it |
+| 2 | **Read down the 209** — `make obligations` publishes 79 of 617 core obligations UNEXAMINED | `0**********` (2) | Standing. Highest-MUST-count uncited sections first: §3.5 (10), §1.4 (11), §6.9a (10), §4.5 (8), §6.13 (8). The gate makes this impossible to forget and does not do it |
 | 3 | **The `included`-map residue** — 12 of 13 prover subjects still take terms off `In(...)` | `0********` | First subject done 2026-09-16; **`O23` restated and still OPEN**. Cheapest real reduction is `chaintopology`; §5.5's multi-sig arms are modeled nowhere |
 | 4 | **§5.5's multi-sig root-trust branch** | `0**********` (3) | A five-state question that would move `P-7` from *reading* to *machine-checked*. ⚠ **Do this only if arch pushes back** — filing a model nobody disputed is `D19`'s anti-pattern |
 | 5 | **Coverage breadth** — 47 of 96 core sections | `1` | Standing. The real backlog is the remaining third of §4/§5/§6; which uncovered section is *scope* and which is *backlog* is `COVERAGE-MATRIX.md` §5 and that split must stay sharp |
@@ -1276,7 +1288,7 @@ inductive invariants, `P-9`/`P-10`.
       vendored, so this is a `model_pins` retarget exactly like `conncodes` and `resolution`.
       **Retarget the whole `authority` SUBJECT, not one file** (`docs/CORROBORATION.md`), and
       **expect core coverage to move** — that is the mechanism working, not a regression.
-   2. **Read down the 209.** `make obligations` publishes **79 of 616 core obligations
+   2. **Read down the 209.** `make obligations` publishes **79 of 617 core obligations
       UNEXAMINED**. Highest-MUST-count uncited sections first: **§3.5 (10)** — which is the
       `system/peer` type this session's `P-3` found three normative sites misreading, so the census
       is already in hand — then §1.4 (11), §6.9a (10), §4.5 (8), §6.13 (8).
@@ -1534,7 +1546,7 @@ inductive invariants, `P-9`/`P-10`.
      **unmeasured**, and that gap is stated in the audit rather than papered over.
    - **Then read down the 122.** *(It was 120 until 2026-09-16, when `obligations.py` stopped
      crediting off-pin citations against the pin's denominator — see §"Where we left off".)*
-     `make obligations` publishes **79 of 616 core obligations are
+     `make obligations` publishes **79 of 617 core obligations are
      UNEXAMINED**. Highest-MUST-count uncited sections first: §1.4 (11), §3.5 (10), §6.9a (10),
      §4.5 (8), §6.13 (8). This is standing work the gate now makes impossible to forget.
    - Audit: `docs/status/AUDIT-2026-09-14-THE-DENOMINATOR-WAS-OUR-OWN-CITATIONS.md`.

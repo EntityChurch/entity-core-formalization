@@ -1,5 +1,5 @@
 /*
- * TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
+ * TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
  *
  * store.pml — INDEPENDENT Promela re-encoding of the §4.8 / §4.9 / §4.10
  * store-safety / resilience / admission design. Cross-check #B for the TLA+

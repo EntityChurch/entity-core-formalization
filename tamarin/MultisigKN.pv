@@ -1,4 +1,4 @@
-(* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
+(* TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
  *
  * Phase 2 / Inc 10 -- MULTI-SIG ROOT, K=2 of N=3, ProVerif. Re-pinned 2026-11-28 from v0.8.2.
  *
@@ -35,6 +35,9 @@
  * availability, which no query here states. §3.6 M3 and the M3/M6/M4 control flow are otherwise
  * unchanged (`peer_id_of`, §7.4, now derives the peer id rather than reading a field).
  *
+ * Every signer's `key_type` is one the verifier verifies. Since 0.8.4.14 (-L L2) a signer whose
+ * `key_type` the peer does not verify "is not counted, and nothing is refused for it": that only
+ * lowers the count, so no acceptance query can gain from it, and it is not in the model.
  * D11 -- NOT IN THE MODEL. The issuance record (§5.1, 0.8.3.34: a root "whose multi-granter
  * includes the local peer as a signer that signed ... is recorded", read at root trust as its own
  * step, §5.2 step 4b; "a multi-sig co-signature ... is recorded by the act that signs it ... until

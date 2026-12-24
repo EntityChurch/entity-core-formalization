@@ -3,7 +3,7 @@
 \* path, read against §4.2, §4.10 (h) and §4.11.
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* Same pin as the TLC module, and the SUBJECT carries it: `docs/CORROBORATION.md` holds
 \* `refusal-order` with BOTH of its files at one snapshot. Two engines on two texts would be
@@ -56,6 +56,7 @@
 \* consecutive-refusal bound (§4.11 MAY) and the choice to close afterwards are not observable
 \* here: only answered-or-not is. A frame pipelined behind an ACCEPTED `authenticate` is not a
 \* distinct input: it is judged once the session is established, i.e. as phase "est".
+\* Step 1a's `params` format arm (0.8.4.14) is read into step 1a's boolean, as RefusalOrder.tla says.
 \*
 \* WHAT THE SECOND ENGINE BUYS, AND WHAT IT DOES NOT.
 \* BUYS: an independent METHOD. RefusalOrder is an enumeration model -- `Next` stutters and the

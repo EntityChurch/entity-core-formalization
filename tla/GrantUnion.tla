@@ -1,5 +1,5 @@
 ---- MODULE GrantUnion ----
-\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
 \*
 \* What is a grant FOR? Written for core PROPOSAL-POST-0.8.4-P DRAFT 3 (protocol `dev` @ 64fb9e7,
 \* `docs/proposals/active/PROPOSAL-POST-0.8.4-P-AN-ENTRY-THAT-GRANTS-NOTHING-FOR-AN-ACCESS-NEVER-HIDES-ONE-THAT-DOES.md`)
@@ -12,11 +12,28 @@
 \* FM-14k-1: Handler "compute-3.42". QUERY 1.13's readings need a type dimension this domain does
 \* not carry and are in tla/GrantQuery.tla.
 \*
+\* AT THE FOLD (re-read 2026-12-20 against the pin, 0.8.4.17; -P folded at 0.8.4.16, the companion as
+\* EXTENSION-COMPUTE 3.42 at arch `dev` @ 201161b6, its install block corrected at 5c82f747). The
+\* pin's §5.2 is Rule "P3" word for word ("the first entry, in order, that admits it", "An access an
+\* entry admits is answered as asked: a term that narrows bounds it at what the request asked for,
+\* never at a larger value the entry allows.", "So every request some entry admits is answered as
+\* asked, whatever other entries the grant holds and in whatever order."), and adds FM-14b-4 for
+\* every handler: "A request's ask for a narrowing term is read at most at what that term's absence
+\* reads as (§3.6)." -- `Read` below, which this module applied to "compute-3.42" alone. So at the pin
+\* Handler "ceiling" without that clamp (GrantUnionCeilingAskOpen) is no longer a reading the core
+\* allows, and "compute-3.42" is the core rule over COMPUTE's terms. The pin's §3.6 premise ("admits
+\* only accesses the same entry without that key admits, and answers none more broadly"; "a handler
+\* reads a present value above what the absent key reads as, as that value") is CoverIsMonotone per
+\* key, with FM-14b-1..3 taken. Folded COMPUTE 3.42 `compute_entry` and `asked_ops` / `ops_limit` are
+\* the operators below; its `install` asks for "the default limits every re-evaluation runs at", an
+\* ask this module's Asks already range over. "first-passes" is the superseded 0.8.4.13 text, and the
+\* five rows that were findings against it and against COMPUTE 3.41 / QUERY 1.12 are controls now.
+\*
 \* `Rule` selects which entry authorizes an access and what it answers:
 \*   "first-passes"  THE TEXT at 0.8.4.13, §5.2: "Each access has one authorizing entry: the first
 \*                   entry of the presented capability's `grants`, in order, that passes every test of
 \*                   the check that authorizes it." The check tests handler, operation, peer and
-\*                   resource, never `allowances` or `constraints` (-P §0).
+\*                   resource, never `allowances` or `constraints` (-P section 0).
 \*   "P3"            -P DRAFT 3 §1: "the first entry, in order, that admits it. When none admits it,
 \*                   and the handler narrows for some term rather than refusing ..., the authorizing
 \*                   entry is the first that admits everything else, and its terms narrow the access
@@ -26,9 +43,9 @@
 \*   "entry-bound"   CONTROL: P3's selection with an admitted access bounded at the authorizing entry's
 \*                   own value -- DRAFT 2's hole P-7 (COMPUTE's depth), which DRAFT 3's "bounded at the
 \*                   ask" sentence closes.
-\*   "merge"         CONTROL: the alternative -P §0 rejects, "Have the handler merge the passing
+\*   "merge"         CONTROL: the alternative -P section 0 rejects, "Have the handler merge the passing
 \*                   entries' terms": refusing terms admitted by any passing entry, the narrowing term
-\*                   taken from the most generous passing entry (-P §0 item 4's 500 secrets).
+\*                   taken from the most generous passing entry (-P section 0 item 4's 500 secrets).
 \*
 \* `Handler` selects what an entry's terms admit (§3.6: "handler-interpreted"):
 \*   "contract"      §3.6's own reading of the two fields: constraints "Each key is a named
@@ -104,7 +121,7 @@
 \* caveats, revocation (tla/RevokeChain.tla, tla/CaveatDeny.tla); WHICH refusal code a refused access
 \* gets (-P: "the answer the first passing entry gives" -- here one value, "refused", so the order
 \* dependence of the code is not seen; tla/RefusalOrder.tla does not see it either); the per-result
-\* path check QUERY keeps over the whole capability (a separate access, the companion §0); a second
+\* path check QUERY keeps over the whole capability (a separate access, the companion section 0); a second
 \* narrowing term (QUERY's unnamed `type_filter`), so P-8 is exercised with one narrowing term, the
 \* cap, which already makes the fallback's answer order-dependent. A request asks for at most one
 \* allowance value. Grants of at most `MaxEntries` entries; chains of at most `ChainLen` links.

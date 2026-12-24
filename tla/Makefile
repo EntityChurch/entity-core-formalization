@@ -252,7 +252,7 @@ TLC_WITNESS := \
 # PathPeersG4Covers and PathPeersG4OmitTerms (PP-1) each encode a reading the folded text rules out.
 # 2026-12-14: core -P DRAFT 3 (protocol 64fb9e7), before it folds (arch -14-h). The four GrantUnionFirstPasses rows
 # are THE TEXT at 0.8.4.13 (§5.2, the first entry that passes) failing M1-M4, as -P §8 says it does; GrantUnionEntryBound
-# is DRAFT 2's hole P-7 (an admitted access bounded at the entry, not the ask); GrantUnionMerge is the alternative -P §0
+# is DRAFT 2's hole P-7 (an admitted access bounded at the entry, not the ask); GrantUnionMerge is the alternative -P section 0
 # rejects (the handler merges the passing entries' terms). They are controls: the text -P replaces, and two designs it
 # rules out. When -P folds the four FirstPasses rows become the superseded text's, and stay as controls.
 # 2026-12-14 (later), against -P DRAFT 4 Am. 1 (protocol 3a29805) and the companion DRAFT 3 Am. 2 (arch 76e602bf), arch
@@ -261,6 +261,10 @@ TLC_WITNESS := \
 # GrantQueryFilterOnly is it before Am. 1 (content_store_types filters but does not admit, Q-P-10); GrantQueryLanded is
 # QUERY v1.12's reading in 1.13's frame, the teeth for GrantQuery's CoverIsMonotone. GrantUnionCompute342, GrantQuery,
 # GrantQueryRelax and GrantQueryTwo (green) are the readings as amended.
+# 2026-12-20, at the 0.8.4.17 re-pin: -P and its companion folded at 0.8.4.16 (EXTENSION-COMPUTE 3.42, -QUERY 1.13),
+# and the five GrantUnion FINDING rows retired here, as their own retirement condition said. ComputeCover, QueryCover,
+# Compute and Query are COMPUTE 3.41 / QUERY 1.12, the extension text the fold replaced; ComputeDyn is the companion
+# DRAFT 2 ask decided before a run-time lookup, which the folded `content_store_access: true` request member rules out.
 TLC_NEG := \
   "GrantUnion|GrantUnionFirstPassesM1|Invariant M1_AddNeverRemoves is violated" \
   "GrantUnion|GrantUnionFirstPassesM2|Invariant M2_RootAdmitsLeaf is violated" \
@@ -272,6 +276,11 @@ TLC_NEG := \
   "GrantQuery|GrantQueryFilterOnly|Invariant AnsweredAsAsked is violated" \
   "GrantQuery|GrantQueryAskOpen|Invariant AskAboveCeilingNotHidden is violated" \
   "GrantQuery|GrantQueryLanded|Invariant CoverIsMonotone is violated" \
+  "GrantUnion|GrantUnionComputeCover|Invariant CoverIsMonotone is violated" \
+  "GrantUnion|GrantUnionQueryCover|Invariant CoverIsMonotone is violated" \
+  "GrantUnion|GrantUnionCompute|Invariant M3_HolderAdmitsDelegate is violated" \
+  "GrantUnion|GrantUnionQuery|Invariant M3_HolderAdmitsDelegate is violated" \
+  "GrantUnion|GrantUnionComputeDyn|Invariant AnsweredAsAsked is violated" \
   "Withdrawal|WithdrawalClockBack|Invariant WithdrawalEnds is violated" \
   "PathPeers|PathPeersG4Fields|Invariant AppliedScopedP is violated" \
   "Withdrawal|WithdrawalRecordsOnlyBug|Invariant WithdrawalEnds is violated" \
@@ -534,12 +543,8 @@ TLC_NEG := \
 # GrantUnionWide (green) are the fixes. GrantUnionComputeDyn is the companion §2: content_store_access is "asked" when
 # the expression holds a pathless lookup, which a helper reached by hash at run time (COMPUTE §4.8) does not show, so the
 # entry is chosen before the ask is known. Each retires when its fix folds.
+# ALL FIVE RETIRED 2026-12-20 to TLC_NEG: -P and its companion folded at 0.8.4.16 and the pin moved to 0.8.4.17.
 TLC_FINDING := \
-  "GrantUnion|GrantUnionComputeCover|Invariant CoverIsMonotone is violated" \
-  "GrantUnion|GrantUnionQueryCover|Invariant CoverIsMonotone is violated" \
-  "GrantUnion|GrantUnionCompute|Invariant M3_HolderAdmitsDelegate is violated" \
-  "GrantUnion|GrantUnionQuery|Invariant M3_HolderAdmitsDelegate is violated" \
-  "GrantUnion|GrantUnionComputeDyn|Invariant AnsweredAsAsked is violated" \
   "RefusalOrder|RefusalOrderLiteral|Invariant OrderAgreesWithPreAuth is violated" \
   "RefusalOrder|RefusalOrderPipelined|Invariant PreAdmAgreesWithPreAuth is violated" \
   "RefusalOrder|RefusalOrderBeforeHello|Invariant NoByteBeforeHello is violated" \

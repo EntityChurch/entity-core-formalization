@@ -2,7 +2,7 @@
 \* Apalache (SMT) second engine on tla/AuthoritySelect.tla — §6.8's authority-selection MUST.
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* Same override, same reason, and the SUBJECT is what carries it: `docs/CORROBORATION.md`
 \* holds `authority-select` with BOTH of its files at one snapshot. Re-pinned 2026-11-28 from

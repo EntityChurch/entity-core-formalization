@@ -93,7 +93,7 @@ under `/tmp`, `make matrix` there, removed afterwards. It checks committed state
 verdict, exit 1` and the prover's last line `tamarin-prover: <<loop>>`. **What it is:** GHC's runtime
 detecting a cycle while evaluating, which threaded Haskell programs can hit non-deterministically. It is
 not a falsified lemma and not an incomplete analysis. Seen once, on `EcsSession`'s `responder_key_secret`
-in the full matrix at `2ac8742`, a theory unchanged since it ran clean that morning; three isolated runs
+in the full matrix of the 0.8.4 release cut (2026-12-02), a theory unchanged since it ran clean that morning; three isolated runs
 of the same lemma right after each verified it (136 steps). **Rule:** re-run the lemma alone; if it
 verifies, re-run the Tamarin stage whole (`make -C tamarin matrix`) and record the split honestly — the
 row did fail once. The grader is right to fail it: no verdict is not a pass. If it recurs, the candidate

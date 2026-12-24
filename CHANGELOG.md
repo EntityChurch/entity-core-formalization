@@ -15,12 +15,36 @@ text a result is a statement *about* is named by a pin, never by the number on `
 
 Which spec text the models actually transcribe — and therefore what every result in this
 repository is a statement *about* — is named by `spec-data/MODELING-PIN`, which reads
-**`v0.8.4.13`**, the 0.8.4 line after four more folds, and `make specdrift` reports **no drift**. The pin moves only
+**`v0.8.4.17`**, the 0.8.4 line after eight more folds, and `make specdrift` reports **no drift**. The pin moves only
 as the last step of re-validating the models, never on a file copy, so between a spec release
 and a re-validation this repository is *behind on purpose*; it was, at `v0.8.2`, through the
 whole 0.8.3 line. `docs/SPEC-DRIFT-ASSESSMENT.md` measures the distance section by section.
 
 ## [Unreleased]
+
+### Changed — the core pin moves to 0.8.4.17
+
+The core track now transcribes `spec-data/v0.8.4.17/`, the protocol text after four more folds:
+`-L` (0.8.4.14), `-O` (0.8.4.15), `-P` (0.8.4.16) and `-R` (0.8.4.17, wording). `spec-data/v0.8.4.13/` is
+removed with the move. `make specdrift` reports no drift. Every live core model was read against the
+newer text before the pin moved.
+
+- **The grant-entry rule modeled before it folded matches the folded words.** `-P` went into §5.2 and §3.6
+  as `tla/GrantUnion.tla` and `tla/GrantQuery.tla` read it, with the four wording corrections this
+  repository asked for. The core now says, for every handler, that *"A request's ask for a narrowing term
+  is read at most at what that term's absence reads as"*. Its companion folded as EXTENSION-QUERY 1.13 and
+  EXTENSION-COMPUTE 3.42, the readings that ran green. Five finding rows are now negative controls: four
+  against COMPUTE 3.41 and QUERY 1.12, where a delegate that adds a limit or a type scope exceeds its
+  holder, and one against the companion's earlier draft, where an ask was decided before it could be known.
+- **No model disagrees with `-L`'s two new refusal codes.** A `params` whose hash is under a format the
+  peer does not run is refused at member types. An author or single-sig granter whose key type the peer
+  does not verify is refused with `unsupported_key_type`. A multi-sig signer of such a type is not counted.
+  Each only adds a refusal or lowers a count. `tla/ConnCodes.tla`, `tla/RefusalOrder.tla`,
+  `tla/RequestReach.tla` and the multi-sig theories state where the new arms sit in their abstraction.
+- **`-O` removes `open_connection_only`**, which no model read. **`-R`** is wording.
+
+Core obligations against the new text: **617**, of which **79 of 617 core obligations are UNEXAMINED**.
+Coverage: 47 of 96 core sections cited.
 
 ### Added — the companion's handler readings, checked before they fold with `-P`
 

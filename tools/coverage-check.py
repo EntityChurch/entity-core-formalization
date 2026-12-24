@@ -42,7 +42,8 @@ What this asserts, per modeled protocol track
      without a grid row fails, and a grid row with no citation behind it fails.
   B. The coverage COUNT stated in that track's prose equals the size of that set, and the
      denominator equals the number of numbered sections in THAT TRACK'S pinned primary spec.
-  C. Neither tripwire fires: no `§X-§Y` range form, and no `§` inside a scope disclaimer.
+  C. No tripwire fires: no `§X-§Y` range form, no `§` inside a scope disclaimer (reported),
+     and no other document's section under the bare sigil (`QUERY v1.12 §5.2`).
   D. Every cross-track citation prefix names a track that exists.
 
 What this does NOT assert
@@ -204,6 +205,18 @@ def fold(tok: str, spec: set[str]) -> str:
 RANGE_FORM = re.compile(r"§ ?\d+(?:\.\d+)*[a-z]? *[-–—] *§")
 # Tripwire 2: a `§` inside a sentence that declares something out of scope.
 DISCLAIMER = re.compile(r"(not modeled|are abstracted|bypass(?:es)?\b|out of scope)", re.I)
+# Tripwire 3: ANOTHER DOCUMENT's section written with the bare sigil. A bare `§N.M` is a section
+# of the model's own track spec (TRACKS.toml), so `QUERY v1.12 §5.2`, `-P §0`, `-42-A §6.2` or
+# `companion §2` credits the core section of that number, or names none. Earned twice in one week:
+# 2026-12-14 GrantQuery would have credited core §1.3 with the companion's §1.3, and GrantUnion
+# carried five more; 2026-12-20 the cfgs beside it carried four, `tla/ConnCodes.tla` carried
+# `-42-A §6.2` since 0.8.4, and `-P §0` / `QUERY §5.5.4` resolved to nothing. Write `section N.M`
+# for a document that is not a track, `§TRACK:N.M` for one that is. A version or draft number
+# between the name and the sigil (`QUERY v1.12 §5.2`, `-P DRAFT 3 §1.1`) is still the document's.
+OTHER_DOC_CITE = re.compile(
+    r"(?:QUERY|COMPUTE|SUBSTITUTE|REVISION|EXTENSION-[A-Z][A-Z-]*|[Cc]ompanion(?:'s)?|-[A-Z]"
+    r"|DRAFT\s+\d+|Am(?:endment|\.)\s*\d+|ATTESTATION|QUORUM|IDENTITY)"
+    r"(?:\s+(?:v?\d+(?:\.\d+)+|DRAFT\s+\d+|Am\.\s*\d+|Amendment\s+\d+))*\s+§\s*\d+\.\d+")
 
 
 def read(path: str) -> str:
@@ -472,6 +485,7 @@ def main() -> int:
         print(f"\n== track `{name}` — tripwires (what else produces a citation) ==")
         ranges: list[str] = []
         disclaimers: list[str] = []
+        othercites: list[str] = []
         for f in files:
             rel = os.path.relpath(f, root)
             for n, line in enumerate(read(f).splitlines(), 1):
@@ -479,6 +493,8 @@ def main() -> int:
                     ranges.append(f"{rel}:{n}: {line.strip()[:110]}")
                 if "§" in line and DISCLAIMER.search(line) and CITATION.search(line):
                     disclaimers.append(f"{rel}:{n}: {line.strip()[:110]}")
+                for m in OTHER_DOC_CITE.finditer(line):
+                    othercites.append(f"{rel}:{n}: {m.group(0)}")
         if ranges:
             problems.append(
                 f"track {name}: section RANGE written with a sigil on both ends (mints a"
@@ -498,6 +514,16 @@ def main() -> int:
             print("             it. Flagged because a disclaimer-only citation is a phantom row.)")
         else:
             print("  ok        no § inside a scope disclaimer")
+        if othercites:
+            problems.append(
+                f"track {name}: another document's section written with the bare sigil (credits"
+                " this track's section of that number; write `section N.M`, or `§TRACK:N.M`):\n      "
+                + "\n      ".join(othercites)
+            )
+            for o in othercites:
+                print(f"  OTHERDOC  {o}")
+        else:
+            print("  ok        no other document's section under the bare sigil")
         print()
         total_cited += len(cited)
         derived[name] = (len(cited), len(spec))

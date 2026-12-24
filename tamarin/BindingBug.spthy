@@ -1,6 +1,6 @@
 theory BindingBug
 /*
- * TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
+ * TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
  *
  * NEGATIVE CONTROL for Binding.spthy (exactly one change): the §5.2 step-3 grantee-binding
  * check Eq(cg, author) is REMOVED. Expect `binding` to FALSIFY: an attacker authors its own

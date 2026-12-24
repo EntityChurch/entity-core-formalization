@@ -7,7 +7,7 @@
 \* the listing filter) and §6.7 (the execution context).
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* ⛔ UNTIL THE 0.8.4 PIN MOVE THIS MODULE DID NOT TRANSCRIBE THE TRACK PIN, AND THE REASON
 \* WAS NOT A PREFERENCE: THE RULE IT MODELS DOES NOT EXIST AT `spec-data/v0.8.2`. At v0.8.2, §6.8 carries exactly

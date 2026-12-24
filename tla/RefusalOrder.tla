@@ -1,5 +1,5 @@
 ---- MODULE RefusalOrder ----
-\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
 \*
 \* §4.7's refusal order on the connect path, read against the three other sections that say
 \* whether a refused frame is ANSWERED: §4.2 (before establishment), §4.11 (pre-admission) and
@@ -140,6 +140,11 @@
 \* order and the frame here passes them. EXECUTEs off the connect path on an established
 \* session (§5.2's order) are out of the input set. The consecutive-refusal bound (§4.11 MAY)
 \* and the choice to close afterwards are not observable here: only answered-or-not is.
+\* Step 1a's second arm (0.8.4.14, -L L1: "a `params` whose `content_hash` is under a format the peer
+\* does not run, once every member is well-typed, `400 unsupported_content_hash_format`") is read
+\* into `member`: a frame failing it fails step 1a, after any member-type failure and before step 2,
+\* so every answered-or-not verdict is unchanged, and no property reads step 1a's code. Re-read at
+\* the pin, 0.8.4.17: step 7 and the emission and scope sentences did not move.
 EXTENDS Naturals
 
 CONSTANTS Classify,
@@ -157,7 +162,8 @@ Inputs == [phase : Phases,
            bound : BOOLEAN,      \* that cause is size or nesting depth, or `uri`/`operation`
                                  \* cannot be read (§4.2's "whatever the frame" class, pin and 0.8.3.42)
            op : Ops,
-           member : BOOLEAN,     \* a member not of its declared type (step 1a)
+           member : BOOLEAN,     \* fails step 1a: a member not of its declared type, or a `params`
+                                 \* under a format the peer does not run (0.8.4.14)
            struct : BOOLEAN,     \* step 4
            proto : BOOLEAN,      \* step 5
            hash : BOOLEAN,       \* step 6

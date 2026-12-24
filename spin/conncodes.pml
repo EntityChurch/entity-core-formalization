@@ -3,7 +3,7 @@
  * Cross-check #B for the TLA+ `ConnCodes` model.
  *
  * ══════════════════════════════════════════════════════════════════════════════════════
- * TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
+ * TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
  * ══════════════════════════════════════════════════════════════════════════════════════
  * ⛔ BEFORE THE 0.8.4 PIN MOVE THIS FILE DID NOT TRANSCRIBE THE TRACK PIN (then `v0.8.2`). `spec-data/MODELING-PIN` named `v0.8.2`;
  * this is a statement about `spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md` §4.11, which does not
@@ -45,7 +45,7 @@
  *    wire [MUST]"
  *   "When a frame fails more than one cause, the first failing cause in this order is emitted:
  *    size → framing → nesting depth → non-canonical ECF → the closed wrapper → the entity test,
- *    over every entity → hash format, over every `content_hash` and every `included` key
+ *    over every entity → hash format, over the root's and every `included` value's `content_hash` and every `included` key
  * → the root's binding → the `included` key bindings." — and "Within hash
  *    format, malformed wins".
  *   "every cause at the receive boundary … carries none; a cause after it names the envelope."

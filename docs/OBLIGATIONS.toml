@@ -78,10 +78,15 @@ disposition = "UNEXAMINED"
 note        = ""
 
 [track.core]
-spec                 = "spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md"
-total                = 616
-cited_obligations    = 533
+spec                 = "spec-data/v0.8.4.17/ENTITY-CORE-PROTOCOL.md"
+total                = 617
+cited_obligations    = 534
 uncited_obligations  = 83
+
+# RE-DERIVED 2026-12-20, when `spec-data/MODELING-PIN` moved from `v0.8.4.13` to `v0.8.4.17`
+# (-L, -O, -P, -R): one more MUST, net, and every section that moved is cited, so the cited count
+# moves with the total and no row below moves. (`spec` had still read `v0.8.4`; the gate reads the
+# pin, not this line.)
 
 # RE-DERIVED 2026-12-02 (later), when `spec-data/v0.8.4/` became 0.8.4 as released: one more
 # MUST, in §4.2, the refused session's required deadline (PROPOSAL-POST-0.8.3.42-A DRAFT 9).

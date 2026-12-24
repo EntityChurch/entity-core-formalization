@@ -1,6 +1,6 @@
 theory PersistentRecheckBug
 /*
- * TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
+ * TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
  *
  * Phase 2 / Inc 12 -- NEGATIVE CONTROL for PersistentRecheck.spthy (§6.8 per-use re-check),
  * Tamarin. Re-pinned 2026-11-28 from v0.8.2.

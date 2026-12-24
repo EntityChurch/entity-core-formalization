@@ -132,7 +132,7 @@ def model_pins(root: str, cfg: dict) -> dict[str, str]:
 # an empty corpus would look like. Both snapshots are ones this repository keeps (v0.8.2 is
 # RevokeMech's pin): the control first used .40/.41, which went when superseded copies were removed.
 CONTROL = ('"Unknown fields in the `delegation_caveats` block follow standard open type rules"',
-           "v0.8.4.13", "v0.8.2")
+           "v0.8.4.17", "v0.8.2")
 
 
 def control(root: str, cache: dict[str, str]) -> str | None:

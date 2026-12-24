@@ -1,4 +1,4 @@
-(* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
+(* TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
  *
  * A response to a CARRIED request, from a responder whose key is not in its peer_id: core -M M2,
  * modeled from its DRAFT 1 text before the fold (protocol `docs/proposals/active/

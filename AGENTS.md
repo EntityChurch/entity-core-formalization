@@ -44,7 +44,7 @@ and `make retractcheck` is what stops a withdrawn phrasing from surviving in liv
 belongs to exactly one; an unregistered file, a declared-but-missing file, or a file claimed
 by two tracks fails the build. **Unless a statement names a track, it is about `core`.**
 **Vendored is not pinned** — a track's `vendored` snapshot and its `pin_file` are separate
-fields. All four are now both, and each track pins independently: core moved to `v0.8.4.13` (see Status) on 2026-12-09, which has no bearing on the three extension pins.
+fields. All four are now both, and each track pins independently: core moved to `v0.8.4.17` (see Status) on 2026-12-20, which has no bearing on the three extension pins.
 
 Three rules before you write or move a model file. **A bare `§N.M` means a section of your
 own track's `primary_spec`**; a cross-track reference writes the sigil first
@@ -124,7 +124,7 @@ is the learning on-ramp; `docs/PROPERTIES.md` is the PROVEN/MODELED scorecard, a
 single result, because it is the file that says which claims rest on one engine.
 
 - `spec-data/` — vendored, SHA-pinned, byte-for-byte spec snapshots, **one per pin and no
-  more**: core `v0.8.4.13/`, `v0.8.2/` (held by `RevokeMech` alone) and the three `ext-*` snapshots; **`spec-data/MODELING-PIN` names the one the models actually transcribe**
+  more**: core `v0.8.4.17/`, `v0.8.2/` (held by `RevokeMech` alone) and the three `ext-*` snapshots; **`spec-data/MODELING-PIN` names the one the models actually transcribe**
   and therefore the one every published result is about. Do not restate it
   here — read the file. `make specdrift` reports the distance from that pin to the live spec.
 - `tla/`, `spin/`, `tamarin/` — per-engine workspaces and reports.
@@ -140,12 +140,14 @@ of them have gone stale here with every gate green, each in a different way; the
 are in `docs/agents/memory/GATES-AND-DERIVED-NUMBERS.md` and the disciplines they earned
 (D15, D20) are in `docs/DISCIPLINE-CHARTER.md`.
 
-**Status:** pinned at `v0.8.4.13`; `make specdrift` reports **no drift**. The move from 0.8.4 (as
-released) crossed four folds: `-F`/`-G`/`-H` (0.8.4.10), B-467 (.11), `-I` (.12), `-J`/`-K` (.13).
-Every live core model was read against .13 before the pin moved (`docs/status/SIGNOFF-0.8.3.39.md`
-§`0.8.4.13` is the per-model verdict), and every verbatim quote is gated by `make quotecheck`; quotes of
-superseded text name the version they quote. In `ConnCodes` and `RefusalOrder`, `Text = "42A"` is
-the pin's reading (§4.2/§4.7/§4.11 did not move in substance after 0.8.4) and `Text = "0.8.3.42"` the
+**Status:** pinned at `v0.8.4.17`; `make specdrift` reports **no drift**. The move from 0.8.4.13
+crossed four folds: `-L` (.14), `-O` (.15), `-P` (.16), `-R` (.17, wording); the one before it, from
+0.8.4, crossed `-F`/`-G`/`-H`, B-467, `-I`, `-J`/`-K`. Every live core model was read against .17
+before the pin moved (`docs/status/SIGNOFF-0.8.3.39.md` §`0.8.4.17` is the per-model verdict), and
+every verbatim quote is gated by `make quotecheck`; quotes of superseded text name the version they
+quote. **With the old snapshot removed, a superseded quote is "unseen", not "stale": check a
+re-transcribed quote by name (`quotecheck -v`), not by the zero.** In `ConnCodes` and `RefusalOrder`,
+`Text = "42A"` is the pin's reading (§4.2/§4.7/§4.11 did not move in substance after 0.8.4) and `Text = "0.8.3.42"` the
 earlier one; in `Withdrawal` and `PathPeers`, `Text = "0.8.4"` is the superseded text, kept as
 controls. **Retired with their mechanisms, not retracted**, in `docs/archive/models/`: `once`
 (0.8.3.40), `Conn` and the replay half of `binding` (0.8.3.26 / G3), `ResolutionDiscard` (0.8.3.27),

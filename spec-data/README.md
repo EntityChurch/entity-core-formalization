@@ -8,7 +8,7 @@ moved.
 
 | snapshot | named by |
 |---|---|
-| `v0.8.4/` | `MODELING-PIN` — the core track; every core result is a statement about this text |
+| `v0.8.4.17/` | `MODELING-PIN` — the core track; every core result is a statement about this text |
 | `v0.8.2/` | one model, `tamarin/RevokeMech.spthy`, held there in `TRACKS.toml` (`model_pins`) |
 | `ext-attestation-v1.3/` | `MODELING-PIN-ATTESTATION` |
 | `ext-quorum-v1.2/` | `MODELING-PIN-QUORUM` |

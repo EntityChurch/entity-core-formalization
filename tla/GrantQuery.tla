@@ -1,5 +1,5 @@
 ---- MODULE GrantQuery ----
-\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
 \*
 \* QUERY's reading of a grant entry, under core -P's entry selection, before both fold. Written for
 \* arch ROUTING-2026-12-14-k FM-14k-1: "Re-check the companion's handler readings, DRAFT 3, against
@@ -17,6 +17,19 @@
 \* This is tla/GrantUnion.tla's rule over QUERY's terms instead of a generic allowance and cap. The
 \* resource, handler, operation and peer dimensions are folded out (GrantUnion carries them).
 \*
+\* AT THE FOLD (re-read 2026-12-20 against the pin, 0.8.4.17; -P folded at 0.8.4.16 with arch's
+\* FM-14b-1..4 taken, and the companion as EXTENSION-QUERY 1.13 at arch `dev` @ 201161b6). The pin's
+\* §3.6 is the premise as the operators below read it: "An entry with a `constraints` key present
+\* admits only accesses the same entry without that key admits, and answers none more broadly." and
+\* "**An `allowances` value the handler cannot read is read as absent**, for that key only". §5.2
+\* states Am. 2's clamp for every handler: "A request's ask for a narrowing term is read at most at
+\* what that term's absence reads as (§3.6)." Folded QUERY 1.13 step 1 is the selection modeled here,
+\* with the content-store arm of `admits_types` now an argument: "entry = first e in ctx.passing where
+\* admits_scope(e, scope) and admits_types(e, asked_types, scope) and admits_count(e, asked_count)",
+\* falling back to "admits_scope(e, scope) and (expression.type_filter is null or admits_types(e,
+\* asked_types, scope))". Step 8's cap, step 6a and section 5.5.4's relaxation are as quoted below. No
+\* operator moves; "query-1.13" is the folded text, and the three controls are superseded readings.
+\*
 \* `Handler`:
 \*   "query-1.13"              the companion as amended twice: THE READING UNDER TEST.
 \*   "query-1.13-filter-only"  CONTROL: DRAFT 3 before Am. 1 -- `content_store_types` filters pathless
@@ -32,8 +45,8 @@
 \*                             asserted of it: tla/GrantUnion.tla GrantUnionQueryCover is the finding.
 \* `Relax`: FALSE is §5.6 `grant_subset` (byte equality); TRUE adds the handler-mediated relaxation core
 \* §5.6 permits ("MAY relax the byte equality check for keys where the owning handler has verified that
-\* the child value is a valid attenuation") as QUERY §5.5.4 states it, `max_results` as the companion
-\* companion section 1.4 amends it ("delegated value MUST be at most the parent's, an absent one counting as
+\* the child value is a valid attenuation") as QUERY section 5.5.4 states it, `max_results` as the companion's
+\* section 1.4 amends it ("delegated value MUST be at most the parent's, an absent one counting as
 \* MAX_QUERY_LIMIT"), `type_scope` "delegated include set MUST be a subset of parent's include set".
 \*
 \* WHAT IS CLAIMED: tla/GrantUnion.tla's M1-M5, AnsweredAsAsked, CoverIsMonotone,
@@ -54,7 +67,7 @@
 EXTENDS Naturals, Sequences, FiniteSets
 
 CONSTANTS Handler,     \* "query-1.13" | "query-1.13-filter-only" | "query-1.13-ask-open" | "query-1.12"
-          Relax,       \* BOOLEAN: QUERY §5.5.4's handler-mediated relaxation of §5.6's byte equality
+          Relax,       \* BOOLEAN: QUERY section 5.5.4's handler-mediated relaxation of §5.6's byte equality
           Caps,        \* the present `max_results` values, a subset of 1..MaxAsk
           MaxAsk,      \* the largest `limit` a query names
           MaxQ,        \* MAX_QUERY_LIMIT
@@ -149,7 +162,7 @@ CoversBytes(p, c) ==
   /\ (c.cst = "none" \/ c.cst = p.cst)
   /\ (p.ts # "none" => c.ts = p.ts)
   /\ (p.mr # 0 => c.mr = p.mr)
-\* QUERY §5.5.4's relaxation, where the handler verifies the value: `type_scope` include a subset
+\* QUERY section 5.5.4's relaxation, where the handler verifies the value: `type_scope` include a subset
 \* (an unreadable one cannot be verified, so it stays byte-equal); `max_results` at most the parent's.
 CoversRelaxed(p, c) ==
   /\ (c.cs => p.cs)

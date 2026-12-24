@@ -1,5 +1,5 @@
 /*
- * TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
+ * TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
  *
  * bootstrap.pml — INDEPENDENT Promela re-encoding of V8 §6.9 Bootstrap.
  * Re-transcribed 2026-11-28 to spec-data/v0.8.3.39/: "their grants exist ... — except a compiled

@@ -2,7 +2,7 @@
 \* Apalache (SMT) cross-check of tla/ConnCodes.tla — §4.11 Pre-admission refusals.
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* ⛔ RETARGETED WITH ITS TLC PEER AND spin/conncodes.pml, as one subject.
 \* `docs/CORROBORATION.md` credits `conncodes` to three engines; three engines checking three
@@ -164,7 +164,7 @@ TableStatus(c) ==
   ELSE 400
 
 \* §4.11: "size → framing → nesting depth → non-canonical ECF → the closed wrapper → the entity
-\* test, over every entity → hash format, over every `content_hash` and every `included` key
+\* test, over every entity → hash format, over the root's and every `included` value's `content_hash` and every `included` key
 \* → the root's binding → the `included` key bindings"; malformed wins within hash format; connectAuth after §4.7's step 7.
 FirstCause(fs) ==
   IF "oversize" \in fs THEN "oversize"

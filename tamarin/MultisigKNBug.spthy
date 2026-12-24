@@ -1,6 +1,6 @@
 theory MultisigKNBug
 /*
- * TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
+ * TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
  *
  * Phase 2 / Inc 10 -- NEGATIVE CONTROL for MultisigKN.spthy (K=2/N=3 threshold), Tamarin.
  * The verifier accepts on a SINGLE signature (local peer S1), threshold not enforced (the M3/M4

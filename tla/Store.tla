@@ -1,5 +1,5 @@
 ---- MODULE Store ----
-\* TRACK PIN: v0.8.4.13 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.4.17 (spec-data/MODELING-PIN)
 \*
 \* Phase 1 — increment 2: Store-safety / resilience / admission (§4.8, §4.9, §4.10),
 \* per PHASE1-SCOPE.md subsystem C. A single peer serving NReq concurrent per-request
