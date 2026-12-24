@@ -182,6 +182,13 @@ gate|proofs/EntityCoreProofs/CapabilityProofs.lean|EntityCore.Capability.Proofs.
 # argument is gone from `matchesSegNM_trans` (their A-27j-4 commit `db49d397`) and `Identity.lean`'s unused
 # `h` is gone, and `make leanproof` reports a warning-free build. Kept above as prose, not as rows.
 #
+# ⭐ TWO DECLARED 2026-12-14, the first lean run since keystone `075097dd` (2026-12-10) added two unused
+# bindings to its shipping tree. Both are linter notes, not proof holes: every gate row above still
+# reports its declared axiom set. Routed to keystone with the instruction to delete these rows when
+# they land the fix. Declared in `lean/lemma-gate.expect` too, which builds the same tree.
+warn|Wire.lean:244:6: unused variable `isBytes`|keystone's, committed at `075097dd` (src/EntityCore/Wire.lean). Cosmetic. Delete on their fix.
+warn|Peer.lean:2381:20: unused variable `hasChildren`|keystone's, committed at `075097dd` (src/EntityCore/Peer.lean). Cosmetic. Delete on their fix.
+#
 # Other than those, none are declared, and that is a state this file should be checked
 # against rather than assumed. One more was: `String.dropRight` deprecated, in keystone's shipping
 # `src/EntityCore/Capability.lean`, routed 2026-08-30 with the instruction "delete this row

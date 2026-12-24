@@ -92,7 +92,7 @@ TLC_GREEN := Reentry Store Revoke Emit Register Core Authority Bounds \
               QuorumSignerSet QuorumTrust QuorumKofN \
               IdentityProcess IdentityRecovery IdentityCertChain \
               RevokeChain TwoClocks HashGrant RefusalOrder RequestReach CaveatDeny FrameCanon PreAuthBytes RefusedClose \
-              Withdrawal PathPeers
+              Withdrawal PathPeers GrantUnion GrantQuery
 
 # NON-VACUITY WITNESSES (added 0.8.2). TLC has no ProVerif-style reachability query, so a
 # witness is an invariant asserted in order to be VIOLATED: the violation exhibits the
@@ -119,6 +119,12 @@ TLC_WITNESS := \
   "Withdrawal|WithdrawalWitnessRerunNamed|Invariant WitnessRerunNamed is violated" \
   "PathPeers|PathPeersWitness|Invariant WitnessNoSplitToken is violated" \
   "PathPeers|PathPeersPerAccessWitness|Invariant WitnessNoSecondEntry is violated" \
+  "GrantUnion|GrantUnionWitness|Invariant WitnessHiddenEntryReached is violated" \
+  "GrantUnion|GrantUnionNarrowWitness|Invariant WitnessNarrowOrderDepends is violated" \
+  "GrantUnion|GrantUnionChainWitness|Invariant WitnessDeepChainAdmits is violated" \
+  "GrantQuery|GrantQueryWitnessUnreadable|Invariant WitnessUnreadableAllowanceStands is violated" \
+  "GrantQuery|GrantQueryWitnessPathless|Invariant WitnessPathlessReturned is violated" \
+  "GrantQuery|GrantQueryWitnessDelegate|Invariant WitnessDelegateAddsTypeScope is violated" \
   "RevokeChain|RevokeChainWitness|Invariant WitnessAncestorRevoked is violated" \
   "RevokeChain|RevokeChainHonoredWitness|Invariant WitnessSomethingHonored is violated" \
   "TwoClocks|TwoClocksWitness|Invariant WitnessSkewAccepted is violated" \
@@ -244,7 +250,28 @@ TLC_WITNESS := \
 # FINDING rows retired here, as their own retirement conditions said. The five Pin rows (Text = "0.8.4",
 # the text -F and -G replaced) and WithdrawalMarkerExpired (W-2), WithdrawalJudgeLatched (FM-07d-1),
 # PathPeersG4Covers and PathPeersG4OmitTerms (PP-1) each encode a reading the folded text rules out.
+# 2026-12-14: core -P DRAFT 3 (protocol 64fb9e7), before it folds (arch -14-h). The four GrantUnionFirstPasses rows
+# are THE TEXT at 0.8.4.13 (§5.2, the first entry that passes) failing M1-M4, as -P §8 says it does; GrantUnionEntryBound
+# is DRAFT 2's hole P-7 (an admitted access bounded at the entry, not the ask); GrantUnionMerge is the alternative -P §0
+# rejects (the handler merges the passing entries' terms). They are controls: the text -P replaces, and two designs it
+# rules out. When -P folds the four FirstPasses rows become the superseded text's, and stay as controls.
+# 2026-12-14 (later), against -P DRAFT 4 Am. 1 (protocol 3a29805) and the companion DRAFT 3 Am. 2 (arch 76e602bf), arch
+# -14-k FM-14k-1. GrantUnionCeilingAskOpen and GrantQueryAskOpen are the companion before Am. 2 (each entry's limit
+# clamped at the default, the ask not: order hides an entry that grants the ceiling, C-P-6 / Q-P-11);
+# GrantQueryFilterOnly is it before Am. 1 (content_store_types filters but does not admit, Q-P-10); GrantQueryLanded is
+# QUERY v1.12's reading in 1.13's frame, the teeth for GrantQuery's CoverIsMonotone. GrantUnionCompute342, GrantQuery,
+# GrantQueryRelax and GrantQueryTwo (green) are the readings as amended.
 TLC_NEG := \
+  "GrantUnion|GrantUnionFirstPassesM1|Invariant M1_AddNeverRemoves is violated" \
+  "GrantUnion|GrantUnionFirstPassesM2|Invariant M2_RootAdmitsLeaf is violated" \
+  "GrantUnion|GrantUnionFirstPassesM3|Invariant M3_HolderAdmitsDelegate is violated" \
+  "GrantUnion|GrantUnionFirstPassesM4|Invariant M4_OrderFree is violated" \
+  "GrantUnion|GrantUnionEntryBound|Invariant AnsweredAsAsked is violated" \
+  "GrantUnion|GrantUnionMerge|Invariant M5_OneEntryWhole is violated" \
+  "GrantUnion|GrantUnionCeilingAskOpen|Invariant AskAboveCeilingNotHidden is violated" \
+  "GrantQuery|GrantQueryFilterOnly|Invariant AnsweredAsAsked is violated" \
+  "GrantQuery|GrantQueryAskOpen|Invariant AskAboveCeilingNotHidden is violated" \
+  "GrantQuery|GrantQueryLanded|Invariant CoverIsMonotone is violated" \
   "Withdrawal|WithdrawalClockBack|Invariant WithdrawalEnds is violated" \
   "PathPeers|PathPeersG4Fields|Invariant AppliedScopedP is violated" \
   "Withdrawal|WithdrawalRecordsOnlyBug|Invariant WithdrawalEnds is violated" \
@@ -498,7 +525,21 @@ TLC_NEG := \
 # the withdrawal reads complete. WithdrawalJudgeRenamed(Unheld) -- complete only after a naming that
 # reported itself complete -- is green. Retires when that sentence folds.
 # ALL NINE RETIRED 2026-12-09 to TLC_NEG: -F, -G and -H folded at 0.8.4.10 and the pin moved to 0.8.4.13.
+# 2026-12-14, against -P DRAFT 3 and its companion DRAFT 2 (arch 9ef99a35), before they fold (FM-14h-2).
+# GrantUnionComputeCover / GrantUnionQueryCover are against THE TEXT TODAY and do not depend on the rule: §5.6 lets a
+# child ADD a constraint key, and COMPUTE v3.41 (an absent limit is the peer default, a present one unbounded; QUERY
+# v1.12 max_results the same) and QUERY v1.12 (content_store admitted only with type_scope present) each admit MORE
+# with the key than without, so a delegate exceeds its holder. GrantUnionCompute / GrantUnionQuery are the same under
+# -P (M3). -P §8's argument for M2 assumes the contrary ("covering is monotone in admission"). GrantUnionCeiling and
+# GrantUnionWide (green) are the fixes. GrantUnionComputeDyn is the companion §2: content_store_access is "asked" when
+# the expression holds a pathless lookup, which a helper reached by hash at run time (COMPUTE §4.8) does not show, so the
+# entry is chosen before the ask is known. Each retires when its fix folds.
 TLC_FINDING := \
+  "GrantUnion|GrantUnionComputeCover|Invariant CoverIsMonotone is violated" \
+  "GrantUnion|GrantUnionQueryCover|Invariant CoverIsMonotone is violated" \
+  "GrantUnion|GrantUnionCompute|Invariant M3_HolderAdmitsDelegate is violated" \
+  "GrantUnion|GrantUnionQuery|Invariant M3_HolderAdmitsDelegate is violated" \
+  "GrantUnion|GrantUnionComputeDyn|Invariant AnsweredAsAsked is violated" \
   "RefusalOrder|RefusalOrderLiteral|Invariant OrderAgreesWithPreAuth is violated" \
   "RefusalOrder|RefusalOrderPipelined|Invariant PreAdmAgreesWithPreAuth is violated" \
   "RefusalOrder|RefusalOrderBeforeHello|Invariant NoByteBeforeHello is violated" \
@@ -592,6 +633,13 @@ TLC_GREEN_PAIRS := \
   "Withdrawal|WithdrawalJudgeRenamedUnheld" \
   "Withdrawal|WithdrawalFoldedTwoSess" \
   "PathPeers|PathPeersPerAccess" \
+  "GrantUnion|GrantUnionCeiling" \
+  "GrantUnion|GrantUnionWide" \
+  "GrantUnion|GrantUnionThree" \
+  "GrantUnion|GrantUnionFirstPassesM5" \
+  "GrantUnion|GrantUnionCompute342" \
+  "GrantQuery|GrantQueryRelax" \
+  "GrantQuery|GrantQueryTwo" \
   "ConnCodes|ConnCodesNoByteReading" \
   "RevokeChain|RevokeChainDrop" \
   "RevokeChain|RevokeChainC2ConfigChain" \

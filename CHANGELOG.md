@@ -15,12 +15,73 @@ text a result is a statement *about* is named by a pin, never by the number on `
 
 Which spec text the models actually transcribe — and therefore what every result in this
 repository is a statement *about* — is named by `spec-data/MODELING-PIN`, which reads
-**`v0.8.4`**, 0.8.4 as released, and `make specdrift` reports **no drift**. The pin moves only
+**`v0.8.4.13`**, the 0.8.4 line after four more folds, and `make specdrift` reports **no drift**. The pin moves only
 as the last step of re-validating the models, never on a file copy, so between a spec release
 and a re-validation this repository is *behind on purpose*; it was, at `v0.8.2`, through the
 whole 0.8.3 line. `docs/SPEC-DRIFT-ASSESSMENT.md` measures the distance section by section.
 
 ## [Unreleased]
+
+### Added — the companion's handler readings, checked before they fold with `-P`
+
+`-P` DRAFT 4 makes the premise above a requirement on every handler: a key a delegate may add never admits more
+than its absence. The draft's companion rewrites the readings of EXTENSION-QUERY and EXTENSION-COMPUTE to meet it.
+Both are checked here before they fold.
+
+- **COMPUTE 3.42** (`tla/GrantUnion.tla`, `GrantUnionCompute342`). A limit above the peer's default reads as the
+  default, a request's ask is read at most at the default, and the request names whether it needs the content store.
+  This holds M1-M5 over delegation chains of three links.
+- **QUERY 1.13** (new, `tla/GrantQuery.tla`). The query names its scope. The content store is admitted only through
+  an allowance that lists its types, and an unreadable one reads as absent. `type_scope` refuses a named type filter
+  and narrows an unnamed one, and `max_results` is clamped at `MAX_QUERY_LIMIT`. This holds M1-M5 under §5.6's
+  byte equality and under QUERY's own value relaxation.
+- **Every entry and every query.** Both models now check, over every entry and query of their domain, the two
+  things `lean/lemmas/GrantUnion.lean` assumes of a handler and the covering premise. With those, the Lean theorems
+  carry M1-M4 for these readings to every grant size and chain length.
+- **Each of the companion's two amendments is load-bearing.** Without the first, an entry admits a query for a
+  type and then drops that type's results. Without the second, order hides an entry that grants the ceiling. Each
+  is a control that fails.
+
+Three wording points on the premise as drafted:
+- it says *refuse* where it needs *does not admit*, which a narrowing limit slips through;
+- its sentence on limits names "the default", and QUERY has two;
+- it says nothing about the values a §5.6 relaxation lets a delegate change.
+
+The matrix is **1254 runs** (core 947). Engines: **47 of 53** subjects on two or more engines; `grant-union`, now
+two model files, is TLC only in the matrix.
+
+### Added — what a grant is for, checked before core `-P` folds
+
+`tla/GrantUnion.tla` models core `PROPOSAL-POST-0.8.4-P` DRAFT 3, which changes the entry that authorizes an
+access from the first entry that passes the check to the first that admits what the request asks for. The
+model checks the five properties the draft names: adding an entry never removes an access (M1), a chain's
+root admits what its leaf admits (M2), a holder admits what its delegate admits (M3), admission does not
+depend on entry order (M4), and an access is answered under one entry's terms, whole (M5). It runs them
+over entries carrying a resource, an allowance and a narrowing limit, and over delegation chains of three
+links. **DRAFT 3 holds all five** under §3.6's reading of the two fields, where a constraint only narrows
+and an allowance only widens. It also holds the draft's requirement that a request some entry admits is
+answered as asked, and two stronger statements: a narrowed answer is one a request could have asked
+for, and a delegate's answer is one its holder can obtain. **The landed rule fails M1-M4 and holds M5**,
+as the draft says. Two designs the draft rejects are controls that fail: bounding an admitted access at the
+entry's own value rather than the ask, and merging the passing entries' terms.
+
+`lean/lemmas/GrantUnion.lean` proves the same rule for every grant length and every chain length, over
+any handler that keeps two promises: an admitting entry answers exactly the ask, and a non-admitting one
+never does. M2 and M3 also need the premise the draft states, that an entry §5.6 accepts as covering
+another admits whatever that one admits. A sixth theorem shows the premise cannot be dropped.
+
+**That premise is false today, for two landed extensions, independently of `-P`.** §5.6 lets a delegated
+entry add a constraint key its parent does not carry. EXTENSION-COMPUTE 3.41 reads an absent compute limit
+as the peer's default and bounds a present one by nothing. EXTENSION-QUERY 1.12 does the same with
+`max_results`, and admits a content-store query only when `type_scope` is present. In each case a
+delegate that adds the key exceeds its holder. Reading an absent limit as the peer's ceiling, and clamping
+a present one to it, holds (`GrantUnionCeiling`). So does gating the content store on the allowance alone
+(`GrantUnionWide`). The draft's companion has one more gap of the same kind. COMPUTE's
+`content_store_access` is "asked" when the expression holds a pathless lookup, but a helper reached by hash
+at run time can hold one, so the entry is chosen before the ask is known. Each is a finding row.
+
+The matrix grows by 19 rows. Engines: **47 of 53** subjects on two or more engines;
+`grant-union` is TLC only in the matrix and is declared so.
 
 ### Changed — the core pin moves to 0.8.4.13
 
@@ -61,8 +122,9 @@ the version they quote.
   request. **`tamarin/CarriedResponseReadBug.pv`** reads a stated `peer_id` instead of deriving one,
   and the attacker's response is accepted. ProVerif only, declared single-engine.
 
-The matrix is **1224 runs** (core 917). Core obligations against the new text: **616**, of which
-**79 of 616 core obligations are UNEXAMINED**. Engines: **47 of 52** subjects on two or more engines.
+The full matrix at the re-pin, **1224 runs** (core 917), ran green: every property held, every control
+failed for its stated reason, every witness fired. Core obligations against the new text: **616**, of which
+**79 of 616 core obligations are UNEXAMINED**. Engines at the re-pin: **47 of 52** subjects with a second engine.
 Coverage: 47 of 96 core sections cited.
 
 
@@ -159,7 +221,7 @@ amendments and one is against `-H`'s wording; each finding has a green reading b
   query falls again. ProVerif only; declared in `docs/CORROBORATION.md`.
 
 25 rows are added, each run and graded (with the five changed ones, 30 rows ran). The full matrix was
-not re-run. It is now **47 of 52** subjects on two or more engines, and **9 of 9** on the three
+not re-run. It was then **47 of 52** subjects with a second engine, and **9 of 9** on the three
 extension protocols. Coverage of the core is 47 of 96 sections, because `TypedLink` is the first
 model to cite §2.9.
 

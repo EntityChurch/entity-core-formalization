@@ -22,6 +22,8 @@
 # Routed to keystone 2026-09-15; DELETE THIS ROW WHEN THEY LAND IT, in both files.
 warn|CapabilityProofs.lean:301:14: This simp argument is unused|keystone's, first at `fee2e422` (then line 144) in `matchesSegNM_trans`; at `b664f40c` it is line 301. Cosmetic; graded standard-axiom by the proof tier. Delete on their fix.
 warn|Identity.lean:59:9: unused variable `h`|keystone's, new at or before `b664f40c` (src/EntityCore/Identity.lean). Cosmetic. Delete on their fix.
+warn|Wire.lean:244:6: unused variable `isBytes`|keystone's, committed at `075097dd` (2026-12-10, src/EntityCore/Wire.lean); found 2026-12-14, the first lean run since. Cosmetic. Delete on their fix.
+warn|Peer.lean:2381:20: unused variable `hasChildren`|keystone's, committed at `075097dd` (2026-12-10, src/EntityCore/Peer.lean); found 2026-12-14 with the one above. Cosmetic. Delete on their fix.
 
 # ── the theorems ────────────────────────────────────────────────────────────────────────
 # All four on Lean's standard axiom set; none carries `sorryAx`. The two that pull in
@@ -33,6 +35,19 @@ gate|EntityCoreFormalization.A31.matchesSeg_starFree|propext, Classical.choice, 
 gate|EntityCoreFormalization.A31.starFree_matches_only_itself|propext, Classical.choice, Quot.sound
 gate|EntityCoreFormalization.A31.matchesSeg_starFree_iff|propext, Classical.choice, Quot.sound
 gate|EntityCoreFormalization.A31.mp54_literal|propext, Classical.choice, Quot.sound
+
+# ── core -P: what a grant is FOR (lean/lemmas/GrantUnion.lean, arch -14-h) ───────────────
+# -P DRAFT 3's selection for EVERY grant length and chain length, over an abstract handler
+# that promises only `bounded_at_ask` and `narrow_strict`. M2 and M3 need CoverMonotone too,
+# and `m3_needs_coverMonotone` shows they cannot do without it. The five positive theorems use
+# no classical step. The sixth does, and here it is real: it pulls a witness out of a negated
+# universal (Classical.not_forall), so its Classical.choice is the mathematics, not simp's.
+gate|EntityCoreFormalization.GrantUnion.admitted_iff|propext, Quot.sound
+gate|EntityCoreFormalization.GrantUnion.m1_add_never_removes|propext, Quot.sound
+gate|EntityCoreFormalization.GrantUnion.m4_order_free|propext, Quot.sound
+gate|EntityCoreFormalization.GrantUnion.m3_holder_admits_delegate|propext, Quot.sound
+gate|EntityCoreFormalization.GrantUnion.m2_root_admits_link|propext, Quot.sound
+gate|EntityCoreFormalization.GrantUnion.m3_needs_coverMonotone|propext, Classical.choice, Quot.sound
 
 # ── the differential ────────────────────────────────────────────────────────────────────
 # Every number the A-31 packet publishes, derived rather than recalled. `guardmisses` is the

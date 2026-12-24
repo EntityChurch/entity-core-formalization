@@ -975,6 +975,25 @@ errors**, because every one was a *verdict* error and three had the row total ri
 was caught by reading the code. Both were caught by breaking the thing on purpose — D15's
 corollary, again, at a rate of two per session.
 
+*A further instance, 2026-12-14, in a model's reading of OTHER documents.* `tla/PathPeers.tla`'s D11
+abstracted grant terms as *"one opaque key each: a constraint present is narrower than none, an allowance
+present wider than none"*. That is §3.6's own description of the two fields, so it read as faithful. But §3.6
+describes them, and binds no handler to that description. `EXTENSION-COMPUTE` 3.41 reads an absent compute
+limit as the peer default, and bounds a present one by nothing. `EXTENSION-QUERY` 1.12 does the same with
+`max_results`, and admits a content-store query only when `type_scope` is present. Each admits MORE with a
+constraint key than without it, and §5.6 lets a delegate add one. So a delegate exceeded its holder in the
+landed text, and no model here could represent that state. It surfaced when `-P` DRAFT 3 §8 wrote the premise
+down (*"covering is monotone in admission"*) and `tla/GrantUnion.tla` made the handler reading a constant
+(`Handler`) instead of an abstraction. **The question for a model that abstracts a handler-interpreted field:
+*which handler text did this abstraction read, and does every handler that interprets the field read it so?*
+The core's description of a field another document interprets is a promise about that document, not a fact
+about it.** In the same model, a bound a counterpart proposed (*"constraints drawn from {none, a cap}"*) was a
+domain claim too. At that bound no two entries narrow differently, so `-P`'s P-8 carve-out was unreachable.
+`GrantUnionNarrowWitness` came back clean and said so. *Enforcement point:* `CoverIsMonotone` in
+`tla/GrantUnion.tla` is the check for every handler reading the model carries, and each new reading is a
+`Handler` value with a row. Handlers not yet transcribed are not covered by it, and the routed ask (FM-14a-4)
+is to make the premise a `[MUST]` the core states.
+
 *The converse, first bite 2026-12-07 — an anti-pattern entry and a candidate, not part of D18.*
 D18 asks what legal state a model cannot represent. Its mirror is the state a model represents
 and the spec refuses. `tamarin/TypedLink.pv` abstracts the issuance record, and its D11 block
@@ -1049,7 +1068,7 @@ engines" be quoted as "corroborated" without the sentence that says what it corr
 `docs/CORROBORATION.md` declares subject → files → engines; the gate derives the engine set from
 the **green** tables in the three engine Makefiles and fails on any disagreement, on a model file
 in no subject, on a single-engine subject with no written reason, on a stale exemption, and on a
-prose site whose corroboration pair has drifted. It is **47 of 52** subjects overall and **9 of 9**
+prose site whose corroboration pair has drifted. It is **47 of 53** subjects overall and **9 of 9**
 on the extension tracks; do not quote either number without running it.
 
 *It earned its keep in the hour it was written, on the derivation rather than the arithmetic.*

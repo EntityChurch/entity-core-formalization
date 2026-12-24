@@ -1,7 +1,30 @@
 # entity-core-formalization — status
 
-_Updated: 2026-12-09 · release line: 0.8.4 · modeling pin: `v0.8.4.13`_
+_Updated: 2026-12-14 · release line: 0.8.4 · modeling pin: `v0.8.4.13`_
 
+> **2026-12-14 (later) — the companion's handler readings hold, and each of its amendments is needed.** `-P`
+> DRAFT 4 makes the delegation premise a requirement on every handler, and its companion rewrites EXTENSION-QUERY
+> and EXTENSION-COMPUTE to meet it. COMPUTE 3.42's reading runs in `tla/GrantUnion.tla`. QUERY 1.13's runs in a new
+> module, `tla/GrantQuery.tla`, with its scope, content-store types, type filter and both limit clamps. Both hold
+> M1-M5. Both also hold, over every entry and query, the two things the Lean proof assumes of a handler and the
+> covering premise, so the unbounded theorem applies to them. Each of the companion's two amendments has a control
+> that fails without it. The premise's wording has three gaps: *refuse* where *does not admit* is needed, a limits
+> sentence that names the wrong default for QUERY, and no word on values a §5.6 relaxation lets a delegate change.
+> The 30 grant-model rows ran and were graded; the full matrix, now 1254 rows, has not been run.
+>
+> **2026-12-14 — what a grant is for, checked before core `-P` folds.** The full matrix at the 0.8.4.13 pin,
+> 1224 runs, ran green. `tla/GrantUnion.tla` models `-P` DRAFT 3, which makes the authorizing entry the first
+> one that admits what the request asks for, rather than the first that passes the check. It holds the five
+> properties the draft names (M1-M5) over chains of three links. The landed rule fails four of them, and two
+> designs the draft rejects fail as controls. `lean/lemmas/GrantUnion.lean` proves the rule for every grant
+> and chain length. Delegation needs one premise: a key a delegate may add never admits more than its
+> absence. **Two landed extensions break that premise today, independently of `-P`.** EXTENSION-COMPUTE
+> 3.41's limits and EXTENSION-QUERY 1.12's `max_results` are wider present than absent, and QUERY admits a
+> content-store query only when `type_scope` is present. In each, a delegate that adds the key exceeds its
+> holder. A fix for each runs green beside its finding. The draft's companion leaves one ask decided before
+> it can be known: COMPUTE's content-store allowance, needed by a lookup reached at run time. The 19 new
+> rows each ran and were graded; the full matrix, now 1243 rows, has not been run.
+>
 > **2026-12-09 — the core pin moves to 0.8.4.13, and every live core model is read against it.**
 > The text after four more folds: `-F`, `-G` and `-H` at 0.8.4.10, B-467 at .11, `-I` at .12, and
 > `-J` and `-K` at .13. `make specdrift` reports no drift. The three proposals modeled before they
@@ -137,7 +160,7 @@ separately.
 
 | Track | Subject | Status |
 |---|---|---|
-| `core` | Entity Core Protocol | **modeled** — 152 model files, 917 runs, pinned at `spec-data/v0.8.4.13` (1 of them at `v0.8.2`) |
+| `core` | Entity Core Protocol | **modeled** — 154 model files, 947 runs, pinned at `spec-data/v0.8.4.13` (1 of them at `v0.8.2`) |
 | `attestation` | signed-edge substrate; four mandatory indexes; supersedes chain | **modeled** — 3 modules, 68 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-attestation-v1.3` |
 | `quorum` | K-of-N rosters; `quorum-update`/`quorum-publish`; `current_signer_set(as_of)` | **modeled** — 3 modules, 100 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-quorum-v1.2` |
 | `identity` | cert chains; rotation by handoff and by recovery; retirement | **modeled** — 3 modules, 139 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-identity-v3.10` |
@@ -586,7 +609,7 @@ one to read.
   `docs/CORROBORATION.md` is the per-subject ledger — subject → files → engines — and the gate
   derives the engine set from the **GREEN** gate tables, not from which files exist, then fails
   on a stale exemption, an undeclared subject, or a prose site whose pair has drifted. It is
-  **47 of 52** subjects overall and **9 of 9** on the extension tracks. The figure it replaces
+  **47 of 53** subjects overall and **9 of 9** on the extension tracks. The figure it replaces
   ("five of the nine") was written by hand on 2026-09-08 and was stale the next morning, which
   is the fourth artifact in this repo to fail that way. *(This line said 30 and 6 when it was
   written this morning and moved by lunchtime, when `identityrecovery` gained its second engine
@@ -793,7 +816,7 @@ normative surface 0.8.1/0.8.2 added was modeled, and `spec-data/MODELING-PIN` mo
   `entity-core-protocol`; the census has since been *measured* by `entity-core-keystone` rather
   than read, which upheld ours and corrected two things we published. Full statement, both
   corrections, and why our four-word remedy was incomplete: `docs/PROPERTIES.md` §D.1.
-- **The full matrix is 1224 runs** and `make matrix` is the gate: **green** (does every
+- **The full matrix is 1254 runs** and `make matrix` is the gate: **green** (does every
   property hold?) + **negative controls** (could it have failed?) + **witnesses** (does the
   model do anything?). Green alone answers only the first question, which is why `make
   check` now says so out loud. `make coverage` runs first and checks the coverage *claim*
@@ -836,10 +859,10 @@ normative surface 0.8.1/0.8.2 added was modeled, and `spec-data/MODELING-PIN` mo
 
 | slice | runs |
 |---|---|
-| TLC green (22 modules + Store liveness slice + `Reentry3` + `Core3` + `RevokeDeltaZero` + 15 T4 classifier rows (11 on §4.11, 4 on Store) + `RevokeChain` + `RevokeChainDrop` + `TwoClocks` + `TwoClocksSenderClockSafe` + `HashGrant` + `RefusalOrder` + `RequestReach` + `RequestReachSkewed` + `CaveatDeny` + `FrameCanon` + `FrameCanonLocalSamePeer` + `BootstrapAllGrantless` + `RegisterAuthz` + `AuthoritySelectMaxScope` + `AuthoritySelectEmptyBound` + `RevokeEmptyInterval` + `PreAuthBytes` + `PreAuthBytesToAuth` + `RefusalOrder39C` + `RefusalOrder39CClassify` + `RevokeChainC2ConfigChain` + `ConnCodesNoByteReading` + 7 rows reading 0.8.4 as released (`RefusalOrder42A`, `RefusalOrder42AClassify`, `ConnCodes42A`, `PreAuthBytes42A`, `PreAuthBytes42ARefused`, `PreAuthBytes42AOneMsg`, `PreAuthBytes42AP4c`) + `RefusedClose` + `RefusedCloseNoPipe` + `Withdrawal` + `WithdrawalTwoSess` + `WithdrawalThree` + `WithdrawalClockBackAny` + `WithdrawalMarkerUnheld` + `WithdrawalJudgeRenamed` + `WithdrawalJudgeRenamedUnheld` + `WithdrawalFoldedTwoSess` + `PathPeers` + `PathPeersPerAccess`) | 80 |
-| TLC negative controls | 139 |
-| TLC non-vacuity witnesses | 90 |
-| TLC findings (must be violated; `tla/Makefile:TLC_FINDING`, whose header states which rows weaken nothing, which read toward the spec, and which read toward an implementation because the spec is silent, and — new 2026-09-16 — which are COMPOSITIONS of a finding constant and a control constant) | 42 |
+| TLC green (22 modules + Store liveness slice + `Reentry3` + `Core3` + `RevokeDeltaZero` + 15 T4 classifier rows (11 on §4.11, 4 on Store) + `RevokeChain` + `RevokeChainDrop` + `TwoClocks` + `TwoClocksSenderClockSafe` + `HashGrant` + `RefusalOrder` + `RequestReach` + `RequestReachSkewed` + `CaveatDeny` + `FrameCanon` + `FrameCanonLocalSamePeer` + `BootstrapAllGrantless` + `RegisterAuthz` + `AuthoritySelectMaxScope` + `AuthoritySelectEmptyBound` + `RevokeEmptyInterval` + `PreAuthBytes` + `PreAuthBytesToAuth` + `RefusalOrder39C` + `RefusalOrder39CClassify` + `RevokeChainC2ConfigChain` + `ConnCodesNoByteReading` + 7 rows reading 0.8.4 as released (`RefusalOrder42A`, `RefusalOrder42AClassify`, `ConnCodes42A`, `PreAuthBytes42A`, `PreAuthBytes42ARefused`, `PreAuthBytes42AOneMsg`, `PreAuthBytes42AP4c`) + `RefusedClose` + `RefusedCloseNoPipe` + `Withdrawal` + `WithdrawalTwoSess` + `WithdrawalThree` + `WithdrawalClockBackAny` + `WithdrawalMarkerUnheld` + `WithdrawalJudgeRenamed` + `WithdrawalJudgeRenamedUnheld` + `WithdrawalFoldedTwoSess` + `PathPeers` + `PathPeersPerAccess` + `GrantUnion` + `GrantUnionCeiling` + `GrantUnionWide` + `GrantUnionThree` + `GrantUnionFirstPassesM5` + `GrantUnionCompute342` + `GrantQuery` + `GrantQueryRelax` + `GrantQueryTwo`) | 89 |
+| TLC negative controls | 149 |
+| TLC non-vacuity witnesses | 96 |
+| TLC findings (must be violated; `tla/Makefile:TLC_FINDING`, whose header states which rows weaken nothing, which read toward the spec, and which read toward an implementation because the spec is silent, and — new 2026-09-16 — which are COMPOSITIONS of a finding constant and a control constant) | 47 |
 | Apalache inductive (130 invariant rows × base+step) | 260 |
 | Apalache strengthening closure (`apalache-closure`) | 53 |
 | Apalache enumeration green (extension and core tracks) | 133 |
@@ -851,9 +874,9 @@ normative surface 0.8.1/0.8.2 added was modeled, and `spec-data/MODELING-PIN` mo
 | Spin negative controls | 55 |
 | ProVerif (24 green + 31 controls) | 55 |
 | Tamarin (20 green + 21 controls) | 41 |
-| **total** | **1224** |
+| **total** | **1254** |
 
-Split by proof track, derived by `make runcount` rather than stated by hand: **917 runs** on
+Split by proof track, derived by `make runcount` rather than stated by hand: **947 runs** on
 `core`, **68** on `attestation`, **100** on `quorum` and **139** on `identity`. Attestation:
 `AttestIndex` — 1 green, 3 controls, 3 witnesses; `AttestLive` — 1 green, 2 controls,
 3 witnesses, 2 findings; `AttestRevoke` — 1 green, 2 controls, 3 witnesses, 2 findings; plus
