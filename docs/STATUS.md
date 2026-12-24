@@ -10,7 +10,10 @@ _Updated: 2026-12-21 · release line: 0.8.4 · modeling pin: `v0.8.4.18`_
 > bounds nothing in it and no verdict moves. `make specdrift` reports no drift. Coverage is **48 of 96**, because
 > `MintDepth` now cites §4.4 for the handshake mint's depth bound and for nothing else there. **75 of 620** core
 > obligations are UNEXAMINED; §4.4's handshake obligations leave that count because the section is cited, not
-> because a model reads them. The changed models were re-run and graded; the full matrix has not run at .18.
+> because a model reads them. The changed models were re-run and graded. The full matrix then ran at .18,
+> **1270 of 1270 rows as declared**: every property, negative control and non-vacuity witness on TLC, Apalache
+> and Spin, and every ProVerif and Tamarin theory and control. It ran in four serial stages on unchanged models,
+> beside other repositories' containers, each under its own cap.
 
 > **2026-12-21 — whose key a response is accepted under, on a session with the carrier.** `tamarin/CarriedResponse.pv`
 > now models core `-M` M2 through its first amendment, before it folds: a caller accepts a response under the key

@@ -1541,7 +1541,8 @@ above; every prose citation must have a line here.
 > - **L11.** `mintCaveats` calls `checkDelegationCaveats` and does not change it. A mint's depth bound
 >   is `tla/MintDepth.tla`'s subject, and no row here cites it.
 > - **Verdicts: none moved.** Nothing new is pinned.
-> - **Not yet measured:** `make leanproof` has not built their tree at this state.
+> - **Measured:** `make leanproof` built their tree at this state with no undeclared warning. Every axiom
+>   set is exactly as declared, and every ledger-pinned theorem is proved.
 
 ```leanseam-pins
 file  proofs/EntityCoreProofs/CapabilityProofs.lean  e5557d7f81f24b6ff6cc3914d2c179509bb7ff6a2507832af52169e8416583ae
