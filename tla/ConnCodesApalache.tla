@@ -2,7 +2,7 @@
 \* Apalache (SMT) cross-check of tla/ConnCodes.tla — §4.11 Pre-admission refusals.
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.5 (spec-data/MODELING-PIN)
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* ⛔ RETARGETED WITH ITS TLC PEER AND spin/conncodes.pml, as one subject.
 \* `docs/CORROBORATION.md` credits `conncodes` to three engines; three engines checking three

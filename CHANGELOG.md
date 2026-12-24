@@ -15,7 +15,7 @@ text a result is a statement *about* is named by a pin, never by the number on `
 
 Which spec text the models actually transcribe — and therefore what every result in this
 repository is a statement *about* — is named by `spec-data/MODELING-PIN`, which reads
-**`v0.8.4.18`**, the 0.8.4 line through `-N`'s fold at .18, and `make specdrift` reports **no drift**. The pin moves only
+**`v0.8.5`**, the protocol's 0.8.5 release (the 0.8.4.20 text under its release number), and `make specdrift` reports **no drift**. The pin moves only
 as the last step of re-validating the models, never on a file copy, so between a spec release
 and a re-validation this repository is *behind on purpose*; it was, at `v0.8.2`, through the
 whole 0.8.3 line. `docs/SPEC-DRIFT-ASSESSMENT.md` measures the distance section by section.
@@ -36,9 +36,31 @@ name in a model that remains, was removed or renamed.*
    left the protocol. They moved, unchanged, to `docs/archive/models/token-replace/`. A reader
    re-deriving one takes it from there or from this repository's 0.8.4 release.
    `tla/Withdrawal.tla`'s `WithdrawalPinRemint` keeps the superseded rule as a control.
-2. **The core pin moved** from `v0.8.4` to the later 0.8.4.x text that `spec-data/MODELING-PIN` names,
+2. **The core pin moved** from `v0.8.4` to the 0.8.5 text that `spec-data/MODELING-PIN` names,
    and `spec-data/v0.8.4/` is removed. Every core result is now a statement about the newer text. A
    result quoted against 0.8.4 is in the 0.8.4 release, together with that snapshot.
+3. **`tla/AuthoritySelect.tla` and `tla/AuthoritySelectApalache.tla` require a sixth constant,
+   `PeerRootReach`.** A configuration written against the five-constant module no longer parses;
+   `PeerRootReach = "dispatch"` is the reading of the text, and adding it leaves every earlier
+   configuration's verdict as it was. The new property `SubDispatchChecked` is asserted beside the old ones.
+
+### Changed — the core pin moves to 0.8.5
+
+The models now transcribe the protocol's 0.8.5 release, which is its 0.8.4.20 text. Two folds lie
+between it and 0.8.4.18, and no proven property, refuted control or witness changed verdict across
+them. `-M` (0.8.4.19) folded as `tamarin/CarriedResponse.pv` had modeled it before the fold: a caller
+accepts a response under the key whose derived `peer_id` is the request's `audience`. That theory now
+quotes the released §3.3, and `CarriedResponseSessionKeyBug` reads the superseded 0.8.4.18 text.
+`-C` (0.8.4.20) states that the peer's own act ends at the dispatch the peer makes, so a sub-dispatch
+beneath it is checked like any other. `tla/AuthoritySelect.tla` had let a sub-dispatch take the
+peer-root origin, which its properties do not look at, so that state was reachable and unchecked. It
+now draws a sub-dispatch's origin from the others, asserts `SubDispatchChecked`, and adds the control
+`AuthoritySelectPeerRootReachBug` and the witness `AuthoritySelectSubDispatchWitness`, on TLC and
+Apalache. Its serve-bound ceiling was never type-tested, which is what the same fold rules. A
+revocation-propagation bound is now a commitment a peer MAY make: `tla/RevokeUnboundedBug.cfg` keeps
+its name and its verdicts and is relabelled as a conformant peer. `validate`'s descent, `put`'s result
+and `revoke` of `ZERO_HASH` are not modeled; the three new `validate` obligations are counted
+UNEXAMINED (`make obligations`: 78 of 629). The matrix is now 1280 runs.
 
 ### Added — whose key a response is accepted under, on the carrier's own session
 

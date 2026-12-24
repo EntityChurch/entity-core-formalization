@@ -1,4 +1,4 @@
-(* TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
+(* TRACK PIN: v0.8.5 (spec-data/MODELING-PIN)
  *
  * Capability-chain TYPE SEPARATION (§5.5, §7.3), ProVerif. Written 2026-12-07 for core
  * PROPOSAL-POST-0.8.4-H DRAFT 1 (protocol `dev` @ c8d1a1c), which targets ENTITY-CORE-PROTOCOL

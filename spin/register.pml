@@ -1,5 +1,5 @@
 /*
- * TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
+ * TRACK PIN: v0.8.5 (spec-data/MODELING-PIN)
  *
  * register.pml — INDEPENDENT Promela re-encoding of the §6.1 / §6.2 / §6.6 handler
  * registration + index↔tree coherence design. Cross-check #B for the TLA+ `Register` model

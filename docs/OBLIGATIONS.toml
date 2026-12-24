@@ -78,10 +78,17 @@ disposition = "UNEXAMINED"
 note        = ""
 
 [track.core]
-spec                 = "spec-data/v0.8.4.18/ENTITY-CORE-PROTOCOL.md"
-total                = 620
-cited_obligations    = 541
-uncited_obligations  = 79
+spec                 = "spec-data/v0.8.5/ENTITY-CORE-PROTOCOL.md"
+total                = 629
+cited_obligations    = 547
+uncited_obligations  = 82
+
+# RE-DERIVED 2026-12-22, when `spec-data/MODELING-PIN` moved from `v0.8.4.18` to `v0.8.5` (-M at
+# 0.8.4.19, -C rows 57-70 at 0.8.4.20; 0.8.5 is the .20 text). Nine more MUSTs: six in cited sections
+# (§3.3's responder identity, §4.4's `authenticate` grant, §5.2/§6.2/§6.3/§6.8's row-3 and ceiling
+# rules, net of §5.10's MUST becoming a MAY), and three in §3.10, `validate`'s descent and `field`,
+# which no model cites. §3.10 stays UNEXAMINED; its count goes 1 -> 4.
+#
 
 # RE-DERIVED 2026-12-21, when `spec-data/MODELING-PIN` moved from `v0.8.4.17` to `v0.8.4.18` (-N):
 # three more MUSTs, all in cited sections (§5.7, §6.2), and §4.4's row removed: MintDepth now cites
@@ -287,7 +294,7 @@ would double-count, the same reason §9.1 is out of scope.
 
 [[track.core.uncited]]
 section     = "3.10"
-obligations = 1
+obligations = 4
 disposition = "UNEXAMINED"
 note        = ""
 

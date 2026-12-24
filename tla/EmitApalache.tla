@@ -1,5 +1,5 @@
 ---- MODULE EmitApalache ----
-\* TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.5 (spec-data/MODELING-PIN)
 \*
 \* Apalache (SMT) cross-check of the Emit module (tla/Emit.tla), cross-check #A per
 \* docs/HANDOFF-CROSSCHECK.md Track A. A typed HAND-PORT of the §6.10 emit data layer — the

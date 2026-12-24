@@ -211,7 +211,8 @@ TLC_WITNESS := \
   "AuthoritySelect|AuthoritySelectAdvanceWitness|Invariant WitnessAdvanceDispatch is violated" \
   "AuthoritySelect|AuthoritySelectArmedWitness|Invariant WitnessArmedAllowed is violated" \
   "AuthoritySelect|AuthoritySelectMaxScopeWitness|Invariant HandlerGrantIsAlwaysCeiling is violated" \
-  "AuthoritySelect|AuthoritySelectMaxScopeCostWitness|Invariant WitnessMisfiledOnDeclaredReach is violated"
+  "AuthoritySelect|AuthoritySelectMaxScopeCostWitness|Invariant WitnessMisfiledOnDeclaredReach is violated" \
+  "AuthoritySelect|AuthoritySelectSubDispatchWitness|Invariant WitnessSubDispatchUnderPeerRoot is violated"
 
 # NEGATIVE CONTROLS. Every row MUST fail — a green here means the property has no teeth —
 # AND IT MUST FAIL FOR THE STATED REASON. Format: MODULE|CFG|expected TLC verdict line.
@@ -397,6 +398,7 @@ TLC_NEG := \
   "AuthoritySelect|AuthoritySelectInitiatorBug|Invariant OwnBehalfNotSpuriouslyDenied is violated" \
   "AuthoritySelect|AuthoritySelectFlatBug|Invariant CallerFacingNeedsCaller is violated" \
   "AuthoritySelect|AuthoritySelectPeerRootBug|Invariant PeerRootNeverDenied is violated" \
+  "AuthoritySelect|AuthoritySelectPeerRootReachBug|Invariant SubDispatchChecked is violated" \
   "AuthoritySelect|AuthoritySelectRow1Signature|Invariant Row1CeilingHolds is violated" \
   "AuthoritySelect|AuthoritySelectDeputy|Invariant NoDeputySubstitution is violated" \
   "AuthoritySelect|AuthoritySelectPropagatedPrincipal|Invariant CallerFacingNeedsCaller is violated" \
@@ -922,6 +924,7 @@ APALACHE_GREEN := \
   "AuthoritySelectApalache ConstInitOK NoStaleTokenAuthority IndInit" \
   "AuthoritySelectApalache ConstInitOK OwnBehalfNotSpuriouslyDenied IndInit" \
   "AuthoritySelectApalache ConstInitOK PeerRootNeverDenied IndInit" \
+  "AuthoritySelectApalache ConstInitOK SubDispatchChecked IndInit" \
   "AuthoritySelectApalache ConstInitOK ServeBoundCeilsRow1 IndInit" \
   "AuthoritySelectApalache ConstInitOK MisclassificationConfinedToDeclaredReach IndInit" \
   "AuthoritySelectApalache ConstInitMaxScope NoDeputySubstitution IndInit" \
@@ -932,6 +935,7 @@ APALACHE_GREEN := \
   "AuthoritySelectApalache ConstInitMaxScope NoStaleTokenAuthority IndInit" \
   "AuthoritySelectApalache ConstInitMaxScope OwnBehalfNotSpuriouslyDenied IndInit" \
   "AuthoritySelectApalache ConstInitMaxScope PeerRootNeverDenied IndInit" \
+  "AuthoritySelectApalache ConstInitMaxScope SubDispatchChecked IndInit" \
   "AuthoritySelectApalache ConstInitEmptyBound EmptyBoundServesNothing IndInit" \
   "AuthoritySelectApalache ConstInitEmptyBound EmptyGrantActsForNoOne IndInit" \
   "AuthoritySelectApalache ConstInitEmptyBound NoDeputySubstitution IndInit" \
@@ -943,6 +947,7 @@ APALACHE_GREEN := \
   "AuthoritySelectApalache ConstInitEmptyBound MisclassificationConfinedToDeclaredReach IndInit" \
   "AuthoritySelectApalache ConstInitEmptyBound NoStaleTokenAuthority IndInit" \
   "AuthoritySelectApalache ConstInitEmptyBound PeerRootNeverDenied IndInit" \
+  "AuthoritySelectApalache ConstInitEmptyBound SubDispatchChecked IndInit" \
   "BoundsApalache ConstInitOK InvBrake IndInitBrake" \
   "BoundsApalache ConstInitOK InvCount IndInitCount" \
   "BoundsApalache ConstInitOK InvCodes IndInitCodes" \
@@ -1634,6 +1639,8 @@ APALACHE_NEG := \
   "AuthoritySelectApalache ConstInitBugInitiator  OwnBehalfNotSpuriouslyDenied Init 4" \
   "AuthoritySelectApalache ConstInitBugFlat       CallerFacingNeedsCaller      Init 4" \
   "AuthoritySelectApalache ConstInitBugPeerRoot   PeerRootNeverDenied          Init 4" \
+  "AuthoritySelectApalache ConstInitBugPeerRootReach SubDispatchChecked        Init 4" \
+  "AuthoritySelectApalache ConstInitOK WitnessSubDispatchUnderPeerRoot Init 4" \
   "AuthoritySelectApalache ConstInitOK WitnessDerivedAllowed     Init 4" \
   "AuthoritySelectApalache ConstInitOK WitnessStandingLeg        Init 4" \
   "AuthoritySelectApalache ConstInitOK WitnessSilentSubstitution Init 4" \

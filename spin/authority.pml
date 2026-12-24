@@ -1,5 +1,5 @@
 /*
- * TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
+ * TRACK PIN: v0.8.5 (spec-data/MODELING-PIN)
  *
  * authority.pml — INDEPENDENT Promela re-encoding of V8 §5.2 dispatch authority and
  * resource binding. Cross-check #B for the TLA+ `Authority` model (tla/Authority.tla).

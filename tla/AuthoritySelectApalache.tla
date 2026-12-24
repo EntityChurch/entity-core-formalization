@@ -2,7 +2,7 @@
 \* Apalache (SMT) second engine on tla/AuthoritySelect.tla — §6.8's authority-selection MUST.
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.5 (spec-data/MODELING-PIN)
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* Same override, same reason, and the SUBJECT is what carries it: `docs/CORROBORATION.md`
 \* holds `authority-select` with BOTH of its files at one snapshot. Re-pinned 2026-11-28 from
@@ -47,6 +47,13 @@
 \* with none). The closure is therefore run once PER VALUE (ConstInitOK, ConstInitMaxScope,
 \* ConstInitEmptyBound): `DecisionSound` does not mention `MaxScope`, but `Decide` does, so a
 \* closure under one bound shape says nothing about another.
+\*
+\* v0.8.5 ADDS A SIXTH, `PeerRootReach`, AND IT IS A CONTROL. Row 3 now ends the peer-root
+\* state at "the dispatch the peer itself makes"; through v0.8.4.18 `Spawn` could label a
+\* sub-dispatch peer-root and no property looked at it (the TLC module's header). The
+\* strengthening gains one conjunct, conditional on the constant: no sub-dispatch is
+\* peer-root. `SubDispatchChecked` follows from it, because every branch of `AuthSetUnder`
+\* but row 3's is non-empty.
 EXTENDS Integers, FiniteSets
 
 CONSTANTS
@@ -58,6 +65,9 @@ CONSTANTS
   Row1Authorities,   \* "both" | "caller-only" | "grant-only" | "propagated-principal"
   \* @type: Bool;
   PeerRootChecked,   \* §6.8 row 3: FALSE = no check, which is the rule
+  \* @type: Str;
+  PeerRootReach,     \* "dispatch" (v0.8.5 row 3: "the dispatch the peer itself makes, and no
+                     \* other") | "chain" (control: a sub-dispatch inherits peer-root)
   \* @type: Str;
   MaxScope           \* "none" | "declared" | "emptyNone" — the serve bound's shape
 
@@ -216,6 +226,10 @@ OwnBehalfNotSpuriouslyDenied ==
 PeerRootNeverDenied ==
   \A h \in H : (origin[h] = "peerroot") => outcome[h] # "deny"
 
+\* §6.8 row 3 at v0.8.5: a sub-dispatch "is §5.2 state (b)", so the check runs on it.
+SubDispatchChecked ==
+  \A h \in H : (h > 1 /\ origin[h] # "unused") => AuthSet(h) # {}
+
 EmptyBoundServesNothing ==
   (MaxScope = "emptyNone") =>
     \A h \in H : (InScope(h) /\ Serves(h)) => outcome[h] # "allow"
@@ -246,6 +260,10 @@ WitnessSilentSubstitution ==
       /\ PropVerdict(h) = "allow"
       /\ SpecAuths(h) # PropAuths(h))
 
+\* A sub-dispatch beneath a peer-root hop is reached and decided.
+WitnessSubDispatchUnderPeerRoot ==
+  ~(\E h \in H : h > 1 /\ origin[1] = "peerroot" /\ outcome[h] # "pending")
+
 WitnessReadingsDiverge ==
   ~(\E h \in H : origin[h] # "unused" /\ SpecVerdict(h) # V21Verdict(h))
 
@@ -268,6 +286,9 @@ DecisionSound ==
   /\ \A h \in H : (origin[h] = "unused") => (outcome[h] = "pending")
   /\ \A h \in H : (origin[h] = "unused") => (prov[h] = "none" /\ path[h] = "pn")
   /\ \A h \in H : (origin[h] # "unused") => (prov[h] # "none")
+  \* v0.8.5 row 3: no sub-dispatch is peer-root. Closed because `Spawn` draws from
+  \* `SubOrigins` and `Originate` writes only slot 1.
+  /\ (PeerRootReach = "dispatch") => (\A h \in H : (h > 1) => (origin[h] # "peerroot"))
 
 TypeOK ==
   /\ origin  \in [H -> Origins]
@@ -292,12 +313,19 @@ Originate ==
        /\ path'   = [path   EXCEPT ![1] = p]
   /\ UNCHANGED outcome
 
+\* A sub-dispatch's origin; see the TLC module.
+\* @type: Int => Set(Str);
+SubOrigins(q) ==
+  IF PeerRootReach = "chain" /\ origin[q] = "peerroot"
+    THEN {"peerroot"}
+    ELSE Origins \ {"unused", "peerroot"}
+
 Spawn(h) ==
   /\ origin[h] = "unused"
   /\ \E q \in H :
        /\ q < h
        /\ outcome[q] = "allow"
-       /\ \E o \in Origins \ {"unused"} : \E v \in Provs \ {"none"} : \E p \in Paths :
+       /\ \E o \in SubOrigins(q) : \E v \in Provs \ {"none"} : \E p \in Paths :
             /\ origin' = [origin EXCEPT ![h] = o]
             /\ prov'   = [prov   EXCEPT ![h] = v]
             /\ path'   = [path   EXCEPT ![h] = p]
@@ -319,51 +347,56 @@ Next ==
 ConstInitOK ==
   /\ AuthoritySource = "selected" /\ Discriminator = "serves"
   /\ Row1Authorities = "both"     /\ PeerRootChecked = FALSE
-  /\ MaxScope = "none"
+  /\ MaxScope = "none" /\ PeerRootReach = "dispatch"
 
 \* §6.8 as written, for a handler that declares `max_scope` beyond its own grant. Not a control.
 ConstInitMaxScope ==
   /\ AuthoritySource = "selected" /\ Discriminator = "serves"
   /\ Row1Authorities = "both"     /\ PeerRootChecked = FALSE
-  /\ MaxScope = "declared"
+  /\ MaxScope = "declared" /\ PeerRootReach = "dispatch"
 
 \* §6.8 as written, for a handler with an empty own grant and no `max_scope`. Not a control.
 ConstInitEmptyBound ==
   /\ AuthoritySource = "selected" /\ Discriminator = "serves"
   /\ Row1Authorities = "both"     /\ PeerRootChecked = FALSE
-  /\ MaxScope = "emptyNone"
+  /\ MaxScope = "emptyNone" /\ PeerRootReach = "dispatch"
 
 \* Controls — each weakens the model AWAY from §6.8, and each names a reading the section or
 \* §6.3 records somebody holding or forbids by name.
 ConstInitBugPropagated ==
   /\ AuthoritySource = "propagated" /\ Discriminator = "serves"
   /\ Row1Authorities = "both"       /\ PeerRootChecked = FALSE
-  /\ MaxScope = "none"
+  /\ MaxScope = "none" /\ PeerRootReach = "dispatch"
 ConstInitBugGrant ==
   /\ AuthoritySource = "grant" /\ Discriminator = "serves"
   /\ Row1Authorities = "both"  /\ PeerRootChecked = FALSE
-  /\ MaxScope = "none"
+  /\ MaxScope = "none" /\ PeerRootReach = "dispatch"
 ConstInitBugDerivation ==
   /\ AuthoritySource = "selected" /\ Discriminator = "derivation"
   /\ Row1Authorities = "both"     /\ PeerRootChecked = FALSE
-  /\ MaxScope = "none"
+  /\ MaxScope = "none" /\ PeerRootReach = "dispatch"
 ConstInitBugInitiator ==
   /\ AuthoritySource = "selected" /\ Discriminator = "initiator"
   /\ Row1Authorities = "both"     /\ PeerRootChecked = FALSE
-  /\ MaxScope = "none"
+  /\ MaxScope = "none" /\ PeerRootReach = "dispatch"
 ConstInitBugFlat ==
   /\ AuthoritySource = "selected"   /\ Discriminator = "serves"
   /\ Row1Authorities = "grant-only" /\ PeerRootChecked = FALSE
-  /\ MaxScope = "none"
+  /\ MaxScope = "none" /\ PeerRootReach = "dispatch"
+\* §6.8 row 3 at v0.8.5: "A sub-dispatch a handler makes beneath it ... is not one".
+ConstInitBugPeerRootReach ==
+  /\ AuthoritySource = "selected" /\ Discriminator = "serves"
+  /\ Row1Authorities = "both"     /\ PeerRootChecked = FALSE
+  /\ MaxScope = "none" /\ PeerRootReach = "chain"
 ConstInitBugPeerRoot ==
   /\ AuthoritySource = "selected" /\ Discriminator = "serves"
   /\ Row1Authorities = "both"     /\ PeerRootChecked = TRUE
-  /\ MaxScope = "none"
+  /\ MaxScope = "none" /\ PeerRootReach = "dispatch"
 \* §6.8 row 1: "never a propagated one".
 ConstInitBugPropagatedPrincipal ==
   /\ AuthoritySource = "selected"             /\ Discriminator = "serves"
   /\ Row1Authorities = "propagated-principal" /\ PeerRootChecked = FALSE
-  /\ MaxScope = "none"
+  /\ MaxScope = "none" /\ PeerRootReach = "dispatch"
 
 \* WERE FINDING cinits through v0.8.2.25 (ConstInitFindingSignature / ConstInitFindingDeputy).
 \* The text adopted both at 0.8.3.1 — §6.3 "ONE CALL OF THIS FUNCTION EVALUATES ONE AUTHORITY,
@@ -373,9 +406,9 @@ ConstInitBugPropagatedPrincipal ==
 ConstInitBugSignature ==
   /\ AuthoritySource = "selected"    /\ Discriminator = "serves"
   /\ Row1Authorities = "caller-only" /\ PeerRootChecked = FALSE
-  /\ MaxScope = "none"
+  /\ MaxScope = "none" /\ PeerRootReach = "dispatch"
 ConstInitBugDeputy ==
   /\ AuthoritySource = "selected"    /\ Discriminator = "initiator"
   /\ Row1Authorities = "caller-only" /\ PeerRootChecked = FALSE
-  /\ MaxScope = "none"
+  /\ MaxScope = "none" /\ PeerRootReach = "dispatch"
 ====

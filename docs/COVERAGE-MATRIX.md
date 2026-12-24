@@ -1,6 +1,6 @@
 # Coverage matrix — what is verified, by which tool, and how far it reaches
 
-**entity-core-formalization · core pinned at `spec-data/v0.8.4.18/`** (the extension tracks pin independently: §3c–§3e)
+**entity-core-formalization · core pinned at `spec-data/v0.8.5/`** (the extension tracks pin independently: §3c–§3e)
 
 This document answers one question in a form you can check: **for each part of the Entity
 Core Protocol, what has been formally verified, by which tool, and what are the limits of
@@ -115,7 +115,7 @@ cross-track claim carries the target's prefix (`§CORE:6.2` inside an attestatio
 ### The matrix
 
 Derived from the `§`-citations the `core` models themselves carry, not from prose, against the
-core pin `spec-data/v0.8.4.18/`. Reproduce with `make coverage` (which derives the section set and
+core pin `spec-data/v0.8.5/`. Reproduce with `make coverage` (which derives the section set and
 the pair) or by grepping `§` in the files `TRACKS.toml` assigns to `core`.
 
 **Coverage: 48 of 96 numbered `§N.M` sections (50%).** Read by area, not as one number —
@@ -345,8 +345,8 @@ originated findings on, which is the argument against reading a productive track
 one. The gate requires a written disposition for every uncited obligation-bearing section from
 a closed vocabulary (`modeled-elsewhere` / `out-of-scope` with a reason / `UNEXAMINED`), and it
 prints the **UNEXAMINED** total as its headline so the number a reader sees is the size of the
-hole rather than the fact that someone wrote it down. On `core`, at the `v0.8.4.18` pin,
-**79 of 620 core obligations sit in sections no model cites**. Of those, **75 of 620 core obligations are
+hole rather than the fact that someone wrote it down. On `core`, at the `v0.8.5` pin,
+**82 of 629 core obligations sit in sections no model cites**. Of those, **78 of 629 core obligations are
 UNEXAMINED**; the remaining 35 are §9.1, an index that restates obligations stated normatively
 elsewhere, and §9.2's one MUST, which restates §5.1 and §5.2.
 
@@ -1052,7 +1052,7 @@ The precise ceiling on each claim. Nothing here is hidden in a footnote elsewher
 ### The 5th wall — the deepest limit, which no tool here closes
 
 Every result is a property of a *model*, true only insofar as the model faithfully
-transcribes the snapshot it is pinned to — `spec-data/v0.8.4.18/` for the core track, the snapshot
+transcribes the snapshot it is pinned to — `spec-data/v0.8.5/` for the core track, the snapshot
 named in §3c–§3e for each extension track. **No engine checks that correspondence.** The mitigations
 are real but partial: every modeled element carries a `§`-citation; every secure result has a
 negative control reproducing a *named* defect; every TLC module carries a non-vacuity

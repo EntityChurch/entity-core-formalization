@@ -7,7 +7,7 @@
 \* the listing filter) and §6.7 (the execution context).
 \*
 \* ══════════════════════════════════════════════════════════════════════════════════════
-\* TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.5 (spec-data/MODELING-PIN)
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \* ⛔ UNTIL THE 0.8.4 PIN MOVE THIS MODULE DID NOT TRANSCRIBE THE TRACK PIN, AND THE REASON
 \* WAS NOT A PREFERENCE: THE RULE IT MODELS DOES NOT EXIST AT `spec-data/v0.8.2`. At v0.8.2, §6.8 carries exactly
@@ -99,6 +99,23 @@
 \* [s] = a `§` sigil elided in transcription because the section it names is not one of
 \* this file's citations (an extension section, or a core section no model here transcribes);
 \* the words are otherwise the text's.
+\*
+\* ROW 3 AT v0.8.5 (0.8.4.20, `-C` row 64), verbatim: "a **peer-root** dispatch — the peer
+\* acting as tree owner — the dispatch the peer itself makes, and no other. A sub-dispatch a
+\* handler makes beneath it, a handler the peer started included, is not one: it is §5.2
+\* state (b) `[MUST]`". §6.2 says the same from the mint side: "That state ends at the
+\* dispatch the peer makes; a sub-dispatch beneath it runs under the dispatching handler's
+\* authority (§6.8)". §5.2's state (b) is "GRANT — an in-process sub-dispatch. The authority
+\* is the executing handler's grant".
+\*
+\* ⛔ THROUGH THE v0.8.4.18 PIN THIS MODULE ADMITTED THE READING ROW 64 FORBIDS AND CHECKED
+\* NOTHING ABOUT IT. `Spawn` drew a sub-dispatch's origin from all of `Origins`, "peerroot"
+\* included, and `InScope` drops peer-root hops from every safety property. So a sub-dispatch
+\* run unchecked as peer-root was a reachable state, and no property or control told it from
+\* a correct one. Nothing proven was false; the model was silent on that hop. At v0.8.5 a
+\* sub-dispatch (`h > 1`) never draws "peerroot" (`SubOrigins`), `SubDispatchChecked` says
+\* every sub-dispatch is checked, and `PeerRootReach = "chain"` is the control that lets a
+\* sub-dispatch beneath a peer-root hop inherit its state.
 \* ══════════════════════════════════════════════════════════════════════════════════════
 \*
 \* ⭐ TWO FINDINGS THIS MODULE CARRIED ARE NOW THE TEXT'S, AND THEIR ROWS ARE CONTROLS.
@@ -182,9 +199,20 @@
 \*   - HOW an armed capability arrives (an installation grant at install; a continuation's
 \*     `dispatch_capability` at arm). The model takes the armed capability as present at the
 \*     hop and asks only whether the check consults it.
+\*   - WHOSE CODE a first hop is. *Peer-level writes* at v0.8.5: "Only the peer's own code is
+\*     peer-level. Code a handler runs — a hook, a sweep, a timer, a recovery, at startup or
+\*     later — is that handler's, whether or not it dispatches". A first hop labelled
+\*     "peerroot" IS the peer's own; a handler's hook or timer is "autonomous". The model
+\*     cannot tell a handler's code mislabelled as the peer's from the peer's own.
+\*   - THE CEILING'S TYPE. §6.3 at v0.8.5: "The ceiling is a bound, not an authority
+\*     (serve_bound): it is never type-tested". `BoundCover` was never type-tested here, so the
+\*     v0.8.4.18 pseudocode's literal refusal of a `max_scope` ceiling (the type test `-C` rows
+\*     65 and 70 removed) was invisible to this model. That gap agreed with the ruling; it did
+\*     not test it.
 \*
 \* ⛔ WHAT LEGAL STATE THIS MODEL CANNOT REPRESENT (D18, `docs/LEAN-SEAM.md` O25). A hop's
-\* origin is chosen FREELY rather than inherited from the hop that spawned it. A WIDENING,
+\* origin is chosen FREELY rather than inherited from the hop that spawned it, with one
+\* exception since v0.8.5: a sub-dispatch is never "peerroot" (row 3, above). A WIDENING,
 \* taken on purpose: every property here is per-hop, so the extra states cannot manufacture a
 \* counterexample — each one the checker returns is a single hop, realizable at the first slot.
 \* It says nothing about whether a chain's origins are consistent along it.
@@ -227,6 +255,14 @@ CONSTANTS
                      \*                 capability, ceiling kept. §6.8 row 1: "never a
                      \*                 propagated one".
   PeerRootChecked,   \* FALSE = §6.8 row 3: no check. CORRECT. TRUE = neg control.
+  PeerRootReach,     \* HOW FAR the peer-root state reaches down the chain.
+                     \* "dispatch" = §6.8 row 3 at v0.8.5: "the dispatch the peer itself
+                     \*              makes, and no other". A sub-dispatch is never peer-root.
+                     \*              CORRECT.
+                     \* "chain"    = neg control: a sub-dispatch beneath a peer-root hop
+                     \*              inherits its state, and so its "no check". Row 3: "A
+                     \*              sub-dispatch a handler makes beneath it, a handler the
+                     \*              peer started included, is not one".
   MaxScope           \* THE SERVE BOUND'S SHAPE — not a control; each value is a legal handler.
                      \* "none"      = no `max_scope` declared, non-empty own grant: the serve
                      \*               bound IS the own grant ("the handler's own grant when it
@@ -264,7 +300,8 @@ H == 1..3
 \*                  no principal's authority; one exercising an armed capability is "armed".
 \*                  `ctx.caller_capability` holds whatever token triggered it — §6.8's
 \*                  inbox deliver token.
-\*   "peerroot"   — the peer acting as tree owner, outside the dispatch chain. Row 3.
+\*   "peerroot"   — the peer acting as tree owner, outside the dispatch chain. Row 3. A first
+\*                  hop only, since v0.8.5 (`SubOrigins`).
 Origins == {"unused", "caller", "armed", "standing", "autonomous", "peerroot"}
 
 \* The PROVENANCE of the path this hop is about to touch.
@@ -377,12 +414,20 @@ Originate ==
        /\ path'   = [path   EXCEPT ![1] = p]
   /\ UNCHANGED outcome
 
+\* A sub-dispatch's origin. Row 3 at v0.8.5: the peer-root state is "the dispatch the peer
+\* itself makes, and no other", so a sub-dispatch draws from every origin but that one. Under
+\* the "chain" control, one spawned beneath a peer-root hop inherits it.
+SubOrigins(q) ==
+  IF PeerRootReach = "chain" /\ origin[q] = "peerroot"
+    THEN {"peerroot"}
+    ELSE Origins \ {"unused", "peerroot"}
+
 Spawn(h) ==
   /\ origin[h] = "unused"
   /\ \E q \in H :
        /\ q < h
        /\ outcome[q] = "allow"
-       /\ \E o \in Origins \ {"unused"} : \E v \in Provs \ {"none"} : \E p \in Paths :
+       /\ \E o \in SubOrigins(q) : \E v \in Provs \ {"none"} : \E p \in Paths :
             /\ origin' = [origin EXCEPT ![h] = o]
             /\ prov'   = [prov   EXCEPT ![h] = v]
             /\ path'   = [path   EXCEPT ![h] = p]
@@ -485,6 +530,14 @@ OwnBehalfNotSpuriouslyDenied ==
 PeerRootNeverDenied ==
   \A h \in H : (origin[h] = "peerroot") => outcome[h] # "deny"
 
+\* SAFETY — §6.8 ROW 3 AT v0.8.5, the other half: a sub-dispatch is "§5.2 state (b)", whose
+\* authority "is the executing handler's grant", so the handler-level check runs on it. An
+\* empty authority set is row 3's "no check". Violated by `PeerRootReach = "chain"`. Every
+\* property above drops peer-root hops (`InScope`), so without this one that control is
+\* green everywhere.
+SubDispatchChecked ==
+  \A h \in H : (h > 1 /\ origin[h] # "unused") => AuthSet(h) # {}
+
 \* SAFETY — §6.8 (0.8.3.26): "A handler whose own grant is empty and that declares no
 \* `max_scope` has a serve bound that admits nothing, so it serves no caller-directed path".
 EmptyBoundServesNothing ==
@@ -519,6 +572,11 @@ WitnessAdvanceDispatch ==
 \* reached and authorized — so CallerFacingNeedsCaller's armed branch is not vacuous.
 WitnessArmedAllowed ==
   ~(\E h \in H : Armed(h) /\ Serves(h) /\ outcome[h] = "allow")
+
+\* ROW 3'S BOUNDARY: a sub-dispatch beneath a peer-root hop is reached and decided, so
+\* SubDispatchChecked is not vacuous over the one hop row 64 is about.
+WitnessSubDispatchUnderPeerRoot ==
+  ~(\E h \in H : h > 1 /\ origin[1] = "peerroot" /\ outcome[h] # "pending")
 
 \* §6.8's wire-invisibility sentence: both readings allow, and differ only in which authority
 \* was consulted.

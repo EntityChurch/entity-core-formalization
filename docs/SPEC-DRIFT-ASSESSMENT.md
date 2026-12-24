@@ -1,7 +1,19 @@
 # Spec-drift assessment — the pin vs the live spec
 
-> **2026-12-21 — the core is pinned at `spec-data/v0.8.4.18/`, the live spec, and `make specdrift`
-> reports **no drift**.** It moved there from 0.8.4.17 across one fold, `-N`: a mint at a caller's request is
+> **2026-12-22 — the core is pinned at `spec-data/v0.8.5/`, the live spec, and `make specdrift`
+> reports **no drift**.** 0.8.5 is the 0.8.4.20 text under its release number. It moved there from 0.8.4.18
+> across two folds: `-M` (0.8.4.19: a caller accepts a response under the key whose derived `peer_id` is the
+> request's `audience`; `validate` descends; `put` has a stated result) and `-C` rows 57–70 (0.8.4.20: the peer's
+> own act ends at the dispatch it makes; the serve bound is never type-tested; a propagation bound is a
+> commitment a peer MAY make). Thirteen cited sections moved. Nearly every model cites a moved section for a
+> clause that did not move, and no proven property, refuted control or witness changed verdict.
+> `tamarin/CarriedResponse.pv` had modeled the `-M` rule before it folded and matches it. `tla/AuthoritySelect.tla`
+> admitted a sub-dispatch labelled as the peer's own act and checked nothing about it, which the 0.8.4.20 text
+> rules out; it now excludes that state, with a property, a control and a witness. `tla/Revoke.tla`'s
+> no-bound configuration is now a conformant peer, relabelled. `validate`, `put`'s result and `revoke` of
+> `ZERO_HASH` are not modeled.
+>
+> **2026-12-21 — the core was pinned at `spec-data/v0.8.4.18/`, then the live spec.** It moved there from 0.8.4.17 across one fold, `-N`: a mint at a caller's request is
 > judged as a delegation from the presented capability (§6.2, §5.7, §4.4). One cited section moved, §6.2, and
 > no model's verdict moved with it: `tla/MintDepth.tla` had checked the rule before it folded, and no other
 > model carries a delegation caveat.

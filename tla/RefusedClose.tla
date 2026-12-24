@@ -1,5 +1,5 @@
 ---- MODULE RefusedClose ----
-\* TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.5 (spec-data/MODELING-PIN)
 \*
 \* A refused `authenticate`'s close: the order of its `CLOSE` and drain, what ends the drain, and
 \* the deadline the pin requires of it. One responder that has just refused an `authenticate`, one

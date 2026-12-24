@@ -1,5 +1,5 @@
 ---- MODULE MintDepth ----
-\* TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.5 (spec-data/MODELING-PIN)
 \*
 \* Core -N's depth arithmetic: a mint at a caller's request judged as a delegation from the presented
 \* capability. Modeled from the draft before it folded (arch ROUTING-2026-12-09-f, FM-09f-1; -N section 9

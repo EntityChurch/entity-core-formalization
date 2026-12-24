@@ -1,6 +1,6 @@
 theory DeepChainBug
 /*
- * TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
+ * TRACK PIN: v0.8.5 (spec-data/MODELING-PIN)
  *
  * NEGATIVE CONTROL for DeepChain.spthy -- the §5.5a dispatch canonicalization uses the VERIFIER
  * frame (pkV) instead of the LEAF granter frame (gA): Eq(reqns, pkV). EXPECT: no_xpeer_escalation

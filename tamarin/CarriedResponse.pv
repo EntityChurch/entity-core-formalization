@@ -1,22 +1,25 @@
-(* TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
+(* TRACK PIN: v0.8.5 (spec-data/MODELING-PIN)
  *
- * Whose key a caller accepts a response under: core -M M2, modeled before the fold from its text
+ * Whose key a caller accepts a response under: core -M M2. Modeled before the fold from its text
  * through Amendment 1 (protocol `docs/proposals/active/
  * PROPOSAL-POST-0.8.4-M-WHAT-A-READER-VERIFIES-WITH-TRAVELS-TO-IT-AND-TWO-RESULTS-ARE-NAMED.md`,
- * DRAFT 1 2026-12-08, Amendment 1 2026-12-09 section 9.1 and section 9.3), read against the pin's §3.3:
+ * DRAFT 1 2026-12-08, Amendment 1 2026-12-09 section 9.1 and section 9.3). -M FOLDED AT 0.8.4.19, and
+ * the folded §3.3 is Am. 1's rule; it differs from the draft text this theory was written from in
+ * punctuation only. Re-quoted from the pin (v0.8.5) at the re-pin:
  *
  *   §3.3   (the pin) "its signature verifies under the identity key of the peer the request was sent
- *          to". And: "The responder's identity. The session's peer, for a response on a session;
- *          the request's `audience`, for a response forwarded, or delivered by `deliver_to`."
+ *          to — the key whose derived `peer_id` (§7.4) is the request's `audience`: the key the
+ *          session established when `audience` is the session's peer, and otherwise the key of a
+ *          carried `system/peer`". And: "The carried `system/peer` is the identity entity ... whose
+ *          content hash is the response signature's `signer` and whose derived `peer_id` is
+ *          `audience`; the three hold of one candidate, and any candidate that satisfies them
+ *          suffices". And: "The responder's identity. The peer whose derived `peer_id` (§7.4) is the
+ *          request's `audience`: the session's peer, for a request the session's peer authored;
+ *          for a carried request, the peer it was carried to, whose answer the carrier forwards."
  *   §7.4   "A `system/peer`'s `peer_id` is derived, never read `[MUST]`."
- *   -M Am. 1 section 9.1 (replaces DRAFT 1's addition to the acceptance rule) "-- the key whose derived
- *          `peer_id` (§7.4) is the request's `audience`: the key the session established when
- *          `audience` is the session's peer, and otherwise the key of a carried `system/peer`".
- *   -M Am. 1 section 9.3 "The carried `system/peer` is the identity entity (section 4.7) whose content hash is
- *          the response signature's `signer` and whose derived `peer_id` is `audience`. The three
- *          hold of one candidate, and any candidate that satisfies them suffices".
- * A proposal's own section numbers, and pin sections this theory names but does not transcribe, are
- * written "section N.M": a bare sigil would credit the pin's section of that number to the coverage.
+ * Pin sections this theory names but does not transcribe, and a proposal's own section numbers, are
+ * written "section N.M" or elided: a bare sigil would credit the pin's section of that number to the
+ * coverage.
  *
  *   §1.12  P-8 "A caller accepts a response only from the peer it asked, and only for the request
  *          it sent -- on every binding".
@@ -25,9 +28,10 @@
  * does P-8 still hold against a party on the path -- including when that party is the caller's own
  * session peer? DRAFT 1 said "on a session, the key the session established; otherwise the key of a
  * carried `system/peer`". A forwarded answer reaches its author on the author's session with the
- * CARRIER, so read literally that selects the carrier's key (Am. 1 section 9.1). The pin's §3.3 first arm,
- * "The session's peer, for a response on a session", reads the same way. Am. 1 lets `audience`
- * select the key and the session select nothing. This theory checks Am. 1's rule on both branches:
+ * CARRIER, so read literally that selects the carrier's key (Am. 1 section 9.1). The 0.8.4.18 §3.3
+ * first arm, "The session's peer, for a response on a session", read the same way. The pin lets
+ * `audience` select the key and the session select nothing. This theory checks that rule on both
+ * branches:
  *
  *   - an author on a session with a peer the ATTACKER CHOOSES (the responder, the carrier skC, or
  *     any key it makes), which is formalization FM-09f-2: the carrier answering on its own session;
@@ -47,11 +51,12 @@
  *
  * D11 -- NOT IN THE MODEL. The session's own authentication: the session peer's key is chosen by the
  * attacker and every message, on a session or not, is on the open network, so nothing here rests on a
- * session property (the session theories, EcsSession/PlainSession, carry those). Connect operations,
- * which name no `audience` (§4.2a) and are answered under the session peer's key (Am. 1 section 9.1's last
- * sentence). `deliver_to`: Am. 1 section 9.2 rules a delivery is not a response but an EXECUTE judged by
- * `verify_request` (§5.2). Which responses must carry the identity (Am. 1 section 9.2): the responder here
- * always carries it, which only gives the attacker more. Capabilities and the chain (the request
+ * session property (the session theories, EcsSession/PlainSession, carry those). Connect operations:
+ * the pin's "A request with no `audience`, the session's own connect operations (§4.2a), is answered
+ * under the session's peer's key." `deliver_to`: the pin's "A delivery to `deliver_to` is not a
+ * response: it is an EXECUTE its sender authors and signs, verified as a request (§5.2)." Which
+ * responses must carry the identity (the pin's §3.3 rule, from the `202` and every refusal from member
+ * types on): the responder here always carries it, which only gives the attacker more. Capabilities and the chain (the request
  * carries none: CarriedRequest.pv is P-6 and §4.2a's deputy rule); expiry; replay within
  * `expires_at`; §3.3's closed wrapper (a frame-shape rule, tla/ConnCodes.tla). `included` is
  * bounded at TWO carried `system/peer` candidates, each one the attacker composes; a third

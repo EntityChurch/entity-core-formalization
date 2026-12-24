@@ -1,9 +1,11 @@
-(* TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
+(* TRACK PIN: v0.8.5 (spec-data/MODELING-PIN)
  *
  * NEGATIVE CONTROL for CarriedResponse.pv (core -M M2). It differs from it in one test: the key is
  * selected by DRAFT 1's literal text, "on a session, the key the session established; otherwise the
- * key of a carried `system/peer`" (DRAFT 1 section 4, 2026-12-08), which -M Am. 1 section 9.1 replaced. The pin's
- * §3.3 first arm, "The session's peer, for a response on a session", reads the same way. A forwarded
+ * key of a carried `system/peer`" (DRAFT 1 section 4, 2026-12-08), which -M Am. 1 section 9.1 replaced.
+ * SUPERSEDED TEXT since -M folded at 0.8.4.19: the 0.8.4.18 §3.3 first arm, "The session's peer, for
+ * a response on a session", read the same way, and the pin replaced it with "The peer whose derived
+ * `peer_id` (§7.4) is the request's `audience`". This file models no text the pin carries. A forwarded
  * answer reaches its author on the author's session with the carrier, so the carrier's key is
  * selected. EXPECTED: P-8 is FALSE -- the carrier signs a response of its own on its own session --
  * the carrier's key is accepted, and the session and sessionless witnesses still hold. FM-09f-2's

@@ -1,5 +1,5 @@
 ---- MODULE Revoke ----
-\* TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.5 (spec-data/MODELING-PIN)
 \*
 \* Revocation as a convergent Layer-1 input, verdict determinism, and the declared propagation
 \* bound (§5.10), with §5.5's validity predicate as the temporal input. Phase 1 increment 5
@@ -81,16 +81,23 @@ CONSTANTS HonorRevocation,   \* TRUE = §5.1: an observed marker makes the cap f
                              \* EMPTY interval (`start = end`), RevokeEmptyInterval[Bug].
           IntervalGuard,     \* TRUE  = §5.5: the `start < end` conjunct is checked.
                              \* FALSE = negative control: it is dropped (RevokeEmptyIntervalBug).
-          BoundedPropagation \* TRUE  = §5.10: the peer HAS, DECLARES and HONORS a finite
-                             \*         revocation_propagation_bound — its sync/subscription
-                             \*         cadence observes a marker within B of the marker
-                             \*         becoming observable at its authoritative source.
-                             \* FALSE = negative control: no declared/honored bound. §5.10:
-                             \*         "The window ... is otherwise unbounded"; "A peer that
-                             \*         declares no bound still checks every marker it holds
-                             \*         (§5.1) and MUST NOT advertise reason-about-able
-                             \*         revocation" — so asserting the exposure-window property
-                             \*         against it FAILS, which is the point of the declaration.
+          BoundedPropagation \* TRUE  = §5.10: a peer that commits to a finite
+                             \*         revocation_propagation_bound and, as "A peer that commits
+                             \*         to a bound declares it and honors it `[MUST]`" requires,
+                             \*         observes a marker within B of the marker becoming
+                             \*         observable at its authoritative source.
+                             \* FALSE = a peer that commits to NO bound. CONFORMANT since
+                             \*         v0.8.4.20. §5.10 went from what v0.8.2 through 0.8.4.18
+                             \*         said, "MUST declare a finite `revocation_propagation_bound`",
+                             \*         to the pin's "A peer MAY commit to a finite
+                             \*         `revocation_propagation_bound`". Such a
+                             \*         peer "still checks every marker it holds (§5.1) and MUST
+                             \*         NOT advertise reason-about-able revocation. Its exposure
+                             \*         is bounded by each capability's TTL alone." BoundHonored
+                             \*         and ExposureBounded are the committing peer's obligations,
+                             \*         and they FAIL of this one, which is what the text says of
+                             \*         it. RevokeUnboundedBug keeps its name (a model file name
+                             \*         is public surface); it is no longer a defect.
 
 Peers == {"A", "B"}
 
@@ -221,8 +228,9 @@ define
     (NotBefore >= ExpiresAt) => (\A p \in Peers : ~Verdict1(p))
 
   \* §5.10 — THE BOUND IS HONORED. Once the marker is observable at its authoritative source,
-  \* every peer that declares a finite bound B has observed it by B ticks later: the "honor"
-  \* half of "have, declare, and honor a finite bound".
+  \* every peer that committed to a finite bound B has observed it by B ticks later: the
+  \* "honors it" of "A peer that commits to a bound declares it and honors it `[MUST]`". (At
+  \* 0.8.4.18 this was the "honor" half of a floor every peer owed: "have, declare, and honor".)
   BoundHonored ==
     (markerWritten /\ clock > markerAt + PropBound) => (\A p \in Peers : revObserved[p])
 
@@ -271,6 +279,10 @@ end process;
 \* i.e. the peer's sync/subscription cadence is what makes the bound real. This models a peer
 \* that HONORS its bound; it does not prove any cadence achieves it (a deployment property).
 \* With BoundedPropagation = FALSE the guard is absent: §5.10's "otherwise unbounded" window.
+\* WHAT BRINGS THE MARKER is not modeled either way. §5.10: "Core alone brings a peer no marker
+\* from another, so honoring a bound rests on the mechanism that does, sync or subscription."
+\* The guard below stands for that mechanism's cadence; this module has no sync and no
+\* subscription (D11).
 fair process ticker = "clk"
 begin
   Tick:

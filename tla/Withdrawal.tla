@@ -1,5 +1,5 @@
 ---- MODULE Withdrawal ----
-\* TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.5 (spec-data/MODELING-PIN)
 \*
 \* A complete withdrawal of one remote identity R at one granter: what it ends, and what survives
 \* it. Written for core PROPOSAL-POST-0.8.4-F (DRAFT 1 and Amendments 1-5) before it folded, and

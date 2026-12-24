@@ -32,7 +32,7 @@ exactly — the *strength* of each result and where it stops.
 
 > **Which spec version this scorecard is about.** Everything below is machine-checked
 > against the SHA-pinned snapshot named by `spec-data/MODELING-PIN`, currently
-> `spec-data/v0.8.4.18/` — the Entity Core Protocol at spec version **0.8.4.18**. Every live core
+> `spec-data/v0.8.5/` — the Entity Core Protocol at spec version **0.8.5**. Every live core
 > model was re-validated against that text before the pin moved; the pin moved as the last
 > step of that work, not the first. `make specdrift` reports the distance from the pin to the
 > live spec and is the check that keeps this sentence true.
@@ -69,7 +69,7 @@ exactly — the *strength* of each result and where it stops.
 
 Every result below is additionally relative to the **5th wall**: it is a property
 of the *model*, true only insofar as the model faithfully transcribes
-`spec-data/v0.8.4.18/`. Each modeled element carries a V8 §-citation, each secure
+`spec-data/v0.8.5/`. Each modeled element carries a V8 §-citation, each secure
 result has a negative control that reproduces a *named, real* bug class, and each
 module has a **non-vacuity witness** proving it reaches an interesting state at all —
 that is the mitigation, not a closure. Human review against the vendored spec owns it.
@@ -91,7 +91,7 @@ modeled since — `RevokeChain`, `TwoClocks`, `HashGrant` and `PreAuthBytes` (an
 also have inductive rows in `APALACHE_GREEN`, and several more have enumeration rows; they are
 not restated here. `docs/CORROBORATION.md` is the per-subject ledger.
 
-| Module | Invariant (operator) | Spec basis (v0.8.4.18) | What it proves |
+| Module | Invariant (operator) | Spec basis (v0.8.5) | What it proves |
 |---|---|---|---|
 | Revoke | `InvDet` (`VerdictFnOfLayer1`) | §5.10 | verdict is a function of Layer-1 only — no cross-peer/time leak |
 | Revoke | `InvRev` (`RevokedNeverPasses`) | §5.1 | a revoked capability never produces a pass |
@@ -105,7 +105,7 @@ not restated here. `docs/CORROBORATION.md` is the per-subject ledger.
 | Register | `InvAoN` (`RegisterAllOrNothing`) | §6.2 / §6.6 | a handler is dispatch-visible only once all five writes exist |
 | **Reentry** | **`InvFrame` (`FramesNotInterleaved`)** | **§6.11(a′)** | **two frames' bytes never interleave on a pooled connection** |
 | **Authority** | **`InvGrantless` / `InvEntry` / `InvResource` / `InvTarget`** | **§5.2** | **all four dispatch-authority rules** |
-| **AuthoritySelect** | **`NoDeputySubstitution` / `CallerFacingNeedsCaller` / `Row1CeilingHolds` / `ServeBoundCeilsRow1` / `HandlerGrantIsAlwaysCeiling` / `MisclassificationCostsAvailabilityOnly` / `MisclassificationConfinedToDeclaredReach` / `NoStaleTokenAuthority` / `OwnBehalfNotSpuriouslyDenied` / `PeerRootNeverDenied`**, and under the empty-bound constants **`EmptyBoundServesNothing` / `EmptyGrantActsForNoOne`** | **§6.8** | **WHICH authority the handler-level check consults: all three rows, the discriminator and both readings §6.8 names as NOT the test, row 1's serve-bound ceiling, a declared `max_scope` giving the property up only on the paths it adds, and an empty grant acting for no one** |
+| **AuthoritySelect** | **`NoDeputySubstitution` / `CallerFacingNeedsCaller` / `Row1CeilingHolds` / `ServeBoundCeilsRow1` / `HandlerGrantIsAlwaysCeiling` / `MisclassificationCostsAvailabilityOnly` / `MisclassificationConfinedToDeclaredReach` / `NoStaleTokenAuthority` / `OwnBehalfNotSpuriouslyDenied` / `PeerRootNeverDenied` / `SubDispatchChecked`**, and under the empty-bound constants **`EmptyBoundServesNothing` / `EmptyGrantActsForNoOne`** | **§6.8** | **WHICH authority the handler-level check consults: all three rows, the discriminator and both readings §6.8 names as NOT the test, row 1's serve-bound ceiling, a declared `max_scope` giving the property up only on the paths it adds, an empty grant acting for no one, and (since 0.8.5) every sub-dispatch checked, the peer-root state ending at the dispatch the peer makes** |
 | **Bounds** | **`InvBrake` / `InvCount` / `InvCodes`** | **§5.9 / §4.10(b)** | **depth brake before TTL; single decrement; distinct reason strings — over SYMBOLIC constants** |
 | **Core** | **`InvComposed`** | **all of the above, together** | **the composed whole-protocol safety conjunction** |
 | **ConnCodes** | **`PreAdmissionRefusalIsCoded` / `NoSilentDrop` / `NoBareCloseOnly` / `OutOfScopeIsNoByte` / `ResponseRootIsDiscarded` / `RefusalCodeMatchesCause` / `CauseMajorOrder` / `FramingIsNotEcf` / `RequestCarriage` / `NoCloseWithAdmittedInFlight`** | **§4.11** | **an in-scope pre-admission refusal is a coded frame, never a silent drop or a bare close; out of scope (before the responder's first frame; a frame that is neither an `authenticate` nor pipelined behind one before establishment; and, since 0.8.4, any frame failing size, nesting depth or framing before establishment) no coded frame is written; a response-rooted frame is discarded, not answered; one frame, one code, chosen cause-major; a receive-boundary refusal carries no `request`, a later one names the envelope; no close with an admitted request in flight** |
@@ -340,7 +340,7 @@ Reproduce: `make -C tamarin green`; `make -C tamarin neg` runs every bug control
    property of a *model*. No tool closes this; the two-paradigm agreement (Spin
    independent encoding + Apalache unbounded, both matching TLC; ProVerif+Tamarin
    lockstep) **narrows** it substantially but they could share a misreading of the spec.
-   **Human review against `spec-data/v0.8.4.18/` owns this.**
+   **Human review against `spec-data/v0.8.5/` owns this.**
    *This is not hypothetical:* during the 0.8.2 work the ProVerif/Tamarin lockstep caught
    a real defect in a hand-written Tamarin lemma (a `pkW` variable never bound to the
    verifier, so the lemma said far less than it appeared to). The cross-check earned its
@@ -358,7 +358,7 @@ Reproduce: `make -C tamarin green`; `make -C tamarin neg` runs every bug control
    not are on `core`: `revokemech` (zero — genuinely non-terminating, excluded from the matrix by
    design), `withdrawal` and `path-peers` (TLC only) and `typed-link` (ProVerif only) — models of
    three core proposals written before they folded at 0.8.4.10, each with its second engine next —
-   `carried-response` (ProVerif only), a model of the `-M` draft written before it folds, and `grant-union` (TLC only, with an unbounded Lean theorem outside the matrix), a model of the `-P` draft written before it folded at 0.8.4.16, and `mint-depth` (TLC only, with an unbounded Lean theorem outside the matrix), a model of the `-N` draft written before it folded at 0.8.4.18. Eight gained their second engine on 2026-11-28, all against `spec-data/v0.8.3.39/`:
+   `carried-response` (ProVerif only), a model of the `-M` draft written before it folded at 0.8.4.19, and `grant-union` (TLC only, with an unbounded Lean theorem outside the matrix), a model of the `-P` draft written before it folded at 0.8.4.16, and `mint-depth` (TLC only, with an unbounded Lean theorem outside the matrix), a model of the `-N` draft written before it folded at 0.8.4.18. Eight gained their second engine on 2026-11-28, all against `spec-data/v0.8.3.39/`:
    Apalache for `revoke-chain`, `pre-auth-bytes` (both inductive), `request-reach`,
    `caveat-deny`, `frame-canon`, `refusal-order` and `core-refinement` (T4's classifier), and
    Tamarin for `plain-session` — what each adds is in `docs/CORROBORATION.md`. `token-replace`, added 2026-11-27 on TLC alone, gained its Apalache port
@@ -490,7 +490,7 @@ Reproduce: `make -C tamarin green`; `make -C tamarin neg` runs every bug control
      stopped matching.
 
      *The full grader inventory, so the class is closed rather than sampled* (docs/DISCIPLINE-CHARTER.md D14 —
-     the finding is what made that discipline necessary). Seventeen targets decide the 1270 runs.
+     the finding is what made that discipline necessary). Seventeen targets decide the 1280 runs.
 
      **This table carries no run counts, deliberately — corrected 2026-09-07.** It used to,
      and they were stale: `tlc-neg` sat at 40 against a real 45, `tlc-green` at 15 against 24,
@@ -889,7 +889,7 @@ document does not restate its outcome.
 > as terms, so there is no address to forge (on that date `content_hash` occurred **0** times
 > across the 60 files in `tamarin/`). That is not a limit that was disclosed and accepted; it was undisclosed
 > until this date. It is booked as `docs/LEAN-SEAM.md` **O23**, measured that day as part of
-> 266 of the then 365 UNEXAMINED (at today's `v0.8.4.18` pin **75 of 620 core obligations are
+> 266 of the then 365 UNEXAMINED (at today's `v0.8.5` pin **78 of 629 core obligations are
 > UNEXAMINED**, `make obligations`), and audited in
 > `docs/status/AUDIT-2026-09-14-THE-DENOMINATOR-WAS-OUR-OWN-CITATIONS.md`.
 >

@@ -1,5 +1,5 @@
 ---- MODULE PathPeers ----
-\* TRACK PIN: v0.8.4.18 (spec-data/MODELING-PIN)
+\* TRACK PIN: v0.8.5 (spec-data/MODELING-PIN)
 \*
 \* Does `check_path_permission` authorize, at peer P, a path no single grant scoped to P covers?
 \* Written for core PROPOSAL-POST-0.8.4-G DRAFT 1 (protocol `dev` @ ce24d5c) and Amendment 1
