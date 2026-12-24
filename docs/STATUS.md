@@ -1,6 +1,16 @@
 # entity-core-formalization — status
 
-_Updated: 2026-12-20 · release line: 0.8.4 · modeling pin: `v0.8.4.17`_
+_Updated: 2026-12-21 · release line: 0.8.4 · modeling pin: `v0.8.4.17`_
+
+> **2026-12-21 — whose key a response is accepted under, on a session with the carrier.** `tamarin/CarriedResponse.pv`
+> now models core `-M` M2 through its first amendment, before it folds: a caller accepts a response under the key
+> whose derived `peer_id` is the request's `audience`, and the session the response arrived on selects nothing. The
+> caller holds a session with any peer the attacker names, the carrier of a forwarded request included, or holds none.
+> P-8 holds injectively on every branch, and the carrier's key is never accepted. A forwarded answer is accepted under
+> its carried key on the carrier's own session. Two new controls each fail P-8: one selects the session's key whenever
+> there is a session, as the draft's first text did, and one matches `audience` and the signer on two different
+> carried entries. The pin's own §3.3, *"The session's peer, for a response on a session"*, reads like the first, and
+> the amendment rewrites it. The four theories ran and were graded; the full matrix, now 1270 rows, has not been run.
 
 > **2026-12-20 (later) — the depth a mint carries, checked before core `-N` folds.** `tla/MintDepth.tla` models
 > `-N` through Amendment 3: a mint at a caller's request is judged as a child of the presented leaf and carries
@@ -184,7 +194,7 @@ separately.
 
 | Track | Subject | Status |
 |---|---|---|
-| `core` | Entity Core Protocol | **modeled** — 155 model files, 961 runs, pinned at `spec-data/v0.8.4.17` (1 of them at `v0.8.2`) |
+| `core` | Entity Core Protocol | **modeled** — 157 model files, 963 runs, pinned at `spec-data/v0.8.4.17` (1 of them at `v0.8.2`) |
 | `attestation` | signed-edge substrate; four mandatory indexes; supersedes chain | **modeled** — 3 modules, 68 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-attestation-v1.3` |
 | `quorum` | K-of-N rosters; `quorum-update`/`quorum-publish`; `current_signer_set(as_of)` | **modeled** — 3 modules, 100 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-quorum-v1.2` |
 | `identity` | cert chains; rotation by handoff and by recovery; retirement | **modeled** — 3 modules, 139 runs, **TLC + Apalache on all three modules**, pinned at `spec-data/ext-identity-v3.10` |
@@ -840,7 +850,7 @@ normative surface 0.8.1/0.8.2 added was modeled, and `spec-data/MODELING-PIN` mo
   `entity-core-protocol`; the census has since been *measured* by `entity-core-keystone` rather
   than read, which upheld ours and corrected two things we published. Full statement, both
   corrections, and why our four-word remedy was incomplete: `docs/PROPERTIES.md` §D.1.
-- **The full matrix is 1268 runs** and `make matrix` is the gate: **green** (does every
+- **The full matrix is 1270 runs** and `make matrix` is the gate: **green** (does every
   property hold?) + **negative controls** (could it have failed?) + **witnesses** (does the
   model do anything?). Green alone answers only the first question, which is why `make
   check` now says so out loud. `make coverage` runs first and checks the coverage *claim*
@@ -896,11 +906,11 @@ normative surface 0.8.1/0.8.2 added was modeled, and `spec-data/MODELING-PIN` mo
 | Apalache finding rows, transition systems (must be violated; bounded from `Init`) | 20 |
 | Spin green (6 × safety+LTL, 4 safety-only, 1 safety-only variant row, 5 × safety+LTL variant rows) | 27 |
 | Spin negative controls | 55 |
-| ProVerif (24 green + 31 controls) | 55 |
+| ProVerif (24 green + 33 controls) | 57 |
 | Tamarin (20 green + 21 controls) | 41 |
-| **total** | **1268** |
+| **total** | **1270** |
 
-Split by proof track, derived by `make runcount` rather than stated by hand: **961 runs** on
+Split by proof track, derived by `make runcount` rather than stated by hand: **963 runs** on
 `core`, **68** on `attestation`, **100** on `quorum` and **139** on `identity`. Attestation:
 `AttestIndex` — 1 green, 3 controls, 3 witnesses; `AttestLive` — 1 green, 2 controls,
 3 witnesses, 2 findings; `AttestRevoke` — 1 green, 2 controls, 3 witnesses, 2 findings; plus

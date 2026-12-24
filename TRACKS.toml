@@ -260,6 +260,8 @@ models = [
   "tamarin/CarriedRequestNoRequestBug.pv",
   "tamarin/CarriedResponse.pv",
   "tamarin/CarriedResponseReadBug.pv",
+  "tamarin/CarriedResponseSessionKeyBug.pv",
+  "tamarin/CarriedResponseSplitBug.pv",
   "tamarin/EcsSession.pv",
   "tamarin/EcsSession.spthy",
   "tamarin/EcsSessionBothBroken.pv",
