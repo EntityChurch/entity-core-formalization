@@ -87,7 +87,7 @@ A subject may sit at one engine for a while; that is a scheduling decision, not 
 describe it as verified. The rule the gate enforces is that **the exemption is written down**.
 
 <!-- enginecount-site: docs/CORROBORATION.md :: Derived, not recalled -->
-**Derived, not recalled: 48 of 49 subjects carry a green on two or more engines.** On the three
+**Derived, not recalled: 48 of 52 subjects carry a green on two or more engines.** On the three
 extension tracks it is **9 of 9**. Both numbers are re-derived by `make enginecount` from the
 green tables on every run of `make check` and `make matrix`; every prose site that states them
 is checked against the derivation, because the "five of the nine" in `AGENTS.md` was written by
@@ -138,6 +138,9 @@ hand on 2026-09-08, was true that day, and was stale the next morning.
 | `revokemech` | core | `tamarin/RevokeMech.spthy` |  | 0 |
 | `store` | core | `spin/store.pml` `tla/Store.tla` `tla/StoreApalache.tla` | TLC · Apalache · Spin | 3 |
 | `token-replace` | core | `tla/TokenReplace.tla` `tla/TokenReplaceApalache.tla` | TLC · Apalache | 2 |
+| `withdrawal` | core | `tla/Withdrawal.tla` | TLC | 1 |
+| `path-peers` | core | `tla/PathPeers.tla` | TLC | 1 |
+| `typed-link` | core | `tamarin/TypedLink.pv` `tamarin/TypedLinkIsABug.pv` `tamarin/TypedLinkLeafOnlyBug.pv` `tamarin/TypedLinkPinBug.pv` | ProVerif | 1 |
 | `unforge` | core | `tamarin/Unforge.pv` `tamarin/Unforge.spthy` `tamarin/UnforgeBug.pv` `tamarin/UnforgeBug.spthy` | ProVerif · Tamarin | 2 |
 
 **`once` (§4.2b) is no longer a subject.** The mechanism was removed from the core at 0.8.3.40,
@@ -173,11 +176,14 @@ transcribe, and are not a statement about any current text.
 
 ## Single-engine subjects — every one of them, with the reason
 
-Two as of 2026-09-09, and both are on `core`. The gate fails if this list and the tables above disagree in either direction. A
+Three as of 2026-12-07, all on `core`. The gate fails if this list and the tables above disagree in either direction. A
 subject that gains a second engine and stays here reads as a gap it no longer is; a subject
 that loses one and is not added here goes unnoticed, which is the failure this section exists
 to prevent.
 
+- **`withdrawal`** — TLC only. A model of a core proposal written before it folds: what a complete withdrawal of one identity ends once a mint revokes nothing and the withdrawal names every root through the issuance records and the stored chains. TLC decides it at two and three roots and with two concurrent mints. A second engine is an Apalache port with the clock and the record drops symbolic. It waits for the text to fold, so that the port is written once, against the folded text.
+- **`path-peers`** — TLC only. A model of a core proposal written before it folds: whether the path check can authorize a path that no single grant scoped to this peer covers. The input space is finite, every token of up to two grants, and TLC enumerates all of it, so a second engine would add an independent method but no coverage (`refusal-order`'s case).
+- **`typed-link`** — ProVerif only. A model of a core proposal (`-H`) written before it folds: whether a chain verifier takes a signature over an entity of another type as a capability link. Its property is an active-attacker correspondence, so a TLA+ engine adds nothing. Tamarin is the second engine it could have, and that port is written once the text folds, as for `withdrawal`.
 - **`revokemech`** — ZERO engines, and the only such row. `tamarin/RevokeMech.spthy` is genuinely non-terminating: it is excluded from `make matrix` by design, run standalone or skipped (`AGENTS.md` §Build). Nothing about the revocation *mechanism* theory is machine-checked, and the revocation *property* it was written beside is carried five ways by `revoke`. Naming it here is the disclosure; the alternative — leaving a file out of the ledger — is how a model nobody runs reads as a model that passes.
 ### What the second engines of 2026-11-28 add, and what they do not
 

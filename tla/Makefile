@@ -91,7 +91,8 @@ TLC_GREEN := Reentry Store Revoke Emit Register Core Authority Bounds \
               AttestIndex AttestLive AttestRevoke \
               QuorumSignerSet QuorumTrust QuorumKofN \
               IdentityProcess IdentityRecovery IdentityCertChain \
-              TokenReplace RevokeChain TwoClocks HashGrant RefusalOrder RequestReach CaveatDeny FrameCanon PreAuthBytes RefusedClose
+              TokenReplace RevokeChain TwoClocks HashGrant RefusalOrder RequestReach CaveatDeny FrameCanon PreAuthBytes RefusedClose \
+              Withdrawal PathPeers
 
 # NON-VACUITY WITNESSES (added 0.8.2). TLC has no ProVerif-style reachability query, so a
 # witness is an invariant asserted in order to be VIOLATED: the violation exhibits the
@@ -111,6 +112,13 @@ TLC_GREEN := Reentry Store Revoke Emit Register Core Authority Bounds \
 # assignment. A "sequenced" model whose sequence is never reached is the same vacuity in new
 # source code; only a violated reachability assertion rules that out.
 TLC_WITNESS := \
+  "Withdrawal|WithdrawalWitnessOneLive|Invariant WitnessOneLive is violated" \
+  "Withdrawal|WithdrawalWitnessNoException|Invariant WitnessNoException is violated" \
+  "Withdrawal|WithdrawalWitnessNothingEnded|Invariant WitnessNothingEnded is violated" \
+  "Withdrawal|WithdrawalWitnessIncomplete|Invariant WitnessIncomplete is violated" \
+  "Withdrawal|WithdrawalWitnessRerunNamed|Invariant WitnessRerunNamed is violated" \
+  "PathPeers|PathPeersWitness|Invariant WitnessNoSplitToken is violated" \
+  "PathPeers|PathPeersPerAccessWitness|Invariant WitnessNoSecondEntry is violated" \
   "TokenReplace|TokenReplaceWitness|Invariant WitnessNoReplacement is violated" \
   "RevokeChain|RevokeChainWitness|Invariant WitnessAncestorRevoked is violated" \
   "RevokeChain|RevokeChainHonoredWitness|Invariant WitnessSomethingHonored is violated" \
@@ -225,7 +233,18 @@ TLC_WITNESS := \
 # constants still encode the superseded sentence, so they stay violated, now as controls. The text rules
 # each reading out, as TokenReplaceNoRevokeBug's pre-0.8.3.38 text already was. Both subjects are
 # model_pins'd at v0.8.3.41.
+# 2026-12-07: Withdrawal's three controls are -F's own earlier drafts -- DRAFT 1's records-only naming,
+# Amendment 1 without §11.3, and §6.8 item 5's record re-read that Amendment 1 strikes.
+# 2026-12-07 (later): WithdrawalClockBack moved here from TLC_FINDING -- it was W-1, against -F
+# through Amendment 2, and Amendment 3 F10 is its fix (the FINDING table's retirement condition);
+# its "unexpired" filter is now an earlier draft's. PathPeersG4Fields is the site -G Amendment 1's
+# G4 closes (a handler picking its entry by handlers and operations alone; row G-5).
 TLC_NEG := \
+  "Withdrawal|WithdrawalClockBack|Invariant WithdrawalEnds is violated" \
+  "PathPeers|PathPeersG4Fields|Invariant AppliedScopedP is violated" \
+  "Withdrawal|WithdrawalRecordsOnlyBug|Invariant WithdrawalEnds is violated" \
+  "Withdrawal|WithdrawalSkipRefusedBug|Invariant WithdrawalEnds is violated" \
+  "Withdrawal|WithdrawalItem5Bug|Invariant OnlyRevokeEnds is violated" \
   "CaveatDeny|CaveatDenyOpen|Invariant NoEscapeByUnknownKey is violated" \
   "TokenReplace|TokenReplaceConcurrent|Invariant AtMostOneLive is violated" \
   "TokenReplace|TokenReplaceNoRevokeBug|Invariant AtMostOneLive is violated" \
@@ -445,7 +464,37 @@ TLC_NEG := \
 # stopped escalating without it -- an upstream FIX, so RETIRE the row. A green does not mean
 # the property lost its teeth, which is TLC_NEG's meaning. Two constants, one of each kind,
 # and the retirement condition is what decides the table.
+# 2026-12-07: core -F and -G, modeled before they fold (protocol dc5abae). The five Pin rows run
+# Text = "pin", the transcribed v0.8.4 text (unchanged at 0.8.4.9): they are -F §1's and -G §1's
+# defects, and retire when each proposal folds and the pin moves to its text. WithdrawalClockBack
+# runs -F as amended with a clock that steps back (which -F §11.2 treats as in scope): F3 names only
+# roots unexpired at the naming, so a root expired then and read valid after the step survives the
+# withdrawal. It is a finding against -F, routed to arch; it retires when F3's naming takes expired
+# roots (WithdrawalClockBackAny is that reading, green). RETIRED to TLC_NEG the same day: -F Am. 3 F10.
+# 2026-12-07 (later), against -F Am. 3 and -G Am. 1 (protocol c8d1a1c), before they fold.
+# WithdrawalMarkerExpired is W-2: F10 rests on "a marker is permanent (§5.1)", which §5.1 does not
+# state for a running peer; a marker pruned once its link reads expired lets a named expired root
+# back after a clock step (WithdrawalMarkerUnheld, a marker kept while anything it ends is held, is
+# green). PathPeersG4Covers and PathPeersG4OmitTerms are PP-1: with `resource` omitted, G4 applies
+# dispatch's entry's constraints and allowances to a path another entry authorized
+# (PathPeersPerAccess, the entry that authorized the access, is green). Each retires when its fix
+# folds.
+# 2026-12-07 (night), against -F Am. 5 (protocol 08e26b5), before it folds. WithdrawalJudgeLatched is
+# FM-07i-1's: F14 has the naming name what it can and report itself incomplete, and says a withdrawal
+# "is not complete while such an entry is stored" ("until the entry is repaired or removed"). Read as
+# sufficient, an entry unjudged at the naming whose bytes return (F15) carries a root never named, and
+# the withdrawal reads complete. WithdrawalJudgeRenamed(Unheld) -- complete only after a naming that
+# reported itself complete -- is green. Retires when that sentence folds.
 TLC_FINDING := \
+  "Withdrawal|WithdrawalPin|Invariant WithdrawalEnds is violated" \
+  "Withdrawal|WithdrawalPinRemint|Invariant OnlyRevokeEnds is violated" \
+  "PathPeers|PathPeersPinSingleGrant|Invariant SingleGrant is violated" \
+  "PathPeers|PathPeersPinOmitNoWider|Invariant OmitNoWider is violated" \
+  "PathPeers|PathPeersPinListNoWider|Invariant ListNoWider is violated" \
+  "Withdrawal|WithdrawalMarkerExpired|Invariant WithdrawalEnds is violated" \
+  "Withdrawal|WithdrawalJudgeLatched|Invariant WithdrawalEnds is violated" \
+  "PathPeers|PathPeersG4Covers|Invariant AppliedCovers is violated" \
+  "PathPeers|PathPeersG4OmitTerms|Invariant OmitTermsNoWider is violated" \
   "RefusalOrder|RefusalOrderLiteral|Invariant OrderAgreesWithPreAuth is violated" \
   "RefusalOrder|RefusalOrderPipelined|Invariant PreAdmAgreesWithPreAuth is violated" \
   "RefusalOrder|RefusalOrderBeforeHello|Invariant NoByteBeforeHello is violated" \
@@ -531,6 +580,13 @@ tlc_asserts = grep -qE '^[[:space:]]*(INVARIANT|PROPERTY)' $(1).cfg || { \
 # meaning: the PRECONDITION that every mapped frame is in ConnCodes' type. Anyone reading the gate table should read them that way
 # round; each cfg says so in its own header.
 TLC_GREEN_PAIRS := \
+  "Withdrawal|WithdrawalTwoSess" \
+  "Withdrawal|WithdrawalThree" \
+  "Withdrawal|WithdrawalClockBackAny" \
+  "Withdrawal|WithdrawalMarkerUnheld" \
+  "Withdrawal|WithdrawalJudgeRenamed" \
+  "Withdrawal|WithdrawalJudgeRenamedUnheld" \
+  "PathPeers|PathPeersPerAccess" \
   "ConnCodes|ConnCodesNoByteReading" \
   "TokenReplace|TokenReplaceRecorded" \
   "TokenReplace|TokenReplaceB1Three" \

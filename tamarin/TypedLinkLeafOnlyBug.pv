@@ -1,0 +1,143 @@
+(* TRACK PIN: v0.8.4 (spec-data/MODELING-PIN)
+ *
+ * Capability-chain TYPE SEPARATION (§5.5, §7.3), ProVerif. Written 2026-12-07 for core
+ * PROPOSAL-POST-0.8.4-H DRAFT 1 (protocol `dev` @ c8d1a1c), which targets ENTITY-CORE-PROTOCOL
+ * 0.8.4.9. CONTROL: the presented capability alone is tested (-H sec. 3 (c)); every parent-link query falls, the presented-link queries hold.
+ *
+ * WHY THIS THEORY EXISTS. Every other capability theory here (Unforge, NoEscalation, DeepChain,
+ * ChainTopology, ...) signs a link as an untyped tuple and gives no honest key any other thing to
+ * sign. Type separation therefore held in all of them BY CONSTRUCTION: no model could express
+ * keystone's F336, and their unforgeability results rest on the assumption -H makes normative. This
+ * theory removes that abstraction: an entity is ent(type, data), the type inside the signed bytes,
+ * and each honest key also signs entities of other types the attacker brings it.
+ *
+ * Transcribed from spec-data/v0.8.4/ENTITY-CORE-PROTOCOL.md, unchanged at 0.8.4.9:
+ *   §7.3  "A peer's identity key signs only (a) the content hash of an ECF entity it has decoded
+ *         and decided to sign, and (b) the domain-tagged inputs a specification names ... Domain
+ *         separation between entities is by type, which is inside the hashed bytes"
+ *   §5.5  verify_capability_chain: M3's structural loop, the NEVER_MATCH test, the address
+ *         formats, the root check, per-link signature and linkage -- none reads `type`.
+ *   §2.9  "A type MAY specify one parent via `extends`."  §2.10 "Entities MAY contain fields in
+ *         `data` not defined in the type."
+ * -H H1 (the proposal): "if entity.type != "system/capability/token": return DENY" as the M3
+ * loop's first test, and "Every entity a chain collects is a `system/capability/token` [MUST]
+ * ... at every caller of this function".
+ *
+ * THE DEFECT VARIANTS (one file each; the processes are byte-identical but for the type test):
+ *   TypedLink              H1: every link's type is tok.                               (green)
+ *   TypedLinkPinBug        the pin: no link's type is read.                    (finding: -H sec. 1)
+ *   TypedLinkLeafOnlyBug   the presented capability's type only -- -H sec. 3 (c), and one kernel's
+ *                          shape (-H sec. 1, "tests the presented capability's type").  (control)
+ *   TypedLinkIsABug        H1 read as is-a: tok or a type that `extends` it (§2.9).   (finding TL-1)
+ *
+ * D11 -- NOT IN THE MODEL. Scope, attenuation and frames (scope is an opaque term carried); M3's
+ * multi-granter checks, NEVER_MATCH, address formats; validity, revocation, caveats, the issuance
+ * record, `minted_under` -- each only adds a DENY; `included` resolution is the term on the wire
+ * (Resolution.pv); §7.3 (b)'s tagged inputs (a tagged input is never a content hash, so it is not
+ * an entity here); stored authority (§6.5) and §1.4's presented-authority arm, which call the same
+ * function (-H sec. 3 (d)) -- the verifier below stands for every caller; the type registry and
+ * Level 2 validation (a type `extends` tok is the term ext(tok), and nothing else extends);
+ * chains longer than three links. Crypto = the symbolic §7.3 wall. One verifier P, one honest
+ * delegator A; the attacker holds its own key skE.
+ *
+ * WHAT THE ROOT-POSITION QUERIES DO NOT SAY. The issuance record is abstracted, so the two
+ * root-position queries (AcceptedRoot, AcceptedParentRoot) over-approximate: an entity P signs
+ * for another purpose reaches them here as a root P issued. At the core it does not: a root P
+ * signed is honored only while P holds its issuance record, bound at a path built from the root's
+ * content hash (§5.1 Issuance records, §5.5 Root trust, §5.2 step 4b), and an entity P signed for
+ * another purpose has no record. Where a root-position query falls in a variant below, that is
+ * not an exposure at the pin. The delegation positions (AcceptedLeafA, AcceptedMidA: A's link,
+ * presented or in the middle) carry no record, and those are where -H sec. 1's exposure is. A green
+ * root-position query stays sound: the record only adds a DENY.
+ *)
+
+set traceDisplay = long.
+
+type skey.
+type pkey.
+type scope.
+
+free net: channel.
+
+fun pk(skey): pkey.
+fun sign(bitstring, skey): bitstring.
+reduc forall m: bitstring, k: skey; checksign(sign(m, k), pk(k)) = m.
+
+(* An entity: its type and its data, both inside the hashed, signed bytes (§7.3). *)
+fun ent(bitstring, bitstring): bitstring [data].
+const tok: bitstring [data].              (* system/capability/token *)
+fun ext(bitstring): bitstring [data].     (* a type whose `extends` is the argument (§2.9) *)
+
+(* The type test each variant runs at a link. *)
+fun iscap(bitstring): bool
+reduc iscap(tok) = true.                  (* H1: the type is system/capability/token, exactly *)
+fun anytype(bitstring): bool
+reduc forall t: bitstring; anytype(t) = true.   (* no test *)
+
+free skP: skey [private].                 (* P: the verifier, root authority (§5.5 Root trust) *)
+free skE: skey.                           (* the attacker's own key *)
+
+event IssuedRoot(pkey, scope).            (* P signed a root to (grantee, scope) *)
+event Delegated(pkey, pkey, scope).       (* A delegated (granter, grantee, scope) *)
+event AcceptedRoot(pkey, scope).          (* a one-link chain: the root presented *)
+event AcceptedParentRoot(pkey, scope).    (* the root of a longer chain conferred (grantee, scope) *)
+event AcceptedLeafA(pkey, scope).         (* two links: A's link presented, conferring (grantee, scope) *)
+event AcceptedMidA(pkey, scope).          (* three links: A's link the middle one *)
+
+(* Every link the verifier accepts, at every position, is one its granter signed AS a capability. *)
+query g: pkey, s: scope; event(AcceptedRoot(g, s)) ==> event(IssuedRoot(g, s)).
+query g: pkey, s: scope; event(AcceptedParentRoot(g, s)) ==> event(IssuedRoot(g, s)).
+query gA: pkey, g: pkey, s: scope; event(AcceptedLeafA(g, s)) ==> event(Delegated(gA, g, s)).
+query gA: pkey, g: pkey, s: scope; event(AcceptedMidA(g, s)) ==> event(Delegated(gA, g, s)).
+(* NON-VACUITY: an honest three-link chain through A is accepted. EXPECTED `is false`. *)
+query g: pkey, s: scope; event(AcceptedMidA(g, s)).
+
+(* P mints a root only to A. *)
+let Pauthority(gA: pkey) =
+  in(net, s: scope);
+  event IssuedRoot(gA, s);
+  out(net, sign(ent(tok, (gA, s)), skP)).
+
+(* A delegates under a root P issued it, to any grantee, at any scope. *)
+let Delegator(skA: skey) =
+  in(net, rc: bitstring);
+  let ent(=tok, (=pk(skA), s: scope)) = checksign(rc, pk(skP)) in
+  in(net, (gB: pkey, s2: scope));
+  event Delegated(pk(skA), gB, s2);
+  out(net, sign(ent(tok, (gB, s2, pk(skA))), skA)).
+
+(* §7.3 (a): a key signs an entity it decoded and decided to sign. A signature means what its type
+ * says (-H sec. 2 item 1): an honest key signs a tok only as a delegation, and signs an entity of
+ * any other type -- a document, a message, an approval, an app type that extends tok -- with
+ * whatever `data` it carries (§2.10). *)
+let Signs(sk: skey) =
+  in(net, (t: bitstring, d: bitstring));
+  if t <> tok then out(net, sign(ent(t, d), sk)).
+
+let Verifier(gA: pkey) =
+  ( in(net, rc: bitstring);
+    let ent(t0: bitstring, (g: pkey, s: scope)) = checksign(rc, pk(skP)) in
+    if iscap(t0) = true then
+    event AcceptedRoot(g, s) )
+  |
+  ( in(net, (rc: bitstring, lc: bitstring));
+    let ent(t1: bitstring, (g1: pkey, s1: scope)) = checksign(rc, pk(skP)) in
+    let ent(t2: bitstring, (g2: pkey, s2: scope, =g1)) = checksign(lc, g1) in
+    if anytype(t1) = true then if iscap(t2) = true then
+    event AcceptedParentRoot(g1, s1);
+    if g1 = gA then event AcceptedLeafA(g2, s2) )
+  |
+  ( in(net, (rc: bitstring, mc: bitstring, lc: bitstring));
+    let ent(t1: bitstring, (g1: pkey, s1: scope)) = checksign(rc, pk(skP)) in
+    let ent(t2: bitstring, (g2: pkey, s2: scope, =g1)) = checksign(mc, g1) in
+    let ent(t3: bitstring, (g3: pkey, s3: scope, =g2)) = checksign(lc, g2) in
+    if anytype(t1) = true then if anytype(t2) = true then if iscap(t3) = true then
+    event AcceptedParentRoot(g1, s1);
+    if g1 = gA then event AcceptedMidA(g2, s2) ).
+
+process
+  out(net, pk(skP));
+  new skA: skey;
+  let gA = pk(skA) in
+  out(net, gA);
+  ( !Pauthority(gA) | !Delegator(skA) | !Signs(skP) | !Signs(skA) | !Verifier(gA) )

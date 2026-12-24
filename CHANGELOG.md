@@ -22,6 +22,103 @@ whole 0.8.3 line. `docs/SPEC-DRIFT-ASSESSMENT.md` measures the distance section 
 
 ## [Unreleased]
 
+### Added — `-F`'s fifth amendment: a naming that reports what it cannot judge
+
+- **`tla/Withdrawal.tla`, extended to Amendment 5.** The withdrawal's naming now reads only the
+  authority this peer stores. An entry it cannot judge (one that does not decode, whose chain does
+  not resolve, or whose bytes this peer does not hold) no longer stops it: it names every root it can
+  and reports itself incomplete. A new constant, `Judge`, lets a stored entry's bytes go away and
+  return. While they are away the entry is dead, so no reader honors it. **Finding:** the amendment
+  says a withdrawal is not complete while such an entry is stored, which is a necessary condition.
+  Read as sufficient, an entry whose bytes return after the naming carries a root that was never
+  named, the withdrawal reads complete, and the entry is honored. Taking completion to mean a naming
+  that reported itself complete, with every root it named revoked, is green. It holds with a clock
+  that steps back and the marker rule of Amendment 4. Every earlier configuration runs with
+  `Judge = "none"` and is unchanged.
+
+5 rows are added, each run and graded: 2 green, 2 witnesses and 1 finding. The full matrix was not
+re-run.
+
+### Added — two core proposals modeled before they fold
+
+Two proposals against the core at `0.8.4.9` are modeled from their draft text. Neither is vendored
+or folded. Each new module is pinned like every core model, and runs the pin's rule and the
+proposal's side by side under a `Text` constant. Both have their own corroboration row. Each rests
+on TLC alone and is declared in `docs/CORROBORATION.md`'s single-engine list.
+
+- **`tla/Withdrawal.tla`: what a complete withdrawal of one identity ends.** The model covers one
+  granter, one remote identity, and its roots minted at `authenticate`, `renew` or `request`. Each
+  mint is two steps, with a policy read and then a record. The model also includes delegated links,
+  stored entries carrying `minted_under`, record drops, a clock against every interval, and the
+  withdrawal's three steps (the policy write, the naming, and `revoke` of what was named).
+  - **Under the proposal** (a mint revokes nothing, and the withdrawal names every root through the
+    issuance records and the stored chains), nothing above the floor that rests on the identity's
+    roots is honored after the withdrawal. The one exception is the one the proposal states: a
+    mint whose policy read precedes the write and whose record lands after the naming. This holds
+    at two and three roots, and with two mints in flight. A dropped record or a re-mint ends
+    nothing that was stored.
+  - **Against the pin**, two findings. The pin's naming obligation covers the handshake token only,
+    so a root that `request` minted survives a complete withdrawal. A re-mint revokes the earlier
+    token, and with it what was stored under that token.
+  - **Three controls** are the proposal's own earlier readings, and each fails: naming through
+    records only, a naming that skips chains its readers refuse at that moment, and a stored entry
+    that reads its root's record.
+  - **One finding against the proposal.** If the granter's clock can step back, which the
+    proposal itself treats as in scope, a root that was expired when the naming ran is not named.
+    It then reads valid again after the step and is honored. Naming expired roots too closes it,
+    and that reading is green.
+- **`tla/PathPeers.tla`: the path check and the `peers` dimension.** The model enumerates every
+  token of up to two grants. Under the pin, the path check never reads `peers`. It therefore
+  allows a path that no single grant scoped to this peer covers. A request that omits `resource`
+  is served, and a listing shows an entry, where naming the path is refused. Under the proposal
+  (match `peers` against the local peer, in the same grant), all three properties hold over the
+  whole token space.
+
+18 rows are added, each run and graded: 5 green, 4 witnesses, 3 controls and 6 findings. The full
+matrix was not re-run for this change. That made it 48 of 51 subjects with a second engine.
+
+### Added — the three drafts that fold next, read and modeled before the fold
+
+`-F` Amendment 3, `-G` Amendment 1 and core `-H` DRAFT 1 fold together after one short pass at the
+kernels. Each is modeled from its draft text before it folds. Two findings are against the
+amendments and one is against `-H`'s wording; each finding has a green reading beside it.
+
+- **`tla/Withdrawal.tla`, re-baselined to Amendment 3.** F10 names expired roots too, and is now the
+  text: every config that models the proposal names them. It holds at two and three roots and with
+  two mints in flight, and on a clock that steps back. The finding of the earlier entry is retired
+  to a control, because its fix is F10. A new constant, `MarkerDrop`, sets when the granter may
+  remove a revocation marker. **Finding W-2:** F10 rests on "a marker is permanent (§5.1)", and
+  §5.1 states no such rule for a running peer. A peer that prunes the marker of a token once the
+  token has expired, as revocation lists usually do, lets a root that was named and revoked while
+  expired come back once the clock steps back. Keeping a marker while anything it ends is still
+  held (the root's record, or a stored entry whose chain contains it) is green.
+- **`tla/PathPeers.tla`, extended to Amendment 1.** A token is now an ordered list of grants, each
+  with a constraint and an allowance. A new constant, `Select`, sets which entry's terms a handler
+  applies. G4 does what it was written for: the entry a handler applies is always scoped to this
+  peer. The site it closes, an entry picked by handler and operation alone, is a control.
+  **Finding PP-1:** with `resource` omitted, the entry dispatch matched need not cover the path the
+  handler touches. G4 applies that entry's constraints and allowances to a path another entry
+  authorized, and forbids the handler to find the other entry's terms. Omitting `resource` is then
+  answered under wider terms than naming the path. The minimal token is a grant covering no path
+  that carries an allowance, ahead of a grant covering the path that carries none. Applying the terms
+  of the entry that authorized each access is green over all 16 512 ordered tokens.
+- **`tamarin/TypedLink.pv`, new: a chain verifier reads each link's type (core `-H`).** Every other
+  capability theory here signs a link as an untyped tuple, and no honest key in them signs anything
+  else. Type separation therefore held in all of them by construction, which is the abstraction
+  keystone's F336 went through. Here an entity is its type and its data, both signed, and both the
+  verifier's own peer and the delegator also sign entities of other types that the attacker brings
+  them. Under `-H` H1 every link at every position is one its granter signed as a capability. At the
+  pin, every query falls, including a root: an entity the verifier's own peer signed for another
+  purpose verifies as a root it issued. Testing the presented capability alone leaves every parent
+  link forgeable. **Finding TL-1:** H1 compares the type exactly, but DRAFT 1 does not say that a
+  type which `extends` `system/capability/token` (§2.9) is not a capability. Read as is-a, every
+  query falls again. ProVerif only; declared in `docs/CORROBORATION.md`.
+
+25 rows are added, each run and graded (with the five changed ones, 30 rows ran). The full matrix was
+not re-run. It is now **48 of 52** subjects on two or more engines, and **9 of 9** on the three
+extension protocols. Coverage of the core is 47 of 96 sections, because `TypedLink` is the first
+model to cite §2.9.
+
 ## [0.8.4] — 2026-12-03
 
 ### Changed — one spec snapshot per pin; superseded copies removed

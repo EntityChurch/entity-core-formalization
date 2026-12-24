@@ -118,7 +118,7 @@ Derived from the `§`-citations the `core` models themselves carry, not from pro
 core pin `spec-data/v0.8.4/`. Reproduce with `make coverage` (which derives the section set and
 the pair) or by grepping `§` in the files `TRACKS.toml` assigns to `core`.
 
-**Coverage: 46 of 96 numbered `§N.M` sections (48%).** Read by area, not as one number —
+**Coverage: 47 of 96 numbered `§N.M` sections (49%).** Read by area, not as one number —
 see §5 for why the zeros are zeros. **This is a statement about the `core` track**; there is
 no repo-wide coverage number and there deliberately will not be one, because averaging a
 verified protocol with three unmodeled ones produces a figure that is true of nothing.
@@ -138,7 +138,8 @@ section*, and the property column as the limit of what it checks there.
 | 1.7 | storage | no property: cited only where a model header withdraws its own earlier §1.7 citation | | | | | |
 | 1.8 | entity fidelity — resolution integrity | an entity used in an authority decision is resolved only through an address verified against its content: every `included` key bound, with its control | | | | ● | ● |
 | 1.12 | threat model | the property rows the models are claimed against: P-12 every-link revocation, P-7 a request's reach, P-6 and P-8 a carried request, P-1 the session | ● | ● | | ● | ● |
-| 2.10 | a restriction is fail-closed | an unknown key in `delegation_caveats` denies, as §5.7 applies it. The open-type rules are NOT modeled | ● | ● | | | |
+| 2.9 | inheritance (`extends`) | a type that `extends` `system/capability/token` is not a capability: a chain verifier reading the type as is-a takes a signature over such a type as a delegation (`TypedLinkIsABug`, finding TL-1 against core -H DRAFT 1). The type registry is not modeled | | | | ● | |
+| 2.10 | open types; a restriction is fail-closed | an unknown key in `delegation_caveats` denies, as §5.7 applies it (TLC, Apalache); unknown `data` fields kept, as the means by which an entity of another type reads as a token (`TypedLink`, core -H) | ● | ● | | ● | |
 | 3.1 | envelope / `included` map | the map-key ↔ `content_hash` binding against an active attacker (provers); the closed-wrapper refusal and its code (TLC, Spin) | ● | | ● | ● | ● |
 | 3.2 | EXECUTE `audience`, `expires_at` | a request executes only at its `audience`, and is expired at or past `expires_at + S` | ● | ● | | | |
 | 3.3 | wire frame | the test that names a frame: a pre-admission refusal names the envelope by `request` only where it establishes the name; a response that fails it is discarded with nothing written back | ● | ● | ● | ● | ● |
@@ -990,7 +991,7 @@ was re-run without the replay restriction and verified; it never rested on it.*
 
 ## 5. What is NOT covered — three different kinds of "no"
 
-Conflating these is how a coverage number becomes dishonest. **50 of 96 sections are not cited by any model.** They fall into three groups and only the third is a backlog.
+Conflating these is how a coverage number becomes dishonest. **49 of 96 sections are not cited by any model.** They fall into three groups and only the third is a backlog.
 The section counts below are of the `v0.8.4` core pin; `docs/OBLIGATIONS.toml` carries a
 disposition for every one of them that holds a MUST.
 
@@ -1001,7 +1002,7 @@ would duplicate an owner, not add assurance.
 
 | Sections | Why not here | Who owns it |
 |---|---|---|
-| §2.x (10 of 11) — type system; §2.10's fail-closed rule is cited via §5.7 | Type-system soundness is not a concurrency or attacker property | `ENTITY-NATIVE-TYPE-SYSTEM.md`, implementations |
+| §2.x (9 of 11) — type system; §2.10's fail-closed rule is cited via §5.7, and §2.9 / §2.10 as the chain verifier reads a type (`TypedLink`) | Type-system soundness is not a concurrency or attacker property | `ENTITY-NATIVE-TYPE-SYSTEM.md`, implementations |
 | §3.7, §3.10 — handler and types-handler wire types | Wire encoding correctness is a serialization property | CBOR spec + conformance vectors |
 | §7.x mostly (4 of 6) — algorithms | Hashing/canonicalization interiors; §7.3 signatures enter only as the **crypto wall** | Lean (authority logic), crypto primitives |
 | §8.x (5 sections) — constants | Constants have no behaviour to verify | — |

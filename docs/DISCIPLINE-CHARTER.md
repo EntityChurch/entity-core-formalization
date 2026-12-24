@@ -975,6 +975,22 @@ errors**, because every one was a *verdict* error and three had the row total ri
 was caught by reading the code. Both were caught by breaking the thing on purpose — D15's
 corollary, again, at a rate of two per session.
 
+*The converse, first bite 2026-12-07 — an anti-pattern entry and a candidate, not part of D18.*
+D18 asks what legal state a model cannot represent. Its mirror is the state a model represents
+and the spec refuses. `tamarin/TypedLink.pv` abstracts the issuance record, and its D11 block
+says why that is safe: *"each only adds a DENY"*. That is sound for every green query. It is not
+sound for a falling one. We reported a root-position counterexample as an exposure at the pin:
+an entity the verifier's own peer signed for another purpose, read as a root it issued. The
+spec refuses that at root trust, because the entity has no issuance record (§5.1, §5.5, §5.2
+step 4b), and the architecture seat caught it before the fold. **A counterexample found inside
+an over-approximation is a claim about the spec only once every abstracted DENY has been read
+against it.** The question to ask before a falling query becomes a sentence about exposure:
+*which check this model leaves out would have refused this trace?* The same packet made a
+sibling error: it drew a per-kernel conclusion (*"a change at three kernels"*) from a
+counterpart's table, and attached a disclaimer to it instead of reading the code. The kernels
+conformed. *Enforcement point: none yet, so this does not count as a discipline.* Each
+`TypedLink` file now says in its header which of its queries over-approximate.
+
 ### D16 — two structurally different engines, minimum; one engine is a hypothesis with a machine behind it
 
 **A result this repo publishes as a property of the protocol is carried by at least two engines
@@ -1033,7 +1049,7 @@ engines" be quoted as "corroborated" without the sentence that says what it corr
 `docs/CORROBORATION.md` declares subject → files → engines; the gate derives the engine set from
 the **green** tables in the three engine Makefiles and fails on any disagreement, on a model file
 in no subject, on a single-engine subject with no written reason, on a stale exemption, and on a
-prose site whose corroboration pair has drifted. It is **48 of 49** subjects overall and **9 of 9**
+prose site whose corroboration pair has drifted. It is **48 of 52** subjects overall and **9 of 9**
 on the extension tracks; do not quote either number without running it.
 
 *It earned its keep in the hour it was written, on the derivation rather than the arithmetic.*

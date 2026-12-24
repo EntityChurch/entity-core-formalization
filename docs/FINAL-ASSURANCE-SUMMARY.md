@@ -188,7 +188,7 @@ The Spin/Apalache cross-check (details in `docs/CROSSCHECK-RESULTS.md`) is the
 corroboration the TLA+ track had been missing — an independent re-encoding (Spin) *and* an
 unbounded proof (Apalache) for every modeled subsystem, not a re-run of an existing result.
 
-**1202 runs in one `make matrix`**, at the `v0.8.4` pin, which is 0.8.4 as released. 1202 of 1202 rows ran clean: every TLC, Apalache and Spin row in one full matrix, and the Tamarin and ProVerif rows in a re-run of that stage, after the prover crashed without a verdict on one lemma of a theory this change did not touch (the lemma verified on its own, three times). The release text
+**1236 runs in one `make matrix`**, at the `v0.8.4` pin, which is 0.8.4 as released. At the release the matrix was 34 rows smaller, and every one of its rows ran clean: every TLC, Apalache and Spin row in one full matrix, and the Tamarin and ProVerif rows in a re-run of that stage, after the prover crashed without a verdict on one lemma of a theory this change did not touch (the lemma verified on its own, three times). The 34 rows added since model three core proposals before they fold (`tla/Withdrawal.tla`, `tla/PathPeers.tla`, `tamarin/TypedLink.pv`; `CHANGELOG.md` [Unreleased]). Each was run and graded on its own, and the full matrix has not been re-run since they were added.
 includes an amendment to the pre-establishment rule that folded after the number was first cut. The
 text it amended is 0.8.3.42; it is not vendored here (only the released text is), and rows that read
 it (`Text = "0.8.3.42"`) stay in the matrix as the evidence that each reading the amendment removed existed.

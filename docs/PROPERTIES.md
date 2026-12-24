@@ -354,9 +354,10 @@ Reproduce: `make -C tamarin green`; `make -C tamarin neg` runs every bug control
    heading said "Nine subjects" from 2026-09-09; the number below is the gate's.)*
    `docs/CORROBORATION.md` is the ledger and `make enginecount` is its gate (D16, added
    2026-09-09): per subject, which engines have a **green** on it, derived from the gate tables
-   rather than from which files exist. **48 of 49** subjects carry two or more; the one that does
-   not is `revokemech` on `core` (zero — genuinely non-terminating, excluded from the matrix by
-   design). Eight gained their second engine on 2026-11-28, all against `spec-data/v0.8.3.39/`:
+   rather than from which files exist. **48 of 52** subjects carry two or more; the three that do
+   not are on `core`: `revokemech` (zero — genuinely non-terminating, excluded from the matrix by
+   design), and `withdrawal` and `path-peers` (TLC only — models of two core proposals written
+   before they fold). Eight gained their second engine on 2026-11-28, all against `spec-data/v0.8.3.39/`:
    Apalache for `revoke-chain`, `pre-auth-bytes` (both inductive), `request-reach`,
    `caveat-deny`, `frame-canon`, `refusal-order` and `core-refinement` (T4's classifier), and
    Tamarin for `plain-session` — what each adds is in `docs/CORROBORATION.md`. `token-replace`, added 2026-11-27 on TLC alone, gained its Apalache port
@@ -488,7 +489,7 @@ Reproduce: `make -C tamarin green`; `make -C tamarin neg` runs every bug control
      stopped matching.
 
      *The full grader inventory, so the class is closed rather than sampled* (docs/DISCIPLINE-CHARTER.md D14 —
-     the finding is what made that discipline necessary). Seventeen targets decide the 1202 runs.
+     the finding is what made that discipline necessary). Seventeen targets decide the 1236 runs.
 
      **This table carries no run counts, deliberately — corrected 2026-09-07.** It used to,
      and they were stale: `tlc-neg` sat at 40 against a real 45, `tlc-green` at 15 against 24,

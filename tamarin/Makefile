@@ -71,7 +71,7 @@ tamarin-interactive:
 PV_GREEN := Binding Caveats ChainTopology DeepChain DeepChainN DepthBound \
             Expiry ExpiryNoSkew Malformed Multisig MultisigKN NoEscalation PersistentRecheck \
             Resolution Revoke Unforge EcsSession EcsSessionDialedPeer \
-            PlainSession PlainSessionDialedPeer CrossBinding CarriedRequest
+            PlainSession PlainSessionDialedPeer CrossBinding CarriedRequest TypedLink
 TM_GREEN := Binding Caveats ChainTopology DeepChain DeepChainN DepthBound \
             Expiry ExpiryNoSkew Malformed Multisig MultisigKN NoEscalation PersistentRecheck \
             Resolution Revoke Unforge EcsSession CarriedRequest \
@@ -100,7 +100,14 @@ PV_NEG := BindingBug CaveatsBug ChainTopologyBug DeepChainBug DeepChainNBug \
           RevokeLeafOnlyBug RevokeLeafRootBug \
           EcsSessionBugNoBinding EcsSessionBugNoPrologue EcsSessionBugDHOnly \
           EcsSessionClearFrames EcsSessionBothBroken CrossBindingNoChannel \
-          CarriedRequestDeputyBug CarriedRequestNoRequestBug
+          CarriedRequestDeputyBug CarriedRequestNoRequestBug \
+          TypedLinkPinBug TypedLinkLeafOnlyBug TypedLinkIsABug
+# TypedLink (2026-12-07, core -H DRAFT 1, ProVerif only): its three variants differ from it by the
+# type test alone. TypedLinkPinBug is the landed text (no link's type read: -H sec. 1, keystone F336)
+# and TypedLinkIsABug is TL-1 (H1 read as is-a, which DRAFT 1 does not exclude); both are findings,
+# graded here because ProVerif has no finding table, and both retire to plain controls when -H folds
+# saying "exactly". TypedLinkLeafOnlyBug is -H sec. 3 (c): it falsifies the parent-link queries and
+# no other.
 # The replay subject is ARCHIVED (docs/archive/models/binding-replay/): `BindingReplay.pv`, its
 # controls, and `Binding.spthy`'s `no_replay` lemma and `NoReplay` restriction left at the 0.8.4
 # re-pin. At-most-once left the core with `once` at 0.8.3.40, and 0.8.4 §4.2a says a core peer
@@ -218,7 +225,12 @@ PV_EXPECT := \
   "CarriedRequest|^RESULT event\(Executed\(pk\(skA|true" \
   "CarriedRequest|Granted\(pk\(skT|true" \
   "CarriedRequest|^RESULT inj-event\(AcceptedResponse|true" \
-  "CarriedRequest|^RESULT not event\(AcceptedResponse|false"
+  "CarriedRequest|^RESULT not event\(AcceptedResponse|false" \
+  "TypedLink|^RESULT event\(AcceptedRoot|true" \
+  "TypedLink|^RESULT event\(AcceptedParentRoot|true" \
+  "TypedLink|^RESULT event\(AcceptedLeafA|true" \
+  "TypedLink|^RESULT event\(AcceptedMidA|true" \
+  "TypedLink|^RESULT not event\(AcceptedMidA|false"
 
 # Negative controls. Same grader, different declared verdicts. Each control's TARGET security
 # query flips to `false`; everything else must hold steady, which is what distinguishes "the
@@ -286,6 +298,21 @@ PV_NEG_EXPECT := \
   "RevokeLeafRootBug|Accept\(pk\(skGrl\[\]\)\)|true" \
   "RevokeLeafRootBug|Accept\(pk\(skGo\[\]\)\)|false" \
   "UnforgeBug|^RESULT event\(AcceptedDeleg|false" \
+  "TypedLinkPinBug|^RESULT event\(AcceptedRoot|false" \
+  "TypedLinkPinBug|^RESULT event\(AcceptedParentRoot|false" \
+  "TypedLinkPinBug|^RESULT event\(AcceptedLeafA|false" \
+  "TypedLinkPinBug|^RESULT event\(AcceptedMidA|false" \
+  "TypedLinkPinBug|^RESULT not event\(AcceptedMidA|false" \
+  "TypedLinkLeafOnlyBug|^RESULT event\(AcceptedRoot|true" \
+  "TypedLinkLeafOnlyBug|^RESULT event\(AcceptedParentRoot|false" \
+  "TypedLinkLeafOnlyBug|^RESULT event\(AcceptedLeafA|true" \
+  "TypedLinkLeafOnlyBug|^RESULT event\(AcceptedMidA|false" \
+  "TypedLinkLeafOnlyBug|^RESULT not event\(AcceptedMidA|false" \
+  "TypedLinkIsABug|^RESULT event\(AcceptedRoot|false" \
+  "TypedLinkIsABug|^RESULT event\(AcceptedParentRoot|false" \
+  "TypedLinkIsABug|^RESULT event\(AcceptedLeafA|false" \
+  "TypedLinkIsABug|^RESULT event\(AcceptedMidA|false" \
+  "TypedLinkIsABug|^RESULT not event\(AcceptedMidA|false" \
   "EcsSessionBugNoPrologue|^RESULT inj-event\(CommitI|false" \
   "EcsSessionBugNoPrologue|^RESULT \(even event\(CommitI|false" \
   "EcsSessionBugNoPrologue|^RESULT inj-event\(CommitR|false" \

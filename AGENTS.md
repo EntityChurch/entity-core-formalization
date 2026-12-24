@@ -78,6 +78,11 @@ So what binds here is the honesty half of the framework:
   attack.
 - **The Audit Doctrine A0–A12** (§7.2) — including for *"the model and the spec have drifted."*
 - **The ratchet** (§2) and the **promotion ladder** (§3).
+- **A draft headed for a fold is modeled from its draft text, before the fold** — never held until the
+  folded wording lands. Peers build drafts, so a finding after the fold is a second round at every
+  kernel. Route each finding with a green reading beside it, and give the sign-off against the draft,
+  conditional on the rulings; then check the folded words against the green readings
+  (operator, 2026-12-07).
 
 ## Setup / environment · Build & test
 
@@ -161,10 +166,10 @@ snapshot, so it moves for two independent reasons — a new subject landing, or 
 
 Phase 0 spikes, Phase 1 (TLA+ all-Core concurrency +
 Tamarin/ProVerif active-attacker) and Phase 2 (prover surface-closure) are done. The full
-**1202-run** `make matrix` is the gate: **10** concurrency/structural modules checked by all
+**1236-run** `make matrix` is the gate: **10** concurrency/structural modules checked by all
 three of TLC + Apalache + Spin, **plus `AuthoritySelect` on TLC + Apalache only** (§6.8's
 authority-selection MUST, 2026-09-16, at the pin), both provers
-running every attacker theory (**22 ProVerif / 20 Tamarin** green theories), and a control and
+running every attacker theory (**23 ProVerif / 20 Tamarin** green theories), and a control and
 witness set whose sizes `docs/STATUS.md`'s slice table states per target. No inductive
 invariant is deferred; no control is known-weak. *`make runcount` declares this paragraph a
 site and reads **the run total** and nothing else — the other three numbers in it are on
@@ -213,6 +218,12 @@ Memory is where a finding waits while it is still only prose; it is not where fi
 retire.
 
 ## Routing — where packets live
+
+**Every session, first thing: run `../meta-tools/inbox` from this repo, and run it again before you
+close.** It lists the packets addressed to us that no tracker records yet. Record each one with
+`../meta-tools/inbox ack <packet> read|acting|answered|filed|declined`, adding `--by <our reply>` for
+`answered`, and start a packet with `../meta-tools/outbox new`. Use `inbox mark <sender>` only when
+everything that sender has sent is really dealt with. It writes the watermark at their commit.
 
 Packets we send are in **`docs/outbox/`**, named
 `ROUTING-<date>-<letter>-<recipient>-<SLUG>.md`, each opening with `To:` / `From:` / `cc:`

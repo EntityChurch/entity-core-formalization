@@ -162,6 +162,9 @@
 \*     before any dimension is matched: "if not constraints_declared(grant, handler_pattern,
 \*     local_peer_id, local_peer_id): continue". `Covers` stands for coverage AFTER that
 \*     skip, i.e. by a grant that survived it; constraints themselves are not modelled.
+\*   - GRANTS WITHIN ONE AUTHORITY. `Covers` is one relation per authority, so dimensions split
+\*     across two grants of one capability cannot be expressed here. At v0.8.4 the grant loop
+\*     never matches `peers`, and that split is core -G's defect: tla/PathPeers.tla is its model.
 \*   - the dispatch-level check (§5.2 `check_permission`). `tla/Authority.tla`, at the pin.
 \*   - ABSENT vs EMPTY. `serve_bound` returns `{data: {grants: []}}` for an absent grant, and
 \*     `check_path_permission` returns DENY on a null authority ("an absent authority has no
