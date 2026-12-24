@@ -22,6 +22,19 @@ whole 0.8.3 line. `docs/SPEC-DRIFT-ASSESSMENT.md` measures the distance section 
 
 ## [Unreleased]
 
+### Added — the program-verification landscape, and where this work goes next
+
+`docs/PROGRAM-VERIFICATION-LANDSCAPE.md` answers why the protocol specification is prose rather
+than a formal language that compiles to a peer. It separates five things "verified" can mean,
+maps the tools to them (TLA+, Tamarin, Lean, Dafny, F\*, Verus, Rattle, SpecTec and others),
+sets out how projects from seL4 and IronFleet to Cedar and WebAssembly composed them, and names
+the problems no choice of language removes. It ends with candidate directions, none scheduled:
+trace validation of implementations against the TLA+ models, an executable formal core for the
+pure parts of the specification, a proof-first Lean peer, and a Dafny spike. `docs/ASSURANCE-MAP.md`
+now names the model↔implementation gap beside the 5th wall. Three documents that named
+`spec-data/v0.8.2/` as the fidelity anchor now name the snapshot `spec-data/MODELING-PIN`
+names.
+
 ### Added — the depth a mint carries, checked before core `-N` folds
 
 `tla/MintDepth.tla` models core `PROPOSAL-POST-0.8.4-N` through its Amendment 3. Under it, a mint at a

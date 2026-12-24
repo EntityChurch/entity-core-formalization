@@ -258,6 +258,8 @@ docs/
                             sentences went stale and how
   SCOPING-AND-SPIKE-PLAN.md ← scope calls + Phase 0 gates + Phase 1 trigger
   PRIOR-ART.md            ← TLA+ & Tamarin learning resources + comparable models
+  PROGRAM-VERIFICATION-LANDSCAPE.md ← why the spec is prose and not a formal language;
+                            Lean, Dafny, Rattle and the rest; the candidate next directions
 spec-data/v0.8.4.17/       ← VENDORED specs (byte-for-byte) = the modeling ground truth;
                             earlier snapshots beside it are point-in-time pins
 spec-data/MODELING-PIN     ← which snapshot the models transcribe (the answer to "verified what?")

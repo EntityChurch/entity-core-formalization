@@ -1155,7 +1155,7 @@ Never spec edits here — proposals in the sibling repo.
 The **5th wall — spec↔model fidelity**. Every result is a property of a *model*. The
 two-paradigm agreement (Spin independent encoding + Apalache unbounded matching TLC;
 ProVerif + Tamarin lockstep) **narrows** it but cannot close it — the engines could share a
-misreading. **Human review of the models against `spec-data/v0.8.2/` owns it**
+misreading. **Human review of the models against the snapshot `spec-data/MODELING-PIN` names owns it**
 (`docs/PROPERTIES.md` §C, `docs/ASSURANCE-MAP.md`).
 
 This is not hypothetical. During the 0.8.2 work the ProVerif/Tamarin lockstep caught a real
@@ -1204,6 +1204,7 @@ gone green on a refuted reading.
 | 11 | **Widen the TLA+ bounds** — 3-peer / churned-store | `8` | Standing |
 | 12 | **Tie models to conformance vectors** | `11` | Only the Class-G deadlock is currently grounded. ⭐ **`entity-system-conformance` is minting stable ids (`ECP-R1..R98`) and `obligations.py` should consume them when they land** — that is what would let a coverage claim be per-obligation rather than per-section |
 | 13 | **Phase 3 extension-protocol attacker models** | `12` | No extension track has a prover; `O5`, `O14`, `O19` |
+| 14 | **Beyond design models: the program-verification directions** — trace validation of peers against the TLA+ models; a formal, executable core for the pure parts of the spec; a proof-first Lean peer; a Dafny spike; Rattle watched | `docs/PROGRAM-VERIFICATION-LANDSCAPE.md` §8 | **Researched 2026-12-21, none scheduled, none before the next release.** The ordering and each direction's owner and start trigger are in §8; the first two are independent, the peer depends on the formal core |
 
 **Closed since the last release and kept in place rather than archived** — because each one's
 written-down hypothesis was answered and several were answered *wrongly*, which is the record

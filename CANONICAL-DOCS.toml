@@ -133,6 +133,12 @@ blurb = "Catalog of comparable formal models (AWS TLA+, TLS 1.3 Tamarin, macaroo
 group = "Overview"
 
 [[doc]]
+path  = "docs/PROGRAM-VERIFICATION-LANDSCAPE.md"
+title = "Program verification — the landscape, the choices, and where this work sits"
+blurb = "Why the specification is not written in a formal language and does not compile to a peer: the five things 'verified' can mean, which tools answer which (TLA+, Tamarin, Lean, Dafny, F*, Rattle, SpecTec and others), how projects from seL4 to Cedar composed them, why there is no silver bullet, and the candidate directions for this work — trace validation, a formal core for the pure parts, a proof-first Lean peer, a Dafny spike."
+group = "Overview"
+
+[[doc]]
 path  = "docs/SCOPING-AND-SPIKE-PLAN.md"
 title = "Scoping & spike-first plan"
 blurb = "Model-altitude rationale, the spike-first discipline, and the standing honest-caveats (the 5th wall). The methodology this repo's assurance rests on. README links here."

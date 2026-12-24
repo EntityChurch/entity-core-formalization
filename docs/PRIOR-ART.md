@@ -55,5 +55,8 @@ the ones that match our fragments; don't read exhaustively.
 
 - Both tools verify a **model**. The art is choosing the altitude: high enough to be
   tractable, faithful enough that the result means something about V7. The vendored
-  `spec-data/v0.8.2/` is the fidelity anchor — cite spec section numbers in the model
-  comments so a reviewer can check the transcription.
+  snapshot `spec-data/MODELING-PIN` names is the fidelity anchor — cite spec section numbers
+  in the model comments so a reviewer can check the transcription.
+- Beyond design models — program verifiers (Lean, Dafny, F\*, Verus, Rattle), executable
+  specifications, and how projects from seL4 to Cedar composed them — see
+  `docs/PROGRAM-VERIFICATION-LANDSCAPE.md`.

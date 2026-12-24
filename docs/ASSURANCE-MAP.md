@@ -137,11 +137,18 @@ its honest boundary.
 5. **The 5th wall — spec↔model fidelity (the deepest assumption).** Every model
    here certifies a *model of the design at the pin*, not the spec's prose and not the
    code. The whole effort
-   is relative to the model being a faithful transcription of `spec-data/v0.8.2/`.
+   is relative to the model being a faithful transcription of the snapshot
+   `spec-data/MODELING-PIN` names.
    There is no tool that closes this — it is owned by **careful modeling + review
    against the vendored spec**, and by keeping models at spec altitude. State it in
    every report; never let it hide. Chain of trust:
    `spec prose ─(faithful modeling)─ formal model ─(TLC/Tamarin)─ proved property`.
+
+The 5th wall has a twin on the other side of the model: **model↔implementation**. Nothing
+here checks that a running peer behaves as the models say; the models are checked against
+the text, the implementations against conformance vectors, and the two are not joined. Why
+that gap exists, how other projects closed theirs, and the candidate directions for closing
+ours (trace validation first) are in `docs/PROGRAM-VERIFICATION-LANDSCAPE.md`.
 
 ## What a "done" looks like for this project (demonstrator scope)
 
