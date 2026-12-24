@@ -22,6 +22,34 @@ whole 0.8.3 line. `docs/SPEC-DRIFT-ASSESSMENT.md` measures the distance section 
 
 ## [Unreleased]
 
+### Changed in ways that can break an existing caller — *drafted, not decided*
+
+*Our public surface is what a reader needs to re-derive a result (`AGENTS.md`): model paths and
+module names, property and lemma names and which config asserts which, the `make` verbs,
+`TRACKS.toml`, and the `spec-data/` pins. Judged against that, this release removes surface, so the
+answer is **yes**. No result is withdrawn or weakened: the retired model's results stay true of the
+text it named, and nothing enters `docs/RETRACTIONS.toml`. No `make` verb, and no property or lemma
+name in a model that remains, was removed or renamed.*
+
+1. **Removed:** `tla/TokenReplace.tla`, `tla/TokenReplaceApalache.tla` and their eight configs. The
+   protocol's 0.8.4.10 text says a mint revokes nothing, so the replace-and-revoke rule they modeled
+   left the protocol. They moved, unchanged, to `docs/archive/models/token-replace/`. A reader
+   re-deriving one takes it from there or from this repository's 0.8.4 release.
+   `tla/Withdrawal.tla`'s `WithdrawalPinRemint` keeps the superseded rule as a control.
+2. **The core pin moved** from `v0.8.4` to the later 0.8.4.x text that `spec-data/MODELING-PIN` names,
+   and `spec-data/v0.8.4/` is removed. Every core result is now a statement about the newer text. A
+   result quoted against 0.8.4 is in the 0.8.4 release, together with that snapshot.
+
+### Added — whose key a response is accepted under, on the carrier's own session
+
+`tamarin/CarriedResponse.pv` now models core `-M` M2 through its first amendment, before it folds: a
+caller accepts a response only under the key whose derived `peer_id` is the request's `audience`, and
+the session it arrived on selects nothing. The caller holds a session with any peer the attacker
+names, the carrier of a forwarded request included, or none. P-8 holds injectively and the carrier's
+key is never accepted. Two new controls each break P-8. `CarriedResponseSessionKeyBug` selects the
+session's key whenever there is a session, as the draft's first text and the pin's §3.3 both read.
+`CarriedResponseSplitBug` matches `audience` and the signer on two different carried entries.
+
 ### Added — the program-verification landscape, and where this work goes next
 
 `docs/PROGRAM-VERIFICATION-LANDSCAPE.md` answers why the protocol specification is prose rather

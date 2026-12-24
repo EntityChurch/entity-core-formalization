@@ -57,6 +57,22 @@ tamarin/ResolutionDiscard.spthy
 tamarin/ResolutionDiscardBug.pv
 tamarin/ResolutionDiscardBug.spthy
 
+# ── A model retired with its mechanism (0.8.4.x) ─────────────────────────────
+# `TokenReplace` modeled a mint that revoked the token it replaced. The protocol's 0.8.4.10 text
+# says a mint revokes nothing, so the mechanism left the text and the model left the matrix. Its
+# results are not retracted: each was true of the text it names. It moved, unchanged, to
+# `docs/archive/models/token-replace/`, whose INDEX.md entry says what it modeled and why it retired.
+tla/TokenReplace.tla
+tla/TokenReplaceApalache.tla
+tla/TokenReplace.cfg
+tla/TokenReplaceB1Split.cfg
+tla/TokenReplaceB1SplitStrands.cfg
+tla/TokenReplaceB1Three.cfg
+tla/TokenReplaceConcurrent.cfg
+tla/TokenReplaceNoRevokeBug.cfg
+tla/TokenReplaceRecorded.cfg
+tla/TokenReplaceWitness.cfg
+
 # ── Configurations removed with the properties they checked (0.8.4) ───────────
 # The §4.7 half of `ConnCodes` and `Register`'s `NoUserAtSystem` were removed when the text they
 # transcribed changed; these were their negative controls, and nothing is left for them to
@@ -75,3 +91,11 @@ tla/RegisterSysGuardBug.cfg
 spec-data/v0.8.0/
 spec-data/v0.8.2.24/
 spec-data/v0.8.2.25/
+
+# ── The 0.8.4 snapshot, replaced by the text the models now transcribe (0.8.4.x) ─
+# The models moved from the Entity Core Protocol's 0.8.4 release text to its later 0.8.4.x text
+# once each had been read against the newer words; `spec-data/MODELING-PIN` names the snapshot
+# they now transcribe, and that snapshot is the one `spec-data/` carries. No model reads the
+# 0.8.4 text any more. Results stated against it are in this repository's 0.8.4 release, together
+# with the snapshot, and the protocol's own history carries the bytes.
+spec-data/v0.8.4/
